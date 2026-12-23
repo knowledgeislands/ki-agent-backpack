@@ -173,8 +173,8 @@ What a backpack commit gate runs.
 
 Whether the shared backpack's skills reach each bot as its computed set.
 
-- **REACH-1 [M] — Bots hold their computed skill sets** — In the registered shared backpack, on a machine whose registry holds the Cairn store's rule map and whose home holds Orca bot homes, every bot loads exactly its computed set: the core skills plus the skills its packages' primary repositories declare, with no backpack or repository-skill link outside the set and no declared skill that resolves nowhere; and every rule-map target lies inside the set of each bot the rule applies to. Where the store, the bot homes or the registered checkout are absent, as in CI, the criterion does not apply. (standard-compatible-backpack.md#410-bot-skill-reach)
-  - _Remediation:_ diagnostic — Run `bun run ki:skill-reach:check` for the per-bot table, then correct the primary repository's `[skills.<name>]` declarations or the rule map, or relink the bot homes with its `--sync`, which writes outside the repository and so is never a conform action.
+- **REACH-1 [M] — Bots hold their computed skill sets** — In the registered shared backpack, on a machine whose registry holds the Cairn store's rule map and whose home holds Orca bot homes, every bot home matches exactly one roster actor and every bot loads exactly its computed set: the core skills plus the skills its packages' primary repositories declare, with no backpack or repository-skill link outside the set and no declared skill that resolves nowhere; and every rule-map target lies inside the set of each bot the rule applies to. Where the store, the bot homes or the registered checkout are absent, as in CI, the criterion does not apply. (standard-compatible-backpack.md#410-bot-skill-reach)
+  - _Remediation:_ diagnostic — Run `bun run ki:skill-reach:check` for the per-bot table, then correct the primary repository's `[skills.<name>]` declarations or the rule map, rename or remove a bot home that matches no roster actor, or relink the bot homes with its `--sync`, which writes outside the repository and so is never a conform action.
 
 ## RUBRIC — Generated rubric publication
 

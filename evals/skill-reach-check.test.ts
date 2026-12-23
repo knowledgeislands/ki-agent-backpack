@@ -1,10 +1,20 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, lstatSync, mkdirSync, readlinkSync, renameSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readlinkSync,
+  renameSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import {
   CORE,
   check,
+  matchHome,
   RULEMAP_PATH,
   readRegistry,
   registryPath,
@@ -76,6 +86,31 @@ function fixture() {
     ['other', join(repos, 'fo/other')]
   ])
   return { root, store, home, repos, registry }
+}
+
+const ID_A = '3cea204b-75a2-45e1-bd88-3dbcecbc4eef'
+const ID_B = '3e2139dc-336f-4ba0-aa53-00ee2bde2531'
+
+/** Writes roster actors, each with an optional `ki-orca-id`. */
+function roster(store: string, actors: Record<string, string | undefined>) {
+  for (const [id, orca] of Object.entries(actors)) {
+    mkdirSync(join(store, 'roster/actors', id), { recursive: true })
+    writeFileSync(
+      join(store, 'roster/actors', id, '_index.md'),
+      `---\nki-id: actor:${id}\n${orca ? `ki-orca-id: ${orca}\n` : ''}---\n# ${id}\n`
+    )
+  }
+}
+
+/** Renames a fixture home to a new folder and sets its manifest id. */
+function rehome(home: string, from: string, to: string, id?: string, agent = 'claude') {
+  renameSync(join(home, '.orca/bots', from), join(home, '.orca/bots', to))
+  writeFileSync(join(home, '.orca/bots', to, 'bot.json'), JSON.stringify({ id, name: from, agent }))
+}
+
+function addHome(home: string, folder: string, id?: string) {
+  mkdirSync(join(home, '.orca/bots', folder), { recursive: true })
+  writeFileSync(join(home, '.orca/bots', folder, 'bot.json'), JSON.stringify({ id, name: folder, agent: 'claude' }))
 }
 
 describe('skill-reach-check', () => {
@@ -206,5 +241,162 @@ describe('skill-reach-check', () => {
     expect(a?.drift).toEqual([])
     expect(a?.unresolved).toEqual(['ki-undeclared-anywhere'])
     expect(syncLinks(after, home, registry)[0]).toEqual({ bot: 'alpha', added: [], removed: [] }) // idempotent
+  })
+
+  test('matches a home named with an Orca id suffix to its actor, packages and soul rules', () => {
+    const { store, home, registry } = fixture()
+    roster(store, { alpha: ID_A, beta: undefined })
+    rehome(home, 'alpha', `alpha-${ID_A}`, ID_A)
+    const report = check(store, home, registry)
+    const alpha = report.bots.find((b) => b.actor === 'alpha')
+    expect(alpha?.bot).toBe(`alpha-${ID_A}`)
+    expect(alpha?.matched).toBe(true)
+    expect(alpha?.packages).toEqual(['cairn/cairn.apex'])
+    expect(alpha?.required).toContain('lgl-track-review') // from its package, not just the core four
+    expect(report.homeFindings).toEqual([])
+    expect(report.homesOk).toBe(true)
+    expect(report.unmatchedActors).toEqual(['ghost']) // alpha's soul rules are checked
+    expect(report.ruleTargetsOutside.find((g) => g.skill === 'ki-acquire')?.bots).toEqual(['alpha'])
+    expect(formatTable(report)).toContain('bot homes matched to roster actors: PASS')
+  })
+
+  test('similar names do not collide, and only an exact actor id after a full Orca id suffix matches', () => {
+    const roll = new Map<string, string | undefined>([
+      ['hob', undefined],
+      ['hob-sol', ID_B],
+      ['hob-terra', undefined]
+    ])
+    expect(matchHome(`hob-sol-${ID_B}`, ID_B, roll)).toEqual({ actor: 'hob-sol', matched: true })
+    expect(matchHome('hob', undefined, roll)).toEqual({ actor: 'hob', matched: true })
+    expect(matchHome(`hob-terra-${ID_A}`, ID_A, roll)).toEqual({ actor: 'hob-terra', matched: true })
+    expect(matchHome('hob-solar', undefined, roll).matched).toBe(false) // no prefix matching
+    expect(matchHome('hob-sol-3e2139dc', undefined, roll).matched).toBe(false) // a short hex is no Orca id
+    expect(matchHome(`hob-sol-${ID_A}`, ID_A, roll).finding).toContain('roster ki-orca-id is') // wrong actor's id
+    expect(matchHome(`hob-sol-${ID_B}`, ID_A, roll).finding).toContain('but its bot.json id is') // suffix vs manifest
+    expect(matchHome(`HOB-SOL-${ID_B.toUpperCase()}`, ID_B, roll)).toEqual({ actor: 'hob-sol', matched: true })
+    expect(matchHome(`x-${ID_A}`, ID_A, undefined)).toEqual({ actor: 'x', matched: true }) // no roster: name alone
+    expect(matchHome('hob', ID_B, roll).finding).toBe(
+      'home hob has Orca id ' + ID_B + ', which the roster gives actor hob-sol'
+    )
+  })
+
+  test('an unmatched home or two homes for one actor fail the check, and sync leaves them alone', () => {
+    const { store, home, registry } = fixture()
+    roster(store, { alpha: ID_A, beta: undefined })
+    addHome(home, `alpha-${ID_A}`, ID_A) // a second home for alpha
+    addHome(home, 'alphabet') // matches no actor
+    const report = check(store, home, registry)
+    expect(report.homeFindings).toEqual([
+      'home alphabet matches no roster actor (looked for alphabet)',
+      `actor alpha has 2 homes: alpha, alpha-${ID_A}`
+    ])
+    expect(report.homesOk).toBe(false)
+    expect(report.ok).toBe(false)
+    expect(report.bots.filter((b) => !b.matched).map((b) => b.bot)).toEqual(['alpha', `alpha-${ID_A}`, 'alphabet'])
+    expect(report.unmatchedActors).not.toContain('alpha') // it has homes; both are failed above
+    const table = formatTable(report)
+    expect(table).toContain('2 findings: FAIL')
+    expect(table).toContain('alphabet (unmatched)')
+    const results = syncLinks(report, home, registry)
+    expect(results.filter((r) => r.skipped).map((r) => r.bot)).toEqual(['alpha', `alpha-${ID_A}`, 'alphabet'])
+    expect(existsSync(join(home, '.orca/bots/alphabet/.claude'))).toBe(false)
+    expect(results.find((r) => r.bot === 'beta')?.added.length).toBeGreaterThan(0)
+  })
+
+  test('a core file joins its skill pointers to every bot, and a missing link still fails', () => {
+    const { store, home, registry } = fixture()
+    roster(store, { alpha: undefined, beta: undefined })
+    registry.set('store', store)
+    const meeting = skill(store, '.agents/skills', 'ki-meeting') // the store's own copy
+    const core = join(store, 'core.md')
+    writeFileSync(
+      core,
+      [
+        '# Bots',
+        'Read `ki-meeting` for sittings and `ki-repo` for entering a repository; check `ki-method-read` first.',
+        'Run `ki repo path store`; see [extra](https://example.org/skills/group/ki-extra/SKILL.md).'
+      ].join('\n')
+    )
+    const report = check(store, home, registry, { core })
+    expect(report.core).toEqual({ path: core, skills: ['ki-extra', 'ki-meeting', 'ki-repo'] })
+    for (const b of report.bots)
+      expect(b.required).toEqual(expect.arrayContaining(['ki-extra', 'ki-meeting', 'ki-repo']))
+    const beta = report.bots.find((b) => b.bot === 'beta')
+    expect(beta?.missing).toEqual([...CORE, 'ki-extra', 'ki-meeting', 'ki-repo'].sort())
+    expect(beta?.sources['ki-meeting']).toBe(meeting)
+    expect(report.warnings.join('\n')).toContain('`ki-method-read`, which is no skill')
+    expect(formatTable(report)).toContain(`core ${core}: ki-extra, ki-meeting, ki-repo`)
+
+    syncLinks(report, home, registry)
+    const synced = check(store, home, registry, { core })
+    const betaHome = join(home, '.orca/bots/beta/.agents/skills')
+    expect(readlinkSync(join(betaHome, 'ki-meeting'))).toBe(meeting)
+    expect(synced.bots.find((b) => b.bot === 'beta')?.missing).toEqual([])
+    expect(synced.bots.find((b) => b.bot === 'beta')?.drift).toEqual([])
+
+    // Without the core, the same links are drift outside the set.
+    expect(check(store, home, registry).bots.find((b) => b.bot === 'beta')?.drift).toEqual([
+      'ki-extra',
+      'ki-meeting',
+      'ki-repo'
+    ])
+
+    // A link the core needs, taken away, fails again.
+    unlinkSync(join(betaHome, 'ki-meeting'))
+    const gap = check(store, home, registry, { core })
+    expect(gap.bots.find((b) => b.bot === 'beta')?.missing).toEqual(['ki-meeting'])
+    expect(gap.setsOk).toBe(false)
+    expect(gap.ok).toBe(false)
+  })
+
+  test('a core link to a skill found nowhere is unresolved for every bot', () => {
+    const { store, home, registry } = fixture()
+    roster(store, { alpha: undefined, beta: undefined })
+    const core = join(store, 'core.md')
+    writeFileSync(core, 'See [ghost](https://example.org/skills/group/ki-ghost/SKILL.md).\n')
+    const report = check(store, home, registry, { core })
+    for (const b of report.bots) expect(b.unresolved).toContain('ki-ghost')
+    expect(report.bots.find((b) => b.bot === 'beta')?.missing).not.toContain('ki-ghost')
+    expect(report.setsOk).toBe(false)
+  })
+
+  test("a home whose Orca id is not its actor's, such as a stale one, fails and sync leaves it alone", () => {
+    const { store, home, registry } = fixture()
+    roster(store, { alpha: ID_A, beta: undefined })
+    rehome(home, 'alpha', `alpha-${ID_B}`, ID_B) // a stale home: the roster now gives alpha another id
+    const report = check(store, home, registry)
+    expect(report.homeFindings).toEqual([
+      `home alpha-${ID_B} has Orca id ${ID_B}, but actor alpha's roster ki-orca-id is ${ID_A}`
+    ])
+    expect(report.ok).toBe(false)
+    const [stale] = syncLinks(report, home, registry)
+    expect(stale).toEqual({ bot: `alpha-${ID_B}`, added: [], removed: [], skipped: true })
+    expect(existsSync(join(home, '.orca/bots', `alpha-${ID_B}`, '.claude'))).toBe(false)
+  })
+
+  test('a core names a skill with its mode, and links into an unregistered store still count as managed', () => {
+    const { store, home, registry } = fixture()
+    roster(store, { alpha: undefined, beta: undefined })
+    const meeting = skill(store, '.claude/skills', 'ki-meeting')
+    const core = join(store, 'core.md')
+    writeFileSync(core, 'Use `ki-meeting sit` for sittings.\n')
+    expect([...registry.values()]).not.toContain(store)
+    const report = check(store, home, registry, { core })
+    expect(report.core?.skills).toEqual(['ki-meeting'])
+    syncLinks(report, home, registry)
+    expect(readlinkSync(join(home, '.orca/bots/beta/.agents/skills/ki-meeting'))).toBe(meeting)
+    // Without the core the store link is drift, so the check sees the links it made.
+    expect(check(store, home, registry).bots.find((b) => b.bot === 'beta')?.drift).toEqual(['ki-meeting'])
+  })
+
+  test('the command rejects an unknown option or a valued option with no value', () => {
+    const run = (...args: string[]) =>
+      Bun.spawnSync(['bun', join(import.meta.dir, 'skill-reach-check.ts'), ...args], { stderr: 'pipe' })
+    const eq = run('/nowhere', '--core=x.md')
+    expect(eq.exitCode).toBe(2)
+    expect(eq.stderr.toString()).toContain('unknown option --core=x.md')
+    const bare = run('/nowhere', '--core')
+    expect(bare.exitCode).toBe(2)
+    expect(bare.stderr.toString()).toContain('--core needs a value')
   })
 })

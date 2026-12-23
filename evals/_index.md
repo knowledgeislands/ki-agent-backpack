@@ -19,11 +19,12 @@ It drives your local `claude` CLI (no API key needed), so each run spends a litt
 
 ## Skill reach check
 
-The skill-reach check: every Orca bot loads exactly its computed skill set, the core skills plus those its packages' primary repositories declare, and every rule-map target lies inside the set of each bot its rule applies to. `ki repo audit` in this backpack runs it as `ki-repo-backpack` REACH-1 wherever the store and bot homes are present, and reports it not applicable in CI. The command below prints the per-bot table over the same engine, and its `--sync` relinks the bot homes.
+The skill-reach check: every Orca bot loads exactly its computed skill set, the core skills plus those its packages' primary repositories declare, and every rule-map target lies inside the set of each bot its rule applies to. `ki repo audit` in this backpack runs it as `ki-repo-backpack` REACH-1 wherever the store and bot homes are present, and reports it not applicable in CI. Each bot home is matched to its roster actor, an Orca id suffix on the folder name stripped; a home matching no actor, or sharing one, fails. The command below prints the per-bot table over the same engine, its `--core` joins a core file's skill pointers to every set so the bots' new bootstrap can be checked before it lands, and its `--sync` relinks the matched bot homes.
 
 ```bash
 bun run ki:skill-reach:check                      # table by bot; the store resolves through the KI registry
 bun run ki:skill-reach:check <store> --json       # another store path, JSON output
+bun run ki:skill-reach:check --core <file>        # every set also holds the core file's skill pointers
 ```
 
 ## Description trigger cases

@@ -2,23 +2,28 @@
  * Skill-reach gate: every Orca bot holds a minimal, computed skill set, and its home
  * links match it exactly.
  *
- *   bun evals/skill-reach-check.ts [store] [--home <dir>] [--registry <file>] [--json] [--sync]
+ *   bun evals/skill-reach-check.ts [store] [--home <dir>] [--registry <file>] [--core <file>] [--json] [--sync]
  *
  * The read-only engine is `ki-repo-backpack`'s REACH-1 evidence (`skills/repository/ki-repo-backpack/scripts/rubric/
  * contexts/skill-reach.ts`), so `ki repo audit` in this backpack runs the same check where the store and bot homes are
  * present. This command prints the per-bot table or JSON for any store and home, and alone carries `--sync`.
  *
+ * `--core <file>` names a core file, such as a candidate `BOTS.md`, whose skill pointers join every bot's set, so a
+ * swap can be checked before it lands. Bot homes are matched to roster actors (an Orca id suffix on the folder name is
+ * stripped); a home that matches no actor, or shares one, is a finding that fails the check.
+ *
  * `--sync` rebuilds each home's links so the symlinks pointing into a backpack checkout or a repository's own skills
  * folder equal the computed set: it adds the missing and removes the extras, in the real `.claude/skills` and
  * `.agents/skills` folders (deduplicated). It never touches a real directory or a symlink pointing elsewhere, such as
- * a bot's own skills. It prints per bot the skills added and removed and the loaded count before and after. It writes
- * outside the repository, so it is never a rubric conform action.
+ * a bot's own skills, and it skips a home that matched no roster actor, so a set computed for the wrong actor never
+ * relinks it. It prints per bot the skills added and removed and the loaded count before and after. It writes outside
+ * the repository, so it is never a rubric conform action.
  *
  * Exit 0 on pass, 1 on any failure, 2 on an unreadable input.
  */
 import { existsSync, mkdirSync, realpathSync, symlinkSync, unlinkSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import {
   type Agent,
   CORE,
@@ -33,7 +38,8 @@ import {
   registryPath,
   resolveRepo,
   skillsIn,
-  skillsSub
+  skillsSub,
+  withStore
 } from '../skills/repository/ki-repo-backpack/scripts/rubric/contexts/skill-reach.ts'
 
 /** Real folders to sync for a bot: its `.claude/skills` and `.agents/skills`, deduplicated; the agent's own is made. */
@@ -50,16 +56,22 @@ function botFolders(botHome: string, agent: Agent): string[] {
 
 interface SyncResult {
   bot: string
+  /** True when the home matched no roster actor and was left alone. */
+  skipped?: boolean
   added: { skill: string; folder: string }[]
   removed: { skill: string; folder: string }[]
 }
 
-/** Rebuilds each home's backpack and repository-skill links to equal the computed set; leaves everything else alone. */
+/**
+ * Rebuilds each matched home's backpack and repository-skill links to equal the computed set; leaves everything else
+ * alone, and an unmatched home wholly alone.
+ */
 export function syncLinks(report: Report, home: string, registry: Registry): SyncResult[] {
   return report.bots.map((b) => {
     const botHome = join(home, '.orca', 'bots', b.bot)
     const hostWide = new Set(skillsIn(join(home, skillsSub(b.agent))))
     const result: SyncResult = { bot: b.bot, added: [], removed: [] }
+    if (!b.matched) return { ...result, skipped: true }
     for (const folder of botFolders(botHome, b.agent)) {
       for (const name of managedLinks(folder, registry))
         if (!b.required.includes(name)) {
@@ -82,7 +94,7 @@ export function syncLinks(report: Report, home: string, registry: Registry): Syn
 
 export function formatTable(report: Report): string {
   const rows = report.bots.map((b) => [
-    b.bot,
+    b.matched ? b.actor : `${b.bot} (unmatched)`,
     b.agent,
     String(b.loaded.length),
     b.required.filter((s) => !(CORE as readonly string[]).includes(s)).join(', ') || '-',
@@ -99,15 +111,18 @@ export function formatTable(report: Report): string {
       .trimEnd()
   const bad = report.bots.filter((b) => b.missing.length + b.drift.length + b.unresolved.length > 0).length
   return [
+    ...(report.core ? [`core ${report.core.path}: ${report.core.skills.join(', ') || 'no skills'}`, ''] : []),
     fmt(head),
     ...rows.map(fmt),
     '',
     `${report.bots.length} bots, ${bad} with gaps: ${report.setsOk ? 'PASS' : 'FAIL'}`,
+    `bot homes matched to roster actors: ${report.homesOk ? 'PASS' : `${report.homeFindings.length} findings: FAIL`}`,
+    ...report.homeFindings.map((f) => `  ${f}`),
     '',
     `rule targets outside bot sets (${report.ruleCount} rules read): ${report.ruleTargetsOutside.length === 0 ? 'none' : `${report.ruleTargetsOutside.length} skills: FAIL`}`,
     ...report.ruleTargetsOutside.map((g) => `  ${g.skill}: ${g.rules} rules, ${g.bots.length} bots`),
     ...(report.unmatchedActors.length > 0
-      ? ['', `Actors with rules but no bot (unchecked): ${report.unmatchedActors.join(', ')}`]
+      ? ['', `Actors with rules but no bot home on this machine (unchecked here): ${report.unmatchedActors.join(', ')}`]
       : []),
     ...report.warnings.map((w) => `warning: ${w}`),
     '',
@@ -118,24 +133,46 @@ export function formatTable(report: Report): string {
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const json = args.includes('--json')
-  const homeAt = args.indexOf('--home')
-  const home = homeAt >= 0 ? (args[homeAt + 1] as string) : homedir()
-  const regAt = args.indexOf('--registry')
-  const registry = readRegistry(regAt >= 0 ? (args[regAt + 1] as string) : registryPath())
+  const valued = ['--home', '--registry', '--core']
+  const unknown = args.filter((a) => a.startsWith('--') && ![...valued, '--json', '--sync'].includes(a))
+  if (unknown.length > 0) {
+    console.error(
+      `skill-reach-check: unknown option ${unknown.join(', ')}; options: ${valued.join(' <value>, ')} <value>, --json, --sync`
+    )
+    process.exit(2)
+  }
+  const value = (flag: string): string | undefined => {
+    const at = args.indexOf(flag)
+    return at >= 0 ? args[at + 1] : undefined
+  }
+  for (const flag of valued)
+    if (args.includes(flag) && (value(flag) === undefined || value(flag)?.startsWith('--'))) {
+      console.error(`skill-reach-check: ${flag} needs a value`)
+      process.exit(2)
+    }
+  const home = value('--home') ?? homedir()
+  const registered = readRegistry(value('--registry') ?? registryPath())
+  const corePath = value('--core')
+  const options = corePath ? { core: resolve(corePath) } : {}
   const store =
-    args.find((a, i) => !a.startsWith('--') && (homeAt < 0 || i !== homeAt + 1) && (regAt < 0 || i !== regAt + 1)) ??
-    resolveRepo('ki-cairn-store', registry)
+    args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1] as string)) ??
+    resolveRepo('ki-cairn-store', registered)
   if (!store) {
     console.error('skill-reach-check: ki-cairn-store is not in the KI registry; pass the store folder')
     process.exit(2)
   }
+  const registry = withStore(registered, store)
   try {
-    let report = check(store, home, registry)
+    let report = check(store, home, registry, options)
     if (args.includes('--sync')) {
       const before = new Map(report.bots.map((b) => [b.bot, b.loaded.length]))
       const results = syncLinks(report, home, registry)
-      report = check(store, home, registry)
+      report = check(store, home, registry, options)
       for (const r of results) {
+        if (r.skipped) {
+          console.log(`${r.bot}: skipped, matched no roster actor`)
+          continue
+        }
         const after = report.bots.find((b) => b.bot === r.bot)?.loaded.length
         const names = (l: SyncResult['added']): string => [...new Set(l.map((x) => x.skill))].join(', ') || '-'
         console.log(

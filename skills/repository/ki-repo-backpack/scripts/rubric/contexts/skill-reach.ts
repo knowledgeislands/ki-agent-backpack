@@ -4,20 +4,29 @@
  * `evals/skill-reach-check.ts` command prints the same report and alone carries the `--sync` relinking, which writes
  * into bot homes outside the repository.
  *
- * The computed set per bot in `<home>/.orca/bots/<bot>/bot.json` is CORE (`ki-agentic-bots`, `ki-work-package`,
- * `ki-authoring`, `ki-git`) plus, for each work package naming the bot in `ki-workers`, the skills the package's
- * `ki-primary-repository` (resolved through the local KI registry by its registered name; an id the registry does not
- * hold is reported) declares as `[skills.<name>]` tables in its `.ki.toml`: only those, never every skill of a backpack
- * and nothing from secondary repositories. Each name resolves in the shared backpack, then in the backpacks the
- * repository lists under `backpacks`, then in the repository's own `.agents/skills` or `.claude/skills`; a name found
+ * Each bot home `<home>/.orca/bots/<folder>/bot.json` is matched to its roster actor, `<store>/roster/actors/<id>/`: the
+ * folder name, less a trailing `-<Orca id>` suffix (a UUID), must equal the actor id exactly, and where both the roster
+ * entry's `ki-orca-id` and the manifest's `id` are present they must agree, and no other actor may hold that id. A home
+ * matching no actor, two homes matching one actor, or an id that disagrees is a home finding, fails the check, and
+ * `--sync` leaves that home alone.
+ *
+ * The computed set per bot is CORE (`ki-agentic-bots`, `ki-work-package`, `ki-authoring`, `ki-git`), plus the skills a
+ * named core file points to (`check`'s `core` option: each backticked name that resolves to a skill and each
+ * `skills/…/<name>/SKILL.md` link, which must resolve), plus, for each work package naming the actor in `ki-workers`,
+ * the skills the package's `ki-primary-repository` (resolved through the local KI registry by its registered name; an
+ * id the registry does not hold is reported) declares as `[skills.<name>]` tables in its `.ki.toml`: only those, never
+ * every skill of a backpack and nothing from secondary repositories. A core-file name resolves in the shared backpack,
+ * then in the store's own `.agents/skills` or `.claude/skills`. A declared name resolves in the shared backpack, then
+ * in the backpacks the repository lists under `backpacks`, then in the repository's own `.agents/skills` or `.claude/skills`; a name found
  * nowhere is reported as unresolved. Loaded skills are the bot home's skills folder plus the host-wide one (Claude:
  * `~/.claude/skills`; Codex: `~/.agents/skills`, symlinks followed, `SKILL.md` required). Host-wide skills count as
  * loaded but are never part of the generated set.
  *
  * The check fails when a bot misses a computed skill, holds a backpack link outside its set (drift: a symlink into a
- * `*-agent-backpack` checkout or a repository's own skills folder), or declares a skill that cannot be resolved.
- * Separately it reads the rule maps (a BOTS.md rule applies to every bot, a soul rule to the bot named in its source
- * cell) and reports each rule target outside the computed set of a bot the rule applies to.
+ * `*-agent-backpack` checkout or a repository's own skills folder), or declares a skill that cannot be resolved, and
+ * on any home finding. Separately it reads the rule maps (a BOTS.md rule applies to every bot, a soul rule to the actor
+ * named in its source cell) and reports each rule target outside the computed set of a bot the rule applies to. An
+ * actor with rules but no home on this machine is reported, not failed: it may live on another machine.
  */
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -67,7 +76,12 @@ type Rule = {
 }
 
 type BotReach = {
+  /** The home's folder name under `.orca/bots`. */
   bot: string
+  /** The roster actor the home matches; for an unmatched home, its folder name less any Orca id suffix. */
+  actor: string
+  /** Whether the home matched exactly one roster actor (always true when the store has no roster). */
+  matched: boolean
   agent: Agent
   packages: string[]
   /** Primary repositories of the bot's packages that were read. */
@@ -97,7 +111,11 @@ type RuleTargetGap = {
 export type Report = {
   store: string
   bots: BotReach[]
-  /** Soul-map actors with no Orca bot: their rules are not checked. */
+  /** Homes matching no roster actor, two homes matching one actor, and Orca ids disagreeing with the roster. */
+  homeFindings: string[]
+  /** The named core file read, if any, and the skills it points to (joined to every bot's set). */
+  core?: { path: string; skills: string[] }
+  /** Soul-map actors with no Orca home on this machine: their rules are not checked here. */
   unmatchedActors: string[]
   ruleCount: number
   /** Rule-map targets outside the computed set of a bot the rule applies to. */
@@ -106,6 +124,8 @@ export type Report = {
   warnings: string[]
   /** No bot misses a skill, drifts or has an unresolved declaration. */
   setsOk: boolean
+  /** Every home matched exactly one roster actor. */
+  homesOk: boolean
   ok: boolean
 }
 
@@ -309,6 +329,106 @@ function computeSet(
   }
 }
 
+const ORCA_ID_SUFFIX = /-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i
+
+/** Roster actors, `roster/actors/<id>/_index.md`, with their `ki-orca-id`; undefined when the store has no roster. */
+function readRoster(store: string): Map<string, string | undefined> | undefined {
+  const dir = join(store, 'roster', 'actors')
+  if (!existsSync(dir)) return undefined
+  const out = new Map<string, string | undefined>()
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    const index = join(dir, entry.name, '_index.md')
+    const front = existsSync(index) ? (/^---\n([\s\S]*?)\n---/.exec(readFileSync(index, 'utf8'))?.[1] ?? '') : ''
+    const id = /^ki-orca-id:[ \t]*["']?([0-9a-f-]+)["']?[ \t]*$/im.exec(front)?.[1]?.toLowerCase()
+    out.set(entry.name.toLowerCase(), id)
+  }
+  return out
+}
+
+type HomeMatch = { actor: string; matched: boolean; finding?: string }
+
+/**
+ * A home folder's actor: the folder name, less a trailing `-<UUID>` Orca id suffix, equal to a roster actor id. Where
+ * the suffix, the manifest's `id` or the roster's `ki-orca-id` are present, every pair of them must agree.
+ */
+export function matchHome(
+  folder: string,
+  manifestId: string | undefined,
+  roster: Map<string, string | undefined> | undefined
+): HomeMatch {
+  const suffix = ORCA_ID_SUFFIX.exec(folder)?.[1]?.toLowerCase()
+  const actor = (suffix ? folder.slice(0, -suffix.length - 1) : folder).toLowerCase()
+  const id = manifestId?.toLowerCase()
+  if (suffix && id && suffix !== id)
+    return { actor, matched: false, finding: `home ${folder} carries Orca id ${suffix}, but its bot.json id is ${id}` }
+  if (!roster) return { actor, matched: true }
+  if (!roster.has(actor))
+    return { actor, matched: false, finding: `home ${folder} matches no roster actor (looked for ${actor})` }
+  const rosterId = roster.get(actor)
+  const seen = id ?? suffix
+  if (rosterId && seen && rosterId !== seen)
+    return {
+      actor,
+      matched: false,
+      finding: `home ${folder} has Orca id ${seen}, but actor ${actor}'s roster ki-orca-id is ${rosterId}`
+    }
+  const owner = seen ? [...roster].find(([other, orca]) => other !== actor && orca === seen)?.[0] : undefined
+  if (owner)
+    return {
+      actor,
+      matched: false,
+      finding: `home ${folder} has Orca id ${seen}, which the roster gives actor ${owner}`
+    }
+  return { actor, matched: true }
+}
+
+type CoreRead = { skills: Map<string, string>; unresolved: string[]; warnings: string[] }
+
+/**
+ * The skills a core file points to: each backticked name that resolves to a skill in the shared backpack or the
+ * store's own skills folders, and each `skills/…/<name>/SKILL.md` link, which must resolve. A backticked `ki-` name
+ * that resolves nowhere is warned about, since a core also names front-matter keys and commands.
+ */
+export function readCore(path: string, store: string, shared: Map<string, string>): CoreRead {
+  const text = readFileSync(path, 'utf8')
+  const find = (name: string): string | undefined =>
+    shared.get(name) ??
+    ['.agents/skills', '.claude/skills']
+      .map((d) => join(resolve(store), d, name))
+      .find((d) => existsSync(join(d, 'SKILL.md')))
+  const skills = new Map<string, string>()
+  const unresolved = new Set<string>()
+  const unknown = new Set<string>()
+  // A name alone in backticks, or followed by a mode or arguments (`ki-work implement`).
+  for (const m of text.matchAll(/`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)(?: [^`]*)?`/g)) {
+    const name = m[1] as string
+    const dir = find(name)
+    if (dir) skills.set(name, dir)
+    else if (name.startsWith('ki-')) unknown.add(name)
+  }
+  for (const m of text.matchAll(/skills\/(?:[^/)\s]+\/)*([a-z0-9-]+)\/SKILL\.md/g)) {
+    const name = m[1] as string
+    const dir = find(name)
+    if (dir) skills.set(name, dir)
+    else unresolved.add(name)
+  }
+  return {
+    skills,
+    unresolved: [...unresolved].sort(),
+    warnings: [...unknown]
+      .sort()
+      .map((n) => `core ${basename(path)} names \`${n}\`, which is no skill in the shared backpack or the store`)
+  }
+}
+
+/** The registry with the store added when no entry holds it, so links into the store's own skills count as managed. */
+export function withStore(registry: Registry, store: string): Registry {
+  const root = resolve(store)
+  if ([...registry.values()].some((path) => resolve(path) === root)) return registry
+  return new Map([...registry, [`store:${root}`, root]])
+}
+
 /** Whether a link target lies in a registered backpack checkout or a registered repository's own skills folder. */
 export function isManagedTarget(target: string, registry: Registry): boolean {
   const abs = resolve(target)
@@ -342,22 +462,47 @@ export function managedLinks(folder: string, registry: Registry): string[] {
   )
 }
 
-export function check(store: string, home: string, registry: Registry): Report {
+export type CheckOptions = {
+  /** A core file (the bots' shared bootstrap) whose skill pointers join every bot's set. */
+  core?: string
+}
+
+export function check(store: string, home: string, registry: Registry, options: CheckOptions = {}): Report {
   const botsDir = join(home, '.orca', 'bots')
   const rules = parseRuleMap(readFileSync(join(store, RULEMAP_PATH), 'utf8'))
   const packages = packagesByActor(store)
+  registry = withStore(registry, store)
   const shared = backpackSkills(registry, SHARED_BACKPACK)
+  const roster = readRoster(store)
+  const core = options.core ? readCore(options.core, store, shared) : undefined
   const bots: BotReach[] = []
-  const warnings: string[] = []
+  const warnings: string[] = [...(core?.warnings ?? [])]
+  const homeFindings: string[] = []
+  if (!roster) warnings.push('the store has no roster/actors, so bot homes are matched by folder name unverified')
   for (const bot of readdirSync(botsDir).sort()) {
     const botHome = join(botsDir, bot)
     const manifest = join(botHome, 'bot.json')
     if (!existsSync(manifest)) continue
-    const agent: Agent =
-      (JSON.parse(readFileSync(manifest, 'utf8')) as { agent?: string }).agent === 'codex' ? 'codex' : 'claude'
-    const botPackages = packages.get(bot) ?? []
+    const parsed = JSON.parse(readFileSync(manifest, 'utf8')) as { agent?: string; id?: unknown }
+    const agent: Agent = parsed.agent === 'codex' ? 'codex' : 'claude'
+    const match = matchHome(bot, typeof parsed.id === 'string' ? parsed.id : undefined, roster)
+    if (match.finding) homeFindings.push(match.finding)
+    const actor = match.actor
+    const botPackages = packages.get(actor) ?? []
     const computed = computeSet(store, botPackages, warnings, shared, registry)
-    const required = [...new Set<string>([...CORE, ...Object.keys(computed.packageSkills)])].sort()
+    for (const [name, dir] of core?.skills ?? []) computed.sources[name] ??= dir
+    // A core link no shared or store skill answers may still resolve through this bot's own packages.
+    const unresolved = [...new Set([...computed.unresolved, ...(core?.unresolved ?? [])])]
+      .filter((name) => !computed.sources[name])
+      .sort()
+    const required = [
+      ...new Set<string>([
+        ...CORE,
+        ...(core?.skills.keys() ?? []),
+        ...(core?.unresolved ?? []),
+        ...Object.keys(computed.packageSkills)
+      ])
+    ].sort()
     const loaded = loadedSkills(home, botHome, agent)
     const drift = new Set<string>()
     for (const folder of new Set(
@@ -369,6 +514,8 @@ export function check(store: string, home: string, registry: Registry): Report {
       for (const name of managedLinks(folder, registry)) if (!required.includes(name)) drift.add(name)
     bots.push({
       bot,
+      actor,
+      matched: match.matched,
       agent,
       packages: botPackages,
       primaries: computed.primaries,
@@ -376,37 +523,50 @@ export function check(store: string, home: string, registry: Registry): Report {
       sources: computed.sources,
       loaded,
       required,
-      missing: required.filter((s) => !loaded.includes(s) && !computed.unresolved.includes(s)),
+      missing: required.filter((s) => !loaded.includes(s) && !unresolved.includes(s)),
       drift: [...drift].sort(),
-      unresolved: computed.unresolved
+      unresolved
     })
   }
-  const botNames = new Set(bots.map((b) => b.bot))
-  const unmatchedActors = [...new Set(rules.map((r) => r.scope).filter((s) => s !== 'all' && !botNames.has(s)))].sort()
+  const byActor = new Map<string, string[]>()
+  for (const b of bots) if (b.matched) byActor.set(b.actor, [...(byActor.get(b.actor) ?? []), b.bot])
+  for (const [actor, homes] of byActor)
+    if (homes.length > 1) {
+      homeFindings.push(`actor ${actor} has ${homes.length} homes: ${homes.join(', ')}`)
+      for (const b of bots) if (b.actor === actor) b.matched = false
+    }
+  const actorNames = new Set(bots.map((b) => b.actor))
+  const unmatchedActors = [
+    ...new Set(rules.map((r) => r.scope).filter((s) => s !== 'all' && !actorNames.has(s)))
+  ].sort()
   const gaps = new Map<string, { rules: Set<string>; bots: Set<string> }>()
   for (const rule of rules)
     for (const b of bots)
-      if (rule.scope === 'all' || rule.scope === b.bot)
+      if (rule.scope === 'all' || rule.scope === b.actor)
         for (const t of rule.targets)
           if (!b.required.includes(t)) {
             const g = gaps.get(t) ?? { rules: new Set<string>(), bots: new Set<string>() }
             g.rules.add(`${rule.scope}:${rule.source}`)
-            g.bots.add(b.bot)
+            g.bots.add(b.actor)
             gaps.set(t, g)
           }
   const ruleTargetsOutside = [...gaps]
     .map(([skill, g]) => ({ skill, rules: g.rules.size, bots: [...g.bots].sort() }))
     .sort((a, b) => b.rules - a.rules || a.skill.localeCompare(b.skill))
   const setsOk = bots.every((b) => b.missing.length === 0 && b.drift.length === 0 && b.unresolved.length === 0)
+  const homesOk = homeFindings.length === 0
   return {
     store,
     bots,
+    homeFindings,
+    ...(options.core && core ? { core: { path: options.core, skills: [...core.skills.keys()].sort() } } : {}),
     unmatchedActors,
     ruleCount: rules.length,
     ruleTargetsOutside,
     warnings: [...new Set(warnings)],
     setsOk,
-    ok: setsOk && ruleTargetsOutside.length === 0
+    homesOk,
+    ok: setsOk && homesOk && ruleTargetsOutside.length === 0
   }
 }
 
@@ -415,6 +575,7 @@ const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' :
 /** The audit outcomes for one report: one finding per bot with a gap and per rule target outside a set. */
 export function reachOutcomes(report: Report): AuditOutcome[] {
   const outcomes: AuditOutcome[] = []
+  for (const finding of report.homeFindings) outcomes.push({ status: 'VIOLATION', message: finding })
   const gaps = report.bots.filter((b) => b.missing.length + b.drift.length + b.unresolved.length > 0)
   for (const b of gaps) {
     const parts = [
@@ -422,7 +583,8 @@ export function reachOutcomes(report: Report): AuditOutcome[] {
       b.drift.length > 0 ? `links ${b.drift.join(', ')} outside its set` : '',
       b.unresolved.length > 0 ? `declares ${b.unresolved.join(', ')}, which resolves nowhere` : ''
     ].filter(Boolean)
-    outcomes.push({ status: 'VIOLATION', message: `bot ${b.bot} ${parts.join('; ')}` })
+    const name = b.matched ? b.actor : `home ${b.bot}`
+    outcomes.push({ status: 'VIOLATION', message: `bot ${name} ${parts.join('; ')}` })
   }
   if (gaps.length === 0)
     outcomes.push({
@@ -442,7 +604,7 @@ export function reachOutcomes(report: Report): AuditOutcome[] {
   if (report.unmatchedActors.length > 0)
     outcomes.push({
       status: 'INFO',
-      message: `actors with rules but no bot, so unchecked: ${report.unmatchedActors.join(', ')}`
+      message: `actors with rules but no bot home on this machine, so unchecked here: ${report.unmatchedActors.join(', ')}`
     })
   for (const warning of report.warnings) outcomes.push({ status: 'INFO', message: warning })
   return outcomes

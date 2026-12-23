@@ -27,6 +27,8 @@ const fixture = () => {
   }
   mkdirSync(join(store, 'work/cairn/cairn.apex'), { recursive: true })
   writeFileSync(join(store, RULEMAP_PATH), RULEMAP)
+  mkdirSync(join(store, 'roster/actors/alpha'), { recursive: true })
+  writeFileSync(join(store, 'roster/actors/alpha/_index.md'), '---\nki-id: actor:alpha\n---\n# Alpha\n')
   mkdirSync(join(home, '.orca/bots/alpha/.claude/skills'), { recursive: true })
   writeFileSync(join(home, '.orca/bots/alpha/bot.json'), JSON.stringify({ name: 'alpha', agent: 'claude' }))
   for (const name of CORE)
@@ -48,6 +50,17 @@ describe('REACH-1 evidence', () => {
     expect(outcomes[0]?.message).toBe('every bot holds exactly its computed skill set (1 bot)')
   })
 
+  test('fails a home that matches no roster actor', () => {
+    const { backpack, home, environment } = fixture()
+    mkdirSync(join(home, '.orca/bots/stray'), { recursive: true })
+    writeFileSync(join(home, '.orca/bots/stray/bot.json'), JSON.stringify({ name: 'stray', agent: 'claude' }))
+    const outcomes = inspectSkillReach({ repository: backpack, userHome: home, environment })
+    expect(outcomes[0]).toEqual({
+      status: 'VIOLATION',
+      message: 'home stray matches no roster actor (looked for stray)'
+    })
+  })
+
   test('fails a bot that misses a skill and a rule target outside a set', () => {
     const { backpack, home, environment } = fixture()
     rmSync(join(home, '.orca/bots/alpha/.claude/skills/ki-git'))
@@ -57,15 +70,18 @@ describe('REACH-1 evidence', () => {
     const gap = reachOutcomes({
       store: '',
       bots: [],
+      homeFindings: ['home stray matches no roster actor (looked for stray)'],
       unmatchedActors: ['ghost'],
       ruleCount: 1,
       ruleTargetsOutside: [{ skill: 'ki-extra', rules: 1, bots: ['alpha'] }],
       warnings: ['pkg: no ki-primary-repository'],
       setsOk: true,
+      homesOk: false,
       ok: false
     })
-    expect(gap.map((o) => o.status)).toEqual(['PASS', 'VIOLATION', 'INFO', 'INFO'])
-    expect(gap[1]?.message).toBe('rule-map target ki-extra lies outside the computed set of alpha (1 rule)')
+    expect(gap.map((o) => o.status)).toEqual(['VIOLATION', 'PASS', 'VIOLATION', 'INFO', 'INFO'])
+    expect(gap[0]?.message).toBe('home stray matches no roster actor (looked for stray)')
+    expect(gap[2]?.message).toBe('rule-map target ki-extra lies outside the computed set of alpha (1 rule)')
   })
 
   test('does not apply outside the shared backpack, without the store or without bot homes', () => {
