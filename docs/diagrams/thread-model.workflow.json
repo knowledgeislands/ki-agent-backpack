@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "f9ede177ad5d3f31ac41633acfa721b5b8130a41"
+      "revision": "406803b22bdac9c89945da4dc724831175f6e8c9"
     },
     "viewBox": [
       1232,
@@ -136,7 +136,7 @@
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 361,
+          "line": 370,
           "label": "applying decisions, run side"
         }
       ],
@@ -152,7 +152,7 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-coordination.md",
-          "line": 445,
+          "line": 448,
           "label": "committing the package"
         },
         {
@@ -178,12 +178,12 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 170,
+          "line": 178,
           "label": "prompt shape"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 227,
+          "line": 236,
           "label": "authority tiers"
         }
       ],
@@ -199,17 +199,17 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 100,
+          "line": 106,
           "label": "background runs"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 116,
+          "line": 124,
           "label": "detachment"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 415,
+          "line": 424,
           "label": "concurrency"
         }
       ],
@@ -226,7 +226,7 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 377,
+          "line": 386,
           "label": "coordination rules"
         }
       ],
@@ -257,12 +257,12 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 140,
+          "line": 148,
           "label": "runs and the packet"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 450,
+          "line": 459,
           "label": "owner report"
         }
       ],
@@ -278,12 +278,12 @@
       "sources": [
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 415,
+          "line": 424,
           "label": "waking"
         },
         {
           "path": "skills/agentic-ecosystems/ki-delegation/references/standard-background-runs.md",
-          "line": 426,
+          "line": 435,
           "label": "monitoring"
         }
       ],
@@ -300,7 +300,7 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-reporting.md",
-          "line": 210,
+          "line": 213,
           "label": "owner report"
         },
         {
@@ -321,7 +321,7 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-reporting.md",
-          "line": 271,
+          "line": 277,
           "label": "answers"
         }
       ],
@@ -337,12 +337,12 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-mark.md",
-          "line": 71,
+          "line": 72,
           "label": "the mark"
         },
         {
           "path": "skills/work/ki-coordination/references/standard-mark.md",
-          "line": 101,
+          "line": 102,
           "label": "pruning the package"
         }
       ],
@@ -374,12 +374,12 @@
       "sources": [
         {
           "path": "skills/work/ki-coordination/references/standard-mark.md",
-          "line": 143,
+          "line": 144,
           "label": "finishing project work"
         },
         {
           "path": "skills/work/ki-coordination/references/standard-mark.md",
-          "line": 120,
+          "line": 121,
           "label": "closing out Orca workers"
         }
       ],

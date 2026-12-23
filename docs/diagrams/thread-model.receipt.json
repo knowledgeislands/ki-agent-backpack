@@ -4,16 +4,16 @@
   "type": "workflow",
   "source": {
     "file": "thread-model.workflow.json",
-    "sha256": "738c3b1ea9b8609c09570cf5d1f5a2796b769a91140416dcb44e0db95f76c243",
+    "sha256": "6b8582e440249493c691b9d493433130edbdfabf2a0f216b46844f9748125073",
     "bytes": 12060
   },
   "html": {
     "file": "thread-model.html",
-    "sha256": "6b0bc5a53ebaa2525ac4fcfdc4fefbb80005d7f5b421d82848f6029a1610fcc9",
-    "bytes": 963676
+    "sha256": "2b14a3366a7745492de4a2f72404f9c1a7fd5ae180888000ecb6f2e488cf80b1",
+    "bytes": 1235414
   },
   "renderer": {
     "name": "archify",
-    "version": "3.3.5"
+    "version": "3.4.0"
   }
 }
