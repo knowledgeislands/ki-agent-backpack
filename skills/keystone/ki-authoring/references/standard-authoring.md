@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T09:21:00Z
+ki-revised: 2026-12-23T09:02:50Z
 ki-status: in force
 ---
 
@@ -223,13 +223,13 @@ Every recommendation, suggestion or proposed next step for the owner, in any cha
    - **medium:** a real case for another option, which the Reasoning names.
    - **low:** a close call, or a fact is missing; the fifth part names the fact.
 4. **Reasoning.** Why this option over the others: the evidence, the trade-off, the cost of being wrong, and whether the answer can be undone.
-5. **To raise confidence.** What check, fact, document or answer would move the confidence up a level, named so the owner or the session can go and get it. It is required for `medium` and `low`, and for `high` wherever anything would raise it; a `high` that nothing could raise may leave it out.
+5. **Confidence checks.** What check, fact, document or answer would move the confidence up a level, named so the owner or the session can go and get it. They are required for `medium` and `low`, and for `high` wherever anything would raise it; a `high` that nothing could raise may leave them out. The labels `To raise confidence` and `What would raise it` also name this part.
 
 Each option says what it leads to, not only its name. A tag stands for the question and is never its explanation: it is only the handle the owner answers with, with a plain gloss.
 
 **A wording change** shows the passage with the change marked in place, each deleted word labelled `[deleted: …]` and each inserted word `[inserted: …]`, so that the marks do not rest on colour alone, and then the proposed wording whole.
 
-**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with what would raise the confidence added below `high`.
+**A visual question** asks one thing per board: lettered pictures of the options in context, each visibly different, then the recommended letter, its confidence and a one-line reason, which are the parts above in short form, with its confidence checks added below `high`.
 
 Where a question is delivered, how many are asked at once and how a reply is checked belong to the app or skill that delivers them, such as `ki-coordination`'s [queries standard](../../../work/ki-coordination/references/standard-queries.md#411-a-good-question).
 
@@ -265,7 +265,7 @@ a) Yes (recommended)
 b) No
 ```
 
-It explains nothing (why move at all, and why Thursday?), says nothing of why it is asked now or what waits on it, gives no confidence, no reasoning and nothing that would raise it, and its options lead nowhere. The good question:
+It explains nothing (why move at all, and why Thursday?), says nothing of why it is asked now or what waits on it, gives no confidence, no reasoning and no confidence checks, and its options lead nowhere. The good question:
 
 ```markdown
 ## Rehearsal night from January
@@ -278,7 +278,7 @@ It explains nothing (why move at all, and why Thursday?), says nothing of why it
 
 **Reasoning.** The hall is free, cheap and known, and a move can be undone at the next term. Another venue costs money and time to find and may be no better. Losing three singers is the main risk, and they may yet be able to come.
 
-**To raise confidence.** Asking the three singers whether they can attend on Thursdays would settle the main risk and make it high.
+**Confidence checks.** Asking the three singers whether they can attend on Thursdays would settle the main risk and make it high.
 
 **Options.**
 

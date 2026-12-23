@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-22T16:45:00Z
+ki-revised: 2026-12-23T09:02:50Z
 ki-status: in force
 ---
 
@@ -115,7 +115,7 @@ Every recommendation, suggestion or proposed next step for the owner, in any cha
 
 - Where a question is delivered: a change document's Open section, the Wayfinder's Outbox, Compass. The Wayfinder's delivery of a visual question and the board checks are in [Visual choices in `ki-design-system`](https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/design/ki-design-system/references/standard-design-levels.md#441-visual-choices). Compass's To review step marks a wording change with `diffOf` in `src/renderer/dom/to-review-step.ts`.
 - A question missing a part goes back to its writer, and the query cap, query review and interactive pass below apply to every question.
-- The Stop hook warns on a reply that gives a `medium` or `low` confidence with no To raise confidence text.
+- The Stop hook warns on a reply that gives a `medium` or `low` confidence with no Confidence checks. It also accepts the labels `To raise confidence` and `What would raise it` for that part.
 
 [Back to contents](#contents)
 
@@ -123,7 +123,7 @@ Every recommendation, suggestion or proposed next step for the owner, in any cha
 
 A page that shows a change document draws each open point in one of three forms. The three are told apart at a glance, as Steps are, and the viewer invents none of them. The reading rules for the page are in the [reading and review standard](../../../keystone/ki-authoring/references/standard-reading-review.md#46-structured-questions-actions-and-completed-forms).
 
-- **Question.** A point still to be settled, held in Open. It shows all five parts of [a good question](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner) as written: Context, the recommendation, its confidence, its reasoning and what would raise the confidence, with the options and their wording. A viewer never adds a recommendation the author did not write.
+- **Question.** A point still to be settled, held in Open. It shows all five parts of [a good question](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner) as written: Context, the recommendation, its confidence, its reasoning and its confidence checks, with the options and their wording. A viewer never adds a recommendation the author did not write.
 - **Action.** Work to be done, held in Steps. It shows what is done, where, and what it waits on. Only a ticked step, or a line whose labelled state is Done or Executed, counts as complete. Agreed, proposed and answered do not.
 - **Completed or answered.** A settled record shows its answer, the wording agreed and where it came from, beside the question it settled. A question that is still open never shows as answered, and its answer controls stay.
 - **Where state is read from.** Only from a tick or a labelled state field that opens a line. Words inside a code fence or a quote, a heading that asks "answered?", and an example in the text never set a state.
@@ -216,7 +216,7 @@ The steps:
 2. **Second reply.** Woken by the timer, the reply holds only the card, through the runtime's question tool, such as `AskUserQuestion`:
    - **Title:** one line, the counter and the plain question, as in `Query 2 of 5: Release the held work now?`.
    - **Options:** each a short label, the real choices first with the recommended one leading, its label carrying `(recommended, <confidence> confidence)`, then the two [discussion options](#the-discussion-options). A card holds at most four options, so it carries at most two real choices; a query with more is asked in the plain fallback's chat form, or split into separately tagged parts.
-   - **Descriptions:** one or two sentences for each real option: what it changes, then `Why:` and its justification, why someone would choose it, so every option carries its own case and not only the recommended one, whose label also carries its confidence and whose description, below `high`, ends with `To raise confidence:` and what would raise it.
+   - **Descriptions:** one or two sentences for each real option: what it changes, then `Why:` and its justification, why someone would choose it, so every option carries its own case and not only the recommended one, whose label also carries its confidence and whose description, below `high`, ends with `Confidence checks:` and what would raise it.
    - **Own words:** the card's free-text box takes the owner's own words, so no option offers them.
    - **Pairs:** two related questions may share one card, each with a short header and its own two discussion options; otherwise one question per card.
 
@@ -227,7 +227,7 @@ The steps:
 <a id="where-things-stand"></a>**Where things stand** is a few short bullets, enough to decide without scrolling back, each opening with a short bold lead-in naming its part, such as where things stand, why this comes to you, what the review found and what it unblocks.
 
 - **The parts:** typically why it comes to the owner, where it stands, what was found, what a review found and what an answer unblocks. Only the parts that apply are used, each named in the owner's terms, such as **A second review tonight**, and none is padded out to fill a slot.
-- **The options:** numbered, each with a bold name, what it changes and a one-line _Why:_ giving its justification, the recommended one first and also carrying its confidence, as the [plain fallback](#plain-fallback) sets, then a **To raise confidence:** line below `high`.
+- **The options:** numbered, each with a bold name, what it changes and a one-line _Why:_ giving its justification, the recommended one first and also carrying its confidence, as the [plain fallback](#plain-fallback) sets, then a **Confidence checks:** line below `high`.
 - **In the written report:** a query's **Context** paragraph in [the owner report](standard-reporting.md#42-owner-report) may take the same lead-ins, as short bold-led sentences or bullets, where the matter has several parts.
 
 A trimmed example of a query in the pass is at [5.6](#56-a-trimmed-example).

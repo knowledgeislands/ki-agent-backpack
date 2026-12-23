@@ -28,8 +28,8 @@
 # with a `1 · ` group heading and every such line reads <TAG> <letter> (high|medium|low)
 # followed by `: <gloss>`, each tag on one line only, the recommended option's; a line giving
 # ? in place of the letter carries no recommendation and is held back. In every session too, a reply that gives a medium or low
-# confidence, in a reply-block line or a query's recommended option, without the words To raise confidence anywhere in it
-# warns, never holds back. In every session too, a first line **Reply HH:MM** more than
+# confidence, in a reply-block line or a query's recommended option, without the words Confidence checks, To raise
+# confidence or What would raise it anywhere in it warns, never holds back. In every session too, a first line **Reply HH:MM** more than
 # 2 minutes from the clock's UTC time, or a reply with no such first line, is held back, once, and then warns. A reply that is NO_REPLY alone, whitespace
 # aside, which Orca takes as nothing to report, passes on any turn; a last line NO_REPLY after
 # other text is set aside and the rest checked as usual. Otherwise quiet for
@@ -176,15 +176,16 @@ case $reply in
     ;;
 esac
 
-# To raise confidence, in every session: a reply that gives a medium or low confidence, in a reply-block line
+# Confidence checks, in every session: a reply that gives a medium or low confidence, in a reply-block line
 # (<TAG> <letter> (medium|low)) or in a query's recommended option ((recommended, confidence medium - ...) or
-# (recommended, medium confidence), either case), needs the words To raise confidence somewhere in it, naming what
-# check, fact, document or answer would move the confidence up a level. Its absence only warns, never holds back.
+# (recommended, medium confidence), either case), needs its confidence checks somewhere in it, naming what
+# check, fact, document or answer would move the confidence up a level. The part is found by its label, Confidence
+# checks or Confidence check, or by To raise confidence or What would raise it, in any case. Its absence only warns, never holds back.
 raisewarn=
 if { printf '%s\n' "$reply" | LC_ALL=C grep -Eq '^[[:space:]]*[A-Z0-9]+(-[A-Z0-9]+)* [a-z] \((medium|low)\)' ||
   printf '%s\n' "$reply" | LC_ALL=C grep -Eiq '\(recommended, (confidence (medium|low)|(medium|low) confidence)'; } &&
-  ! printf '%s\n' "$reply" | LC_ALL=C grep -Eiq 'to raise( the)? confidence'; then
-  raisewarn="To raise confidence check: this reply gives a medium or low confidence but no To raise confidence text, which says what check, fact, document or answer would move the confidence up a level. It was let through; ki-coordination's queries standard, 4.1.1, asks for it with every medium or low confidence, and with a high one wherever anything would raise it."
+  ! printf '%s\n' "$reply" | LC_ALL=C grep -Eiq 'confidence checks?|to raise( the)? confidence|what would raise (it|the confidence)([^[:alnum:]]|$)'; then
+  raisewarn="Confidence checks missing: this reply gives a medium or low confidence but no Confidence checks, which say what check, fact, document or answer would move the confidence up a level. It was let through; ki-coordination's queries standard, 4.1.1, asks for them with every medium or low confidence, and with a high one wherever anything would raise it."
 fi
 
 # The owner's last prompt, read only when needed: typed text or a /ki-coordination
