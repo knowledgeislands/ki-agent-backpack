@@ -383,12 +383,31 @@ export function matchHome(
   return { actor, matched: true }
 }
 
+/**
+ * The `ki-` front-matter keys the store's own records use (`work/` and `roster/`): field names, which a core may name
+ * in backticks without pointing to a skill. Read from the store, so the list is whatever its records define.
+ */
+function storeFieldNames(store: string): Set<string> {
+  const fields = new Set<string>()
+  for (const area of ['work', 'roster']) {
+    const dir = join(resolve(store), area)
+    if (!existsSync(dir)) continue
+    for (const rel of readdirSync(dir, { recursive: true }) as string[]) {
+      if (!rel.endsWith('.md')) continue
+      const front = /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(dir, rel), 'utf8'))?.[1] ?? ''
+      for (const m of front.matchAll(/^(ki-[a-z0-9]+(?:-[a-z0-9]+)*):/gm)) fields.add(m[1] as string)
+    }
+  }
+  return fields
+}
+
 type CoreRead = { skills: Map<string, string>; unresolved: string[]; warnings: string[] }
 
 /**
  * The skills a core file points to: each backticked name that resolves to a skill in the shared backpack or the
  * store's own skills folders, and each `skills/…/<name>/SKILL.md` link, which must resolve. A backticked `ki-` name
- * that resolves nowhere is warned about, since a core also names front-matter keys and commands.
+ * that resolves nowhere is warned about, unless the store's records use it as a front-matter key (a field name, such as
+ * `ki-method-read`, is no skill pointer); a skill of the same name still wins.
  */
 export function readCore(path: string, store: string, shared: Map<string, string>): CoreRead {
   const text = readFileSync(path, 'utf8')
@@ -400,12 +419,13 @@ export function readCore(path: string, store: string, shared: Map<string, string
   const skills = new Map<string, string>()
   const unresolved = new Set<string>()
   const unknown = new Set<string>()
+  const fieldNames = storeFieldNames(store)
   // A name alone in backticks, or followed by a mode or arguments (`ki-work implement`).
   for (const m of text.matchAll(/`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)(?: [^`]*)?`/g)) {
     const name = m[1] as string
     const dir = find(name)
     if (dir) skills.set(name, dir)
-    else if (name.startsWith('ki-')) unknown.add(name)
+    else if (name.startsWith('ki-') && !fieldNames.has(name)) unknown.add(name)
   }
   for (const m of text.matchAll(/skills\/(?:[^/)\s]+\/)*([a-z0-9-]+)\/SKILL\.md/g)) {
     const name = m[1] as string

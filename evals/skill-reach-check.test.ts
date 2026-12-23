@@ -309,11 +309,16 @@ describe('skill-reach-check', () => {
     registry.set('store', store)
     const meeting = skill(store, '.agents/skills', 'ki-meeting') // the store's own copy
     const core = join(store, 'core.md')
+    mkdirSync(join(store, 'work', 'x'), { recursive: true })
+    writeFileSync(
+      join(store, 'work', 'x', '_index.md'),
+      '---\nki-method-read: 2026-01-01\nki-primary-repository: r\n---\n'
+    )
     writeFileSync(
       core,
       [
         '# Bots',
-        'Read `ki-meeting` for sittings and `ki-repo` for entering a repository; check `ki-method-read` first.',
+        'Read `ki-meeting` for sittings and `ki-repo` for entering a repository; check `ki-method-read` and `ki-primary-repository` first; see also `ki-phantom`.',
         'Run `ki repo path store`; see [extra](https://example.org/skills/group/ki-extra/SKILL.md).'
       ].join('\n')
     )
@@ -324,7 +329,9 @@ describe('skill-reach-check', () => {
     const beta = report.bots.find((b) => b.bot === 'beta')
     expect(beta?.missing).toEqual([...CORE, 'ki-extra', 'ki-meeting', 'ki-repo'].sort())
     expect(beta?.sources['ki-meeting']).toBe(meeting)
-    expect(report.warnings.join('\n')).toContain('`ki-method-read`, which is no skill')
+    // Front-matter keys the store's records use are fields, not pointers; an unknown skill name still warns.
+    expect(report.warnings).toHaveLength(1)
+    expect(report.warnings.join('\n')).toContain('`ki-phantom`, which is no skill')
     expect(formatTable(report)).toContain(`core ${core}: ki-extra, ki-meeting, ki-repo`)
 
     syncLinks(report, home, registry)
