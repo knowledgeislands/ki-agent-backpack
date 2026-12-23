@@ -24,7 +24,7 @@ Read [the bot practice standard](references/standard-bots.md) before setting up,
 ## Procedure
 
 1. **Go with the host's grain,** naming each override with its reason. → [4.1](references/standard-bots.md#41-the-hosts-grain)
-2. **Bootstrap on every wake** from the store's bootstrap file and the actor's soul; the tier follows what the wake will do. → [4.2](references/standard-bots.md#42-the-bootstrap-on-every-wake), [4.3](references/standard-bots.md#43-by-kind-of-wake)
+2. **Bootstrap in full on every wake:** the soul, the bootstrap file and its core one file at a time, its topic files when the job touches them, the package's state and open questions, and a repository's agent instructions before working there. There is no lighter tier; the clock is read when replying, and the store is pulled before a write. → [4.2](references/standard-bots.md#42-the-bootstrap-on-every-wake), [4.3](references/standard-bots.md#43-by-kind-of-wake)
 3. **Do the work yourself:** background work goes to the bot's own subagents, and to the host's workers only when the owner asks. → [4.4](references/standard-bots.md#44-background-work)
 4. **Keep memory a working aid,** never the record. → [4.6](references/standard-bots.md#46-memory-a-working-aid)
 5. **Wake by the host's automations,** never a held watcher, and end quietly with nothing to report. → [4.9](references/standard-bots.md#49-wakes-and-automations)

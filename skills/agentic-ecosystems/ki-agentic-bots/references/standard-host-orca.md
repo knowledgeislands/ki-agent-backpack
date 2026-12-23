@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-12-21T23:30:00Z
-ki-revised: 2026-12-22T16:41:25Z
+ki-revised: 2026-12-23T23:30:45Z
 ki-status: in force
 ---
 
@@ -36,7 +36,7 @@ The terms of [the bot practice standard](standard-bots.md#3-terms-and-definition
 
 ### 4.1 Runtime binding
 
-- **Home and files.** A bot lives in its own folder under `~/.orca/bots/`, not a Git repository. Orca owns `AGENTS.md`, `CLAUDE.md` and `bot.json` there and rewrites edits to them, but leaves `.claude/settings.json` alone, so a coordinating seat's home selects the output style there, and the user environment keeps that selection to the seats of [4.2](standard-bots.md#42-the-bootstrap-on-every-wake). `SOUL.md`'s first paragraph is the bot's description. Orca reads `SOUL.md` and the first 200 lines of `MEMORY.md` once, at a chat's start, so a change shows only in a new chat. `MEMORY.md` is one fact per line, removed only by `orca bot memory forget`. `orca bot new-chat` runs only from the Home Chat and only when the owner asks to start fresh; it ends that conversation, which stays in history, and starts a new Home Chat that reads both files again. The bot's picture is a 512 × 512 `avatar.png` the owner uploads in Orca's window; edits to `bot.json` do not stick.
+- **Home and files.** A bot lives in its own folder under `~/.orca/bots/`, not a Git repository. Orca owns `AGENTS.md`, `CLAUDE.md` and `bot.json` there and rewrites edits to them, but leaves `.claude/settings.json` alone, so a coordinating seat's home selects the output style there, and the user environment keeps that selection to the seats of [4.3](standard-bots.md#43-by-kind-of-wake). `SOUL.md`'s first paragraph is the bot's description. Orca reads `SOUL.md` and the first 200 lines of `MEMORY.md` once, at a chat's start, so a change shows only in a new chat. `MEMORY.md` is one fact per line, removed only by `orca bot memory forget`. `orca bot new-chat` runs only from the Home Chat and only when the owner asks to start fresh; it ends that conversation, which stays in history, and starts a new Home Chat that reads both files again. The bot's picture is a 512 × 512 `avatar.png` the owner uploads in Orca's window; edits to `bot.json` do not stick.
 - **The override.** Orca's rules tell a bot to hand code work to a worker unless its Orca `SOUL.md` says otherwise, so the override of [4.4](standard-bots.md#44-background-work) is written there. That file holds the purpose paragraph, a pointer to the roster soul and the override, and nothing more; paths in it start at `~`.
 - **Wakes.** The owner's chat and mail land in the Home Chat, which continues until a compaction; mail sent `--chat new` starts a new chat. An automation runs as a new conversation each time by default, except one made from another chat or a group room, which runs there; `--runs-in` and `--results-to` choose where a run happens and where its result goes.
 - **Mail.** `orca orchestration send --to bot:<name>` with a type of handoff, question or status; answer with `orca orchestration reply`. `--on <machine>` reaches the paired computer; `--chat <id>` addresses a chat that already holds the job; before taking a job, a bot checks `orca bot chats` for a chat already holding it. Status mail between bots on one computer is recorded on an item and wakes no one.
