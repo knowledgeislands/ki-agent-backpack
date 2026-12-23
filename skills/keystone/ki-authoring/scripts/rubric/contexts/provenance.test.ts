@@ -100,7 +100,8 @@ describe('PROV-tags provenance in rule text', () => {
       'docs/guide.md',
       'references/guide.md',
       'BOTS.md',
-      'bots/example.md'
+      'bots/example.md',
+      'bindings/runs.md'
     ])
       expect(hits(path, tag)).toEqual([])
   })
@@ -108,8 +109,10 @@ describe('PROV-tags provenance in rule text', () => {
   test('reads the store pages only in a Cairn store', () => {
     const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
     const store = (path: string) => provenanceTagHits(path, tag, true).map((hit) => hit.line)
-    for (const path of ['BOTS.md', 'BINDINGS.md', 'STORE.md', 'bots/example.md']) expect(store(path)).toEqual([3])
-    for (const path of ['docs/BOTS.md', 'bots/x/notes.md', 'record/x.md', 'README.md']) expect(store(path)).toEqual([])
+    for (const path of ['BOTS.md', 'BINDINGS.md', 'STORE.md', 'bots/example.md', 'bindings/runs.md'])
+      expect(store(path)).toEqual([3])
+    for (const path of ['docs/BOTS.md', 'bots/x/notes.md', 'bindings/x/notes.md', 'record/x.md', 'README.md'])
+      expect(store(path)).toEqual([])
   })
 
   test('the audit fails a tag in a rule document and passes a clean or exempt repository', () => {

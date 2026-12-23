@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-22T16:41:00Z
+ki-revised: 2026-12-23T23:13:08Z
 ki-status: in force
 ---
 
@@ -170,6 +170,7 @@ Tests remain part of this design discipline: they enter at the architecturally s
 
 - **Common code owns shared structure and interaction.** A shared component or library owns the layout, geometry, states and behaviour its consumers have in common. Product content, vocabulary and identity enter through documented models, callbacks, tokens and slots.
 - **Configuration is part of the design.** Consumers meant to match select the same agreed variants; importing the same component is not enough. Keep themes reskinnable, and raise a missing extension point upstream rather than working around it in one consumer.
+- **Shared data has one validator.** Data that several consumers read has one versioned, executable validator with fixture cases, kept in the repository that owns the data and run by every consumer. A consumer never checks shared data its own way; a check it needs is added to the shared validator.
 - **Judge a library at its consumer boundary.** Where a library has several consumers, inspect their actual integrations. Each integration should be mostly modest configuration, supplied data and small subcomponents that enrich the shared capability, not code that duplicates what the library does. Core layout, state or behaviour repeated across consumers is evidence of a missing shared boundary or extension point in the library. Product-specific composition stays with the product. This is a qualitative judgement: no duplication count or line threshold decides it, a wrapper is not a fault in itself, and no extra consumer is manufactured to prove a boundary.
 
 [Back to contents](#contents)

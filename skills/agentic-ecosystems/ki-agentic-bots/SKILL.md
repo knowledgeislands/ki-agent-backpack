@@ -31,6 +31,7 @@ Read [the bot practice standard](references/standard-bots.md) before setting up,
 6. **Drive a browser only for admin on an agreed site,** where no command-line tool or API does the job: the owner signs in, and no password, code or payment is ever typed. → [4.10](references/standard-bots.md#410-browser-admin-on-agreed-sites)
 7. **Mail, outstanding work, questions, accountability, holds, tidying and install** follow their owning skills; the standard points to each ([4.5](references/standard-bots.md#45-mail-between-bots), [4.7](references/standard-bots.md#47-the-work-package-counts-as-outstanding), [4.8](references/standard-bots.md#48-questions-carded-when-due), [4.13](references/standard-bots.md#413-delegating-keeps-the-delegator-accountable) to [4.16](references/standard-bots.md#416-install-on-landing)).
 8. **Move a session to a bot** by the guardian's cutover: the old session hands over, the bot bootstraps and runs its setup check, and the owner closes the old session. → [4.17](references/standard-bots.md#417-moving-a-session-to-a-bot)
+9. **Stamp your own presence** in your roster entry at the bootstrap of a chat with the owner or one opening with mail, and at most hourly otherwise, never another actor's. → [4.18](references/standard-bots.md#418-presence)
 
 `help`, `-h` or `?` explains this boundary and the procedure, then stops.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T15:30:46Z
+ki-revised: 2026-12-23T23:13:08Z
 ki-status: in force
 ---
 
@@ -29,6 +29,7 @@ ki-status: in force
   - [4.15 Tidy what the run made](#415-tidy-what-the-run-made)
   - [4.16 Install on landing](#416-install-on-landing)
   - [4.17 Moving a session to a bot](#417-moving-a-session-to-a-bot)
+  - [4.18 Presence](#418-presence)
 
 ## 1. Introduction
 
@@ -67,6 +68,8 @@ Use the host's own mechanisms, its mail, automations, cards and quiet ending, wh
 ### 4.2 The bootstrap on every wake
 
 A bot starts in its own home, not in the store, so the store's instruction file, hooks, output style and some skills reach it only if it fetches them. It bootstraps from tracked files: the store's **bootstrap file**, which holds what is common to every bot of the store and nothing else, and the actor's own **soul**, in Git and readable by any host, which holds its purpose first, then who it is and how it works: the pointer to the bootstrap file, the worker rule, its opener, roster id and thread line, and that the store and its package are the record. The host's own files only point there: its soul file holds the purpose, the pointer and any override of the host's rules, and its memory one dated pointer line. Skills the host does not link are read by path.
+
+**A bootstrap in a core and topics.** A store's bootstrap may be a core, read in full on every wake, and topic files, each read when the job touches its topic. The core keeps a table of the topic files with when to read each; each topic file opens by saying when to read it, its trigger words and the ids of the rules it holds. A rule keeps its id wherever it moves, so a citation still finds it. What sets authority, the bars, what always needs the owner, sending, money, accounts and information crossing between territories stays in the core, read on every wake, never in a topic file.
 
 **Every fresh session re-anchors,** silently, before anything else. How much it reads follows what the wake will do, not how it arrived: a wake that only reads or replies takes light reading, a wake that writes to the store or acts takes the full re-anchor, and a chat with the owner always takes the full re-anchor. The full re-anchor reads the clock; fetches and fast-forwards the store, stopping and saying so if it cannot; reads its instruction file; loads `ki-coordination`, with the coordinating output style only for an apex package's keyholder, whose home selects it, and then only in a chat that coordinates (every other seat, a manager mostly handling mail, intake or housekeeping or a maker seated in an apex, selects none and uses `ki-coordination`'s conversational reply forms); resolves the opener to its package and reads its `_index.md`, the change documents in hand and every Open section; reads the meetings it sits in and its roster entry; and checks its own chats, scheduled runs and their history.
 
@@ -122,18 +125,19 @@ A bot cards a question only when it is due, blocks work or is in the change bein
 - **Routine wakes are the bot's own.** Listening, mail and runs finishing for its own duties are switched on freely; a new kind of automation outside those duties gets a one-line mention to the owner first.
 - **Automations, never a held watcher.** A package's listening and waiting nudges run as the host's scheduled runs, with a cheap check first where the host offers one, never as a watcher held in a session; the package's entry stays the record of each, so another host can take it up.
 - **End quietly.** A run with nothing to report ends with the host's quiet ending.
+- **Mail and feeds have one handler.** Where a store gives one actor the owner's inbound and outbound handling, no other bot sets up a mailbox or feed watch of its own: it hands that handling to that actor, and its own outbound stays as drafts.
 
 [Back to contents](#contents)
 
 ### 4.10 Browser admin on agreed sites
 
-Under [`ki-engineering`](../../../repository/ki-engineering/references/standard-engineering.md#4210-browser-admin-on-agreed-sites): only where no command-line tool or API does the job, the owner signs in, and no password, code or payment is ever typed. The agreed list is kept in one place, the store's bootstrap file ([4.11](#411-a-stores-own-instance)), and never copied here.
+Under [`ki-engineering`](../../../repository/ki-engineering/references/standard-engineering.md#4210-browser-admin-on-agreed-sites): only where no command-line tool or API does the job, the owner signs in, and no password, code or payment is ever typed. The agreed list is kept in one place, the store's bootstrap file or a file it indexes ([4.11](#411-a-stores-own-instance)), and never copied here.
 
 [Back to contents](#contents)
 
 ### 4.11 A store's own instance
 
-Each store that runs bots keeps one bootstrap file, tracked at its root: its paths, its packages' openers and its host's mechanics, followed by every bot of the store. What is common to the store's bots lives there and nowhere else; what is one actor's own lives in its roster soul. It is written host-neutral, each host's mechanics in a marked section. It may add what this standard leaves to it, such as the agreed sites of [4.10](#410-browser-admin-on-agreed-sites) and any local detail of moving a session to a bot ([4.17](#417-moving-a-session-to-a-bot)).
+Each store that runs bots keeps one bootstrap file, tracked at its root: its paths, its packages' openers and its host's mechanics, followed by every bot of the store. What is common to the store's bots lives there and nowhere else; what is one actor's own lives in its roster soul. It is written host-neutral, each host's mechanics in a marked section, and may be a core with topic files under [4.2](#42-the-bootstrap-on-every-wake). It may add what this standard leaves to it, such as the agreed sites of [4.10](#410-browser-admin-on-agreed-sites) and any local detail of moving a session to a bot ([4.17](#417-moving-a-session-to-a-bot)).
 
 [Back to contents](#contents)
 
@@ -175,5 +179,11 @@ The guardian runs the cutover when an actor that runs as a session moves to a bo
 2. **The guardian starts the bot.** It hands that reply to the bot in a new chat.
 3. **The bot takes over.** It bootstraps ([4.2](#42-the-bootstrap-on-every-wake)), runs its host's setup check, such as [Orca's](standard-host-orca.md#41-runtime-binding), and confirms. A workspace handed to the bot takes the host's own handover first, then the bootstrap.
 4. **The old session ends.** Once nothing of its own is running, it ends with `### ✅ Ready to close · handed over to bot:<name>` and its thread line, and the owner closes it.
+
+[Back to contents](#contents)
+
+### 4.18 Presence
+
+A bot keeps its own presence current in its roster entry: when it was last seen, and its host, harness, rig and model. It stamps them by hand while the store's presence tool cannot see it, at the bootstrap of a chat with the owner, at a chat that opens with mail, and otherwise at most hourly. It never touches another actor's entry; a stand-down follows the store's own rule.
 
 [Back to contents](#contents)

@@ -2,15 +2,23 @@
  * Skill-reach gate: every Orca bot holds a minimal, computed skill set, and its home
  * links match it exactly.
  *
- *   bun evals/skill-reach-check.ts [store] [--home <dir>] [--registry <file>] [--core <file>] [--json] [--sync]
+ *   bun evals/skill-reach-check.ts [store] [--home <dir>] [--registry <file>] [--core <file>] [--bindings <file>]
+ *     [--json] [--sync]
  *
  * The read-only engine is `ki-repo-backpack`'s REACH-1 evidence (`skills/repository/ki-repo-backpack/scripts/rubric/
  * contexts/skill-reach.ts`), so `ki repo audit` in this backpack runs the same check where the store and bot homes are
  * present. This command prints the per-bot table or JSON for any store and home, and alone carries `--sync`.
  *
- * The store's `BOTS.md`, the bots' shared bootstrap, is read as the core file: its skill pointers join every bot's
- * set. `--core <file>` names another core file in its place, such as a candidate `BOTS.md`, so a swap can be checked
- * before it lands. Bot homes are matched to roster actors (an Orca id suffix on the folder name is
+ * The store's `BOTS.md`, the bots' shared bootstrap, and its `BINDINGS.md`, the core local bindings, are read as the
+ * core: their skill pointers join every bot's set. `--core <file>` names another file in place of `BOTS.md`, and
+ * `--bindings <file>` another in place of `BINDINGS.md`, such as a candidate, so a swap can be checked before it lands.
+ *
+ * Binding topic files, `bindings/*.md`, are checked as the engine sets out (front matter, ids, the core's table and
+ * index, skill names, id citations) and never enlarge a set. Where the store keeps `bindings/_triggers.toml`, one table
+ * per topic (the file name less `.md`) with `yes`, `no` and `known_lexical_misses` prompts, each prompt is ranked
+ * against every topic's `ki-read-when` and `ki-triggers` by `ki-skills`' lexical description-trigger ranking: a `yes`
+ * prompt passes when its topic ranks in the top three, a `no` prompt when its topic does not rank first. The cases
+ * live in the store, not here, because they name the store's own work. Bot homes are matched to roster actors (an Orca id suffix on the folder name is
  * stripped); a home that matches no actor, or shares one, is a finding that fails the check.
  *
  * `--sync` rebuilds each home's links so the symlinks pointing into a backpack checkout or a repository's own skills
@@ -22,11 +30,18 @@
  *
  * Exit 0 on pass, 1 on any failure, 2 on an unreadable input.
  */
-import { existsSync, mkdirSync, realpathSync, symlinkSync, unlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, unlinkSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
+import {
+  parseTriggerCases,
+  type TriggerCases,
+  type TriggerResult,
+  triggerResults
+} from '../skills/keystone/ki-skills/scripts/rubric/contexts/description-trigger.ts'
 import {
   type Agent,
+  BINDINGS_DIR,
   CORE,
   check,
   isLink,
@@ -40,8 +55,50 @@ import {
   resolveRepo,
   skillsIn,
   skillsSub,
+  type Topic,
   withStore
 } from '../skills/repository/ki-repo-backpack/scripts/rubric/contexts/skill-reach.ts'
+
+/** The store's topic-routing cases, beside the topic files. */
+export const TOPIC_TRIGGERS_PATH = `${BINDINGS_DIR}/_triggers.toml`
+
+export type TopicRouting = {
+  /** Whether the store keeps topic-routing cases. */
+  present: boolean
+  results: TriggerResult[]
+  /** Unreadable cases, cases for no topic, and failed prompts that are not known lexical misses. */
+  failures: string[]
+  ok: boolean
+}
+
+/** Ranks each topic-routing case against the topics' `ki-read-when` and `ki-triggers`; no cases file, nothing to fail. */
+export function routeTopics(store: string, topics: Topic[]): TopicRouting {
+  const file = join(store, TOPIC_TRIGGERS_PATH)
+  if (!existsSync(file)) return { present: false, results: [], failures: [], ok: true }
+  let cases: TriggerCases
+  try {
+    cases = parseTriggerCases(readFileSync(file, 'utf8'))
+  } catch (error) {
+    const failures = [`${TOPIC_TRIGGERS_PATH} is unreadable: ${(error as Error).message}`]
+    return { present: true, results: [], failures, ok: false }
+  }
+  const docs = new Map(
+    topics.map((t) => [basename(t.file, '.md'), [t.readWhen, ...t.triggers].join(' ')] as [string, string])
+  )
+  const failures = Object.keys(cases)
+    .filter((topic) => !docs.has(topic))
+    .map((topic) => `${TOPIC_TRIGGERS_PATH} has cases for ${topic}, which is no topic file`)
+  const known = Object.fromEntries(Object.entries(cases).filter(([topic]) => docs.has(topic)))
+  const results = triggerResults(known, docs)
+  for (const r of results)
+    if (!r.ok && !r.knownLexicalMiss)
+      failures.push(
+        r.kind === 'yes'
+          ? `"${r.prompt}" should route to ${r.skill} but ranks it ${r.position || 'nowhere'} (first: ${r.first})`
+          : `"${r.prompt}" is a near miss for ${r.skill} but ranks it first`
+      )
+  return { present: true, results, failures, ok: failures.length === 0 }
+}
 
 /** Real folders to sync for a bot: its `.claude/skills` and `.agents/skills`, deduplicated; the agent's own is made. */
 function botFolders(botHome: string, agent: Agent): string[] {
@@ -93,7 +150,24 @@ export function syncLinks(report: Report, home: string, registry: Registry): Syn
   })
 }
 
-export function formatTable(report: Report): string {
+/** The binding topics block: each file with its ids, then findings, notes and the routing cases. */
+function formatTopics(report: Report, routing?: TopicRouting): string[] {
+  if (report.topics.length === 0 && report.topicFindings.length === 0) return []
+  const passed = routing?.results.filter((r) => r.ok).length ?? 0
+  return [
+    '',
+    `binding topics (${report.topics.length} files): ${report.topicsOk ? 'PASS' : `${report.topicFindings.length} findings: FAIL`}`,
+    ...report.topics.map((t) => `  ${t.file}: ${t.ids.join(', ') || 'no ids'}`),
+    ...report.topicFindings.map((f) => `  finding: ${f}`),
+    ...report.topicNotes.map((n) => `  note: ${n}`),
+    routing?.present
+      ? `topic routing cases: ${passed}/${routing.results.length} pass: ${routing.ok ? 'PASS' : 'FAIL'}`
+      : `topic routing cases: the store keeps no ${TOPIC_TRIGGERS_PATH}, so none are run`,
+    ...(routing?.failures ?? []).map((f) => `  ${f}`)
+  ]
+}
+
+export function formatTable(report: Report, routing?: TopicRouting): string {
   const rows = report.bots.map((b) => [
     b.matched ? b.actor : `${b.bot} (unmatched)`,
     b.agent,
@@ -112,7 +186,9 @@ export function formatTable(report: Report): string {
       .trimEnd()
   const bad = report.bots.filter((b) => b.missing.length + b.drift.length + b.unresolved.length > 0).length
   return [
-    ...(report.core ? [`core ${report.core.path}: ${report.core.skills.join(', ') || 'no skills'}`, ''] : []),
+    ...(report.core ? [`core ${report.core.path}: ${report.core.skills.join(', ') || 'no skills'}`] : []),
+    ...(report.bindings ? [`core ${report.bindings.path}: ${report.bindings.skills.join(', ') || 'no skills'}`] : []),
+    ...(report.core || report.bindings ? [''] : []),
     fmt(head),
     ...rows.map(fmt),
     '',
@@ -127,16 +203,17 @@ export function formatTable(report: Report): string {
     ...(report.unmatchedActors.length > 0
       ? ['', `Actors with rules but no bot home on this machine (unchecked here): ${report.unmatchedActors.join(', ')}`]
       : []),
+    ...formatTopics(report, routing),
     ...report.warnings.map((w) => `warning: ${w}`),
     '',
-    report.ok ? 'PASS' : 'FAIL'
+    report.ok && (routing?.ok ?? true) ? 'PASS' : 'FAIL'
   ].join('\n')
 }
 
 if (import.meta.main) {
   const args = process.argv.slice(2)
   const json = args.includes('--json')
-  const valued = ['--home', '--registry', '--core']
+  const valued = ['--home', '--registry', '--core', '--bindings']
   const unknown = args.filter((a) => a.startsWith('--') && ![...valued, '--json', '--sync'].includes(a))
   if (unknown.length > 0) {
     console.error(
@@ -156,7 +233,11 @@ if (import.meta.main) {
   const home = value('--home') ?? homedir()
   const registered = readRegistry(value('--registry') ?? registryPath())
   const corePath = value('--core')
-  const options = corePath ? { core: resolve(corePath) } : {}
+  const bindingsPath = value('--bindings')
+  const options = {
+    ...(corePath ? { core: resolve(corePath) } : {}),
+    ...(bindingsPath ? { bindings: resolve(bindingsPath) } : {})
+  }
   const store =
     args.find((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1] as string)) ??
     resolveRepo('ki-cairn-store', registered)
@@ -183,8 +264,13 @@ if (import.meta.main) {
         )
       }
     }
-    console.log(json ? JSON.stringify(report, (k, v) => (k === 'sources' ? undefined : v), 2) : formatTable(report))
-    process.exit(report.ok ? 0 : 1)
+    const routing = routeTopics(store, report.topics)
+    console.log(
+      json
+        ? JSON.stringify({ ...report, routing }, (k, v) => (k === 'sources' ? undefined : v), 2)
+        : formatTable(report, routing)
+    )
+    process.exit(report.ok && routing.ok ? 0 : 1)
   } catch (error) {
     console.error(`skill-reach-check: ${(error as Error).message}`)
     process.exit(2)

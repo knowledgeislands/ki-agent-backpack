@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T08:44:00Z
+ki-revised: 2026-12-23T23:13:08Z
 ki-status: in force
 ---
 
@@ -338,6 +338,8 @@ No repository keeps a trades area: information passes between territories throug
 Working areas stay tidy. A top-level entry in `+/` older than 14 days, and one in `-/` older than 7, is warned on by `WORK-3` and `WORK-4`; `README.md`, `+/_harbour/` and `-/_digests/` are never counted. An entry's age is the date it was first committed, or, while untracked or ignored, its newest modification time within it.
 
 A repository keeps an entry past its limit by listing it, with its reason in a comment, in `keep` under `[skills.ki-repo.working-areas]`; a keep naming nothing is reported so that stale keeps are cleared.
+
+A working area with no `.ki.toml` of its own to hold that list, such as a source store's `+/` or `-/`, lists each kept entry in a `KEEP.md` in that folder instead, one line each with its reason and its owner. Whoever tidies an old entry files it into its proper home or keeps it on one of those lists; nothing is deleted without the owner.
 
 `WORK-5` warns on a Git checkout or package root, a `.git`, `package.json` or `.ki.toml`, in or beneath either area, without entering `node_modules` and within a bounded depth and entry count.
 

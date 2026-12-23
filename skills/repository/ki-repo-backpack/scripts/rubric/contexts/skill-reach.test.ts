@@ -78,11 +78,36 @@ describe('REACH-1 evidence', () => {
       warnings: ['pkg: no ki-primary-repository'],
       setsOk: true,
       homesOk: false,
+      topics: [],
+      topicFindings: [],
+      topicNotes: [],
+      topicsOk: true,
       ok: false
     })
     expect(gap.map((o) => o.status)).toEqual(['VIOLATION', 'PASS', 'VIOLATION', 'INFO', 'INFO'])
     expect(gap[0]?.message).toBe('home stray matches no roster actor (looked for stray)')
     expect(gap[2]?.message).toBe('rule-map target ki-extra lies outside the computed set of alpha (1 rule)')
+  })
+
+  test('a binding topic finding fails, and a topic skill outside a set is information only', () => {
+    const outcomes = reachOutcomes({
+      store: '',
+      bots: [],
+      homeFindings: [],
+      unmatchedActors: [],
+      ruleMap: false,
+      ruleCount: 0,
+      ruleTargetsOutside: [],
+      warnings: [],
+      setsOk: true,
+      homesOk: true,
+      topics: [{ file: 'bindings/runs.md', readWhen: 'Launching a run.', triggers: [], skills: [], ids: ['X1'] }],
+      topicFindings: ['id X1 is held by bindings/runs.md and bindings/rigs.md'],
+      topicNotes: ['bindings/runs.md names ki-extra, outside the set of alpha; read by path, not linked'],
+      topicsOk: false,
+      ok: false
+    })
+    expect(outcomes.filter((o) => o.message.includes('bindings/')).map((o) => o.status)).toEqual(['VIOLATION', 'INFO'])
   })
 
   test('does not apply outside the shared backpack, without the store or without bot homes', () => {

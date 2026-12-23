@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T09:02:50Z
+ki-revised: 2026-12-23T23:13:08Z
 ki-status: in force
 ---
 
@@ -338,6 +338,8 @@ A link directs the owner to the right way to see the thing from where they are r
 - **Links** are ones that open on the owner's rig, never a local path from another rig.
 
 **Things for the owner to look at.** Anything the owner is to look at, such as a review sheet or a set of options, goes in the work package it serves, as Markdown with its images beside it, so it opens in the Wayfinder (`cairn://`) and on GitHub from the phone (`https://`), under `ki-work-package`'s [review images](../../ki-work-package/references/standard-work-package.md#review-images) and [stand-alone HTML page](../../ki-work-package/references/standard-work-package.md#html-page) rules. It is never a claude.ai artifact. Where Markdown cannot serve, such as an interactive or 3D view, a stand-alone HTML file is committed beside it and opened in the owner's own browser, and the host's inline chat is only for a passing look. Once decided, it moves to its durable home and leaves the package.
+
+**A where-reading record.** Where the host cannot tell where the owner reads, a store may keep it in one dated record its bootstrap names: where the owner reads (a rig's name or the phone), when it was set and by whom, and, where the owner says how long they stay, until when. Every session reads it at each wake and each reply. A value older than the age the store sets counts as the session's own rig, unless an until time still holds it. When the owner says where they are, the session that hears it sets the record and commits and pushes that file alone, clearing any until time the owner did not restate. While the record names anywhere other than the session's own rig, the banner and the one-line footer show the reading line, and links follow [Where the owner reads](#441-where-the-owner-reads) for that place.
 
 Which links to give for each kind of thing:
 

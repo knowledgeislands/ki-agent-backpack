@@ -3,6 +3,7 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readFileSync,
   readlinkSync,
   renameSync,
   symlinkSync,
@@ -20,7 +21,7 @@ import {
   registryPath,
   resolveRepo
 } from '../skills/repository/ki-repo-backpack/scripts/rubric/contexts/skill-reach.ts'
-import { formatTable, syncLinks } from './skill-reach-check.ts'
+import { formatTable, routeTopics, syncLinks } from './skill-reach-check.ts'
 
 const link = (name: string) => `[${name}](https://example.org/skills/work/${name}/SKILL.md)`
 
@@ -498,5 +499,212 @@ describe('skill-reach-check', () => {
     const bare = run('/nowhere', '--core')
     expect(bare.exitCode).toBe(2)
     expect(bare.stderr.toString()).toContain('--core needs a value')
+  })
+
+  test('the command reads a candidate core bindings file with --bindings', () => {
+    const { root, store, home, registry } = fixture()
+    roster(store, { alpha: undefined, beta: undefined })
+    writeFileSync(join(store, 'BINDINGS.md'), 'Read `ki-repo`.\n')
+    const other = join(root, 'candidate-bindings.md')
+    writeFileSync(other, 'Read `ki-extra`.\n')
+    const file = join(root, 'registry.toml')
+    writeFileSync(file, [...registry].map(([name, path]) => `[repositories."${name}"]\npath = "${path}"\n`).join('\n'))
+    const run = (...args: string[]) =>
+      JSON.parse(
+        Bun.spawnSync(
+          [
+            'bun',
+            join(import.meta.dir, 'skill-reach-check.ts'),
+            store,
+            '--home',
+            home,
+            '--registry',
+            file,
+            '--json',
+            ...args
+          ],
+          { stderr: 'pipe' }
+        ).stdout.toString()
+      ) as { bindings?: { path: string; skills: string[] }; routing: { present: boolean } }
+    expect(run().bindings).toEqual({ path: join(store, 'BINDINGS.md'), skills: ['ki-repo'] })
+    expect(run('--bindings', other).bindings).toEqual({ path: other, skills: ['ki-extra'] })
+    expect(run().routing.present).toBe(false)
+  })
+})
+
+/** Fictional binding topics: two topic files, a core naming both, and an id index. */
+function topicStore() {
+  const base = fixture()
+  const { store } = base
+  roster(store, { alpha: undefined, beta: undefined })
+  mkdirSync(join(store, 'bindings'), { recursive: true })
+  writeFileSync(join(store, 'BOTS.md'), '# Bots\n\nRead `ki-repo`. Lanterns follow [X1](BINDINGS.md#core).\n')
+  writeFileSync(
+    join(store, 'BINDINGS.md'),
+    [
+      '# Bindings',
+      '',
+      '**C1 Lanterns** (X1). Use `ki-coordination` here.',
+      '',
+      '| File | Read when | Ids |',
+      '| --- | --- | --- |',
+      '| [bindings/kettles.md](bindings/kettles.md) | Boiling water | K1, K2 |',
+      '| [bindings/gardens.md](bindings/gardens.md) | Watering plants | G1 |',
+      '',
+      '| Id | Where |',
+      '| --- | --- |',
+      '| K1 | `bindings/kettles.md` |',
+      '| G1 | `bindings/gardens.md` |',
+      ''
+    ].join('\n')
+  )
+  const topic = (name: string, front: string, body = '') =>
+    writeFileSync(join(store, 'bindings', name), `${front ? `---\n${front}\n---\n` : ''}# ${name}\n\n${body}`)
+  topic(
+    'kettles.md',
+    'ki-read-when: Boiling water or descaling a kettle.\nki-triggers: [kettle, boil, descale, steam]\nki-skills: [ki-extra]\nki-binding-ids: [K1, K2]',
+    '| Id | Binding |\n| --- | --- |\n| K1 | Boil once. See [X1](../BINDINGS.md). |\n'
+  )
+  topic(
+    'gardens.md',
+    'ki-read-when: Watering plants or pruning hedges.\nki-triggers:\n  - garden\n  - water\n  - prune\n  - hedge\nki-binding-ids: [G1]'
+  )
+  return { ...base, topic }
+}
+
+describe('binding topics', () => {
+  test('a store without bindings/ has no topics and no findings', () => {
+    const { store, home, registry } = fixture()
+    roster(store, { alpha: undefined, beta: undefined })
+    const report = check(store, home, registry)
+    expect(report.topics).toEqual([])
+    expect(report.topicFindings).toEqual([])
+    expect(report.topicsOk).toBe(true)
+    expect(formatTable(report)).not.toContain('binding topics')
+  })
+
+  test('reads core skill pointers from both BOTS.md and BINDINGS.md, and a well-formed set of topics passes', () => {
+    const { store, home, registry } = topicStore()
+    const report = check(store, home, registry)
+    expect(report.core?.skills).toEqual(['ki-repo'])
+    expect(report.bindings).toEqual({ path: join(store, 'BINDINGS.md'), skills: ['ki-coordination'] })
+    for (const b of report.bots) expect(b.required).toEqual(expect.arrayContaining(['ki-repo', 'ki-coordination']))
+    expect(report.topics.map((t) => [t.file, t.ids, t.triggers.length])).toEqual([
+      ['bindings/gardens.md', ['G1'], 4],
+      ['bindings/kettles.md', ['K1', 'K2'], 4]
+    ])
+    expect(report.topicFindings).toEqual([])
+    expect(formatTable(report)).toContain('binding topics (2 files): PASS')
+  })
+
+  test("a topic's skills never change a computed set and are reported only", () => {
+    const { store, home, registry } = topicStore()
+    const withSkill = check(store, home, registry)
+    writeFileSync(
+      join(store, 'bindings/kettles.md'),
+      '---\nki-read-when: Boiling water.\nki-binding-ids: [K1, K2]\n---\n# Kettles\n'
+    )
+    const without = check(store, home, registry)
+    expect(withSkill.bots.map((b) => b.required)).toEqual(without.bots.map((b) => b.required))
+    expect(withSkill.bots.every((b) => !b.required.includes('ki-extra'))).toBe(true)
+    expect(withSkill.topicNotes).toEqual([
+      'bindings/kettles.md names ki-extra, outside the set of alpha, beta; read by path, not linked'
+    ])
+    expect(withSkill.topicsOk).toBe(true)
+  })
+
+  test('a topic without ki-read-when or front matter, or naming an unknown skill, fails', () => {
+    const { store, home, registry, topic } = topicStore()
+    topic('gardens.md', 'ki-triggers: [garden]\nki-skills: [ki-nowhere]\nki-binding-ids: [G1]')
+    topic('kettles.md', '')
+    const report = check(store, home, registry)
+    expect(report.topicFindings).toEqual(
+      expect.arrayContaining([
+        'bindings/gardens.md has no ki-read-when',
+        'bindings/gardens.md names skill ki-nowhere, which resolves nowhere',
+        'bindings/kettles.md has no front matter'
+      ])
+    )
+    expect(report.ok).toBe(false)
+  })
+
+  test('a duplicated id fails, in two topics or in a topic and the core', () => {
+    const { store, home, registry, topic } = topicStore()
+    topic('gardens.md', 'ki-read-when: Watering plants.\nki-binding-ids: [G1, K2]')
+    expect(check(store, home, registry).topicFindings).toContain(
+      'id K2 is held by bindings/gardens.md and bindings/kettles.md'
+    )
+    topic('gardens.md', 'ki-read-when: Watering plants.\nki-binding-ids: [G1]')
+    const core = join(store, 'BINDINGS.md')
+    writeFileSync(core, `---\nki-binding-ids: [X1, G1]\n---\n${readFileSync(core, 'utf8')}`)
+    expect(check(store, home, registry).topicFindings).toContain('id G1 is held by BINDINGS.md and bindings/gardens.md')
+  })
+
+  test('an unindexed topic fails, and so does a table entry with no file', () => {
+    const { store, home, registry, topic } = topicStore()
+    topic('orchards.md', 'ki-read-when: Picking fruit.\nki-binding-ids: [P1]')
+    unlinkSync(join(store, 'bindings/gardens.md'))
+    const findings = check(store, home, registry).topicFindings
+    expect(findings).toContain('bindings/orchards.md is missing from the topic table in BINDINGS.md')
+    expect(findings).toContain('BINDINGS.md names bindings/gardens.md, which does not exist')
+    // Files the engine does not treat as topics need no entry.
+    topic('_notes.md', '')
+    writeFileSync(join(store, 'bindings/README.md'), '# About\n')
+    expect(check(store, home, registry).topicFindings.filter((f) => /_notes|README/.test(f))).toEqual([])
+  })
+
+  test('a stale id citation fails, and an index row that disagrees fails', () => {
+    const { store, home, registry } = topicStore()
+    writeFileSync(
+      join(store, 'BOTS.md'),
+      'See [K1](BINDINGS.md) and [G1](bindings/kettles.md#g1) and [X1](BINDINGS.md).\n'
+    )
+    const core = join(store, 'BINDINGS.md')
+    writeFileSync(
+      core,
+      readFileSync(core, 'utf8').replace(
+        '| G1 | `bindings/gardens.md` |',
+        '| G1 | `bindings/kettles.md` |\n| K2 | [Core](#k2) |'
+      )
+    )
+    const findings = check(store, home, registry).topicFindings
+    expect(findings).toEqual(
+      expect.arrayContaining([
+        'BOTS.md cites K1 at BINDINGS.md, but bindings/kettles.md holds it',
+        'BOTS.md cites G1 at bindings/kettles.md, but bindings/gardens.md holds it',
+        "BINDINGS.md's index puts G1 in bindings/kettles.md, but bindings/gardens.md holds it",
+        'BINDINGS.md keeps a row for K2 in the core, but bindings/kettles.md holds it'
+      ])
+    )
+    expect(findings.some((f) => f.includes('X1'))).toBe(false)
+    expect(formatTable(check(store, home, registry))).toContain('findings: FAIL')
+  })
+
+  test('a routing case routes to its topic and a near miss loses; a case for no topic fails', () => {
+    const { store, home, registry } = topicStore()
+    const report = check(store, home, registry)
+    expect(routeTopics(store, report.topics).present).toBe(false)
+    writeFileSync(
+      join(store, 'bindings/_triggers.toml'),
+      '[kettles]\nyes = ["descale the kettle before it boils"]\nno = ["water the hedge after pruning"]\n\n[gardens]\nyes = ["prune the hedge and water the garden"]\n'
+    )
+    const passing = routeTopics(store, report.topics)
+    expect(passing.results.map((r) => [r.skill, r.kind, r.ok])).toEqual([
+      ['kettles', 'yes', true],
+      ['kettles', 'no', true],
+      ['gardens', 'yes', true]
+    ])
+    expect(passing.ok).toBe(true)
+    expect(formatTable(report, passing)).toContain('topic routing cases: 3/3 pass: PASS')
+    writeFileSync(
+      join(store, 'bindings/_triggers.toml'),
+      '[kettles]\nno = ["boil the kettle for steam"]\n\n[orchards]\nyes = ["pick apples"]\n'
+    )
+    const failing = routeTopics(store, report.topics)
+    expect(failing.failures).toEqual([
+      'bindings/_triggers.toml has cases for orchards, which is no topic file',
+      '"boil the kettle for steam" is a near miss for kettles but ranks it first'
+    ])
+    expect(failing.ok).toBe(false)
   })
 })

@@ -35,7 +35,7 @@ const field = (frontmatter: string, name: string): string | undefined =>
 /**
  * Whether a document holds rule or guidance text: AGENTS.md, CLAUDE.md, SOUL.md, SKILL.md, a `references/` file under
  * a `skills/` tree, a `standard-*.md` standard and, in a Cairn store (`store`, set when STORE.md is at the repository
- * root), the root BOTS.md, BINDINGS.md and STORE.md and the pages directly in `bots/`.
+ * root), the root BOTS.md, BINDINGS.md and STORE.md and the pages directly in `bots/` and `bindings/`.
  */
 export const provenanceInScope = (path: string, store = false): boolean => {
   const parts = path.split('/')
@@ -45,7 +45,7 @@ export const provenanceInScope = (path: string, store = false): boolean => {
   if (skills >= 0 && parts.slice(skills + 1, -1).includes('references') && /\.md$/i.test(name)) return true
   if (!store) return false
   if (parts.length === 1) return ['BOTS.md', 'BINDINGS.md', 'STORE.md'].includes(name)
-  return parts.length === 2 && parts[0] === 'bots' && /\.md$/i.test(name)
+  return parts.length === 2 && (parts[0] === 'bots' || parts[0] === 'bindings') && /\.md$/i.test(name)
 }
 
 /** Whether a document is a decision record, a closed or archived record, or lives where either does. */
