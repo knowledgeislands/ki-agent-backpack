@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T23:30:45Z
+ki-revised: 2026-12-23T23:51:25Z
 ki-status: in force
 ---
 
@@ -71,7 +71,7 @@ A bot starts in its own home, not in the store, so the store's instruction file,
 
 **A bootstrap in a core and topics.** A store's bootstrap may be a core, read in full on every wake, and topic files, each read when the job touches its topic. The core keeps a table of the topic files with when to read each; each topic file opens by saying when to read it, its trigger words and the ids of the rules it holds. A rule keeps its id wherever it moves, so a citation still finds it. What sets authority, the bars, what always needs the owner, sending, money, accounts and information crossing between territories stays in the core, read on every wake, never in a topic file.
 
-**Every wake bootstraps in full,** silently, before it reads or answers what woke it: every fresh session, new chat, scheduled or event run and compaction. In order, it reads its soul; reads the bootstrap file and its core in full, one file at a time, and each topic file when the job touches its topic; reads its package's state and the open questions of the change documents in hand; and reads a repository's agent instructions before working in it, telling any helper it briefs to do the same. Only then does it act on what woke it.
+**Every wake bootstraps in full,** silently, before it reads or answers what woke it: every fresh session, new chat, scheduled or event run and compaction. In order, it reads its soul; reads the bootstrap file and its core in full, one file at a time, and each topic file when the job touches its topic; reads its package's state and the open questions of the change documents in hand; and, before its first command or file read inside any repository, even `git status`, reads that repository's `AGENTS.md` and `CLAUDE.md` whole, telling any helper it briefs to do the same. Only then does it act on what woke it. It reads each file whole, one file at a time, with its file-reading tool, never by printing several together.
 
 **There is no lighter tier.** The bootstrap is the same whether the wake will only read, reply or note a status, or will write to the store or act; no short, status-only or reply-only wake is excused from it. It reads no clock and fetches nothing: the clock is read when the bot replies, and the store is pulled before the bot writes to it, stopping and saying so if the pull fails.
 

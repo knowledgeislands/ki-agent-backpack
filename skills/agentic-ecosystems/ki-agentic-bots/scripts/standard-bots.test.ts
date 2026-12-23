@@ -28,7 +28,9 @@ test('4.2 sets one full bootstrap, in order, for every wake', () => {
   expect(bootstrap).toMatch(/reads its soul; reads the bootstrap file and its core in full, one file at a time/)
   expect(bootstrap).toMatch(/each topic file when the job touches its topic/)
   expect(bootstrap).toMatch(/package's state and the open questions/)
-  expect(bootstrap).toMatch(/a repository's agent instructions before working in it/)
+  expect(bootstrap).toMatch(
+    /before its first command or file read inside any repository, even `git status`, reads that repository's `AGENTS.md` and `CLAUDE.md` whole/
+  )
 })
 
 test('4.2 has no lighter tier, reads the clock when replying and pulls before a write', () => {
