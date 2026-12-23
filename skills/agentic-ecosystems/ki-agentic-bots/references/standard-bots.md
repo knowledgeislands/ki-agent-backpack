@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-22T16:41:25Z
+ki-revised: 2026-12-23T15:30:46Z
 ki-status: in force
 ---
 
@@ -28,6 +28,7 @@ ki-status: in force
   - [4.14 Holds and guards carry through](#414-holds-and-guards-carry-through)
   - [4.15 Tidy what the run made](#415-tidy-what-the-run-made)
   - [4.16 Install on landing](#416-install-on-landing)
+  - [4.17 Moving a session to a bot](#417-moving-a-session-to-a-bot)
 
 ## 1. Introduction
 
@@ -132,7 +133,7 @@ Under [`ki-engineering`](../../../repository/ki-engineering/references/standard-
 
 ### 4.11 A store's own instance
 
-Each store that runs bots keeps one bootstrap file, tracked at its root: its paths, its packages' openers and its host's mechanics, followed by every bot of the store. What is common to the store's bots lives there and nowhere else; what is one actor's own lives in its roster soul. It is written host-neutral, each host's mechanics in a marked section. It may add what this standard leaves to it, such as moving a session actor to a bot.
+Each store that runs bots keeps one bootstrap file, tracked at its root: its paths, its packages' openers and its host's mechanics, followed by every bot of the store. What is common to the store's bots lives there and nowhere else; what is one actor's own lives in its roster soul. It is written host-neutral, each host's mechanics in a marked section. It may add what this standard leaves to it, such as the agreed sites of [4.10](#410-browser-admin-on-agreed-sites) and any local detail of moving a session to a bot ([4.17](#417-moving-a-session-to-a-bot)).
 
 [Back to contents](#contents)
 
@@ -163,5 +164,16 @@ Under [`ki-delegation`](../../ki-delegation/references/standard-background-runs.
 ### 4.16 Install on landing
 
 The bot that builds an app owns its delivery, and writes or reads its delivery receipt, under [`ki-engineering`](../../../repository/ki-engineering/references/standard-engineering.md#429-delivery-on-landing). The store's bootstrap file binds the installer, its receipt file and its machines.
+
+[Back to contents](#contents)
+
+### 4.17 Moving a session to a bot
+
+The guardian runs the cutover when an actor that runs as a session moves to a bot, in this order:
+
+1. **The old session hands over.** It brings its package current, lists what is in flight and what is with the owner, sets its roster entry to a bot (`ki-kind: bot`), commits and pushes, and replies with what the bot must know first.
+2. **The guardian starts the bot.** It hands that reply to the bot in a new chat.
+3. **The bot takes over.** It bootstraps ([4.2](#42-the-bootstrap-on-every-wake)), runs its host's setup check, such as [Orca's](standard-host-orca.md#41-runtime-binding), and confirms. A workspace handed to the bot takes the host's own handover first, then the bootstrap.
+4. **The old session ends.** Once nothing of its own is running, it ends with `### ✅ Ready to close · handed over to bot:<name>` and its thread line, and the owner closes it.
 
 [Back to contents](#contents)
