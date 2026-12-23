@@ -10,23 +10,26 @@
  * matching no actor, two homes matching one actor, or an id that disagrees is a home finding, fails the check, and
  * `--sync` leaves that home alone.
  *
- * The computed set per bot is CORE (`ki-agentic-bots`, `ki-work-package`, `ki-authoring`, `ki-git`), plus the skills a
- * named core file points to (`check`'s `core` option: each backticked name that resolves to a skill and each
- * `skills/…/<name>/SKILL.md` link, which must resolve), plus, for each work package naming the actor in `ki-workers`,
- * the skills the package's `ki-primary-repository` (resolved through the local KI registry by its registered name; an
- * id the registry does not hold is reported) declares as `[skills.<name>]` tables in its `.ki.toml`: only those, never
- * every skill of a backpack and nothing from secondary repositories. A core-file name resolves in the shared backpack,
- * then in the store's own `.agents/skills` or `.claude/skills`. A declared name resolves in the shared backpack, then
- * in the backpacks the repository lists under `backpacks`, then in the repository's own `.agents/skills` or `.claude/skills`; a name found
- * nowhere is reported as unresolved. Loaded skills are the bot home's skills folder plus the host-wide one (Claude:
- * `~/.claude/skills`; Codex: `~/.agents/skills`, symlinks followed, `SKILL.md` required). Host-wide skills count as
- * loaded but are never part of the generated set.
+ * The computed set per bot is CORE (`ki-agentic-bots`, `ki-work-package`, `ki-authoring`, `ki-git`), plus the skills
+ * the core file points to (each backticked name that resolves to a skill and each `skills/…/<name>/SKILL.md` link,
+ * which must resolve), plus, for each work package naming the actor in `ki-workers`, the skills the package's
+ * `ki-primary-repository` (resolved through the local KI registry by its registered name; an id the registry does not
+ * hold is reported) declares as `[skills.<name>]` tables in its `.ki.toml`: only those, never every skill of a backpack
+ * and nothing from secondary repositories. A core-file name resolves in the shared backpack, then in the store's own
+ * `.agents/skills` or `.claude/skills`. A declared name resolves in the shared backpack, then in the backpacks the
+ * repository lists under `backpacks`, then in the repository's own `.agents/skills` or `.claude/skills`; a name found
+ * nowhere is reported as unresolved. The core file is the store's `BOTS.md`, the bots' shared bootstrap, unless
+ * `check`'s `core` option names another; a store with no `BOTS.md` and no named file adds no core pointers. Loaded
+ * skills are the bot home's skills folder plus the host-wide one (Claude: `~/.claude/skills`; Codex:
+ * `~/.agents/skills`, symlinks followed, `SKILL.md` required). Host-wide skills count as loaded but are never part of
+ * the generated set.
  *
  * The check fails when a bot misses a computed skill, holds a backpack link outside its set (drift: a symlink into a
  * `*-agent-backpack` checkout or a repository's own skills folder), or declares a skill that cannot be resolved, and
- * on any home finding. Separately it reads the rule maps (a BOTS.md rule applies to every bot, a soul rule to the actor
- * named in its source cell) and reports each rule target outside the computed set of a bot the rule applies to. An
- * actor with rules but no home on this machine is reported, not failed: it may live on another machine.
+ * on any home finding. Separately, where the store still holds the rule map, it reads it (a BOTS.md rule applies to
+ * every bot, a soul rule to the actor named in its source cell) and reports each rule target outside the computed set
+ * of a bot the rule applies to; a store without the rule map has no rule targets to check. An actor with rules but no
+ * home on this machine is reported, not failed: it may live on another machine.
  */
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -35,6 +38,9 @@ import type { AuditOutcome } from '../../shared/rubric.ts'
 
 export const CORE = ['ki-agentic-bots', 'ki-work-package', 'ki-authoring', 'ki-git'] as const
 export const RULEMAP_PATH = 'work/cairn/cairn.apex/86-converge-bot-rules-into-skills.rulemaps.md'
+/** The store's shared bootstrap for its bots, read as the core file unless another is named. */
+export const CORE_FILE = 'BOTS.md'
+const STORE = 'ki-cairn-store'
 const SHARED_BACKPACK = 'ki-agent-backpack'
 
 /** Repository key to checkout path, from the local KI registry. */
@@ -118,6 +124,8 @@ export type Report = {
   /** Soul-map actors with no Orca home on this machine: their rules are not checked here. */
   unmatchedActors: string[]
   ruleCount: number
+  /** Whether the store holds the rule map; without it there are no rule targets to check. */
+  ruleMap: boolean
   /** Rule-map targets outside the computed set of a bot the rule applies to. */
   ruleTargetsOutside: RuleTargetGap[]
   /** Missing repositories, `.ki.toml` files and backpack checkouts met while reading packages. */
@@ -483,18 +491,28 @@ export function managedLinks(folder: string, registry: Registry): string[] {
 }
 
 export type CheckOptions = {
-  /** A core file (the bots' shared bootstrap) whose skill pointers join every bot's set. */
+  /** A core file whose skill pointers join every bot's set, in place of the store's `BOTS.md`. */
   core?: string
+}
+
+/** The core file to read: the named one, else the store's `BOTS.md` where it exists. */
+export function corePath(store: string, options: CheckOptions = {}): string | undefined {
+  if (options.core) return options.core
+  const bootstrap = join(store, CORE_FILE)
+  return existsSync(bootstrap) ? bootstrap : undefined
 }
 
 export function check(store: string, home: string, registry: Registry, options: CheckOptions = {}): Report {
   const botsDir = join(home, '.orca', 'bots')
-  const rules = parseRuleMap(readFileSync(join(store, RULEMAP_PATH), 'utf8'))
+  const ruleMapFile = join(store, RULEMAP_PATH)
+  const ruleMap = existsSync(ruleMapFile)
+  const rules = ruleMap ? parseRuleMap(readFileSync(ruleMapFile, 'utf8')) : []
   const packages = packagesByActor(store)
   registry = withStore(registry, store)
   const shared = backpackSkills(registry, SHARED_BACKPACK)
   const roster = readRoster(store)
-  const core = options.core ? readCore(options.core, store, shared) : undefined
+  const coreFile = corePath(store, options)
+  const core = coreFile ? readCore(coreFile, store, shared) : undefined
   const bots: BotReach[] = []
   const warnings: string[] = [...(core?.warnings ?? [])]
   const homeFindings: string[] = []
@@ -579,8 +597,9 @@ export function check(store: string, home: string, registry: Registry, options: 
     store,
     bots,
     homeFindings,
-    ...(options.core && core ? { core: { path: options.core, skills: [...core.skills.keys()].sort() } } : {}),
+    ...(coreFile && core ? { core: { path: coreFile, skills: [...core.skills.keys()].sort() } } : {}),
     unmatchedActors,
+    ruleMap,
     ruleCount: rules.length,
     ruleTargetsOutside,
     warnings: [...new Set(warnings)],
@@ -616,7 +635,12 @@ export function reachOutcomes(report: Report): AuditOutcome[] {
       status: 'VIOLATION',
       message: `rule-map target ${g.skill} lies outside the computed set of ${g.bots.join(', ')} (${count(g.rules, 'rule')})`
     })
-  if (report.ruleTargetsOutside.length === 0)
+  if (!report.ruleMap)
+    outcomes.push({
+      status: 'INFO',
+      message: `the store holds no rule map ${RULEMAP_PATH}, so no rule targets are checked`
+    })
+  else if (report.ruleTargetsOutside.length === 0)
     outcomes.push({
       status: 'PASS',
       message: `every rule-map target lies inside the set of each bot its rule applies to (${count(report.ruleCount, 'rule')})`
@@ -645,8 +669,9 @@ type SkillReachOptions = {
 }
 
 /**
- * REACH-1's evidence. It applies only where the audited repository is the registered shared backpack, a registered
- * checkout holds the rule map and the user home holds Orca bot homes; anywhere else, as in CI, it does not apply.
+ * REACH-1's evidence. It applies only where the audited repository is the registered shared backpack, the store is
+ * registered and the user home holds Orca bot homes; anywhere else, as in CI, it does not apply. The store is the
+ * registered `ki-cairn-store` checkout, else a registered checkout holding the rule map, or a `BOTS.md` beside a roster.
  */
 export function inspectSkillReach({
   repository,
@@ -662,9 +687,18 @@ export function inspectSkillReach({
         message: `bot skill reach is checked only in the registered ${SHARED_BACKPACK} checkout`
       }
     ]
-  const store = [...registry.values()].find((path) => existsSync(join(path, RULEMAP_PATH)))
+  const isStore = (path: string): boolean =>
+    existsSync(join(path, RULEMAP_PATH)) ||
+    (existsSync(join(path, CORE_FILE)) && existsSync(join(path, 'roster', 'actors')))
+  const registered = resolveRepo(STORE, registry)
+  const store = registered && existsSync(registered) ? registered : [...registry.values()].find((path) => isStore(path))
   if (!store)
-    return [{ status: 'NOT_APPLICABLE', message: `no registered checkout holds the rule map ${RULEMAP_PATH}` }]
+    return [
+      {
+        status: 'NOT_APPLICABLE',
+        message: `no registered checkout is the store: no ${STORE}, rule map ${RULEMAP_PATH} or ${CORE_FILE} beside a roster`
+      }
+    ]
   if (!existsSync(join(userHome, '.orca', 'bots')))
     return [{ status: 'NOT_APPLICABLE', message: 'this machine has no Orca bot homes' }]
   try {

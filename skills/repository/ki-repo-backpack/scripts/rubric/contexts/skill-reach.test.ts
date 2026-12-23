@@ -72,6 +72,7 @@ describe('REACH-1 evidence', () => {
       bots: [],
       homeFindings: ['home stray matches no roster actor (looked for stray)'],
       unmatchedActors: ['ghost'],
+      ruleMap: true,
       ruleCount: 1,
       ruleTargetsOutside: [{ skill: 'ki-extra', rules: 1, bots: ['alpha'] }],
       warnings: ['pkg: no ki-primary-repository'],
@@ -96,6 +97,36 @@ describe('REACH-1 evidence', () => {
     )
     rmSync(join(store, RULEMAP_PATH))
     expect(inspectSkillReach({ repository: backpack, userHome: home, environment })[0]?.status).toBe('NOT_APPLICABLE')
+  })
+
+  test("finds the store by its BOTS.md and roster when the rule map is gone, and reads BOTS.md's pointers", () => {
+    const { backpack, store, home, environment } = fixture()
+    rmSync(join(store, RULEMAP_PATH))
+    writeFileSync(join(store, 'BOTS.md'), 'Read `ki-meeting`.\n')
+    mkdirSync(join(backpack, 'skills/group/ki-meeting'), { recursive: true })
+    writeFileSync(join(backpack, 'skills/group/ki-meeting/SKILL.md'), '---\nname: ki-meeting\n---\n')
+    const missing = inspectSkillReach({ repository: backpack, userHome: home, environment })
+    expect(missing[0]).toEqual({ status: 'VIOLATION', message: 'bot alpha misses ki-meeting' })
+    symlinkSync(join(backpack, 'skills/group/ki-meeting'), join(home, '.orca/bots/alpha/.claude/skills/ki-meeting'))
+    const outcomes = inspectSkillReach({ repository: backpack, userHome: home, environment })
+    expect(outcomes.map((o) => o.status)).toEqual(['PASS', 'INFO'])
+    expect(outcomes[1]?.message).toContain('holds no rule map')
+  })
+
+  test('finds the store registered as ki-cairn-store with neither the rule map nor BOTS.md', () => {
+    const { root, backpack, store, home, environment } = fixture()
+    rmSync(join(store, RULEMAP_PATH))
+    writeFileSync(
+      join(root, 'state/registry.toml'),
+      `[repositories."ki-agent-backpack"]\npath = "${backpack}"\n\n[repositories."ki-cairn-store"]\npath = "${store}"\n`
+    )
+    const outcomes = inspectSkillReach({ repository: backpack, userHome: home, environment })
+    expect(outcomes.map((o) => o.status)).toEqual(['PASS', 'INFO'])
+    rmSync(join(home, '.orca/bots/alpha/.claude/skills/ki-git'))
+    expect(inspectSkillReach({ repository: backpack, userHome: home, environment })[0]).toEqual({
+      status: 'VIOLATION',
+      message: 'bot alpha misses ki-git'
+    })
   })
 
   test('fails closed on an unreadable bot manifest', () => {

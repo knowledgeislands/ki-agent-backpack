@@ -8,8 +8,9 @@
  * contexts/skill-reach.ts`), so `ki repo audit` in this backpack runs the same check where the store and bot homes are
  * present. This command prints the per-bot table or JSON for any store and home, and alone carries `--sync`.
  *
- * `--core <file>` names a core file, such as a candidate `BOTS.md`, whose skill pointers join every bot's set, so a
- * swap can be checked before it lands. Bot homes are matched to roster actors (an Orca id suffix on the folder name is
+ * The store's `BOTS.md`, the bots' shared bootstrap, is read as the core file: its skill pointers join every bot's
+ * set. `--core <file>` names another core file in its place, such as a candidate `BOTS.md`, so a swap can be checked
+ * before it lands. Bot homes are matched to roster actors (an Orca id suffix on the folder name is
  * stripped); a home that matches no actor, or shares one, is a finding that fails the check.
  *
  * `--sync` rebuilds each home's links so the symlinks pointing into a backpack checkout or a repository's own skills
@@ -119,7 +120,9 @@ export function formatTable(report: Report): string {
     `bot homes matched to roster actors: ${report.homesOk ? 'PASS' : `${report.homeFindings.length} findings: FAIL`}`,
     ...report.homeFindings.map((f) => `  ${f}`),
     '',
-    `rule targets outside bot sets (${report.ruleCount} rules read): ${report.ruleTargetsOutside.length === 0 ? 'none' : `${report.ruleTargetsOutside.length} skills: FAIL`}`,
+    report.ruleMap
+      ? `rule targets outside bot sets (${report.ruleCount} rules read): ${report.ruleTargetsOutside.length === 0 ? 'none' : `${report.ruleTargetsOutside.length} skills: FAIL`}`
+      : 'rule targets: the store holds no rule map, so none are checked',
     ...report.ruleTargetsOutside.map((g) => `  ${g.skill}: ${g.rules} rules, ${g.bots.length} bots`),
     ...(report.unmatchedActors.length > 0
       ? ['', `Actors with rules but no bot home on this machine (unchecked here): ${report.unmatchedActors.join(', ')}`]

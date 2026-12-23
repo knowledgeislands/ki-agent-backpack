@@ -396,6 +396,99 @@ describe('skill-reach-check', () => {
     expect(check(store, home, registry).bots.find((b) => b.bot === 'beta')?.drift).toEqual(['ki-meeting'])
   })
 
+  test("a plain run reads the store's BOTS.md as the core, and a named core replaces it", () => {
+    const { root, store, home, registry } = fixture()
+    roster(store, { alpha: undefined, beta: undefined })
+    const meeting = skill(store, '.agents/skills', 'ki-meeting')
+    const bootstrap = join(store, 'BOTS.md')
+    writeFileSync(bootstrap, '# Bots\n\nRead `ki-meeting` for sittings and `ki-repo` for entering a repository.\n')
+    const plain = check(store, home, registry)
+    expect(plain.core).toEqual({ path: bootstrap, skills: ['ki-meeting', 'ki-repo'] })
+    for (const b of plain.bots) expect(b.required).toEqual(expect.arrayContaining(['ki-meeting', 'ki-repo']))
+    expect(formatTable(plain)).toContain(`core ${bootstrap}: ki-meeting, ki-repo`)
+
+    // A plain sync links BOTS.md's pointers and a second plain run keeps them: nothing the core names is stripped.
+    syncLinks(plain, home, registry)
+    const synced = check(store, home, registry)
+    const beta = synced.bots.find((b) => b.bot === 'beta')
+    expect(readlinkSync(join(home, '.orca/bots/beta/.agents/skills/ki-meeting'))).toBe(meeting)
+    expect(beta?.missing).toEqual([])
+    expect(beta?.drift).toEqual([])
+    expect(syncLinks(synced, home, registry).find((r) => r.bot === 'beta')).toEqual({
+      bot: 'beta',
+      added: [],
+      removed: []
+    })
+
+    // A named core is read in place of BOTS.md, so what only BOTS.md points to is drift under it.
+    const other = join(root, 'candidate.md')
+    writeFileSync(other, 'Read `ki-repo`.\n')
+    const named = check(store, home, registry, { core: other })
+    expect(named.core).toEqual({ path: other, skills: ['ki-repo'] })
+    expect(named.bots.find((b) => b.bot === 'beta')?.drift).toEqual(['ki-meeting'])
+
+    // A real gap still fails a plain run.
+    unlinkSync(join(home, '.orca/bots/beta/.agents/skills/ki-meeting'))
+    const gap = check(store, home, registry)
+    expect(gap.bots.find((b) => b.bot === 'beta')?.missing).toEqual(['ki-meeting'])
+    expect(gap.ok).toBe(false)
+  })
+
+  test('a plain run still refuses a stale home with BOTS.md present, and needs no rule map', () => {
+    const { store, home, registry } = fixture()
+    roster(store, { alpha: ID_A, beta: undefined })
+    writeFileSync(join(store, 'BOTS.md'), 'Read `ki-repo`.\n')
+    rehome(home, 'alpha', `alpha-${ID_B}`, ID_B)
+    const report = check(store, home, registry)
+    expect(report.homeFindings).toEqual([
+      `home alpha-${ID_B} has Orca id ${ID_B}, but actor alpha's roster ki-orca-id is ${ID_A}`
+    ])
+    expect(report.ok).toBe(false)
+    expect(syncLinks(report, home, registry)[0]).toEqual({
+      bot: `alpha-${ID_B}`,
+      added: [],
+      removed: [],
+      skipped: true
+    })
+
+    unlinkSync(join(store, RULEMAP_PATH))
+    const noMap = check(store, home, registry)
+    expect(noMap.ruleCount).toBe(0)
+    expect(noMap.ruleMap).toBe(false)
+    expect(noMap.ruleTargetsOutside).toEqual([])
+    expect(formatTable(noMap)).toContain('the store holds no rule map')
+    expect(noMap.core?.skills).toEqual(['ki-repo'])
+  })
+
+  test('the command reads BOTS.md with no --core and the named file with one', () => {
+    const { root, store, home, registry } = fixture()
+    roster(store, { alpha: undefined, beta: undefined })
+    writeFileSync(join(store, 'BOTS.md'), 'Read `ki-repo`.\n')
+    const other = join(root, 'candidate.md')
+    writeFileSync(other, 'Read `ki-extra`.\n')
+    const file = join(root, 'registry.toml')
+    writeFileSync(file, [...registry].map(([name, path]) => `[repositories."${name}"]\npath = "${path}"\n`).join('\n'))
+    const run = (...args: string[]) =>
+      JSON.parse(
+        Bun.spawnSync(
+          [
+            'bun',
+            join(import.meta.dir, 'skill-reach-check.ts'),
+            store,
+            '--home',
+            home,
+            '--registry',
+            file,
+            '--json',
+            ...args
+          ],
+          { stderr: 'pipe' }
+        ).stdout.toString()
+      ) as { core?: { path: string; skills: string[] } }
+    expect(run().core).toEqual({ path: join(store, 'BOTS.md'), skills: ['ki-repo'] })
+    expect(run('--core', other).core).toEqual({ path: other, skills: ['ki-extra'] })
+  })
+
   test('the command rejects an unknown option or a valued option with no value', () => {
     const run = (...args: string[]) =>
       Bun.spawnSync(['bun', join(import.meta.dir, 'skill-reach-check.ts'), ...args], { stderr: 'pipe' })
