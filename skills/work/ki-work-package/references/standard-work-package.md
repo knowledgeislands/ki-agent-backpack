@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-22T16:41:25Z
+ki-revised: 2026-12-23T15:30:46Z
 ki-status: in force
 ---
 
@@ -90,6 +90,7 @@ What a work package holds, where it lives, and how it is kept.
 | **The tidy** | The pass that brings a package to the shape and keeps only what is current. **Standard:** this one, [4.10](#410-the-tidy) |
 | **Signposts** | The last part of a package's Scope: the triggers that send a matter beyond the node, each saying what comes up, to whom and how, on top of the defaults every package inherits. **Standard:** this one, [4.4](#signposts) |
 | **Holder** | Who the work lies with: `owner`, `agent`, `run/<name>`, `work/<id>`, `person/<handle>` or `repo/<name>`. **Standard:** this one, [4.5](#45-the-state) |
+| **Clear package** | A package with no work in progress, nothing waiting, every question for the owner in its change documents' Open sections and nothing new pulled from the roadmap without thought; not the regroup step Clear, for maintenance. **Standard:** this one, [4.2](#clear-package) |
 | **Keyholder** | The session holding a package's keys, the seat that may write its package, or the actor its vacant seat's `carried_by` names. **Standard:** [the role standard](standard-roles.md#44-marks) |
 
 [Back to contents](#contents)
@@ -148,7 +149,8 @@ Every other package, a Project, regular work, ad hoc work or a secondary State o
 - **Delegate down.** A node passes work to the next node down that owns it, and that node keeps it.
 - **Own it if there is no one below.** Where the node the work would go to has no one seated, no seat under its `ki-workers` or only a vacant one, there is no one to cascade it to. The node holding the work owns it, or the actor a vacant seat's `carried_by` names where it names one, and does it itself, through its own runs where it delegates. It never leaves work on an empty node, and never waits for a seat to be filled.
 - **Escalate up.** Only a real escalation comes back up: a decision beyond the node's remit. A node never passes work back up because it got no response, and never because the work is hard.
-- **A keyholder drives its own package.** Work is pushed down to the package that owns it, as far as it will go. Each keyholder drives its packages towards a baseline: it restarts its stalled steps, puts right its Now and Held, and keeps every question and action for the owner in its change document's Open section, never kept on an Orca item. The guardian routes only what has no owner yet, and seats an owner for it.
+- **A keyholder drives its own package to clear.** Work is pushed down to the package that owns it, as far as it will go. Each keyholder drives each of its packages until it is a [clear package](#clear-package): it restarts its stalled steps, puts right its Now and Held, and keeps every question and action for the owner in its change document's Open section, never kept on an Orca item. The guardian routes only what has no owner yet, and seats an owner for it.
+- <a id="clear-package"></a>**A clear package** has no work in progress and nothing waiting, has every question for the owner written in its change documents' Open sections, and has had nothing new pulled into it from the roadmap without thought. A maker with no package is clear when its own work is done. Being a clear package is the state a keyholder drives each package towards; it is not the **Clear** step that starts regrouping an area for maintenance, under `ki-coordination`'s [Clear, for maintenance](../../ki-coordination/references/standard-territory.md#51-clear-for-maintenance), which empties an apex package of all but its rollouts.
 - **Confidence is no grant.** High confidence never licenses a node to act without coordination: what it does on its own confidence stays within its remit and is told to the node above, under `ki-coordination`'s [Weighing what to do](../../ki-coordination/references/standard-reporting.md#415-weighing-what-to-do).
 - **One path.** An escalation travels up the path the work came down, node by node. An apex has no parent, so a matter going up from an apex goes to the guardian by name, the keyholder of `cairn.apex`. The owner may still talk to any node directly.
 

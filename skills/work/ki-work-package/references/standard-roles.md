@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-22T16:41:25Z
+ki-revised: 2026-12-23T15:30:46Z
 ki-status: in force
 ---
 
@@ -252,7 +252,7 @@ These are the role-catalogue brief's rules as they stand today; the admission ga
 14. **When the owner asks a maker directly for something new,** the maker does not start a package of its own: it names the seat that owns the work in its first reply and copies that seat in.
 15. **Work spanning packages goes to the surface's owner.** It goes to the seat that owns the surface, such as the seat that owns an estate-wide inbox, not to each package.
 16. **Makers settle design between them.** Where they disagree, one message goes up with both views and each recommendation's confidence; the manager carries the options and reasons on unchanged, with a link.
-17. **A maker with no package** takes its baseline in time only.
+17. **A maker with no package** is clear when its own work is done, as [a clear package](standard-work-package.md#clear-package) sets.
 
 [Back to contents](#contents)
 
