@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T15:30:46Z
+ki-revised: 2026-12-23T22:00:37Z
 ki-status: in force
 ---
 
@@ -291,6 +291,8 @@ Change documents carry the work. A package's agreed outline, its steps and its o
 
 - <a id="do-clause"></a>**An unticked step that is the owner's own action carries a Do clause,** so a reader of the files counts and lists it as the owner's do and not the worker's, as a step for the owner to upload a banner image. The clause is `**Do:** owner`, the holder fixed as `owner`, and ends its item once. The banner counts and lists the step as the owner's, under `ki-coordination`'s [Banner](../../ki-coordination/references/standard-coordination.md#46-banner). An unticked step with no clause is still the package worker's do, and an open question with no clause is already the owner's do, so the clause is for steps and FOLDER-10 accepts it on a question without a warning. An item carries at most one of Do, Defer and Blocked. The clause is removed when the step is ticked, and FOLDER-10 warns on a malformed clause and on a second clause on the same item.
 
+- <a id="decision-or-to-do"></a>**A decision for the owner is always a question, never a to-do.** It is written as an open question in a change document's Open section, never as a step with a Do clause or as an action in the Open section marked `Action for the owner, not a question:`. Those two forms are the owner's to-dos, owner's actions whose done form [5.5](#55-the-clauses-on-open-items) sets: hands-on jobs that only the owner can do, such as uploading a banner image or copying memos off a phone. A reader of the files, such as the Wayfinder, tells decisions from to-dos by form alone, so it marks as "may be a decision" any to-do whose text, after any marker, opens with Decide, Choose, Answer, Confirm or Say whether. The package's keyholder rewrites any such to-do that is in fact a decision as a question in the Open section, and words a real hands-on job by what is to be done, as "Ring the venue to confirm the booking"; the reader never moves either.
+
 - **An Orca item is only a pointer.** An Orca item, or any host's equivalent, is a doorbell: it says something needs the owner and links to one question or step in a change document. It holds no question, answer or work of its own, and it closes once answered, the answer applied in the change document.
 
 <a id="work-documents"></a>**Work documents** (a first version, to be iterated). A package holds two kinds of document: change documents carry the decisions and the steps that roll each out, and a work document, `NN-<slug>.work.md`, carries the work being delivered, one row per item. The roadmap stays separate. A work document is a Markdown file with one pipe table per `##` group, each row an item, in these columns, which the Wayfinder's Work focus reads by name:
@@ -561,7 +563,7 @@ Work that waits has one home, chosen by what it waits on and by who owes the nex
 | Work the package can move now | An open step in a change document | The package's own steps |
 | A step or question waiting on other work or an outside condition that is not a date, subject to the dated and trigger rules in [4.10](#410-the-tidy) and [4.19](#419-kinds-of-work) | Stays open in its change, with a Defer clause ([4.6](#defer-clause)) | Released when the condition lands |
 | An item that cannot move | The same item, with a Blocked clause ([4.6](#blocked-clause)) | The clause is removed when the block clears |
-| A question or action for the owner | The change document's Open section; an owner action carries a Do clause or its action marker ([4.6](#46-change-documents)) | Delivered to the owner as `ki-coordination` sets |
+| A question or action for the owner | A decision is always a question, in the change document's Open section; an owner's to-do is a step with a Do clause or an action in the Open section with its action marker ([4.6](#decision-or-to-do)) | Delivered to the owner as `ki-coordination` sets |
 | A change waiting on a decision or dependency that is itself legitimately open | A Held line naming the open change and its release condition, never a date ([4.5](#45-the-state)) | Released when the condition lands |
 | Work the holder owes another actor, with no deadline, decision or blocker | One Held line in the sender's own package ([4.5](#45-the-state)) | One mail to each receiver when the sender drains or ends a run of work; the line is then removed |
 | Work for another actor that carries a deadline, needs a decision or is a blocker | Nowhere: it is not held | Sent at once, as rule 3 says |
