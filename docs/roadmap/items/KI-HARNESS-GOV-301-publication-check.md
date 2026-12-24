@@ -15,7 +15,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-24T15:08:30Z
-ki-updated-at: 2026-12-24T15:08:30Z
+ki-updated-at: 2026-12-24T16:05:40Z
 ---
 
 # Publication check
@@ -33,9 +33,9 @@ The publication check is a placement rule and a commit- and push-time check in p
 The check is not yet live in substance, for two reasons found when this record was opened:
 
 - **No HNR list.** The Cairn store holds a private-names list for Knowledge Islands only, `roster/territories/ki/private-names.txt`. HNR, the territory whose material the guard exists to keep out, has none, so the name check reads nothing for it.
-- **History not clean.** `ki-principal`'s current tree holds no `*.report.md` and nothing under `+/_WORK/`, but its `main` history still holds 4,488 such paths, 663 of them reports outside `+/_WORK/`. The Visibility section requires a repository returning to public to have all three kinds of private material cleaned from its history first, and the hook never re-checks history already on the remote.
+- **History not clean.** `ki-principal`'s current tree holds no `*.report.md` and nothing under `+/_WORK/`, but its `main` history still holds 4,488 such paths, 663 of them reports outside `+/_WORK/`. The Visibility section requires a repository returning to public to have all three kinds of private material cleaned from its history first, and the hook never re-checks history already on the remote. Kris has decided to rewrite it again (PUB-HISTORY a), widening the scope to the old `+/` folders no longer in the current tree.
 
-This record carries the remaining work of the Estate stocktake change in ki.apex, whose one open step was making `ki-principal` public again.
+This record carries the remaining work of the Estate stocktake change in ki.apex, now closed, whose one open step was making `ki-principal` public again; every decision that change held is in Decisions below.
 
 ## Boundary
 
@@ -48,27 +48,26 @@ This record carries the remaining work of the Estate stocktake change in ki.apex
 
 ### Approach
 
-First, the guardian writes `roster/territories/hnr/private-names.txt` in the Cairn store, on Kris's word, from the names HNR gives through Moss. Then the placement check is run over the whole of `ki-principal`'s `main` history, paths and names alike, and what it finds is cleared as Kris decides under the open question below. The fleet audit then confirms `HOOK-7` in every public repository with a commit gate. Last, `ki-principal`'s `.ki.toml` is set to `visibility = "public"` and its GitHub visibility changed, on Kris's word.
+First, `ki-principal`'s history is rewritten again under PUB-HISTORY a: a private `git bundle` of `main` is kept, the rewritten history is force-pushed on Kris's express word, and every checkout on sol and terra is reset. Then the guardian writes `roster/territories/hnr/private-names.txt` in the Cairn store, on Kris's word, from the names HNR gives through Moss. Then the placement check is run over the whole of `ki-principal`'s `main` history, paths and names alike, together with a sweep for other territories' private terms, and anything either finds is cleared before going on. The fleet audit then confirms `HOOK-7` in every public repository with a commit gate. Last, `ki-principal`'s `.ki.toml` is set to `visibility = "public"` and its GitHub visibility changed, on Kris's word.
 
 ### Acceptance
 
+- A private `git bundle` of `ki-principal`'s `main` from before the rewrite is kept, and every checkout on sol and terra is on the rewritten `main`.
 - `roster/territories/hnr/private-names.txt` exists in the Cairn store, with the names HNR has given through Moss.
-- The placement check, run over every commit on `ki-principal`'s `main`, refuses nothing: no `*.report.md`, nothing under `+/_WORK/` and no name from another territory's list.
+- The placement check, run over every commit on `ki-principal`'s rewritten `main`, refuses nothing: no `*.report.md`, nothing under `+/_WORK/` and no name from another territory's list; and a sweep of that history for other territories' private terms finds none.
 - `ki repo audit --skill ki-repo` shows `HOOK-7` passing in every public repository that has a commit gate, shared repositories under SHARED-PROJECT a apart.
 - `ki-principal`'s `.ki.toml` declares `visibility = "public"`, its GitHub visibility is public, and `VIS-1` passes.
 
 ### Dependencies
 
+- **The history rewrite (PUB-HISTORY a):** run by Kitteth on Kris's express word; released when the rewritten history is pushed and every checkout is reset.
 - **`ki-principal` goes public once the check is live.** Its return waits on the first three acceptance points; this record holds that step.
 - **HNR's private names:** waits on Moss giving them and on Kris's word for the guardian to write the list.
 - **The rule and hooks:** satisfied; they have landed in `ki-repo` and in `ki-principal`.
 
 ### Open questions
 
-- **PUB-HISTORY: what to do with the reports and old work copies in `ki-principal`'s history.** Options:
-  - **a. Rewrite the history again (recommended, medium confidence)** to remove every `*.report.md` and everything under `+/_WORK/` from every commit on `main`, with Kris force-pushing and every checkout reset, as for the four HNR files. Reports are where those files came from, and the Visibility section requires it. Cost: a second rewrite; GitHub's cached pull-request views keep the old files until its Support purges them.
-  - **b. Accept the history as it stands** once the name check over it is clean, and add an exception to the Visibility section for a territory's own old work in its Capital. Cost: weakens the rule PUB-AUDIENCE rests on, and a report that names another territory in words not on its list would go public.
-  - **c. Keep `ki-principal` private** and publish what outside readers need from another repository. Cost: the website's source links stay broken.
+None.
 
 ### Repositories
 
@@ -82,6 +81,7 @@ First, the guardian writes `roster/territories/hnr/private-names.txt` in the Cai
 
 ## Decisions
 
+- **PUB-HISTORY a:** before `ki-principal` goes public, its history is rewritten again, in the blind review's amended scope. A private `git bundle` of `main` as it stood before the rewrite is kept first; then every `*.report.md` and `+/_WORK/` path this record found, about 4,488, and the 296 other `+/` paths no longer in the current tree (`+/_THREADS/`, `+/_CHECKPOINTS/`, `+/_HARBOUR/`, `+/_ACQUIRE/` and the like) go from every commit, about 4,800 paths in all. The rewritten history is force-pushed and the checkouts on sol and terra are reset; the repository stays private until the rewritten history passes the placement check and a sweep for other territories' private terms. Why: run reports and old `+/` folders are where the leaked HNR files came from, the bundle makes the rewrite undoable in substance, and the widened scope leaves none of the old `+/` folders behind. Costs accepted: a second rewrite; five links pinning a `ki-principal` commit break; GitHub's cached pull-request views keep the old files until its Support clears them.
 - **PUB-AUDIENCE a:** material naming HNR's jobs and work is for Kris and whoever HNR names through Moss, and lives only in the private Cairn store or HNR's private repositories.
 - **PUB-VISIBILITY b:** `ki-principal` is private until its history is clean and the publication check is live.
 - **PUB-FUTURE a:** the guard is a placement rule in `ki-repo`'s standard and a commit- and push-time check in public repositories' gates, refusing `*.report.md`, anything under `+/_WORK/` and any name on another territory's private list.
