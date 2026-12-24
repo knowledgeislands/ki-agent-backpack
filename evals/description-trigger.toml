@@ -43,7 +43,7 @@ yes = [
   "Give me the Summary since the mark, with the one-line footer, for this work package",
   "Strike the mark and give the Summary since the last mark",
   "As the lead of this area I have been told to regroup for delivery: what do I do?",
-  "How should a coordinating session reply to the owner: full, medium or short layout?",
+  "How should a coordinating session reply to the owner, and what closes each reply?",
   "Re-anchor the coordinator after compaction and bootstrap as the State of play thread",
 ]
 no = [

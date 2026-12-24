@@ -538,11 +538,11 @@ Govern the KI interactive website implementation: one client-side React applicat
 
 #### `ki-coordination`
 
-Govern coordinating work under the Knowledge Islands work model: the responsive coordinator, work levels and ids, openers and bootstrap, the six states, the mark, the Summary and banner, and the reply forms. Use while coordinating an opened work package, to give a summary, banner or mark, to decide how a session replies, or when an area's lead is told "regroup your area"; `ki-delegation` owns background runs.
+Govern coordinating work under the Knowledge Islands work model: the responsive coordinator, work levels and ids, openers and bootstrap, the six states, the mark and the Summary, and the reply forms with their footer. Use while coordinating an opened work package, to give a summary or mark, to decide how a session replies, or when an area's lead is told "regroup your area"; `ki-delegation` owns background runs.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
-- **Arguments:** `audit <repo> | conform <repo> | drain | educate <repo> | help | mark [only | status only] [no art] | receive | refresh | resume | send | status [no art] | summary [since <time>] [no art]`
+- **Arguments:** `audit <repo> | conform <repo> | drain | educate <repo> | help | mark | receive | refresh | resume | send | status | summary [since <time>]`
 - **Dependencies:** `ki-authoring`, `ki-delegation`, `ki-work-package`
 - **Runtime:** Portable
 
