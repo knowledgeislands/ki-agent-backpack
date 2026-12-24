@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:30:41Z
+ki-revised: 2026-12-24T17:14:56Z
 ki-status: in force
 ---
 
@@ -41,7 +41,7 @@ The frontmatter of every note in a Knowledge Islands base.
 - The universal fields and which are required.
 - How top-level field names are written, and which fields keep an outside tool's name.
 - The `ki-note-type` taxonomy, branch by branch, with the skill that defines each note type.
-- The dependent fields a note type requires.
+- The dependent fields a note type requires, and the optional fields some note types take.
 
 [Back to contents](#contents)
 
@@ -208,5 +208,17 @@ Some `ki-note-type` values require additional fields, defined by the skill that 
 | _adapter-owned_ | Roadmap dependent fields | adapter-defined | `ki-work-roadmap` |
 
 ‡ strategy, product, architecture, data, security, operations, governance, research, knowledge.
+
+Some note types also take optional fields, which a note carries only when it has the value:
+
+| Field | Optional on | Value | Defined by |
+| --- | --- | --- | --- |
+| `ki-creator` | `resources/note` | The work's author, poet or maker | `ki-repo-kb` |
+| `ki-url` | `pillars/note`, `resources/note`, `resources/org`, `resources/concept` | The subject's web address | `ki-repo-kb` |
+| `ki-dob` | `pillars/note`, `resources/person` | A person's date of birth, `YYYY-MM-DD` | `ki-repo-kb` |
+| `ki-relationship` | `pillars/note`, `resources/person` | The person's relationship to the island | `ki-repo-kb` |
+| `ki-email` | `pillars/note`, `resources/person` | The person's email address | `ki-repo-kb` |
+| `ki-phone` | `pillars/note`, `resources/person` | The person's phone number | `ki-repo-kb` |
+| `ki-location` | `pillars/note`, `resources/note`, `resources/person`, `resources/org` | Where the person, organisation or place is | `ki-repo-kb` |
 
 [Back to contents](#contents)
