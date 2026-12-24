@@ -5,11 +5,11 @@ import {
   tokens as defaultTokens,
   durationNames,
   fontNames,
+  landTerrainNames,
   radiusNames,
   roleNames,
   spaceSteps,
   type Tokens,
-  terrainNames,
   washNames
 } from './tokens.ts'
 
@@ -47,10 +47,7 @@ function staticDeclarations(t: Tokens): Declaration[] {
     ...washNames.map((wash): Declaration => [`--color-wash-${wash}`, `var(--wash-${wash})`]),
     ['--color-fog', 'var(--fog)'],
     ['--color-tile-water', t.tile.water],
-    // `color.terrain.ocean` is a deprecated alias of `color.tile.water` (GDR-KI-DESIGN-023).
-    ...terrainNames.map(
-      (name): Declaration => [`--color-terrain-${name}`, name === 'ocean' ? 'var(--color-tile-water)' : t.terrain[name]]
-    ),
+    ...landTerrainNames.map((name): Declaration => [`--color-terrain-${name}`, t.terrain[name]]),
     ...fontNames.map((name): Declaration => [`--font-${name}`, fontStack(t.fonts[name])]),
     ...spaceSteps.map((step): Declaration => [`--space-${step}`, t.space[step]]),
     ...radiusNames.map((name): Declaration => [`--radius-${name}`, t.radius[name]]),
@@ -108,7 +105,7 @@ export function renderTailwindTheme(t: Tokens = defaultTokens): string {
 
 /**
  * SHA-256 of the declarations in canonical form (`at-rule|selector|property:value` per line), so formatting and
- * comments never change it. The Observatory pins this when it vendors the stylesheet.
+ * comments never change it. An app that vendors the stylesheet pins this. The old Observatory viewer that did so is gone; the legacy-final tag of apps-cairn.local holds it.
  */
 export function cssDigest(blocks: readonly CssBlock[] = cssBlocks()): string {
   const canonical = blocks

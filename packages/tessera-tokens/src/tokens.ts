@@ -20,21 +20,60 @@ export const coreNames = [
 ] as const
 export type CoreName = (typeof coreNames)[number]
 
-export const appearances = ['light', 'dark'] as const
-export type Appearance = (typeof appearances)[number]
+/** The appearance a surface is drawn in: light or dark. */
+export type Appearance = 'light' | 'dark'
+
+/** An appearance setting: a fixed `Appearance`, or `system`, which follows the operating system. */
+export type AppearancePreference = Appearance | 'system'
 
 /**
- * The appearances a theme supports, as the theme declares them (tokens.json, `uk.knowledgeislands.appearances`). A
- * theme is the palette only; this palette supports both. A theme that supports one appearance fixes the appearance
- * setting to it (`fixedAppearance`).
+ * The appearances a palette supports, as the palette declares them (tokens.json,
+ * `uk.knowledgeislands.appearances`). A palette is the colours only; this palette supports both. A palette
+ * that supports one appearance fixes the appearance setting to it (`fixedAppearance`).
  */
-export const supportedAppearances: readonly Appearance[] = doc['$extensions'][
-  'uk.knowledgeislands.appearances'
-] as Appearance[]
+export const appearances: readonly Appearance[] = doc['$extensions']['uk.knowledgeislands.appearances'] as Appearance[]
 
-/** The one appearance a theme supports, or `undefined` when it supports both and the setting stays free. */
-export function fixedAppearance(supported: readonly Appearance[] = supportedAppearances): Appearance | undefined {
+/** The one appearance a palette supports, or `undefined` when it supports both and the setting stays free. */
+export function fixedAppearance(supported: readonly Appearance[] = appearances): Appearance | undefined {
   return supported.length === 1 ? supported[0] : undefined
+}
+
+/**
+ * An appearance setting on a surface that enables Solar: `AppearancePreference`, or `solar`, which follows the sun.
+ * Solar always resolves to `light` or `dark`, so `data-appearance` never holds `solar`.
+ */
+export type SolarAppearancePreference = AppearancePreference | 'solar'
+
+/** One option of an Appearance control: the preference it sets and the words on screen. */
+export interface AppearanceChoice {
+  readonly value: SolarAppearancePreference
+  readonly label: 'System' | 'Light' | 'Dark' | 'Solar'
+}
+
+/** What `appearanceChoices` takes. */
+export interface AppearanceChoiceOptions {
+  /** Offer Solar as a fourth choice. Off by default: Tessera does not enable it for a surface that does not ask. */
+  readonly solar?: boolean
+  /** The appearances the palette supports; defaults to this palette's (`appearances`). */
+  readonly supported?: readonly Appearance[]
+}
+
+/**
+ * The choices an Appearance control offers: System, Light and Dark, and Solar only when `solar` is true. A palette
+ * that supports one appearance fixes the setting (`fixedAppearance`), so the control offers that value alone and never
+ * Solar. While Solar is selected, the surface shows Solar's own controls in place of its Palette control; Tessera has
+ * no palette control to hide, so that swap belongs to the consumer.
+ */
+export function appearanceChoices(options: AppearanceChoiceOptions = {}): readonly AppearanceChoice[] {
+  const fixed = fixedAppearance(options.supported)
+  if (fixed) return [{ value: fixed, label: fixed === 'dark' ? 'Dark' : 'Light' }]
+  const choices: AppearanceChoice[] = [
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' }
+  ]
+  if (options.solar === true) choices.push({ value: 'solar', label: 'Solar' })
+  return choices
 }
 
 export const roleNames = ['paper', 'ink', 'muted', 'accent', 'ok', 'teal', 'warn', 'bad', 'rule', 'boundary'] as const
@@ -50,7 +89,8 @@ export type WashName = (typeof washNames)[number]
 /** How far each wash's source colour is mixed into paper. */
 export const washAmount: Readonly<Record<WashName, number>> = { ok: 0.12, warn: 0.08, bad: 0.12 }
 
-export const terrainNames = [
+/** The land terrains, each with a flat fill token (`color.terrain.<name>`). */
+export const landTerrainNames = [
   'grassland',
   'forest',
   'hills',
@@ -61,9 +101,12 @@ export const terrainNames = [
   'river',
   'marsh',
   'snow',
-  'volcanic',
-  'ocean'
+  'volcanic'
 ] as const
+export type LandTerrainName = (typeof landTerrainNames)[number]
+
+/** Every terrain a hex can have: the land terrains and `ocean`, whose flat fill is the appearance's `color.sea.sea`. */
+export const terrainNames = [...landTerrainNames, 'ocean'] as const
 export type TerrainName = (typeof terrainNames)[number]
 
 export const seaNames = ['deep', 'sea', 'shallow', 'current', 'lane'] as const
@@ -125,13 +168,13 @@ export const tokens = {
     light: values<WashName, string>(doc.color.wash.light, washNames),
     dark: values<WashName, string>(doc.color.wash.dark, washNames)
   },
-  /** Flat terrain fills. `ocean` is a deprecated alias of `tile.water`; the flat chart paints water in `sea`. */
-  terrain: values<TerrainName, string>(doc.color.terrain, terrainNames),
+  /** Flat land fills. The flat chart paints water in `sea`, and the isometric tiles paint it in `tile.water`. */
+  terrain: values<LandTerrainName, string>(doc.color.terrain, landTerrainNames),
   /** Isometric tile colours: `water` is the Modern tiles' water, never the flat chart's sea. */
   tile: { water: doc.color.tile.water.$value },
-  /** The fog hatch, a map state over any terrain (docs/spec/colour.md). */
+  /** The fog hatch, a map state over any terrain (docs/specs/colour.md). */
   fog: { light: doc.color.fog.light.$value, dark: doc.color.fog.dark.$value } satisfies Record<Appearance, string>,
-  /** Map water by appearance (docs/spec/colour.md). */
+  /** Map water by appearance (docs/specs/colour.md). */
   sea: {
     light: values<SeaName, string>(doc.color.sea.light, seaNames),
     dark: values<SeaName, string>(doc.color.sea.dark, seaNames)
@@ -165,7 +208,7 @@ export function washSource(appearance: Appearance, wash: WashName, t: Tokens = t
   return wash === 'warn' ? t.core.gold : t.roles[appearance][wash]
 }
 
-/** How far each light terrain fill is mixed into navy for the dark chart (docs/spec/colour.md). */
+/** How far each light terrain fill is mixed into navy for the dark chart (docs/specs/colour.md). */
 export const darkTerrainAmount = 0.45
 
 /**
@@ -173,10 +216,10 @@ export const darkTerrainAmount = 0.45
  * partial palette to derive dark values for overridden fills too.
  */
 export function darkTerrain(
-  fills: Readonly<Record<TerrainName, string>> = tokens.terrain,
+  fills: Readonly<Record<LandTerrainName, string>> = tokens.terrain,
   t: Tokens = tokens
-): Record<TerrainName, string> {
-  const out = {} as Record<TerrainName, string>
-  for (const name of terrainNames) out[name] = mix(t.core.navy, fills[name], darkTerrainAmount)
+): Record<LandTerrainName, string> {
+  const out = {} as Record<LandTerrainName, string>
+  for (const name of landTerrainNames) out[name] = mix(t.core.navy, fills[name], darkTerrainAmount)
   return out
 }
