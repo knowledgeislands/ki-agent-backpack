@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T17:08:53Z
+ki-revised: 2026-12-24T17:12:18Z
 ki-status: in force
 ---
 
@@ -296,7 +296,7 @@ When `admin/governance/` is present, it holds `charter.md`, the scope, purpose a
 
 ### 4.12 Note templates
 
-The skill ships zone-scoped starter templates under `assets/templates/<zone>/`: `admin/activity.md` for an Activity note, `calendar/session.md` for session notes, `pillars/note.md` for canonical notes and `resources/source.md` for external references. They are stubs of headings, frontmatter keys and inline prompts, filled during SAVE, EXTRACT and EDUCATE. A base may override or extend them with zone-keyed paths, relative to the base, under `[skills.ki-repo-kb.templates]`.
+The skill ships zone-scoped starter templates under `assets/templates/<zone>/`: `admin/activity.md` for an Activity note, `calendar/daily.md`, `weekly.md`, `monthly.md`, `meeting.md` and `session.md` for journal notes, with `calendar/index.md` for a year page, `pillars/note.md` for canonical notes and `resources/source.md` for external references. They are stubs of headings, frontmatter keys and inline prompts, filled during SAVE, EXTRACT and EDUCATE. A base may override or extend them with zone-keyed paths, relative to the base, under `[skills.ki-repo-kb.templates]`.
 
 [Back to contents](#contents)
 
