@@ -15,7 +15,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-24T15:08:30Z
-ki-updated-at: 2026-12-24T16:21:25Z
+ki-updated-at: 2026-12-24T17:07:32Z
 ---
 
 # Publication check
@@ -61,17 +61,14 @@ First, `ki-principal`'s history is rewritten again under PUB-HISTORY a: a privat
 ### Dependencies
 
 - **The history rewrite (PUB-HISTORY a):** run by Kitteth on Kris's express word; released when the rewritten history is pushed and every checkout is reset. Landed: a private bundle of the old history is kept sealed outside Git, and it verifies and holds every original object. 4,784 paths, none in the current tree, went from every commit: the 4,488 report and `+/_WORK/` paths and the 296 other `+/` paths no longer in the tree. Commits left empty were dropped, so `main` went from 6,194 to 1,182 commits. On Kris's word, a few private mentions in two files were replaced across history with neutral invented text. On the rewritten history no listed path remains, gitleaks finds no secrets, and a sweep for other territories' private terms is clean. `origin/main` is `6d8284b4`, force-pushed with lease. The checkouts on sol and terra are level at the rewritten `main`, with no local work lost. Released.
-- **GitHub's closed pull-request refs:** `refs/pull/1`, `2` and `3` still hold the original history, and no push can rewrite them; they must be gone before `ki-principal` goes public (PR-REFS below).
+- **GitHub's closed pull-request refs:** `refs/pull/1`, `2` and `3` still hold the original history, and no push can rewrite them. Under PR-REFS a they are left behind in a private archive: today's repository is renamed `ki-principal-archive`, and a new private `ki-principal` is made from the rewritten history. The rename, the new repository and the visibility change each wait on Kris's word, as the store's ki.apex change 90 sets.
 - **`ki-principal` goes public once the check is live.** Its return waits on the first three acceptance points; this record holds that step.
 - **HNR's private names:** waits on Moss giving them and on Kris's word for the guardian to write the list.
 - **The rule and hooks:** satisfied; they have landed in `ki-repo` and in `ki-principal`.
 
 ### Open questions
 
-- **PR-REFS: how the three closed pull-request refs holding the original history are cleared before `ki-principal` goes public.** Options:
-  - **a. Ask GitHub Support to remove `refs/pull/1`, `2` and `3`** and their cached views, keeping the repository, its links and its settings. Cost: waits on Support, with no set time.
-  - **b. Publish a fresh repository** from the rewritten `main`, keeping the present one private as the archive. Cost: the website's source links are repointed and each rig takes a fresh clone.
-  - **c. Keep `ki-principal` private** until either is done. Cost: the website's source links stay broken meanwhile.
+None.
 
 ### Repositories
 
@@ -86,6 +83,7 @@ First, `ki-principal`'s history is rewritten again under PUB-HISTORY a: a privat
 ## Decisions
 
 - **PUB-HISTORY a:** before `ki-principal` goes public, its history is rewritten again, in the blind review's amended scope. A private `git bundle` of `main` as it stood before the rewrite is kept first; then every `*.report.md` and `+/_WORK/` path this record found, about 4,488, and the 296 other `+/` paths no longer in the current tree (`+/_THREADS/`, `+/_CHECKPOINTS/`, `+/_HARBOUR/`, `+/_ACQUIRE/` and the like) go from every commit, about 4,800 paths in all. The rewritten history is force-pushed and the checkouts on sol and terra are reset; the repository stays private until the rewritten history passes the placement check and a sweep for other territories' private terms. Why: run reports and old `+/` folders are where the leaked HNR files came from, the bundle makes the rewrite undoable in substance, and the widened scope leaves none of the old `+/` folders behind. Costs accepted: a second rewrite; five links pinning a `ki-principal` commit break; GitHub's cached pull-request views keep the old files until its Support clears them.
+- **PR-REFS a:** the three closed pull-request refs holding the pre-rewrite history are cleared by leaving that repository behind. Rename today's `knowledgeislands/ki-principal` to `ki-principal-archive` and keep it private, then create a new private `ki-principal` from the rewritten history. Decided by Kris, 24 December 2026.
 - **PUB-AUDIENCE a:** material naming HNR's jobs and work is for Kris and whoever HNR names through Moss, and lives only in the private Cairn store or HNR's private repositories.
 - **PUB-VISIBILITY b:** `ki-principal` is private until its history is clean and the publication check is live. It stays private until Kris's next word on publishing.
 - **PUB-FUTURE a:** the guard is a placement rule in `ki-repo`'s standard and a commit- and push-time check in public repositories' gates, refusing `*.report.md`, anything under `+/_WORK/` and any name on another territory's private list.
