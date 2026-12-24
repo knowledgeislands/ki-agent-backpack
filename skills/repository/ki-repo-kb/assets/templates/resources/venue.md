@@ -8,6 +8,7 @@ tags:
 ki-author:
 ki-url:
 ki-location:
+ki-rating:
 ---
 
 # <Venue Name>

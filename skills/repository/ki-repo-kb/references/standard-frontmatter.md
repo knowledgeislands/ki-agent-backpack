@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T17:17:24Z
+ki-revised: 2026-12-24T17:49:33Z
 ki-status: in force
 ---
 
@@ -229,5 +229,6 @@ Some note types also take optional fields, which a note carries only when it has
 | `ki-email` | `pillars/note`, `resources/person` | The person's email address | `ki-repo-kb` |
 | `ki-phone` | `pillars/note`, `resources/person` | The person's phone number | `ki-repo-kb` |
 | `ki-location` | `pillars/note`, `resources/note`, `resources/person`, `resources/org` | Where the person, organisation or place is | `ki-repo-kb` |
+| `ki-rating` | `resources/note` | A free-text score with its scale, such as `7.0/10 IMDb` | `ki-repo-kb` |
 
 [Back to contents](#contents)

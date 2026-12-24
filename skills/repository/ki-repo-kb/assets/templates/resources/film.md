@@ -7,6 +7,7 @@ tags:
   - topic/<pillar>
 ki-author:
 ki-url:
+ki-rating:
 ---
 
 # <Film Title>
