@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T15:52:38Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -115,7 +115,7 @@ What is not a decision is not applied to a change document: a relay from other w
 A decision's result stays in its change document's outline or Steps while the change is open; once its work has landed, the output carries the result and the change document is deleted, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. At each [mark](standard-mark.md#41-the-mark), check every change document against the outputs its work produces:
 
 - **landed** when those outputs, a standard, skill, note, record, Decision Record, `AGENTS.md`, the site or a commit, carry every result it holds; it needs nothing more, and is deleted;
-- **live** otherwise, and it stays open. A standing grant not yet revoked, such as an Orca opt-in or a listening request, stays in the change document of the work it governs, and moves with that work when the change closes; a grant scoped to its session lapses with the session. A standalone decision with no Decision Record yet keeps its change document open, and `_index.md`'s Held carries it as `homeless: <TAG>`, so the Summary shows it, until a Decision Record takes it.
+- **live** otherwise, and it stays open. A standing grant not yet revoked, such as an Orca opt-in or a listening request, stays in the change document of the work it governs, and moves with that work when the change closes; a grant scoped to its session lapses with the session. A standalone decision with no Decision Record yet keeps its change document open, and a Defer clause on its step carries it as `homeless: <TAG>`, so the Summary shows it, until a Decision Record takes it.
 
 Who lands each class's result:
 

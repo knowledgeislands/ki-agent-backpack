@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-16T10:21:18Z
+ki-revised: 2026-12-24T15:42:12Z
 ki-status: in force
 ---
 
@@ -342,7 +342,7 @@ Every process-owned lifecycle or semantic work-item mutation preserves `ki-creat
 
 ### 4.9 Records and work packages
 
-Roadmap records stay with their code. Each lives in the repository whose code it changes and is closed against that code by the record chain. A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. When an item is actually taken up, it is pulled into a work package in the Cairn store and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three places](../../ki-work-package/references/standard-work-package.md#three-places). Everything in hand has a work package, however small, so no record is worked straight from the queue without one.
+Roadmap records stay with their code. Each lives in the repository whose code it changes and is closed against that code by the record chain. A roadmap holds high-level, long-lived items: an understanding of what may be needed, which can sit there a long time. When an item is actually taken up, it is pulled into a work package in the Cairn store and only then worked, as change documents with an outline, steps and open questions, under `ki-work-package`'s [three homes](../../ki-work-package/references/standard-work-package.md#three-homes). Everything in hand has a work package, however small, so no record is worked straight from the queue without one.
 
 Work traces back. A work package names the records it was pulled from, so the Wayfinder can follow them, and never holds a record's state. A pulled record is marked in progress and points to its package under the Pull move in [Lifecycle moves](#45-lifecycle-moves): `ki-status: in-progress` at `now`, its `ki-assignee` naming the package as `work/<id>`, which the [assignee lock](standard-work-item-format.md#44-assignee) then keeps fixed while it is in progress; the package's change documents carry its plan. Work started without a record gets one written afterwards in the repository whose code it changes, marked and named in the same way. Every open record names its Project or theme, under the work-item format's [classification](standard-work-item-format.md#46-classification), so the trail runs from the work in hand through its record to its Project or theme; a record need not link back to the idea it came from.
 

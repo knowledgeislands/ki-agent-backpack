@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T15:52:38Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -109,7 +109,7 @@ A coordinator may hold two capabilities. Each is switched on only by the owner's
 
 **Listening.** The coordinator keeps the [watcher](#41-inbox-watch) armed. At each wake it also makes at most one small tidy of its own package, within the turn budget:
 
-- keep `_index.md`'s state fields, Now and Held true;
+- keep `_index.md`'s state fields and Now true;
 - home received reports' outcomes and remove their run packets, and tidy the package under the `ki-work-package` [tidy rules](../../ki-work-package/references/standard-work-package.md#410-the-tidy);
 - delete a change document once its work has landed and its outputs carry every result, under the [decisions life cycle](standard-decisions.md#413-decisions-life-cycle);
 - clear answered questions from the change documents' Open sections, once each answer is applied to the outline or Steps;

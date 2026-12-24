@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T15:52:38Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -49,7 +49,7 @@ How a coordinator comes onto this contract and back onto it: bootstrap, re-ancho
 - The machine half of getting ready to coordinate: the `ki-keystone bootstrap` [machine-readiness checklist](../../../keystone/ki-keystone/references/standard-bootstrap.md).
 - The openers themselves and the thread line a session takes: [opening and naming](standard-opening.md).
 - The shape of the Bootstrap report: [the owner report](standard-reporting.md#42-owner-report).
-- The package's state fields, Now and Held: the `ki-work-package` [work-package standard](../../ki-work-package/references/standard-work-package.md).
+- The package's state fields and Now: the `ki-work-package` [work-package standard](../../ki-work-package/references/standard-work-package.md).
 
 [Back to contents](#contents)
 
@@ -59,7 +59,7 @@ How a coordinator comes onto this contract and back onto it: bootstrap, re-ancho
 | --- | --- |
 | **Bootstrap** | What a coordinator does to come onto this contract, from a new opener, a one-line re-bootstrap, a compaction, a model switch or a pick-up, ending in the Bootstrap report. **Standard:** this one, [4.1](#41-bootstrap) |
 | **Re-anchoring** | Re-reading the standard, the output style from disk and the package after a compaction, before answering anything else. It moves no mark. **Standard:** this one, [4.3](#43-re-anchoring-after-compaction) |
-| **Pick-up** | Taking work up again from what the package alone records: its state fields say where the work lies, and its Now and Held what the worker does first. **Standard:** this one, [4.4](#44-picking-work-up) |
+| **Pick-up** | Taking work up again from what the package alone records: its state fields say where the work lies, and its Now what the worker does first. **Standard:** this one, [4.4](#44-picking-work-up) |
 | **Red x** | The mark in the editor's session list that a backend turn errored; the work is not lost, because the package holds everything needed. **Standard:** this one, [4.5](#45-recovering-a-session-showing-a-red-x) |
 | **Landed notice** | Word along the tree, as steer recorded in the work's package, that a change a coordinator asked for, or one that changes how it works, has landed. **Standard:** this one, [4.6](#46-targeted-refresh-and-landed-notices) |
 
@@ -128,7 +128,7 @@ Re-anchoring moves no mark. The backpack's hook injects a one-line pointer to th
 
 Prefer a fresh session once the package holds everything needed to resume.
 
-The package alone says how work is picked up. `_index.md`'s state fields, its state, since and mark, with the holder derived from its worker and supervisor, say where the work lies; its Now and Held say what the worker does when back in use. Every send, receive and mark rewrites the state fields, Now and Held to agree with the report's footer; the definition changes only with the work. The file records no session host seat; an inventory-based host requirement may appear in the work label under `ki-work-package`.
+The package alone says how work is picked up. `_index.md`'s state fields, its state, since and mark, with the holder derived from its worker and supervisor, say where the work lies; its Now says what the worker does when back in use. Every send, receive and mark rewrites the state fields and Now to agree with the report's footer; the definition changes only with the work. The file records no session host seat; an inventory-based host requirement may appear in the work label under `ki-work-package`.
 
 | State | First on pick-up |
 | --- | --- |

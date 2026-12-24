@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-22T16:41:25Z
+ki-revised: 2026-12-24T15:42:12Z
 ki-status: in force
 ---
 
@@ -155,7 +155,7 @@ How to capture, only when the search finds no existing owner:
 
 Capture creates durable intake only; it does not adopt, plan, implement, batch, accept, or prune work.
 
-Deferred work is the other route into capture: deliverable work that the run or session producing it did not deliver, and that outlives that session, becomes an unadopted triage record in its home repository, captured there through `ki-work next`; a background run still only names it in its report, and the coordinator of the work that owns that repository captures it on receipt. A work package's `## Held` list keeps only items waiting on a named decision or event, never deferred deliverable work.
+Deferred work is the other route into capture: deliverable work that the run or session producing it did not deliver, and that outlives that session, becomes an unadopted triage record in its home repository, captured there through `ki-work next`; a background run still only names it in its report, and the coordinator of the work that owns that repository captures it on receipt. A work package keeps no deferred deliverable work: what waits on a step is a clause on that step.
 
 Parked work is not a route: a change in a package is only ever open, done or cancelled, and work no longer wanted closes as cancelled there, under `ki-work-package`'s [no setting aside](../../../work/ki-work-package/references/standard-work-package.md#no-setting-aside). A hold on a package moves no work to the roadmaps. Prospective work that was never in a package is captured as above, and a record that already owns the work is enriched rather than duplicated.
 

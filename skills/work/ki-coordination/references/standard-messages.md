@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T22:16:03Z
+ki-revised: 2026-12-24T15:42:46Z
 ki-status: in force
 ---
 
@@ -105,7 +105,7 @@ Actors talk to one another by their host's own mail, addressed by name. The rost
 
 - **Mail an actor only for a decision, a blocker or work it must do.** What an actor is doing, and where it stands, goes in its own work package's Now line, which the owner's tools show, never in mail; a host's status mail type is not used for it.
 - **A status mail that arrives gets no reply, and neither does a handoff that needs nothing back.** An actor that is only noting a status or a notice answers nothing and, on a host that posts a turn's last message, ends quietly under [No reply](standard-reporting.md#41-reply-forms).
-- **Work that can wait is held by its sender,** under `ki-work-package`'s [waiting work](../../ki-work-package/references/standard-work-package.md#waiting-work), which owns the Held line, the one mail per receiver, immediate delivery of a deadline, a decision or a blocker, and the rule that no package is written unasked.
+- **Work that can wait is an unticked step in its sender's change,** under `ki-work-package`'s [waiting work](../../ki-work-package/references/standard-work-package.md#waiting-work), which owns that step, the one mail per receiver, immediate delivery of a deadline, a decision or a blocker, and the rule that no package is written unasked.
 - **A change for every actor reaches them through the tracked bootstrap file,** written there with the date it takes effect and read at each actor's next wake, never sent as mail to every actor, as a digest or as a notice; only a rule an actor must act on at once goes to that actor at once. An actor found not following one is asked to reload the file, not sent the change again.
 
 <a id="messages-between-work"></a>
@@ -117,7 +117,7 @@ Actors talk to one another by their host's own mail, addressed by name. The rost
 The message queue has retired: no package keeps a `messages.md`, no session writes a line into another package, and conversation between sessions goes by Orca mail under [Orca mail and the Cairn Beacon](#42-orca-mail-and-the-cairn-beacon), by the agent host's own messaging only outside Orca, or in a meeting, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md), whose [messages](../../ki-meeting/references/standard-meeting.md#48-messages) keep the queue's best parts. Work for another package goes along the tree, under [Steer and feedback](standard-reporting.md#416-steer-and-feedback), and cascades down it under `ki-work-package`'s [cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down): delegate down, own it if there is no one below, escalate up.
 
 - **Along the tree:** a hand-off, a rollout, a unit to route, a release notice or a method improvement goes up as feedback to the nearest node above both packages, and comes down from it as steer.
-  - The receiving package's holder records it, or the root's guardian while no session holds the package: in a change document, its Open section for what needs the owner, or in `_index.md`'s Now or Held.
+  - The receiving package's holder records it, or the root's guardian while no session holds the package: in a change document, its Open section for what needs the owner, or its Steps.
   - It is never a record in the receiver's roadmap or triage. Only genuinely deferred work the receiver owns becomes a record, captured by the receiver's own coordinator under the `ki-work next` [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work); the sender never writes it.
   - Work is never sent to a package with no one seated, no seat under its `ki-workers`: the node holding it owns it and does it itself, rather than leaving it there to wait for a seat.
 
@@ -135,7 +135,7 @@ The message queue has retired: no package keeps a `messages.md`, no session writ
 
 - **Owner feedback on a document** reaches the work that produced it along the tree: its holder records each point in the change document the point reaches, as what is to change rather than the owner's words, under the `ki-work-package` [Messages](../../ki-work-package/references/standard-work-package.md#48-messages); a package holds no feedback files.
 
-- <a id="sender-holds"></a>**Work that can wait is held by the sender** in its Held list and goes as one message per receiver when its session drains, under `ki-work-package`'s [waiting work](../../ki-work-package/references/standard-work-package.md#waiting-work), which owns the Held line, the one mail per receiver and the rule that no package is written unasked. A deadline, a decision or a blocker goes at once, under Urgent work below.
+- <a id="sender-holds"></a>**Work that can wait is held by the sender** as an unticked step in its change and goes as one message per receiver when its session drains, under `ki-work-package`'s [waiting work](../../ki-work-package/references/standard-work-package.md#waiting-work), which owns that step, the one mail per receiver and the rule that no package is written unasked. A deadline, a decision or a blocker goes at once, under Urgent work below.
 
 - <a id="urgent-work"></a>**Urgent work:** a unit is urgent only when it carries a stated deadline, needs a decision or is a blocker, or rolls out a process change other work must follow; not everything is an escalation. Urgent work never waits in a package:
   1. The sender tells the owner at once, and reaches the owning work's holder by Orca mail, or, where it is outside Orca, through its agent host's messaging or a meeting they both sit in.
@@ -160,7 +160,7 @@ A coordinator learns of other work through its own package, `_index.md` and the 
 | Surface | Carries | Who writes it | When |
 | --- | --- | --- | --- |
 | Transcript | Owner turns and the coordinator's own replies; nothing injected | The coordinator, in its report | Every owner-facing turn names what reached the work and what it did since the last one |
-| Package | `_index.md`'s front matter, which `ki work status` reads, its Now and Held; the change documents with their Open sections and open tags | The package's holder, under the work-package standard, or the root's guardian while none holds it | `_index.md`'s state at every send, receive and mark, and its definition when the work changes |
+| Package | `_index.md`'s front matter, which `ki work status` reads, its Now; the change documents with their Open sections and open tags | The package's holder, under the work-package standard, or the root's guardian while none holds it | `_index.md`'s state at every send, receive and mark, and its definition when the work changes |
 | Work status | `ki work status --format json`, whose schema is named in [5.1](#51-work-status-output), and the four views | `ki`, reading every package | On demand; the Observatory reads only this |
 | Notification | Work received, session recovered, session errored | Not this standard | The notification record in Knowledge Islands Principal owns the channel |
 

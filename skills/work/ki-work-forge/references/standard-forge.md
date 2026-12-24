@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-24T15:42:12Z
 ki-status: in force
 ---
 
@@ -159,7 +159,7 @@ Territories come back as the owner needs them, not all at once, so the work can 
 1. nothing runs but the guardian, the housekeepers, the estate's own actors, the standing jobs and the territories the owner has brought back;
 2. every machine is level, as in [4.4.2](#442-the-housekeepers);
 3. every open question for the owner is in a change document, not only on a host's item; and
-4. each package's Now and Held say truly where it stands, each marked twice under `ki-coordination`'s [mark](../../ki-coordination/references/standard-mark.md#41-the-mark), so its summary shows only the present.
+4. each package's Now says truly where it stands, each marked twice under `ki-coordination`'s [mark](../../ki-coordination/references/standard-mark.md#41-the-mark), so its summary shows only the present.
 
 #### 4.4.5 The territories, one at a time
 

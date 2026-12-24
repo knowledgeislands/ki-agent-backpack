@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T15:52:38Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -178,7 +178,7 @@ Everything a session wants to do carries three weights, benefit, cascade and con
 
 The rule:
 
-1. **Within the remit, cascade contained, confidence high:** the session does it, and tells the node above as a notice, in its next record or report.
+1. **Within the remit, cascade contained, confidence high:** the session does it, and tells the node above as a notice, in its next report.
 2. **Confidence high, but outside the remit, destructive or major:** the session puts it to the node above as a query, and the node above applies the same rule. A wide cascade alone does not send it up: inside a remit, high-confidence work that more work can undo lands and is reviewed through the record, under [Landing, then review](standard-sync.md#41-landing-then-review).
 3. **Confidence not yet high:** nobody moves on it.
    - The session says what would settle it, gathers that first where it can, through a read-only check or a question down or up the tree, then weighs it again.
@@ -222,7 +222,7 @@ The label is written `Outstanding - no action requested now` and the query headi
 - **In Progress:** what is running and what is waiting, each with its owner or dependency. Then, under `Outstanding - no action requested now`, the matters that need nothing from the owner, grouped as agent work, receiver-owned work, verification limitations and retained material, apart from the decisions the owner must make.
   - [The Summary](#46-the-summary) is windowed on its start: a handoff to other work is reported once and not carried after, and an item a record holds is left to the roadmap.
 
-- **Outstanding counts the package:** whenever a session that holds a work package says what is outstanding, gives a summary or a status, or closes a turn of work, it looks at its package as well as the items on its host: every open change document's unticked steps and open questions, and the package's Now and Held. It ticks each finished step with its evidence as it lands, closes a change once every decision has its home, and never reports nothing outstanding while its package still holds work.
+- **Outstanding counts the package:** whenever a session that holds a work package says what is outstanding, gives a summary or a status, or closes a turn of work, it looks at its package as well as the items on its host: every open change document's unticked steps and open questions, and the package's Now. It ticks each finished step with its evidence as it lands, closes a change once every decision has its home, and never reports nothing outstanding while its package still holds work.
 
 - **Findings:** optional, and only on the owner's request: anything the owner asks to have looked into or checked, such as whether a field still makes sense, is a finding with its own tag, and its finding is the output of that look, such as a survey, table, comparison, assessment or short answer, informing a judgement the owner has still to make. A run's own observations and check results stay in Done or become queries.
   - **Placement:** while at least one is open, every owner report carries `## Findings` between `## In Progress` and `## Queries`, and a conversational reply carries instead one line at its end counting the findings still open and naming their tags, as `Findings open: 1, THEME-FIELD.` With none open, both are left out.
@@ -326,7 +326,7 @@ A link directs the owner to the right way to see the thing from where they are r
 - **A file in a synced folder, such as OneDrive:** its SHA-256 on the session's rig matches the same file on the owner's rig, checked over SSH (`ssh <rig> shasum -a 256 <path>`), so the owner is sent the synced version and never a stale copy. If it does not match yet, wait for the sync or say so.
 - **Links** are ones that open on the owner's rig, never a local path from another rig.
 
-**Things for the owner to look at.** Anything the owner is to look at, such as a review sheet or a set of options, goes in the work package it serves, as Markdown with its images beside it, so it opens in the Wayfinder (`cairn://`) and on GitHub from the phone (`https://`), under `ki-work-package`'s [review images](../../ki-work-package/references/standard-work-package.md#review-images) and [stand-alone HTML page](../../ki-work-package/references/standard-work-package.md#html-page) rules. It is never a claude.ai artifact. Where Markdown cannot serve, such as an interactive or 3D view, a stand-alone HTML file is committed beside it and opened in the owner's own browser, and the host's inline chat is only for a passing look. Once decided, it moves to its durable home and leaves the package.
+**Things for the owner to look at.** Anything the owner is to look at, such as a review sheet or a set of options, goes in the work package it serves, as Markdown with its images in the change document's review-image folder, so it opens in the Wayfinder (`cairn://`) and on GitHub from the phone (`https://`), under `ki-work-package`'s [review images](../../ki-work-package/references/standard-work-package.md#review-images) rule. It is never a claude.ai artifact. Where Markdown cannot serve, such as an interactive or 3D view, the view lives in the output's own repository and is opened in the owner's own browser, and the host's inline chat is only for a passing look. Once decided, it moves to its durable home and leaves the package.
 
 **A where-reading record.** Where the host cannot tell where the owner reads, a store may keep it in one dated record its bootstrap names: where the owner reads (a rig's name or the phone), when it was set and by whom, and, where the owner says how long they stay, until when. Every session reads it at each wake and each reply. A value older than the age the store sets counts as the session's own rig, unless an until time still holds it. When the owner says where they are, the session that hears it sets the record and commits and pushes that file alone, clearing any until time the owner did not restate. While the record names anywhere other than the session's own rig, the footer shows the reading line, and links follow [Where the owner reads](#441-where-the-owner-reads) for that place.
 

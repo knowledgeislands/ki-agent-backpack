@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T15:52:38Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -103,7 +103,7 @@ Queries reach the owner in the Summary by default, except that a Summary over a 
 - in the interactive pass: one decision per turn, its context in chat Markdown, then a short question card, or plain chat Markdown alone where the runtime has no card;
 - in a quick round: several answers at once, acted on together.
 
-**Where a question lives.** Every question for the owner lives in the Open section of the change document it belongs to, and the owner's answer is applied there. An Orca item, or any host's equivalent, is only a pointer: a doorbell that links to one question or step in a change document, holds no question, answer or work of its own, and closes once answered, under `ki-work-package`'s [three places](../../ki-work-package/references/standard-work-package.md#three-places). A question card asks a question; it never holds one.
+**Where a question lives.** Every question for the owner lives in the Open section of the change document it belongs to, and the owner's answer is applied there. An Orca item, or any host's equivalent, is only a pointer: a doorbell that links to one question or step in a change document, holds no question, answer or work of its own, and closes once answered, under `ki-work-package`'s [three homes](../../ki-work-package/references/standard-work-package.md#three-homes). A question card asks a question; it never holds one.
 
 **Choosing the recommended option.** Do not recommend the cautious option only because it is cautious when its downside can be undone; recommend what the evidence favours. Protections go only where the owner has drawn a line: a new one, such as a further check, a hold or a gate, goes to the owner as a question first and is not added on the agent's own judgement.
 

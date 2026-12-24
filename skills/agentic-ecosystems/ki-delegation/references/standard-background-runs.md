@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T15:44:00Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -182,7 +182,7 @@ A run prompt is cold-agent ready. It contains, in order:
 1. the task, citing the owner decision that authorises it as applied in its change document, by what it decided and its date;
 2. numbered steps;
 3. a verification step, sized to the change under **Check tiers** below;
-4. a landing step: how the work lands under its footer, and who records the batch, under [Landing, then review](#462-landing-then-review);
+4. a landing step: how the work lands under its footer, its commit's subject saying what landed, under [Landing, then review](#462-landing-then-review);
 5. the report path in the run packet, outside every repository, or that the report is the agent's final message; the session that started the run homes its outcomes under the [run packet](#44-run-packet);
 6. the instructions "Do not use background subagents." and "Never end your session while waiting.", the run cap and its state file path under **Run length** below, and the skeleton's **Independence** line, kept in every run prompt because it binds only a review run;
 7. one authority footer, appended last, followed only by any [grant](#463-grants) sections the task needs.
@@ -261,14 +261,13 @@ A task that separately authorises a credential read reaches it under `ki-env-bin
 
 #### 4.6.2 Landing, then review
 
-Review comes after landing, so that the owner is never the blocker: work starts from change documents worked through with the owner, and within the remit the owner then gives, it lands without waiting for the owner, who reviews it afterwards from a record of what each batch of work achieved.
+Review comes after landing, so that the owner is never the blocker: work starts from change documents worked through with the owner, and within the remit the owner then gives, it lands without waiting for the owner, who reviews it afterwards from the commits that landed it.
 
-- **Change documents first:** all work, attended or unattended, is covered by a change document the owner and the session have worked through together, deciding each point there; the owner then gives a remit to act on what it settles. Small, obvious work that needs no change of its own, such as levelling a checkout or fixing a broken link, is just got on with and reported in the next record.
+- **Change documents first:** all work, attended or unattended, is covered by a change document the owner and the session have worked through together, deciding each point there; the owner then gives a remit to act on what it settles. Small, obvious work that needs no change of its own, such as levelling a checkout or fixing a broken link, is just got on with and said in its commit's subject.
 - **Land, then review:** within that remit, work that is high-confidence, or reversible through more work, lands on `main` without waiting for the owner. A run commits by explicit path and pushes under the push footer and the [Pushing](#48-coordination) rule, and the owner reviews the work afterwards.
 - **Pull requests only when something major is at stake:** an experiment or a risky change goes on a branch with a pull request instead of landing on `main`, where the task names the branch and the pull request; otherwise the run commits locally and reports. Routine work opens no pull request.
 - **Destructive work waits:** anything more work cannot undo needs real care and the owner's word first, cited by the task. Force-pushing, `--no-verify` and rewriting history stay banned at every tier.
-- **The record:** the session that did the work records it as it lands, in the same commit, in its theme's record in the Cairn store's `record/`, under `ki-authoring`'s [record format](../../../keystone/ki-authoring/references/standard-formats-record.md), which this standard does not restate: the store lists its themes, so the work goes into that record's New since section and no dated record is written, and a session spent deciding records nothing. A record holds nothing for the owner to do, and its links go only to what has landed. A run records the batch where its brief says; otherwise the session that started it records it when it homes the report.
-- **Review:** the owner reviews a whole record, marking its `ki-review` field `approved` or naming what to undo, which is then done as more work. A theme record is never pruned: once it is approved, its next writer folds New since into What stands today, and Git keeps the rest.
+- **The commit:** the session that did the work lands it in a commit whose subject says what landed, and the commit is the whole record of it: no theme record, batch record or `record/` entry is written, and a session spent deciding lands nothing. A run lands the batch in the commits its brief names; otherwise the session that started it lands it when it homes the report.
 
 Landing is not acceptance: a roadmap record still closes only under `ki-work accept`, and no footer supplies that approval.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T15:52:38Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -184,7 +184,7 @@ The State of play's duties:
 - **Acting for idle work:** where a package in its territory has no active session, `ki-listening-status` not `on`, the State of play takes what is sent to it; otherwise nothing would until the package is next opened.
   - Where the package has no one seated at all, no seat under its `ki-workers`, there is no one to cascade to: under [the cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down) the node above owns the work and does it itself, as its own work within its own remit, rather than leaving it in the empty package to wait for a seat. What follows is for a seated package whose session is idle.
   - It takes what reaches the package along the tree under [Work between packages](standard-messages.md#messages-between-work), one package per turn.
-  - It routes a part belonging to other work as steer to that work, under **Dispatch** below; answers what the territory's coordination can answer as feedback to the sender's node; and puts what needs the package's own judgement or the owner into the package's `_index.md` Now or Held or the Open section of the change document it belongs to.
+  - It routes a part belonging to other work as steer to that work, under **Dispatch** below; answers what the territory's coordination can answer as feedback to the sender's node; and puts what needs the package's own judgement or the owner into the package's `_index.md` Now, a clause on its step, or the Open section of the change document it belongs to.
   - It commits that in a commit naming the package, `docs(work): <id> taken by <State of play id>`.
   - It takes the package's work forward only where its own assignment already covers it. Acting for the package, it launches no run and changes none of its state, holder, `ki-since`, mark or decisions.
   - Acting for is not stewardship and transfers nothing under [Coordinating assigned packages](#412-coordinating-assigned-packages). A package whose home is absent, stale or ambiguous is surfaced, not acted for.
@@ -194,7 +194,7 @@ The State of play's duties:
   - A package waiting on the owner counts as active; Finished does not count, nor does a seeded package whose first change still waits on the owner opening it. A secondary State of play and ad hoc work count too, each named in the count.
   - Nothing is closed or held automatically to meet the cap. Where a territory is over it, the owner chooses which package to drain, finish or cancel, one at a time.
   - Exceeding the cap needs the owner's explicit agreement beforehand; the coordinator cannot raise it alone. Until then, queue the next piece.
-  - Keep the ordered queue in the apex's change documents, each piece with its title and opener, and show in the apex's `_index.md` what is active, in Now, and what waits, in Held. Open the next queued piece when an active one finishes.
+  - Keep the ordered queue in the apex's change documents, each piece with its title and opener, and show in the apex's `_index.md` what is active, in Now, and what waits, as a clause on its step. Open the next queued piece when an active one finishes.
   - Within one package, independent units run in parallel and units that touch the same files one after another, each with at most its independent review, under [Coordinator responsiveness](standard-coordination.md#43-coordinator-responsiveness).
 - **Acceptance first:** at bootstrap and resume, its first call on the owner, before any other query, is the territory's records awaiting acceptance, as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles).
 - **Seeding:** before Project work opens, the State of play creates or reconciles its package and gives the owner its [opener](standard-opening.md#43-opening-work), so the session opens with one message.

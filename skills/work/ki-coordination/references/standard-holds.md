@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T15:52:38Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -54,7 +54,7 @@ How a coordinator drains its work, how a session rests and comes back, and how a
 | Term | Definition |
 | --- | --- |
 | **Drain** | The activity of wrapping up before a handoff, a stand-down or the end of a session, never a state: leave nothing running or queued, commit and report. **Standard:** this one, [4.1](#41-draining-and-resting-a-session) |
-| **Session rest** | A coordinator session that simply stops and waits for a message. It holds no package: the package's state, changes and Held stay as they are, and nothing is parked or set aside. **Standard:** this one, [4.1](#41-draining-and-resting-a-session) |
+| **Session rest** | A coordinator session that simply stops and waits for a message. It holds no package: the package's state and changes stay as they are, and nothing is parked or set aside. **Standard:** this one, [4.1](#41-draining-and-resting-a-session) |
 | **Stand-down** | An actor's rest, set on its roster entry: indefinite, with no fixed return, or timed. **Standard:** this one, [4.2](#42-standing-a-seat-down) |
 | **Focus mode** | A spell in which only a pilot group of seats keeps working and every other seat takes a break. **Standard:** this one, [4.2](#42-standing-a-seat-down) |
 | **Background only** | The quiet form short of a stand-down: the seat keeps working and the owner does not hear from it for a while. **Standard:** this one, [4.2](#42-standing-a-seat-down) |
@@ -80,7 +80,7 @@ Drain is the activity before a handoff, a stand-down or a session's end, never a
   - Name another session's uncommitted file in `## Left over` and leave it alone.
 - **Keeping the package current:** tidy it under the `ki-work-package` [tidy](../../ki-work-package/references/standard-work-package.md#410-the-tidy), and strike the mark where the owner asked for one.
   - Leave every open change open in the package, its open questions in the change document's Open section, none moved to a roadmap record or marked parked, and none dropped to make the package look tidy: a change goes only when it is done or the owner cancels it.
-  - Carry what is waiting in `_index.md`'s Held, each line naming the open change that waits and what it waits on.
+  - Carry what is waiting as a clause on the step it holds up, naming what it waits on.
   - Copy into the change document it belongs to anything its agent host or an open run packet keeps that is needed to resume.
 
 **Other cases:**
@@ -91,7 +91,7 @@ Drain is the activity before a handoff, a stand-down or a session's end, never a
 
 **A session rest.** A coordinator may simply stop and wait for a message, as when the owner says "wait for a message", or when it has nothing left to run and an answer is awaited.
 
-- **What it is:** a rest of the session alone. The package stays in the state its work lies in, nothing is committed for the rest, `ki-state` and Held do not change, and no package is on hold.
+- **What it is:** a rest of the session alone. The package stays in the state its work lies in, nothing is committed for the rest, `ki-state` and the waiting clauses do not change, and no package is on hold.
 - **What stays armed:** the inbox watcher, only where the owner asked the session to listen under [Listening](standard-listening.md); otherwise nothing is armed. `ki-listening-status: on` while it is armed and `off` otherwise, as at any arm or stop.
 - **How it shows:** a rest is the coordinator's own session state, not a package field. The coordinator says it in its reply's `## In Progress`, `Waiting for a message`, and its footer keeps the work's own state. No Stop is given for it. It is not a quiet seat, With worker with no work in hand, which the package's state shows, under [States and moves](standard-coordination.md#45-states-and-moves).
 - **Ending it:** a new message, new work arriving or `resume` ends the rest and the coordinator acts on it. The work was never moved, so nothing is released. "Stop the wake" or "stop listening" sets `ki-listening-status: off`; the session stays at rest until the owner's next word.

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T09:17:00Z
+ki-revised: 2026-12-24T15:42:12Z
 ki-status: in force
 ---
 
@@ -337,9 +337,9 @@ A design question that changes what readers see is shaped as every design is, by
 
 **Agreed decisions are drawn against the build**. Once a decision is agreed, its drawing follows the build rather than leading it: the agreed design is built, and any drawing of it after that is drawn against the build and checked with it. Drawings ahead of the build are for open choices only, drawn side by side for the owner. It holds for design work in a meeting or out of one.
 
-**The gate is matched to the risk to layout**. A new page or feature and any structural layout change, such as moving controls between strips or removing one, take the full visual gate above. A quick fix is a change to text, a token or a single component, on one page or on every page; the owner's mark-up stands as its design. It ships without waiting for the sign-off: the builder builds it, the housekeeper installs it, and the owner checks it live, and the row reaches Signed off only after the batch's independent sign-off, which is its Checked. Until that is given the row stays at Released and its follow-up reads "batch check owed", then the sign-off clears it and records who and when (`ki-work-package`'s [work documents](../../../work/ki-work-package/references/standard-work-package.md#work-documents) set the stages). A batch finding returns the row to Built. The line is risk to layout, never the number of pages.
+**The gate is matched to the risk to layout**. A new page or feature and any structural layout change, such as moving controls between strips or removing one, take the full visual gate above. A quick fix is a change to text, a token or a single component, on one page or on every page; the owner's mark-up stands as its design. It ships without waiting for the sign-off: the builder builds it, the housekeeper installs it, and the owner checks it live, and its step in the change document is ticked as delivered only once the batch's independent sign-off is given, a step of its own, Checked. Until that step is ticked the quick fix's step reads "batch check owed", then the sign-off ticks it and says who and when (`ki-work-package`'s [delivery on steps](../../../work/ki-work-package/references/standard-work-package.md#delivery-on-steps) sets this). A batch finding reopens the item's step. The line is risk to layout, never the number of pages.
 
-**The independent sign-off is the Checked stage**. It includes the mock-up match, [rule 12](#482-the-review-checklist): the builder attaches the side-by-side shot before Built, and the reviewer repeats it. The visual reviewer's sign-off above is what moves a feature row in the package's work document to Checked, and a builder's statement or a passing test moves nothing.
+**The independent sign-off is the Checked step**. It includes the mock-up match, [rule 12](#482-the-review-checklist): the builder attaches the side-by-side shot before Built, and the reviewer repeats it. The visual reviewer's sign-off above is what ticks a feature's Checked step in the change document, and a builder's statement or a passing test ticks nothing.
 
 **The review process lives in this standard**. Canon's [sign-off pattern](https://github.com/knowledgeislands/packages-canon/blob/main/docs/patterns/sign-off.md) covers the interface only: the card that offers a decision and the words of its actions. The review of a change, review rules 7 and 12 with the mock-up match and the layout pin test, is set here and not in Canon. The Wayfinder and Compass agree their sign-off wording; where one differs, the difference is a recorded exception or a correction fed back, as [Canon's deviation rule](#414-canon-the-common-design-system) sets.
 

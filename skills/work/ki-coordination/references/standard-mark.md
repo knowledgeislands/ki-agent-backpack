@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T16:20:12Z
+ki-revised: 2026-12-24T16:28:00Z
 ki-status: in force
 ---
 
@@ -93,7 +93,7 @@ The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state 
 
 When the owner raises a side topic in passing, record it as one dated line, say it is noted and carry on. Do not explore it unasked.
 
-- **Where:** a noted tangent becomes a new open change document for its area, numbered after the others, to come back to later; it is open like any change, never set aside. Its Open section holds the dated line. Work waiting on a named decision or event goes to `_index.md`'s `## Held` with its release condition. Deferred deliverable work becomes a triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
+- **Where:** a noted tangent becomes a new open change document for its area, numbered after the others, to come back to later; it is open like any change, never set aside. Its Open section holds the dated line. Work waiting on a named decision or event becomes a clause on the step it holds up, with its release condition. Deferred deliverable work becomes a triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
 - **Counting:** tangents count as outstanding in the [Summary](standard-reporting.md#46-the-summary).
 - **Picking up:** on request, such as "what tangents are open?", list them. When the owner picks one up, its change document is worked like any other, or the tangent gets a home elsewhere, a Project, a record through `ki-work next` or feedback up the tree to other work, or the owner cancels it, and its change document goes in the same update.
 
@@ -158,7 +158,7 @@ Before the Stop at Finished, every Orca worker the work started is settled under
 
 A session starts a fresh chat of its own only on the owner's "start fresh", or under their standing word when its context runs long, and only when no run is in flight. It runs this gate first, so the package alone carries the work across the restart.
 
-1. **Write the state into the seated package,** `_index.md` or an open change document: Now, Held, open queries, in-flight work with others and checkpoints.
+1. **Write the state into the seated package,** `_index.md` or an open change document: Now, open queries, in-flight work with others and checkpoints.
 2. **Tidy the change documents:** delete those whose work has landed, merge overlaps and keep each to the result, without removing an authority or guard line, and gather the session's questions for the owner into their Open sections, checking other actors' first.
 3. **If the state is not durable,** say what is missing and write it in before restarting.
 4. **Strike a mark from the package,** `_index.md` Now and `ki-mark`, restart, and give the owner a Bootstrap.
