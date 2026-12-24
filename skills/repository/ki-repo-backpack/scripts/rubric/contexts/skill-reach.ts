@@ -53,8 +53,6 @@ export const RULEMAP_PATH = 'work/cairn/cairn.apex/86-converge-bot-rules-into-sk
 export const CORE_FILE = 'BOTS.md'
 /** The store's core local bindings, read with `BOTS.md` on every wake. */
 export const BINDINGS_FILE = 'BINDINGS.md'
-/** Both core files, in the order they are read. */
-export const CORE_FILES = [CORE_FILE, BINDINGS_FILE] as const
 /** The folder of binding topic files, each read by path when a job touches its topic. */
 export const BINDINGS_DIR = 'bindings'
 const STORE = 'ki-cairn-store'
@@ -549,11 +547,6 @@ export function bindingsPath(store: string, options: CheckOptions = {}): string 
   if (options.bindings) return options.bindings
   const file = join(store, BINDINGS_FILE)
   return existsSync(file) ? file : undefined
-}
-
-/** Both core files present, `BOTS.md` (or its replacement) first. */
-export function corePaths(store: string, options: CheckOptions = {}): string[] {
-  return [corePath(store, options), bindingsPath(store, options)].filter((p): p is string => p !== undefined)
 }
 
 const ID = /^[A-Z]{1,3}\d+$/
