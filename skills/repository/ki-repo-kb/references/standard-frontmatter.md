@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T17:49:33Z
+ki-revised: 2026-12-24T17:54:39Z
 ki-status: in force
 ---
 
@@ -212,11 +212,11 @@ Some `ki-note-type` values require additional fields, defined by the skill that 
 `ki-day-type` is set as follows, the first match winning:
 
 1. Saturday or Sunday is `weekend`.
-2. A date on the base's bank-holiday list is `bank-holiday`.
-3. A date on its leave list is `annual-leave`.
+2. A date on the base's bank-holiday list, if it keeps one, is `bank-holiday`.
+3. A date on its leave list, if it keeps one, is `annual-leave`.
 4. Otherwise, `work-day`.
 
-The base names its two lists, as journal notes or as a calendar source [`ki-calendars`](../../ki-calendars/SKILL.md) declares.
+A base need not keep either list; one it keeps it names, as journal notes or as a calendar source [`ki-calendars`](../../ki-calendars/SKILL.md) declares. Scheduling needs neither: a recurring job, such as Tending, whose day is missed runs on the next available day.
 
 Some note types also take optional fields, which a note carries only when it has the value:
 
