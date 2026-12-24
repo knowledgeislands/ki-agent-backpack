@@ -15,7 +15,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-24T15:08:30Z
-ki-updated-at: 2026-12-24T16:05:40Z
+ki-updated-at: 2026-12-24T16:20:16Z
 ---
 
 # Publication check
@@ -33,7 +33,7 @@ The publication check is a placement rule and a commit- and push-time check in p
 The check is not yet live in substance, for two reasons found when this record was opened:
 
 - **No HNR list.** The Cairn store holds a private-names list for Knowledge Islands only, `roster/territories/ki/private-names.txt`. HNR, the territory whose material the guard exists to keep out, has none, so the name check reads nothing for it.
-- **History not clean.** `ki-principal`'s current tree holds no `*.report.md` and nothing under `+/_WORK/`, but its `main` history still holds 4,488 such paths, 663 of them reports outside `+/_WORK/`. The Visibility section requires a repository returning to public to have all three kinds of private material cleaned from its history first, and the hook never re-checks history already on the remote. Kris has decided to rewrite it again (PUB-HISTORY a), widening the scope to the old `+/` folders no longer in the current tree.
+- **History not clean.** `ki-principal`'s current tree holds no `*.report.md` and nothing under `+/_WORK/`, but its `main` history still holds 4,488 such paths, 663 of them reports outside `+/_WORK/`. The Visibility section requires a repository returning to public to have all three kinds of private material cleaned from its history first, and the hook never re-checks history already on the remote. Kris decided to rewrite it again (PUB-HISTORY a), widening the scope to the old `+/` folders no longer in the current tree, and that rewrite has landed (see Dependencies).
 
 This record carries the remaining work of the Estate stocktake change in ki.apex, now closed, whose one open step was making `ki-principal` public again; every decision that change held is in Decisions below.
 
@@ -60,14 +60,18 @@ First, `ki-principal`'s history is rewritten again under PUB-HISTORY a: a privat
 
 ### Dependencies
 
-- **The history rewrite (PUB-HISTORY a):** run by Kitteth on Kris's express word; released when the rewritten history is pushed and every checkout is reset.
+- **The history rewrite (PUB-HISTORY a):** run by Kitteth on Kris's express word; released when the rewritten history is pushed and every checkout is reset. Landed: a private bundle of the old history is kept sealed outside Git, and it verifies and holds every original object. 4,784 paths, none in the current tree, went from every commit: the 4,488 report and `+/_WORK/` paths and the 296 other `+/` paths no longer in the tree. Commits left empty were dropped, so `main` went from 6,194 to 1,182 commits. On Kris's word, a few private mentions in two files were replaced across history with neutral invented text. On the rewritten history no listed path remains, gitleaks finds no secrets, and a sweep for other territories' private terms is clean. `origin/main` is `6d8284b4`, force-pushed with lease. sol's checkout is level; the dependency is released once terra's is confirmed level.
+- **GitHub's closed pull-request refs:** `refs/pull/1`, `2` and `3` still hold the original history, and no push can rewrite them; they must be gone before `ki-principal` goes public (PR-REFS below).
 - **`ki-principal` goes public once the check is live.** Its return waits on the first three acceptance points; this record holds that step.
 - **HNR's private names:** waits on Moss giving them and on Kris's word for the guardian to write the list.
 - **The rule and hooks:** satisfied; they have landed in `ki-repo` and in `ki-principal`.
 
 ### Open questions
 
-None.
+- **PR-REFS: how the three closed pull-request refs holding the original history are cleared before `ki-principal` goes public.** Options:
+  - **a. Ask GitHub Support to remove `refs/pull/1`, `2` and `3`** and their cached views, keeping the repository, its links and its settings. Cost: waits on Support, with no set time.
+  - **b. Publish a fresh repository** from the rewritten `main`, keeping the present one private as the archive. Cost: the website's source links are repointed and each rig takes a fresh clone.
+  - **c. Keep `ki-principal` private** until either is done. Cost: the website's source links stay broken meanwhile.
 
 ### Repositories
 
@@ -83,7 +87,7 @@ None.
 
 - **PUB-HISTORY a:** before `ki-principal` goes public, its history is rewritten again, in the blind review's amended scope. A private `git bundle` of `main` as it stood before the rewrite is kept first; then every `*.report.md` and `+/_WORK/` path this record found, about 4,488, and the 296 other `+/` paths no longer in the current tree (`+/_THREADS/`, `+/_CHECKPOINTS/`, `+/_HARBOUR/`, `+/_ACQUIRE/` and the like) go from every commit, about 4,800 paths in all. The rewritten history is force-pushed and the checkouts on sol and terra are reset; the repository stays private until the rewritten history passes the placement check and a sweep for other territories' private terms. Why: run reports and old `+/` folders are where the leaked HNR files came from, the bundle makes the rewrite undoable in substance, and the widened scope leaves none of the old `+/` folders behind. Costs accepted: a second rewrite; five links pinning a `ki-principal` commit break; GitHub's cached pull-request views keep the old files until its Support clears them.
 - **PUB-AUDIENCE a:** material naming HNR's jobs and work is for Kris and whoever HNR names through Moss, and lives only in the private Cairn store or HNR's private repositories.
-- **PUB-VISIBILITY b:** `ki-principal` is private until its history is clean and the publication check is live.
+- **PUB-VISIBILITY b:** `ki-principal` is private until its history is clean and the publication check is live. It stays private until Kris's next word on publishing.
 - **PUB-FUTURE a:** the guard is a placement rule in `ki-repo`'s standard and a commit- and push-time check in public repositories' gates, refusing `*.report.md`, anything under `+/_WORK/` and any name on another territory's private list.
 - **PUB-RULESETS a:** the `knowledgeislands` GitHub organisation stays on the free plan, and the public-repository guard is the pre-commit and pre-push hooks alone.
 - **SHARED-PROJECT a:** in a repository shared with someone else, such as `kw-website`, `ki` adds its own files and runs audits as warnings, and never changes what the colleague owns or fails their commits.
