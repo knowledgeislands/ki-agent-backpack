@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T22:00:37Z
+ki-revised: 2026-12-24T08:53:07Z
 ki-status: in force
 ---
 
@@ -150,7 +150,7 @@ Every other package, a Project, regular work, ad hoc work or a secondary State o
 - **Own it if there is no one below.** Where the node the work would go to has no one seated, no seat under its `ki-workers` or only a vacant one, there is no one to cascade it to. The node holding the work owns it, or the actor a vacant seat's `carried_by` names where it names one, and does it itself, through its own runs where it delegates. It never leaves work on an empty node, and never waits for a seat to be filled.
 - **Escalate up.** Only a real escalation comes back up: a decision beyond the node's remit. A node never passes work back up because it got no response, and never because the work is hard.
 - **A keyholder drives its own package to clear.** Work is pushed down to the package that owns it, as far as it will go. Each keyholder drives each of its packages until it is a [clear package](#clear-package): it restarts its stalled steps, puts right its Now and Held, and keeps every question and action for the owner in its change document's Open section, never kept on an Orca item. The guardian routes only what has no owner yet, and seats an owner for it.
-- <a id="clear-package"></a>**A clear package** has no work in progress and nothing waiting, has every question for the owner written in its change documents' Open sections, and has had nothing new pulled into it from the roadmap without thought. A maker with no package is clear when its own work is done. Being a clear package is the state a keyholder drives each package towards; it is not the **Clear** step that starts regrouping an area for maintenance, under `ki-coordination`'s [Clear, for maintenance](../../ki-coordination/references/standard-territory.md#51-clear-for-maintenance), which empties an apex package of all but its rollouts.
+- <a id="clear-package"></a>**A clear package** has no work in progress and nothing waiting, has every question for the owner written in its change documents' Open sections, and has had nothing new pulled into it from the roadmap without thought. A maker with no package is clear when its own work is done. Being a clear package is the state a keyholder drives each package towards; it is not the **Strip back** step that starts regrouping an area for maintenance, under `ki-coordination`'s [Strip back, for maintenance](../../ki-coordination/references/standard-territory.md#51-strip-back-for-maintenance), which empties an apex package of all but its rollouts.
 - **Confidence is no grant.** High confidence never licenses a node to act without coordination: what it does on its own confidence stays within its remit and is told to the node above, under `ki-coordination`'s [Weighing what to do](../../ki-coordination/references/standard-reporting.md#415-weighing-what-to-do).
 - **One path.** An escalation travels up the path the work came down, node by node. An apex has no parent, so a matter going up from an apex goes to the guardian by name, the keyholder of `cairn.apex`. The owner may still talk to any node directly.
 

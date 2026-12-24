@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T00:38:12Z
+ki-revised: 2026-12-24T08:53:07Z
 ki-status: in force
 ---
 
@@ -22,7 +22,7 @@ ki-status: in force
   - [4.3 Long-standing requests](#43-long-standing-requests)
   - [4.4 Worktree sweep](#44-worktree-sweep)
 - [5. Reference](#5-reference)
-  - [5.1 Clear, for maintenance](#51-clear-for-maintenance)
+  - [5.1 Strip back, for maintenance](#51-strip-back-for-maintenance)
   - [5.2 Trim, for delivery and unattended](#52-trim-for-delivery-and-unattended)
   - [5.3 The regroup Summary's four parts](#53-the-regroup-summarys-four-parts)
 
@@ -144,7 +144,7 @@ Each territory has one main State of play, its apex, `<territory>.apex`, at `wor
 The three phrases:
 
 - **For delivery:** "regroup your area for delivery". Step 1 is **Trim**; afterwards the area works as [delivery](#area-kinds) does, in the foreground.
-- **For maintenance:** "regroup your area for maintenance". Step 1 is **Clear**, the apex package keeping only ways-of-working rollouts, as a [maintenance territory's](#maintenance) does; afterwards the area works as [maintenance](#area-kinds) does, in the background.
+- **For maintenance:** "regroup your area for maintenance". Step 1 is **Strip back**, the apex package keeping only ways-of-working rollouts, as a [maintenance territory's](#maintenance) does; afterwards the area works as [maintenance](#area-kinds) does, in the background.
 - **For unattended:** "regroup your area for unattended". Step 1 is **Trim**, and the regroup also does the processing that going into an [unattended window](standard-unattended.md#42-unattended-windows) needs, so that the area can run [unattended](#area-kinds), in the background for the window.
 - **Older wording:** "regroup your area for rollout" is still understood as the request for maintenance, and "regroup your territory for rollouts" and "regroup your territory for delivery" as the requests for maintenance and for delivery.
 - **Kind unnamed:** where the owner says only "regroup", "can you regroup" or the like, naming no kind, the leader does nothing yet and asks the owner one question: for delivery, maintenance or unattended?
@@ -153,7 +153,7 @@ Every kind **finishes first**: work in hand is finished where it can be before a
 
 The leader works five steps, the same for every kind but the first:
 
-1. **Clear** for maintenance, or **Trim** for delivery and unattended, each as set out in [5.1](#51-clear-for-maintenance) and [5.2](#52-trim-for-delivery-and-unattended).
+1. **Strip back** for maintenance, or **Trim** for delivery and unattended, each as set out in [5.1](#51-strip-back-for-maintenance) and [5.2](#52-trim-for-delivery-and-unattended).
 2. **Consolidate:** the roadmap is consolidated and compressed under `ki-work`'s rules for its records.
    - Duplicate and overlapping items are merged, across repositories too, each found as [review relevance](../../../keystone/ki-work/references/standard-next-work.md#431-review-relevance) finds duplicates and cancelled as `duplicate` or `merged` under [closure authority](../../../keystone/ki-work/references/standard-acceptance.md#42-obtain-closure-authority).
    - Small items serving one outcome are folded into one record, as the burn-down focus of [capture](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work) prefers merging to opening.
@@ -307,11 +307,11 @@ At each mark the State of play sweeps its territory's repositories for work left
 
 ## 5. Reference
 
-Precise detail the rules in section 4 point to. It adds no rule; read each part where a rule cites it. The steps numbered in [5.1](#51-clear-for-maintenance) and [5.2](#52-trim-for-delivery-and-unattended) are those of the [regroup](#regroup).
+Precise detail the rules in section 4 point to. It adds no rule; read each part where a rule cites it. The steps numbered in [5.1](#51-strip-back-for-maintenance) and [5.2](#52-trim-for-delivery-and-unattended) are those of the [regroup](#regroup).
 
-### 5.1 Clear, for maintenance
+### 5.1 Strip back, for maintenance
 
-**Clear,** for maintenance: only rollouts stay; every other change in the apex package is finished, or its work held on the roadmap item it concerns and the change closed, none set aside, under `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside).
+**Strip back,** for maintenance: only rollouts stay; every other change in the apex package is finished, or its work held on the roadmap item it concerns and the change closed, none set aside, under `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside).
 
 - Each piece of the territory's own work that cannot be finished, fixes to what is live and upkeep included, is captured on the roadmap item it concerns, under its Project or theme, and its change is then cancelled on the owner's word, its open questions withdrawn with it, as `ki-work-package`'s [Return](../../ki-work-package/references/standard-work-package.md#the-pull) does; a question the owner still wants answered goes into step 4 before its change closes.
 - A change document mixing a rollout with the territory's own questions is split.
