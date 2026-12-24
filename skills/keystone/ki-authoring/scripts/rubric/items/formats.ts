@@ -1,18 +1,9 @@
-import { basename } from 'node:path'
 import { DIAGNOSTIC_REMEDIATION, type RubricFamily, type RubricItem } from '../../shared/rubric.ts'
-import {
-  type AuthoringRubricContext,
-  type FormatsRubricContext,
-  forwardField,
-  type RecordEvidence
-} from '../contexts/authoring.ts'
+import { type AuthoringRubricContext, type FormatsRubricContext, forwardField } from '../contexts/authoring.ts'
 
 // A format's version is a semantic version in which `x` marks any part still moving, as `0.x.x`; a document's version
 // ref names the line it follows. An older ref, a UTC time or a Git ref, is not a version line and is left to review.
 const VERSION_LINE = /^(?:\d+|x)\.(?:\d+|x)\.(?:\d+|x)$/
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
-const DAY_MS = 24 * 60 * 60 * 1000
-const TIME_REF = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
 /**
  * How a followed version line stands against the format's current one: parts are compared left to right, major,
@@ -83,7 +74,7 @@ const FMT_PREFIX: RubricItem<FormatsRubricContext> = {
   code: 'FMT-prefix',
   title: 'a typed document writes every top-level field KI defines as `ki-` and kebab case',
   description:
-    "Every top-level front matter field of a typed document or a record is `ki-` and kebab case after the prefix, as `ki-document-type`, `ki-revised` and `ki-status`, or a field an outside tool defines, which keeps that tool's name from the one tracked list, `ki-authoring:outside-fields`, as `title`, `tags` and `date`. A field in an old form, unprefixed and not on that list, as `type`, `revised` or `status`, or `ki-` and not kebab case, as `ki-created_at`, warns, naming its `ki-` kebab name, and is never read: a document that names its format only in the old `type`, as `type: change@<ref>` or `type: record`, is warned on here and checked by no other FMT item. Keys nested inside a field's value keep their names and are not read.",
+    "Every top-level front matter field of a typed document is `ki-` and kebab case after the prefix, as `ki-document-type`, `ki-revised` and `ki-status`, or a field an outside tool defines, which keeps that tool's name from the one tracked list, `ki-authoring:outside-fields`, as `title`, `tags` and `date`. A field in an old form, unprefixed and not on that list, as `type`, `revised` or `status`, or `ki-` and not kebab case, as `ki-created_at`, warns, naming its `ki-` kebab name, and is never read: a document that names its format only in the old `type`, as `type: change@<ref>`, is warned on here and checked by no other FMT item. Keys nested inside a field's value keep their names and are not read.",
   sources: ['standard-formats-format.md#42-front-matter', 'standard-formats-format.md#47-validation'],
   mechanical: {
     level: 'WARN',
@@ -95,7 +86,7 @@ const FMT_PREFIX: RubricItem<FormatsRubricContext> = {
     audit: {
       phase: 'INSPECT',
       run: (context) => {
-        const subjects = [...context.documents, ...(context.records ?? []), ...(context.oldFormDocuments ?? [])]
+        const subjects = [...context.documents, ...(context.oldFormDocuments ?? [])]
         const seen = new Set<string>()
         const findings = subjects.flatMap((subject) => {
           if (seen.has(subject.path) || !subject.oldFields?.length) return []
@@ -176,7 +167,6 @@ const FMT_SHAPE: RubricItem<FormatsRubricContext> = {
     'standard-formats-standard.md#45-validation',
     'standard-formats-change.md#46-validation',
     'standard-formats-sources.md#44-validation',
-    'standard-formats-record.md#48-validation',
     'standard-formats-design.md#47-validation',
     'standard-formats-presentation.md#48-validation'
   ],
@@ -265,158 +255,11 @@ const FMT_PLAIN: RubricItem<FormatsRubricContext> = {
   verdict: 'judgment'
 }
 
-const REVIEW_VALUES = new Set(['awaiting', 'approved'])
-const RECORD_NAME = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})Z-([a-z0-9]+(?:-[a-z0-9]+)*)$/
-const THEME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
-const BATCH_SECTIONS = ['Purpose', 'Goals', 'What changed', 'Lessons']
-// The record format's version that added Lessons: a batch record following an earlier one passes
-// without it, and one following this version or a later one needs it.
-const LESSONS_FROM = '2026-11-22T17:40:00Z'
-const EARLIER_BATCH_SECTIONS = ['Purpose', 'Goals', 'What changed']
-const REVIEW_SECTIONS = ['What stands today', 'Left open']
-// A theme record's sections; New since names the owner as the store names them, so it is matched by its shape.
-const NEW_SINCE = /^New since .+ last approved$/
-// The record format's version that added New since: a theme record following an earlier one passes without it.
-const NEW_SINCE_FROM = '2026-12-04T10:05:00Z'
-const RECORD_FILE = /(?:^|\/)\d{8}T\d{4}Z-[^/#]+\.md(?:#.*)?$/
-const PINNED = /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{7,40}\//
-
-const inOrder = (headings: readonly string[], sections: readonly string[]) =>
-  headings.length === sections.length && headings.every((heading, index) => heading === sections[index])
-
-// Whether a theme record has What stands today, New since, Left open and History, in order and nothing else; one
-// following a version of the format before New since may leave it out.
-const themeSections = (record: RecordEvidence): boolean => {
-  const [first, second, ...rest] = record.headings
-  const earlier = record.version !== undefined && TIME_REF.test(record.version) && record.version < NEW_SINCE_FROM
-  return first === 'What stands today' && second !== undefined && NEW_SINCE.test(second)
-    ? inOrder(rest, ['Left open', 'History'])
-    : earlier && inOrder(record.headings, ['What stands today', 'Left open', 'History'])
-}
-
-// What a dated record's sections break: a consolidated review's three parts and pinned originals, or a batch record's.
-const datedProblems = (record: RecordEvidence, slug: string): readonly string[] => {
-  if (!slug.startsWith('review-')) {
-    const earlier = record.version !== undefined && TIME_REF.test(record.version) && record.version < LESSONS_FROM
-    return inOrder(record.headings, BATCH_SECTIONS) ||
-      (earlier && inOrder(record.headings, EARLIER_BATCH_SECTIONS)) ||
-      inOrder(record.headings, REVIEW_SECTIONS)
-      ? []
-      : [
-          "a batch record has Purpose, Goals, What changed and Lessons, or the review's What stands today and Left open, and no other section"
-        ]
-  }
-  const recordLinks = record.openingLinks.filter((link) => RECORD_FILE.test(link))
-  return [
-    ...(inOrder(record.headings, REVIEW_SECTIONS)
-      ? []
-      : ['a consolidated review has What stands today and Left open, and no other section']),
-    ...(recordLinks.length === 0 ? ['the opening line links no record it replaces'] : []),
-    ...(recordLinks.every((link) => PINNED.test(link))
-      ? []
-      : ['a record the opening line links is not pinned at a commit'])
-  ]
-}
-
-// Whether a dated record's `ki-revised`, when it was last written, is earlier than its `ki-at`, when its batch landed;
-// `ki-revised` means the same on every document and is at or after `ki-at`, never taken to equal it.
-// A date with no time is read as the end of that day, and a value that is not a time is not compared.
-const revisedBeforeAt = (record: RecordEvidence): boolean => {
-  if (!record.revisedAt || !record.at) return false
-  const revised = Date.parse(record.revisedAt) + (DATE_ONLY.test(record.revisedAt) ? DAY_MS : 0)
-  const at = Date.parse(record.at)
-  return !Number.isNaN(revised) && !Number.isNaN(at) && revised < at
-}
-
-// What one record breaks of the record format's 4.8; a record with no version is an older record, read as written,
-// with only its `ki-at`, `ki-review` and any `ki-id` checked. A field is read under its `ki-` kebab name alone, and a
-// required field missing beside its old form is left to FMT-prefix's warning. A theme record is named by its theme
-// and carries no `ki-at`.
-const recordProblems = (record: RecordEvidence): readonly string[] => {
-  const name = basename(record.path, '.md')
-  const named = RECORD_NAME.exec(name)
-  const theme = record.versioned && !named && THEME.test(name)
-  const time = named ? `${named[1]}-${named[2]}-${named[3]}T${named[4]}:${named[5]}` : undefined
-  const missing = (field: string, present: unknown) => !present && !hasOldForm(record, field)
-  const problems = [
-    ...(!theme && (missing('ki-at', record.at) || (record.at && time && !record.at.startsWith(time)))
-      ? ["`ki-at` is missing or differs from the file name's time"]
-      : []),
-    ...((record.review ? !REVIEW_VALUES.has(record.review) : missing('ki-review', record.review))
-      ? ['`ki-review` is not awaiting or approved']
-      : []),
-    ...(record.id && record.id !== `record:${name}` ? [`\`ki-id\` is not record:${name}`] : [])
-  ]
-  if (!record.versioned) return problems
-  return [
-    ...problems,
-    ...(named || theme ? [] : ['the file name is not <YYYYMMDD>T<HHMM>Z-<slug> or a theme']),
-    ...(missing('ki-id', record.id) ? ['no `ki-id`'] : []),
-    ...(missing('ki-revised', record.revised) ? ['no `ki-revised`'] : []),
-    ...(revisedBeforeAt(record) ? ['`ki-revised` is earlier than `ki-at`'] : []),
-    ...((record.theme && THEME.test(record.theme)) || (!record.theme && !missing('ki-theme', record.theme))
-      ? []
-      : ['`ki-theme` is missing or not a lower-case word']),
-    ...(record.packagesList || hasOldForm(record, 'ki-packages') ? [] : ['`ki-packages` is not a list']),
-    ...(theme
-      ? [
-          ...(record.theme && record.theme !== name ? [`a theme record's \`ki-theme\` is not ${name}`] : []),
-          ...(themeSections(record)
-            ? []
-            : [
-                'a theme record has What stands today, New since <owner> last approved, Left open and History, and no other section'
-              ])
-        ]
-      : datedProblems(record, named?.[6] ?? ''))
-  ]
-}
-
-const FMT_RECORD: RubricItem<FormatsRubricContext> = {
-  code: 'FMT-record',
-  title: 'a record follows the record format',
-  description:
-    "A record, a document whose `ki-document-type` is `record@<version>`, passes the record format's Validation: `ki-id` is `record:` and its file name, `ki-revised` is present, `ki-theme` a lower-case word, `ki-packages` a list and `ki-review` `awaiting` or `approved`; a dated record's `ki-at` matches the name's time and its `ki-revised`, when it was last written, is at or after its `ki-at`, and its name is a time and a slug, whose length in words is left to review, since a hyphen may join one word or separate two; a batch record has Purpose, Goals, What changed and Lessons, or a review's sections, one following a version of the format before Lessons passing without it; a consolidated review, named `review-…`, has What stands today and Left open, and its opening line links the records it replaces, each pinned at a commit; and a theme record, named by its theme, carries that theme in `ki-theme`, needs no `ki-at`, and has What stands today, New since `<owner>` last approved, under any name for the owner, Left open and History, one following a version of the format before New since passing without it, its History needing no list. In a themed store, whose root `STORE.md` lists its themes in a table whose first column is Theme, each dated record warns, so that none creeps back. An older record, `record` with no version, is read as written: only its `ki-at`, `ki-review` and any `ki-id` are checked. Each field is read under its `ki-` kebab name alone; one in an old form is not read, and a required field missing beside its old form is left to FMT-prefix, which warns.",
-  sources: ['standard-formats-record.md#48-validation'],
-  mechanical: {
-    level: 'FAIL',
-    remediation: DIAGNOSTIC_REMEDIATION,
-    audit: {
-      phase: 'INSPECT',
-      run: (context) => {
-        const records = context.records ?? []
-        if (records.length === 0) return [{ status: 'NOT_APPLICABLE', message: 'no records' }]
-        const findings = records.flatMap((record) => [
-          ...recordProblems(record).map((message) => ({ status: 'VIOLATION' as const, message, subject: record.path })),
-          // A themed store writes no dated records: each is warned on, so that none creeps back.
-          ...(context.themed && RECORD_NAME.test(basename(record.path, '.md'))
-            ? [
-                {
-                  status: 'VIOLATION' as const,
-                  level: 'WARN' as const,
-                  message: "a dated record in a themed store: its work belongs in its theme record's New since",
-                  subject: record.path
-                }
-              ]
-            : [])
-        ])
-        if (findings.length > 0) return findings
-        const older = records.filter((record) => !record.versioned).length
-        return [
-          {
-            status: 'PASS',
-            message: `${records.length - older} records follow the record format; ${older} older records read as written`
-          }
-        ]
-      }
-    }
-  }
-}
-
 export const FORMATS: RubricFamily<AuthoringRubricContext, FormatsRubricContext> = {
   code: 'FMT',
   title: 'Document formats',
   description: 'Typed documents follow the format standard their `ki-document-type` names, at its current version.',
   standard: 'standard-formats-format.md#47-validation',
   selectContext: (context: AuthoringRubricContext) => context.formats,
-  items: [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_RECORD, FMT_SHAPE, FMT_TITLE, FMT_REFERENCE, FMT_PLAIN]
+  items: [FMT_TYPE, FMT_PREFIX, FMT_VERSION, FMT_SHAPE, FMT_TITLE, FMT_REFERENCE, FMT_PLAIN]
 }

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T09:23:43Z
+ki-revised: 2026-12-24T15:43:25Z
 ki-status: in force
 ---
 
@@ -27,7 +27,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard sets out how anything already made is reviewed in Knowledge Islands: records, change documents, designs, standards and skills alike. A review is one reader's assessment of something already made, made against what it was meant to meet; the person who owns the thing decides what follows from it.
+This standard sets out how anything already made is reviewed in Knowledge Islands: change documents, designs, standards and skills alike. A review is one reader's assessment of something already made, made against what it was meant to meet; the person who owns the thing decides what follows from it.
 
 Two things are held the same for every kind. Every review has one shape, so that a finding reads the same whatever it is about. And every review ends in one of the same two outcomes, so that everything awaiting its owner can be listed in one place and acted on in the same way. Each kind's own skill cites this standard and adds only its own anchors and what it is reviewed against. The sources behind these rules are in [the sources file](sources.md).
 
@@ -54,8 +54,7 @@ The review of any reviewable document or skill, from who reads it to where its o
 
 - How a review held as a meeting runs: [`ki-meeting`](../../../work/ki-meeting/SKILL.md)'s review standard.
 - Each kind's own anchors and governing standards: its skill, such as [`ki-design`](../../ki-design/SKILL.md) for a design.
-- The format of what is reviewed, and the field that holds its review state: its format standard, such as the [record format](standard-formats-record.md) or the [change format](standard-formats-change.md).
-- A consolidated review in the record format, which is a record and not a review in this standard's sense.
+- The format of what is reviewed, and the field that holds its review state: its format standard, such as the [change format](standard-formats-change.md).
 - Mechanical checks, such as a linter or an audit's rubric run; a review may cite their results.
 
 [Back to contents](#contents)
@@ -86,7 +85,7 @@ A review is only worth having if the reader is fresh and the decision is clearly
 1. **The reviewer did not make it.** A session that made something does not review it: a different session, or the owner, does. A maker checks its own work before handing it over, but that check is not the review, because a fresh reader can spot a gap between what was intended and what is actually there.
 2. **Each reviewer reads independently.** A reviewer writes its findings before it reads any other reviewer's, so the first view is its own; where findings differ, both stand and the owner decides.
 3. **The reviewer reads; it does not change** the thing under review, so that every finding is about the same thing. What changes is asked for in a finding and made by the maker or through a change document.
-4. **The owner decides.** A finding is a recommendation; only the owner gives the outcome. The owner may also be the reviewer, as when the owner reviews a session's record.
+4. **The owner decides.** A finding is a recommendation; only the owner gives the outcome. The owner may also be the reviewer, as when the owner reviews a session's work.
 5. **One named reviewer, one pass.** The brief for each change names one reviewer, who makes one pass over the source. A second reviewer is added only for a named legal, privacy, data-integrity or installer concern that the brief names. A deployment may name specialist gates that always apply to a kind of work, such as a multi-viewpoint legal review or a blind review of a question to the owner, and keeps them with its own bindings; they stay exceptions to the one pass and do not widen it.
 
 [Back to contents](#contents)
@@ -96,7 +95,7 @@ A review is only worth having if the reader is fresh and the decision is clearly
 A review is not a matter of taste: it measures a thing against what it was meant to be. These rules say what to measure against, and in what order.
 
 1. **Fixed first.** What is under review is named exactly and fixed, as at a commit, so every finding is about the same thing.
-2. **Its brief:** what the thing is for, what it must satisfy and what it leaves out, as its kind holds it: a design's or change's Introduction, a record's Purpose and Goals, a skill's description and scope.
+2. **Its brief:** what the thing is for, what it must satisfy and what it leaves out, as its kind holds it: a design's or change's Introduction, a skill's description and scope.
 3. **Its governing standards:** its format and the standards of the skill that owns its kind, each cited by section or rubric item.
 4. **Precedent:** the agreed documents and decision records it sits beside. A departure from precedent is a finding unless the thing says why.
 5. **Coarser first.** Where a kind is made at levels, a coarser level is reviewed and agreed before the finer one is.
@@ -148,18 +147,18 @@ A finding is written as one list item, as [5.1](#51-a-finding-written-out) shows
 
 The outcome is where a review becomes a decision, and it is always the owner's.
 
-1. **Two outcomes, both the owner's.** **Approve:** accepted as it stands. **Accept with changes:** accepted, with the open findings turned into new work in a change document, or wherever the kind's skill routes its work, and the thing approved at once rather than rewritten, as the record format sets for a record. There is no third outcome.
+1. **Two outcomes, both the owner's.** **Approve:** accepted as it stands. **Accept with changes:** accepted, with the open findings turned into new work in a change document, or wherever the kind's skill routes its work, and the thing approved at once rather than rewritten. There is no third outcome.
 2. **A change lands on its first review.** The thing is approved or accepted with changes at once, and its findings go to its maker as the next change on top. A review holds a change back only for one of four faults: it loses or corrupts data; it gets legal text or figures wrong; it breaks an install or a running app; or it exposes something private. A thing held back for one of them stays awaiting review until it is put right.
-3. **Recorded where the thing changes,** in the field its format already gives it: a record's `ki-review`; a change document's `ki-status`, from `review` to `agreed`; and a design or standard through the change document that moves it. No review field is added to a document that has none.
+3. **Recorded where the thing changes,** in the field its format already gives it: a change document's `ki-status`, from `review` to `agreed`; and a design or standard through the change document that moves it. No review field is added to a document that has none.
 4. **Findings go to the change document.** Where a change document moves the thing, its review is that change's review: a blocking finding becomes its question, the other issues and suggestions its gaps or notes, and notes and praise need nothing.
 5. **Setting a thing aside is not a review outcome.** Shelving, replacing or withdrawing goes through the thing's own life cycle, by a change document.
-6. **An approval covers the version the owner saw.** A change of substance to an approved thing sets it back to awaiting review, and the owner reviews what changed since the version approved, as the record format sets for a record, whose theme record changes as its theme's work lands; a design or standard changes only through a change document, which takes its own review.
+6. **An approval covers the version the owner saw.** A change of substance to an approved thing sets it back to awaiting review, and the owner reviews what changed since the version approved; a design or standard changes only through a change document, which takes its own review.
 
 [Back to contents](#contents)
 
 ### 4.6 One review perspective
 
-Everything reviewable is either awaiting its owner or approved, so one list shows everything awaiting review, of every kind, and each is acted on with the same two outcomes, as the Wayfinder's review perspective does. Each kind keeps its awaiting and approved states where its own format puts them: a record in its `ki-review` field, a change document in its `ki-status`, and a design, a standard or a skill through its change document, which for a standard is agreed and then landed. [5.2](#52-review-states-by-kind) lists the exact values and the format that sets each.
+Everything reviewable is either awaiting its owner or approved, so one list shows everything awaiting review, of every kind, and each is acted on with the same two outcomes, as the Wayfinder's review perspective does. Each kind keeps its awaiting and approved states where its own format puts them: a change document in its `ki-status`, and a design, a standard or a skill through its change document, which for a standard is agreed and then landed. [5.2](#52-review-states-by-kind) lists the exact values and the format that sets each.
 
 [Back to contents](#contents)
 
@@ -170,7 +169,6 @@ Everything reviewable is either awaiting its owner or approved, so one list show
 - **`ki-design`** adds the design anchors, a board code and region, a component by its name and level, a C4 element, and an API resource or operation, and reviews a design against the design format, its kind's levels and, for a visual design, the design system's floor.
 - **`ki-design-system`** reviews each board of a round against the brief's rules and its rubric before the round is posted.
 - **[`ki-skills`](../../ki-skills/SKILL.md)**' REVIEW mode adds a candidate's disposition and roadmap treatment, and its Accept with changes routes the accepted candidates to the roadmap as the work it creates.
-- **The [record format](standard-formats-record.md#42-review)** keeps a record's review state and turns an acceptance with changes into new work.
 - **`ki-meeting`**'s review standard holds a review as a meeting: its brief, its verdicts on each part and how it closes.
 
 [Back to contents](#contents)
@@ -193,7 +191,6 @@ The shape [4.4](#44-a-findings-shape) sets, as one list item:
 
 | Kind | Awaiting | Approved | Its review state is set by |
 | --- | --- | --- | --- |
-| Record | `ki-review: awaiting` | `ki-review: approved` | The [record format](standard-formats-record.md#42-review) |
 | Change document | `ki-status: review` | `ki-status: agreed` | The [change format](standard-formats-change.md#41-front-matter) |
 | Design | Its change in `review` | Its change `agreed`, moving the design's `ki-status` | The [design format](standard-formats-design.md#42-statuses) |
 | Standard | Its change in `review` | Its change `agreed`, then landed | The [standard format](standard-formats-standard.md#44-how-a-change-lands) |

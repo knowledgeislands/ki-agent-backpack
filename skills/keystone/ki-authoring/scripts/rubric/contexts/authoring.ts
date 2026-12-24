@@ -207,7 +207,7 @@ export type TypedDocumentEvidence = {
   oldFields?: readonly string[]
 }
 /**
- * A document that names a format only in the old-form `type`, as `type: change@<ref>` or `type: record`: recognised
+ * A document that names a format only in the old-form `type`, as `type: change@<ref>`: recognised
  * only so that FMT-prefix warns on its old-form fields, and never read as a typed document.
  */
 export type OldFormDocumentEvidence = {
@@ -218,28 +218,6 @@ export type OldFormDocumentEvidence = {
 export type FormatStandardEvidence = {
   word: string
   version?: string
-}
-/**
- * A record, a Markdown document whose `ki-document-type` is `record`, with or without a version; one without is an
- * older record.
- */
-export type RecordEvidence = {
-  path: string
-  versioned: boolean
-  /** The version of the record format it follows, the part of its `ki-document-type` after `@`. */
-  version?: string
-  /** The top-level fields in an old form, warned on and never read. */
-  oldFields?: readonly string[]
-  id?: string
-  at?: string
-  revised: boolean
-  /** The front matter's `ki-revised`, unquoted. */
-  revisedAt?: string
-  review?: string
-  theme?: string
-  packagesList: boolean
-  headings: readonly string[]
-  openingLinks: readonly string[]
 }
 /**
  * What a standard's main text, sections 1 to 4 before any `## N. Reference` heading, carries that belongs in its
@@ -258,9 +236,6 @@ export type FormatsRubricContext = {
   /** The detail in each standard's main text, for FMT-reference. */
   standardDetail?: readonly StandardDetailEvidence[]
   standards: readonly FormatStandardEvidence[]
-  records?: readonly RecordEvidence[]
-  /** Whether the repository is a themed store: its contract, a `STORE.md` at its root, lists its themes. */
-  themed?: boolean
   oldFormDocuments?: readonly OldFormDocumentEvidence[]
   /** Held folders the checks did not read: held, not evaluated. */
   held?: readonly string[]
@@ -696,71 +671,8 @@ const inspectTypedDocuments = (repository: string, paths: readonly string[]): re
   return documents
 }
 
-// A record's kind is `record`, with `@<version>` when it follows the record format; readers take the part before `@`.
-const RECORD_TYPE = /^record(?:@\S+)?$/
-const MARKDOWN_LINK = /\]\(([^)\s]+)\)/g
-// `ki-packages` as a block list of at least one item, or a flow list.
-const PACKAGES_LIST = /^ki-packages:[ \t]*(?:\[.*\][ \t]*|\n[ \t]*-[ \t]+\S.*)$/m
-
-const inspectRecords = (repository: string, paths: readonly string[]): readonly RecordEvidence[] =>
-  paths.flatMap((path) => {
-    const content = readFileSync(join(repository, path), 'utf8')
-    const match = FRONTMATTER.exec(content)
-    const frontmatter = match?.[1]
-    const type = frontmatter ? documentType(frontmatter) : undefined
-    if (!frontmatter || !type || !RECORD_TYPE.test(type)) return []
-    const lines = content.slice(match[0].length).split('\n')
-    const title = lines.findIndex((line) => line.startsWith('# '))
-    const rest = title === -1 ? [] : lines.slice(title + 1)
-    const start = rest.findIndex((line) => line.trim() !== '')
-    const end = rest.findIndex((line, index) => index > start && line.trim() === '')
-    const opening = start === -1 || rest[start]?.startsWith('#') ? [] : rest.slice(start, end === -1 ? undefined : end)
-    const field = (name: string) => kiField(frontmatter, name) || undefined
-    const id = field('id')
-    const at = field('at')?.replace(/^(['"])(.*)\1$/, '$2')
-    const revisedAt = field('revised')?.replace(/^(['"])(.*)\1$/, '$2')
-    const review = field('review')
-    const theme = field('theme')
-    const oldFields = oldFormFields(frontmatter)
-    return [
-      {
-        path,
-        versioned: type.includes('@'),
-        ...(type.includes('@') ? { version: type.slice(type.indexOf('@') + 1) } : {}),
-        ...(oldFields.length > 0 ? { oldFields } : {}),
-        ...(id ? { id } : {}),
-        ...(at ? { at } : {}),
-        revised: Boolean(revisedAt),
-        ...(revisedAt ? { revisedAt } : {}),
-        ...(review ? { review } : {}),
-        ...(theme ? { theme } : {}),
-        packagesList: PACKAGES_LIST.test(frontmatter),
-        headings: lines.filter((line) => line.startsWith('## ')).map((line) => line.slice(3).trim()),
-        openingLinks: [...opening.join('\n').matchAll(MARKDOWN_LINK)].map((link) => link[1] ?? '')
-      }
-    ]
-  })
-
-// A store's contract lists its themes in a Markdown table whose first column is Theme, plain or bold, its header
-// row followed by the delimiter row; either line may be indented up to three spaces or end in a carriage return.
-const THEMES_TABLE = /^ {0,3}\|[ \t]*(?:\*\*)?Theme(?:\*\*)?[ \t]*\|[^\n]*\n {0,3}\|[ \t]*:?-+/m
-
-// A fenced code block, whose table is an example rather than the store's list.
-const FENCED_BLOCK = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*\r?$/gm
-
-// Whether the repository is a themed store, its root `STORE.md` listing its themes outside any code block.
-const inspectThemed = (repository: string, held: readonly string[]): boolean => {
-  if (isHeld(held, 'STORE.md')) return false
-  const path = join(repository, 'STORE.md')
-  return (
-    existsSync(path) &&
-    lstatSync(path).isFile() &&
-    THEMES_TABLE.test(readFileSync(path, 'utf8').replace(FENCED_BLOCK, ''))
-  )
-}
-
-// A format named in the old-form `type`: a word and a version ref, or `record`, the older records' kind.
-const OLD_TYPED = /^(?:[a-z][a-z0-9-]*@\S+|record)$/
+// A format named in the old-form `type`: a word and a version ref.
+const OLD_TYPED = /^[a-z][a-z0-9-]*@\S+$/
 
 const inspectOldFormDocuments = (repository: string, paths: readonly string[]): readonly OldFormDocumentEvidence[] =>
   paths.flatMap((path) => {
@@ -1277,8 +1189,6 @@ export const createAuthoringSession = (
       documents: targetExists ? inspectTypedDocuments(target, typedPaths) : [],
       standards: inspectFormatStandards(formatStandards),
       standardDetail: targetExists ? inspectStandardDetail(target, typedPaths) : [],
-      records: targetExists ? inspectRecords(target, typedPaths) : [],
-      themed: targetExists && inspectThemed(target, held),
       oldFormDocuments: targetExists ? inspectOldFormDocuments(target, typedPaths) : [],
       held
     },

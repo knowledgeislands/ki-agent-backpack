@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T09:39:18Z
+ki-revised: 2026-12-24T15:43:25Z
 ki-version: 0.x.x
 ki-status: in force
 ---
@@ -30,7 +30,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard sets out what every type of document shares, and what the format standard for each type must say. Each type of document, such as a standard, a change or a record, has its own format standard; this standard holds the parts they have in common, so that a reader who knows one type's layout can find their way in another. Every format standard is an instance of this one, this one included. The sources behind these rules are in [the sources file](sources.md).
+This standard sets out what every type of document shares, and what the format standard for each type must say. Each type of document, such as a standard or a change, has its own format standard; this standard holds the parts they have in common, so that a reader who knows one type's layout can find their way in another. Every format standard is an instance of this one, this one included. The sources behind these rules are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -166,7 +166,7 @@ A validator of any format checks:
 
 These checks, and each format's own, are `ki-authoring`'s rubric items in its FMT family. They are run by `ki repo audit --skill ki-authoring` over every Markdown document in a repository whose `ki-document-type` names a format at a version, a document naming one only in the old `type` being warned on by the prefix check alone.
 
-Of the six, the first three are run mechanically, as warnings, the last commits being read with one `git log` for many files; the name, the shape, the title and each format's own checks are by judgement, unless a format in force runs its own checks mechanically, as the record format's FMT-record does, failing. A skill's own files are passed over here: `ki-skills`' SKILL-FMT items check them.
+Of the six, the first three are run mechanically, as warnings, the last commits being read with one `git log` for many files; the name, the shape, the title and each format's own checks are by judgement. A skill's own files are passed over here: `ki-skills`' SKILL-FMT items check them.
 
 [Back to contents](#contents)
 

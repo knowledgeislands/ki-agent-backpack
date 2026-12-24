@@ -137,7 +137,7 @@ describe('a held folder and a held single file', () => {
     // What lies outside the hold is still read and still found.
     expect(subjects(result, 'MD-frontmatter')).toContain('open/Quoted.md')
     expect(subjects(result, 'PAGE-index')).toContain('open/sub/README.md')
-    for (const code of ['MD-frontmatter', 'PAGE-index', 'FMT-type', 'FMT-record', 'MD-mech']) {
+    for (const code of ['MD-frontmatter', 'PAGE-index', 'FMT-type', 'MD-mech']) {
       expect(messages(result, code)).toContain('held, not evaluated')
       expect(statuses(result, code)).not.toContain('PASS')
       expect(statuses(result, code)).not.toContain('NOT_APPLICABLE')
