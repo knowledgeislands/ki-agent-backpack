@@ -18,6 +18,7 @@ const FOLDER_1: RubricItem<FolderOutcomes> = {
   ],
   mechanical: {
     level: 'FAIL',
+    overrideLevels: ['WARN'],
     remediation: {
       class: 'diagnostic',
       guidance:
