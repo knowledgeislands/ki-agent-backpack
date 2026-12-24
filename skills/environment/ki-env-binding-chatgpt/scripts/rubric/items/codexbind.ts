@@ -5,7 +5,7 @@ const CODEXBIND_1: RubricItem<CodexBindingContext> = {
   code: 'CODEXBIND-1',
   title: 'Codex TOML definition agreement',
   description:
-    'A configured Codex target has the complete non-secret source definition for each Codex-targeted server.',
+    'A configured Codex target has the complete non-secret source definition for each Codex-targeted server on this rig.',
   sources: ['standard-codex-binding.md'],
   mechanical: {
     level: 'WARN',
@@ -16,7 +16,7 @@ const CODEXBIND_1: RubricItem<CodexBindingContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ sourceState, target }) => {
+      run: ({ sourceState, target, rig }) => {
         if (sourceState.kind !== 'valid')
           return [
             { status: 'NOT_APPLICABLE', message: 'The canonical source is unavailable, so Codex was not compared.' }
@@ -38,7 +38,7 @@ const CODEXBIND_1: RubricItem<CodexBindingContext> = {
               subject: target.path
             }
           ]
-        return mismatches(sourceState, target)?.length
+        return mismatches(sourceState, target, rig)?.length
           ? [
               {
                 status: 'VIOLATION',

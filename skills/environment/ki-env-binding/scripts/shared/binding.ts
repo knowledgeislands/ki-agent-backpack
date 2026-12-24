@@ -1,7 +1,8 @@
 import { existsSync, lstatSync, readFileSync } from 'node:fs'
+import { hostname } from 'node:os'
 import { join, resolve } from 'node:path'
 
-declare const Bun: { YAML: { parse(input: string): unknown } }
+declare const Bun: { YAML: { parse(input: string): unknown }; which(command: string): string | null }
 
 export const CLIENTS = ['mcporter', 'claude-code', 'claude-desktop', 'chatgpt-codex'] as const
 export type Client = (typeof CLIENTS)[number]
@@ -194,5 +195,16 @@ export const readSource = (path: string): SourceState => {
   }
 }
 
-export const targeted = (entries: readonly ServerEntry[], client: Client): readonly ServerEntry[] =>
-  entries.filter((entry) => entry.clients.includes(client))
+/**
+ * The rig this machine is: its host name up to the first dot, as chezmoi's `.chezmoi.hostname` gives it. Throws when
+ * the host name is empty, so a caller fails rather than guessing which rig it runs on.
+ */
+export const currentRig = (name: string = hostname()): string => {
+  const rig = name.split('.')[0]?.trim() ?? ''
+  if (!rig) throw new Error('cannot tell which rig this is: the host name is empty')
+  return rig
+}
+
+/** The entries targeting `client` on `rig`: an entry without a `rigs` list belongs on every rig. */
+export const targeted = (entries: readonly ServerEntry[], client: Client, rig: string): readonly ServerEntry[] =>
+  entries.filter((entry) => entry.clients.includes(client) && (!entry.rigs || entry.rigs.includes(rig)))

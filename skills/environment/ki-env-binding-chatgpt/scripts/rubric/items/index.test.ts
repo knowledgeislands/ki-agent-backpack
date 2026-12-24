@@ -62,7 +62,8 @@ const codexMismatches = (
 ) =>
   mismatches(
     { kind: 'valid', entries: [entry] },
-    { kind: 'valid', path: join(home, '.codex', 'config.toml'), servers: { [entry.name]: server, ...extras } }
+    { kind: 'valid', path: join(home, '.codex', 'config.toml'), servers: { [entry.name]: server, ...extras } },
+    'alpha'
   )
 
 const codexStdio = (command = 'node'): ServerEntry => ({
@@ -145,7 +146,22 @@ test('the Codex target keeps URL comparison exact and ignores unrelated native s
         kind: 'valid',
         path: '/home/example/.codex/config.toml',
         servers: { unrelated: { url: entry.url } }
-      }
+      },
+      'alpha'
     )
   ).toEqual([entry])
+})
+
+test('CODEXBIND-1 expects an entry with a rigs list only on a listed rig', () => {
+  const entry: ServerEntry = {
+    name: 'ki-alpha',
+    clients: ['chatgpt-codex'],
+    command: 'node',
+    args: [],
+    env: {},
+    rigs: ['alpha']
+  }
+  const target = { kind: 'valid', path: '/home/example/.codex/config.toml', servers: {} } as const
+  expect(mismatches({ kind: 'valid', entries: [entry] }, target, 'alpha')).toEqual([entry])
+  expect(mismatches({ kind: 'valid', entries: [entry] }, target, 'beta')).toEqual([])
 })

@@ -179,3 +179,21 @@ test('malformed renderer data cannot pass as source structure', () => {
     'VIOLATION'
   )
 })
+
+test('data-merge source data with a rigs list passes as source structure', () => {
+  const repository = fixture()
+  writeFileSync(
+    join(repository, '.chezmoidata', 'mcps.yaml'),
+    'mcpServers:\n  - name: ki-alpha\n    clients: [mcporter]\n    command: node\n    rigs: [alpha]\n'
+  )
+  const context = createBindingChezMoiSession({
+    mode: 'audit',
+    repository,
+    userHome: tmpdir(),
+    configuration: {}
+  }).subjects[0]?.context() as BindingChezMoiContext
+  const family = catalogue.families[0] as RubricFamily<BindingChezMoiContext, BindingChezMoiContext>
+  expect(family.items.find((item) => item.code === 'BINDCHEZ-3')?.mechanical?.audit.run(context)).toEqual([
+    expect.objectContaining({ status: 'PASS', subject: '.chezmoidata/mcps.yaml' })
+  ])
+})

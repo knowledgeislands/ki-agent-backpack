@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
+  currentRig,
   physicalFile,
   readSource,
   resolveSource,
@@ -21,6 +22,8 @@ export type ClaudeBindingContext = {
   sourceState: SourceState
   code: ClaudeTarget
   desktop: ClaudeTarget
+  /** The rig the audit runs on, by short host name; entries whose `rigs` list leaves it out are not expected here. */
+  rig: string
 }
 
 const target = (path: string): ClaudeTarget => {
@@ -95,7 +98,8 @@ export const createClaudeBindingSession = ({
     source,
     sourceState: readSource(source),
     code: target(join(home, '.claude.json')),
-    desktop: target(join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'))
+    desktop: target(join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')),
+    rig: currentRig()
   }
   return {
     subjects: [
@@ -109,10 +113,11 @@ export const targetMatches = (
   sourceState: SourceState,
   client: 'claude-code' | 'claude-desktop',
   targetState: ClaudeTarget,
-  home: string
+  home: string,
+  rig: string
 ): ReturnType<typeof targeted> | null =>
   sourceState.kind === 'valid' && targetState.kind === 'valid'
-    ? targeted(sourceState.entries, client).filter(
+    ? targeted(sourceState.entries, client, rig).filter(
         (entry) => !same(entry, targetState.servers[entry.name], home, client)
       )
     : null

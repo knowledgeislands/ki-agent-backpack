@@ -1,11 +1,11 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
-import { type BindingRubricContext, mcporterMatches } from '../contexts/binding.ts'
+import { type BindingRubricContext, expectedMcporter, mcporterMatches } from '../contexts/binding.ts'
 
 const BIND_1: RubricItem<BindingRubricContext> = {
   code: 'BIND-1',
   title: 'mcporter agrees with source definitions',
   description:
-    'An explicitly selected mcporter target has the complete non-secret definitions for each mcporter-targeted server, including header names, literal header values, URL OAuth markers, and lifecycle; secret-derived header values are checked only for non-empty presence.',
+    'An explicitly selected mcporter target has the complete non-secret definitions for each mcporter-targeted server on this rig, including header names, literal header values, URL OAuth markers, and lifecycle; secret-derived header values are checked only for non-empty presence.',
   sources: ['standard-cross-surface-binding.md'],
   mechanical: {
     level: 'WARN',
@@ -16,7 +16,8 @@ const BIND_1: RubricItem<BindingRubricContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ sourceState, mcporter }) => {
+      run: (context) => {
+        const { sourceState, mcporter } = context
         if (sourceState.kind !== 'valid')
           return [{ status: 'NOT_APPLICABLE', message: 'The source could not be read, so mcporter was not compared.' }]
         if (mcporter.kind === 'unavailable')
@@ -36,7 +37,7 @@ const BIND_1: RubricItem<BindingRubricContext> = {
               subject: mcporter.path
             }
           ]
-        const expected = sourceState.entries.filter((entry) => entry.clients.includes('mcporter'))
+        const expected = expectedMcporter(context)
         const outcomes: AuditOutcome[] = []
         for (const entry of expected)
           outcomes.push(
@@ -54,7 +55,7 @@ const BIND_1: RubricItem<BindingRubricContext> = {
           )
         return outcomes.length
           ? outcomes
-          : [{ status: 'PASS', message: 'No server targets mcporter.', subject: mcporter.path }]
+          : [{ status: 'PASS', message: 'No server targets mcporter on this rig.', subject: mcporter.path }]
       }
     }
   }

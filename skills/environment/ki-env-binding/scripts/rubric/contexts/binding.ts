@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
+  currentRig,
   type Lifecycle,
   physicalFile,
   readSource,
   resolveSource,
   type ServerEntry,
-  type SourceState
+  type SourceState,
+  targeted
 } from '../../shared/binding.ts'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 
@@ -28,6 +30,8 @@ export type BindingRubricContext = {
   source: string
   sourceState: SourceState
   mcporter: McporterState
+  /** The rig the audit runs on, by short host name; entries whose `rigs` list leaves it out are not expected here. */
+  rig: string
 }
 
 const mcporter = (): McporterState => {
@@ -112,6 +116,10 @@ export const mcporterMatches = (entry: ServerEntry, actual: McporterDefinition |
         lifecycleMatches
 }
 
+/** The source entries mcporter should carry on the audit's rig. */
+export const expectedMcporter = ({ sourceState, rig }: BindingRubricContext): readonly ServerEntry[] =>
+  sourceState.kind === 'valid' ? targeted(sourceState.entries, 'mcporter', rig) : []
+
 export const createBindingSession = ({
   repository,
   userHome,
@@ -121,7 +129,8 @@ export const createBindingSession = ({
     rubric: { publication },
     source: resolveSource({ home: resolve(userHome) }),
     sourceState: readSource(resolveSource({ home: resolve(userHome) })),
-    mcporter: mcporter()
+    mcporter: mcporter(),
+    rig: currentRig()
   }
   return {
     subjects: [

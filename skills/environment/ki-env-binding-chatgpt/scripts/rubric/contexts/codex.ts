@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import {
+  currentRig,
   physicalFile,
   readSource,
   resolveSource,
@@ -19,6 +20,8 @@ export type CodexBindingContext = {
   source: string
   sourceState: SourceState
   target: CodexTarget
+  /** The rig the audit runs on, by short host name; entries whose `rigs` list leaves it out are not expected here. */
+  rig: string
 }
 declare const Bun: { TOML: { parse(input: string): unknown }; which(command: string): string | null }
 const inspect = (path: string): CodexTarget => {
@@ -71,9 +74,13 @@ const same = (entry: ServerEntry, actual: Record<string, unknown> | undefined, h
       sameCommand(entry.command, actual.command, home) &&
       sameArguments(entry.args, actual.args ?? [], home) &&
       sameEnvironment(entry.env, actual.env)
-export const mismatches = (sourceState: SourceState, target: CodexTarget): readonly ServerEntry[] | null =>
+export const mismatches = (
+  sourceState: SourceState,
+  target: CodexTarget,
+  rig: string
+): readonly ServerEntry[] | null =>
   sourceState.kind === 'valid' && target.kind === 'valid'
-    ? targeted(sourceState.entries, 'chatgpt-codex').filter(
+    ? targeted(sourceState.entries, 'chatgpt-codex', rig).filter(
         (entry) => !same(entry, target.servers[entry.name], dirname(dirname(target.path)))
       )
     : null
@@ -88,7 +95,8 @@ export const createCodexBindingSession = ({
       rubric: { publication },
       source,
       sourceState: readSource(source),
-      target: inspect(join(home, '.codex', 'config.toml'))
+      target: inspect(join(home, '.codex', 'config.toml')),
+      rig: currentRig()
     }
   return {
     subjects: [

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:42:20Z
+ki-revised: 2026-12-24T16:02:16Z
 ki-status: in force
 ---
 
@@ -76,7 +76,7 @@ Findings remain under their owning skill.
 2. **MCP render data is present and valid.** The repository uses one of two supported patterns:
    - **Data-merge pattern:** `.chezmoidata/` contains one MCP YAML input with the portable canonical schema, merged into template data by chezmoi.
    - **Managed-source pattern:** a plain, non-templated `mcp-servers.yaml` is applied to the canonical XDG path and read from the chezmoi source tree by the render partial.
-3. **The render partial exists.** The sole `.chezmoitemplates/mcp-servers-json` partial (optionally suffixed `.tmpl`) expands client-targeted data into a surface's `mcpServers` representation.
+3. **The render partial exists.** The sole `.chezmoitemplates/mcp-servers-json` partial (optionally suffixed `.tmpl`) expands client-targeted data into a surface's `mcpServers` representation. It renders an entry carrying a `rigs:` list only where the list names the rendering rig, and fails where the calling target gives no host name.
 4. **At least one target is wired.** A physical target `.tmpl` calls the chosen partial by its exact name with `template`, or includes the selected managed source; substrings and comments do not count, because a mention of the name does not show that the target renders from the partial.
 5. **Render, apply, activation, and health remain separate.** `chezmoi diff` is reviewed before `chezmoi apply`, but source structure cannot claim a render, applied target, client activation, or runtime health. Those require separately authorised, secret-safe evidence.
 

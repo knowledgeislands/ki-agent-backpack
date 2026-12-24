@@ -230,3 +230,27 @@ url = "https://old.invalid/mcp"
     ['mcp', 'get', 'ki-example', '--json']
   ])
 })
+
+test('renders an entry with a rigs list only on a listed rig, and removes it from any other rig', () => {
+  const alphaOnly = `${stdioSource}    rigs: [alpha]\n`
+  const absent = fixture('', alphaOnly)
+  const off = scriptedNative([])
+  expect(runRenderCodex({ ...options(absent.home, absent.source, off.native), check: true, rig: 'beta' })).toBe(0)
+  expect(off.calls).toEqual([])
+  const on = scriptedNative([])
+  const { result, output } = capture(() =>
+    runRenderCodex({ ...options(absent.home, absent.source, on.native), check: true, rig: 'alpha' })
+  )
+  expect(result).toBe(1)
+  expect(output).toContain('would render `ki-example`')
+  const present = fixture(
+    `[mcp_servers.ki-example]
+command = "node"
+args = ["server.js"]
+`,
+    alphaOnly
+  )
+  const removal = scriptedNative([''])
+  expect(runRenderCodex({ ...options(present.home, present.source, removal.native), rig: 'beta' })).toBe(0)
+  expect(removal.calls).toEqual([['mcp', 'remove', 'ki-example']])
+})

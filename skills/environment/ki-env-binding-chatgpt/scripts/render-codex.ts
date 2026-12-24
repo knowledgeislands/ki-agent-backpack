@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { type EnvValue, readSource, type ServerEntry } from './shared/binding.ts'
+import { currentRig, type EnvValue, readSource, type ServerEntry, targeted } from './shared/binding.ts'
 
 declare const Bun: { YAML: { parse(input: string): unknown }; TOML: { parse(input: string): unknown } }
 
@@ -42,7 +42,8 @@ type NativeSnapshot =
   | { transport: 'stdio'; command: string; args: string[]; env: Record<string, string> }
   | { transport: 'streamable_http'; url: string }
 export type NativeCodexCommand = (args: readonly string[]) => string
-export type RenderCodexOptions = Options & { nativeCommand?: NativeCodexCommand }
+/** `rig` defaults to this machine's short host name; tests inject it. */
+export type RenderCodexOptions = Options & { nativeCommand?: NativeCodexCommand; rig?: string }
 
 const nativeCodexCommand: NativeCodexCommand = (args) =>
   execFileSync('codex', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
@@ -231,7 +232,7 @@ export const runRenderCodex = (options: RenderCodexOptions): number => {
   const configPath = join(home, '.codex', 'config.toml')
   const entries = sourceEntries(source)
   const universe = new Set(entries.map((entry) => entry.name))
-  const desired = entries.filter((entry) => entry.clients.includes('chatgpt-codex'))
+  const desired = targeted(entries, 'chatgpt-codex', options.rig ?? currentRig())
   const actual = codexServers(configPath)
   const toAdd = desired.filter((entry) => !sameServer(entry, actual[entry.name]))
   const desiredNames = new Set(desired.map((entry) => entry.name))

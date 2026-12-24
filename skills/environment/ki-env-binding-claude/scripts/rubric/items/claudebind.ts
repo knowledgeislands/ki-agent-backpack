@@ -6,7 +6,7 @@ const CLAUDEBIND_1: RubricItem<ClaudeBindingContext> = {
   code: 'CLAUDEBIND-1',
   title: 'Claude Code and Desktop definition agreement',
   description:
-    'Configured Claude JSON surfaces have the complete non-secret source definition for each targeted server.',
+    'Configured Claude JSON surfaces have the complete non-secret source definition for each server targeted on this rig.',
   sources: source,
   mechanical: {
     level: 'WARN',
@@ -17,7 +17,7 @@ const CLAUDEBIND_1: RubricItem<ClaudeBindingContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ sourceState, code, desktop, home }) => {
+      run: ({ sourceState, code, desktop, home, rig }) => {
         if (sourceState.kind !== 'valid')
           return [
             {
@@ -30,7 +30,7 @@ const CLAUDEBIND_1: RubricItem<ClaudeBindingContext> = {
           [desktop, 'claude-desktop', 'Claude Desktop']
         ].map(([state, client, label]) => {
           const target = state as typeof code,
-            mismatches = targetMatches(sourceState, client as 'claude-code' | 'claude-desktop', target, home)
+            mismatches = targetMatches(sourceState, client as 'claude-code' | 'claude-desktop', target, home, rig)
           if (target.kind === 'unavailable')
             return {
               status: 'INFO' as const,

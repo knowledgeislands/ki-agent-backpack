@@ -98,7 +98,8 @@ const claudeMismatches = (
     { kind: 'valid', entries: [entry] },
     'claude-code',
     { kind: 'valid', path: join(home, '.claude.json'), servers: { [entry.name]: server, ...extras } },
-    home
+    home,
+    'alpha'
   )
 
 const claudeStdio = (command = 'node'): ServerEntry => ({
@@ -183,7 +184,8 @@ test('the Claude target keeps URL comparison exact and ignores unrelated native 
         path: '/home/example/claude_desktop_config.json',
         servers: { [entry.name]: { type: 'sse', url: entry.url } }
       },
-      '/home/example'
+      '/home/example',
+      'alpha'
     )
   ).toEqual([])
   expect(claudeMismatches(entry, { ...exact, type: 'sse' })).toEqual([entry])
@@ -194,7 +196,24 @@ test('the Claude target keeps URL comparison exact and ignores unrelated native 
       { kind: 'valid', entries: [entry] },
       'claude-code',
       { kind: 'valid', path: '/home/example/.claude.json', servers: { unrelated: exact } },
-      '/home/example'
+      '/home/example',
+      'alpha'
     )
   ).toEqual([entry])
+})
+
+test('CLAUDEBIND-1 expects an entry with a rigs list only on a listed rig', () => {
+  const entry: ServerEntry = {
+    name: 'ki-alpha',
+    clients: ['claude-code'],
+    command: 'node',
+    args: [],
+    env: {},
+    rigs: ['alpha']
+  }
+  const target = { kind: 'valid', path: '/home/example/.claude.json', servers: {} } as const
+  expect(targetMatches({ kind: 'valid', entries: [entry] }, 'claude-code', target, '/home/example', 'alpha')).toEqual([
+    entry
+  ])
+  expect(targetMatches({ kind: 'valid', entries: [entry] }, 'claude-code', target, '/home/example', 'beta')).toEqual([])
 })

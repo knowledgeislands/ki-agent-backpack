@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:34:57Z
+ki-revised: 2026-12-24T16:01:43Z
 ki-status: in force
 ---
 
@@ -54,6 +54,7 @@ The canonical MCP source and the vendor-neutral mcporter projection.
 | **Canonical source** | The one `mcpServers:` YAML inventory at `$XDG_CONFIG_HOME/ki/mcp-servers.yaml`, unless `$KI_MCP_SOURCE` overrides it. **Standard:** this one, [4.1](#41-the-canonical-source) |
 | **Client token** | One of `mcporter`, `claude-code`, `claude-desktop` and `chatgpt-codex`, listed in an entry's `clients:` to target that client. **Standard:** this one, [4.1](#41-the-canonical-source) |
 | **Host-bound runtime** | A runtime, such as Claude Code, Claude Desktop or Codex, that reaches KI MCP servers through its own host's mcporter bridge. **Standard:** this one, [4.4](#44-host-surface-selection) |
+| **Rig** | A machine that renders and runs the canonical source, named by its short host name: its host name up to the first dot, as chezmoi's `.chezmoi.hostname` gives it, such as `alpha`. **Standard:** this one, [4.1](#41-the-canonical-source) |
 
 [Back to contents](#contents)
 
@@ -72,7 +73,7 @@ Every entry has a unique non-empty `name`, a non-empty unique `clients:` list, a
   - `http` or `sse` for `mcporter`, `claude-code`, and `claude-desktop`;
   - `streamable_http` for `chatgpt-codex`.
 
-A 1Password reference is an exact `{ op: "op://..." }` mapping. Either definition may carry a `lifecycle` of `ephemeral` or `keep-alive` for renderers that manage connection retention. `auth` is valid only on URL entries and accepts only `oauth`; renderers emit it only for mcporter, which uses the marker to refresh tokens and retry after a 401 response. Either definition may also carry an optional `rigs:` list, non-empty and without repeats, of rig profile names (strings) that limit which machines a renderer renders the server on; absent means every machine. The audit checks the shape, not the names, because the rig profiles belong to the renderer's own data. No other fields are portable. Recognised client tokens are `mcporter`, `claude-code`, `claude-desktop`, and `chatgpt-codex`.
+A 1Password reference is an exact `{ op: "op://..." }` mapping. Either definition may carry a `lifecycle` of `ephemeral` or `keep-alive` for renderers that manage connection retention. `auth` is valid only on URL entries and accepts only `oauth`; renderers emit it only for mcporter, which uses the marker to refresh tokens and retry after a 401 response. Either definition may also carry an optional `rigs:` list naming the rigs the server belongs on. A rig name is the machine's short host name, its host name up to the first dot, such as `alpha`. The list is non-empty, each name a non-empty string, with no repeats; absent means every rig. A renderer renders an entry only on a rig its list names, and an audit expects it only there: a server left off a rig this way is selected out, not a server that cannot be carried under [4.3](#43-edits-flow-through-the-source). A renderer that cannot tell which rig it runs on fails rather than guessing. The audit checks the list's shape, not its names, because which rigs exist is the estate's own data. No other fields are portable. Recognised client tokens are `mcporter`, `claude-code`, `claude-desktop`, and `chatgpt-codex`.
 
 [Back to contents](#contents)
 

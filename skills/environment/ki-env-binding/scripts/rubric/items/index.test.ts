@@ -396,3 +396,29 @@ test('an optional rigs list must be a non-empty list of unique names, and other 
   }).subjects[0]?.context() as BindingRubricContext
   expect(url.sourceState).toMatchObject({ kind: 'valid' })
 })
+
+test('BIND-1 expects an entry with a rigs list only on a listed rig', () => {
+  const repository = tempDir('ki-binding-repository-')
+  const userHome = tempDir('ki-binding-home-')
+  temporaryDirectories.push(repository, userHome)
+  const source = join(userHome, 'mcp-servers.yaml')
+  process.env.KI_MCP_SOURCE = source
+  writeFileSync(
+    source,
+    'mcpServers:\n  - name: ki-everywhere\n    clients: [mcporter]\n    command: node\n  - name: ki-alpha\n    clients: [mcporter]\n    command: node\n    rigs: [alpha]\n'
+  )
+  const target = join(userHome, 'mcporter.json')
+  writeFileSync(target, '{"mcpServers":{"ki-everywhere":{"command":"node","args":[]}}}\n')
+  process.env.MCPORTER_CONFIG = target
+  const context = createBindingSession({
+    mode: 'audit',
+    repository,
+    userHome,
+    configuration: {}
+  }).subjects[0]?.context() as BindingRubricContext
+  expect(context.rig).toMatch(/^[^.]+$/)
+  const bind1 = (catalogue.families[0] as RubricFamily<BindingRubricContext, BindingRubricContext>).items[0]
+  const statuses = (rig: string) => bind1?.mechanical?.audit.run({ ...context, rig }).map(({ status }) => status)
+  expect(statuses('beta')).toEqual(['PASS'])
+  expect(statuses('alpha')).toEqual(['PASS', 'VIOLATION'])
+})
