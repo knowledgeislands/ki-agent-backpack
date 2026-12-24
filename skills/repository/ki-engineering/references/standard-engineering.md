@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T23:13:08Z
+ki-revised: 2026-12-24T17:19:29Z
 ki-status: in force
 ---
 
@@ -189,6 +189,8 @@ These apply where the software has a user-facing surface, and are judged against
 - **Deliver small, useful increments.** Build early and ship often through the agreed delivery channel. Keep each change coherent and independently useful. Reuse unchanged build artefacts where practical rather than rebuilding the same candidate for each activity. Report what is usable and what remains.
 - **Keep verification proportionate.** Match checks to the phase of work, the change and its consequences: a short feedback loop while iterating, and broader checks at an agreed cadence or for a clearly identified need. Do not automatically repeat a full suite for every small change. State what was and was not checked; a focused check is not a full pass.
 - **Run the changed layer's checks.** At the per-change tier only the checks of the layer a change touches run; the baseline and release tiers call for the broader set, which `ki-delegation`'s [check tiers](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape) name. The checks that guard legal text or figures, privacy and the installer always run when their code changes. A check report names only failures and skipped checks, never a passing one.
+- **Prove existing local tooling first.** Link an isolated checkout to the primary checkout's installed dependencies rather than installing, call a verified binary rather than a launcher that can fetch packages, and prove setup on one target before broad verification.
+- **Derive literals before asserting preservation.** Derive exact literals from the current file, and check a diff range's direction, before asserting that something is preserved.
 - **Push only a green suite**. This sets what "its gates passed" means in the estate push rule of `ki-git` §4.3.1 for a code repository. Nobody, person or agent, pushes to the main branch with a red suite. Before every push they run, uncached and against the merged result, the repository's local gate: its type-check where it has one (each affected workspace in a monorepo) and the suites whose inputs the pushed commits touch, or the whole suite where that cannot be shown; a repository with neither runs its audit. A failure the pushed commits did not cause, shown by the same failure on the main branch before them, is reported and does not block the push, but it is never accepted as normal: whoever finds it fixes it or hands it to its owner, and the owner clears it promptly. An intermittent test is fixed or quarantined with its reason beside it, never retried until green. A failure that cannot be fixed is reported to the owner with its output, and the commits stay local and are named in the pending handoff. A pre-push hook running the same gate meets this rule, and CI on the main branch stays the authority.
 
 The testing capability (§4.10) governs how a suite is exposed and what its evidence must prove, not how often it runs.
