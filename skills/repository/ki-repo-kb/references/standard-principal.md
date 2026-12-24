@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:34:40Z
+ki-revised: 2026-12-24T17:08:53Z
 ki-status: in force
 ---
 
@@ -58,6 +58,7 @@ The governance overlay of a territory's principal island.
 | Term | Definition |
 | --- | --- |
 | **Principal island** | The one Knowledge Base of a territory that holds its Capital role. **Standard:** this one, [4.3](#43-territorial-declaration) |
+| **Archipelago** | A territory as drawn: its islands in one region, one per territory, an island apart from it being an exclave. **Standard:** this one, [4.3](#43-territorial-declaration) |
 | **Managed working-area folder** | One of the two folders a Capital manages directly in `+/` and `-/`: `+/_harbour/` and `-/_digests/`. **Standard:** this one, [4.2](#42-managed-working-area-folders) |
 | **Harbour area** | The Capital's `+/_harbour/`, where the territory's ideas wait before they become a Project, kept by the territory's leader. **Standard:** this one, [4.5](#45-harbour-area) |
 | **Known Lands** | The principal's note that distinguishes the territory's governed internal inventory from external lands known to this island. **Standard:** this one, [4.4](#44-known-lands-relationships) |

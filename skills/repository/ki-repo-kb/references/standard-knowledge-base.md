@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:47:57Z
+ki-revised: 2026-12-24T17:08:53Z
 ki-status: in force
 ---
 
@@ -75,6 +75,9 @@ The structure of a Knowledge Islands base and the contracts that hold it togethe
 | Term | Definition |
 | --- | --- |
 | **Island** | A whole knowledge base. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
+| **Satellite island** | A governed extension of a territory, ring-fenced for a purpose such as another audience. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
+| **Islet** | A small purpose-specific area sharing its principal island's governance but keeping its own store. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
+| **Plane of existence** | A knowledge system outside the model, such as a wiki, drive or legacy vault, read through the `legacy` store role. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Pillar** | A major strand of a base's subject matter, such as a case, a client, a domain or a theme. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Working area** | The inbound `+/` or outbound `-/` folder every repository shares, which is not a canonical knowledge zone. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
 | **Graph folder** | Any folder, or part of a hierarchy, carrying a `_graph.md` root definition beside its `_index.md`, wherever it sits and whatever it is called. It is checked as a graph under `ki-knowledge-graph`; a folder without `_graph.md` is plain Markdown. **Standard:** this one, [4.1](#41-the-knowledge-islands-model) |
