@@ -1,11 +1,11 @@
 /**
  * Where work packages live and what each holds, read for the `ki-work-package` STRUCTURE and FOLDER families: the
  * packages under `work/<territory>/<work id>/`, each with its sub-packages; each package against its closed list,
- * `_index.md`, `NN-<slug>.change.md` change documents, each one's draft file `NN-<slug>.<word>.md` at most, each
- * stand-alone HTML page `<name>.html` and each review image that a Markdown page beside it links, a `<slug>/` folder
- * of review images beside a change document, each image within its size limit, and sub-packages of the same shape;
- * whether its Changes section links every change document and sub-package; change documents due a tidy, by length or
- * a Decided section; finished work still standing; and the earlier copies of packages left in the retired working
+ * `_index.md`, `NN-<slug>.change.md` change documents, each one's draft file `NN-<slug>.<word>.md` at most, a
+ * `<slug>/` folder of review images beside a change document, each image within its size limit, and sub-packages of
+ * the same shape; whether its Changes section links every change document and sub-package; change documents due a
+ * tidy, by length or a Decided section; finished work still standing; a work document left from an earlier version of
+ * the standard, warned on until packages are swept; and the earlier copies of packages left in the retired working
  * areas. The listings name candidates; they are never permission to delete.
  */
 import { type Dirent, existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
@@ -28,7 +28,10 @@ export const ENTRY_FILE = '_index.md'
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
 /** A change document, `NN-<slug>.change.md`, numbered in tens by group. */
 export const CHANGE_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.change\\.md$`)
-/** A work document, `NN-<slug>.work.md`: the work being delivered, one row per item. */
+/**
+ * A work document, `NN-<slug>.work.md`, left from an earlier version of the standard: warned on, never admitted, until
+ * packages are swept. It is never read as a draft file, since `work` is a barred draft word.
+ */
 export const WORK_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.work\\.md$`)
 /** The words a draft file never takes: `change`, `work`, and the file kinds the closed list bars. */
 export const BARRED_DRAFT_WORDS = [
@@ -55,8 +58,6 @@ export const DONE_FOLDER = 'done'
 export const CHANGE_DOCUMENT_WARN_BYTES = 30 * 1024
 /** The size above which an `_index.md` is flagged for a tidy, about 15 KB, in bytes. */
 export const INDEX_WARN_BYTES = 15 * 1024
-/** A stand-alone HTML page, `<name>.html`, admitted only where a Markdown page beside it links it. */
-export const HTML_PAGE = /\.html$/
 /** A territory folder's name, and a sub-package folder's slug. */
 export const SLUG = new RegExp(`^${KEBAB}$`)
 /** The retired working areas, in each of which a package left behind is an earlier copy, listed under the tidy. */
@@ -105,8 +106,6 @@ export type FolderOutcomes = {
   readonly dated: readonly AuditOutcome[]
   /** Packages in a supervisor state with nothing for the owner to do now. */
   readonly supervisor: readonly AuditOutcome[]
-  /** Held lines that run past one line, carry a date or parking words, or link a change that is missing or closed. */
-  readonly waiting: readonly AuditOutcome[]
 }
 
 const physicalDirectory = (path: string): boolean =>
@@ -246,8 +245,8 @@ const admittedDrafts = (listed: readonly Dirent[]): ReadonlySet<string> => {
 }
 
 /**
- * An image a decision's review needs, PNG, SVG, JPEG, WebP or GIF, held beside the Markdown page that links it, or in
- * the folder named by a change document's slug, only while the decision is pending.
+ * An image a decision's review needs, PNG, SVG, JPEG, WebP or GIF, held in the folder named by a change document's
+ * slug, only while the decision is pending.
  */
 export const REVIEW_IMAGE = /\.(?:png|svg|jpe?g|webp|gif)$/i
 /** The size above which a review image warns, 1 MB, and above which it fails, 5 MB, in bytes. */
@@ -269,53 +268,35 @@ const reviewImageStray = (folder: string, name: string): readonly string[] => {
 }
 
 /**
- * The files a package folder admits by link: each plain stand-alone HTML page `<name>.html` and each plain review image
- * that a Markdown page of the folder's closed list, its `_index.md`, a change document or an admitted draft file, links
- * by its bare name. An HTML file or image no such page links is left out.
- */
-const admittedLinked = (
-  folder: string,
-  listed: readonly Dirent[],
-  drafts: ReadonlySet<string>
-): ReadonlySet<string> => {
-  const pages = listed
-    .filter((entry) => plainFile(entry) && (HTML_PAGE.test(entry.name) || REVIEW_IMAGE.test(entry.name)))
-    .map((entry) => entry.name)
-  if (pages.length === 0) return new Set()
-  const linked = new Set(
-    listed
-      .filter(
-        (entry) =>
-          plainFile(entry) && (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name) || drafts.has(entry.name))
-      )
-      .flatMap((entry) => [...linkTargets(readFileSync(join(folder, entry.name), 'utf8'))])
-  )
-  return new Set(pages.filter((name) => linked.has(name)))
-}
-
-/**
  * Entries of a package folder outside its closed list: anything but `_index.md`, change documents, each change
- * document's one draft file beside it, each HTML page and review image a Markdown page beside it links, the
- * review-image folder named by a change document's slug, and sub-packages, each named relative to the package. A
- * `done/` folder is outside the list like any other.
+ * document's one draft file beside it, the review-image folder named by a change document's slug, and sub-packages,
+ * each named relative to the package. A `done/` folder, an HTML page and an image beside its page are outside the list
+ * like any other file. A work document left from an earlier version is not listed here, which fails: it is listed by
+ * {@link leftoverWorkDocuments}, which warns until packages are swept.
  */
 export const packageStray = (folder: string): readonly string[] => {
   const listed = entries(folder)
   const drafts = admittedDrafts(listed)
-  const linked = admittedLinked(folder, listed, drafts)
   const reviewFolders = new Set(reviewImageFolders(folder, listed))
   return listed.flatMap((entry) => {
+    // A work document is listed by `leftoverWorkDocuments`, which warns, so it is no stray file here.
     if (
       plainFile(entry) &&
       (entry.name === ENTRY_FILE || CHANGE_DOCUMENT.test(entry.name) || WORK_DOCUMENT.test(entry.name))
     )
       return []
-    if (drafts.has(entry.name) || linked.has(entry.name)) return []
+    if (drafts.has(entry.name)) return []
     if (isSubPackage(folder, entry)) return []
     if (reviewFolders.has(entry.name)) return reviewImageStray(folder, entry.name)
     return [entry.isDirectory() && !entry.isSymbolicLink() ? `${entry.name}/` : entry.name]
   })
 }
+
+/** The work documents left directly in a package folder from an earlier version of the standard, which warn. */
+export const leftoverWorkDocuments = (folder: string): readonly string[] =>
+  entries(folder)
+    .filter((entry) => plainFile(entry) && WORK_DOCUMENT.test(entry.name))
+    .map((entry) => entry.name)
 
 /** The review-image folders of a package: each physical folder named by a change document's slug, not a sub-package. */
 const reviewImageFolders = (folder: string, listed = entries(folder)): readonly string[] => {
@@ -333,20 +314,13 @@ const reviewImageFolders = (folder: string, listed = entries(folder)): readonly 
 
 const megabytes = (bytes: number): string => `${(bytes / 1_000_000).toFixed(1)} MB`
 
-/**
- * The admitted review images of a package folder, named relative to it: each one a Markdown page beside it links, then
- * each one in a review-image folder.
- */
-const reviewImages = (folder: string): readonly string[] => {
-  const listed = entries(folder)
-  const beside = [...admittedLinked(folder, listed, admittedDrafts(listed))].filter((name) => REVIEW_IMAGE.test(name))
-  const held = reviewImageFolders(folder, listed).flatMap((name) =>
+/** The admitted review images of a package folder, named relative to it: each one in a review-image folder. */
+const reviewImages = (folder: string): readonly string[] =>
+  reviewImageFolders(folder).flatMap((name) =>
     entries(join(folder, name))
       .filter((entry) => plainFile(entry) && REVIEW_IMAGE.test(entry.name))
       .map((entry) => join(name, entry.name))
   )
-  return [...beside, ...held]
-}
 
 /**
  * The review images of a package over the size limit: above 1 MB warns and above 5 MB fails, so the store keeps large
@@ -837,64 +811,6 @@ const supervisorOutcomes = (folder: PackageFolder, all: readonly PackageFolder[]
   ]
 }
 
-const HELD_HEADING = /^Held\b/i
-/** An ISO date, or a day and month written out, anywhere in a Held line. A heuristic: it can miss other wordings. */
-const HELD_DATE = new RegExp(
-  `\\d{4}-\\d{2}-\\d{2}|\\b\\d{1,2}(?:st|nd|rd|th)? (?:${MONTHS})\\b|\\b(?:${MONTHS}) \\d{1,2}\\b`
-)
-/** Words that say a Held line is parked or set aside. A heuristic: it reads words, not meaning. */
-const HELD_PARKING = /\b(?:parked|set[ -]aside|on hold)\b/i
-const HELD_CHANGE_LINK = /\]\(([^)\s#]+\.change\.md)(?:#[^)\s]*)?\)/g
-
-/**
- * What is wrong with the lines of an `_index.md` Held section, read only from what the entry file's form supplies: a
- * line that runs to more than one line of text, a date in it, the words parked, set aside or on hold, and a link to a
- * change document in the package that is missing or closed. Fenced code and inline code are not read. A line with no
- * link is not checked for its release condition or its receiver, which the format does not mark.
- */
-export const heldFindings = (text: string, folder: string): readonly string[] => {
-  const findings: string[] = []
-  let level: number | undefined
-  const items: string[][] = []
-  for (const line of proseLines(text)) {
-    const heading = SECTION_HEADING.exec(line)
-    if (heading) {
-      const depth = heading[1]?.length ?? 0
-      if (level !== undefined && depth <= level) level = undefined
-      if (level === undefined && HELD_HEADING.test(heading[2] ?? '')) level = depth
-      continue
-    }
-    if (level === undefined || !line.trim()) continue
-    if (LIST_ITEM.test(line)) items.push([line])
-    else items.at(-1)?.push(line)
-  }
-  for (const lines of items) {
-    const item = lines.map((line) => line.replace(/`[^`]*`/g, '')).join(' ')
-    const quote = (lines[0] ?? '').replace(LIST_ITEM, '').trim().slice(0, 60)
-    if (lines.length > 1) findings.push(`a Held line runs over ${lines.length} lines: "${quote}"`)
-    if (HELD_DATE.test(item)) findings.push(`a Held line carries a date: "${quote}"`)
-    if (HELD_PARKING.test(item)) findings.push(`a Held line says parked, set aside or on hold: "${quote}"`)
-    for (const [, target = ''] of item.matchAll(HELD_CHANGE_LINK)) {
-      const path = join(folder, target)
-      if (!physicalFile(path)) findings.push(`a Held line links a change document that does not exist: "${target}"`)
-      else if (CLOSED_STATUSES.includes(changeIdentity(readFileSync(path, 'utf8')).status ?? ''))
-        findings.push(`a Held line links a change document that is closed: "${target}"`)
-    }
-  }
-  return findings
-}
-
-const waitingOutcomes = (folder: PackageFolder): AuditOutcome[] => {
-  const path = join(folder.path, ENTRY_FILE)
-  if (!physicalFile(path)) return []
-  return heldFindings(readFileSync(path, 'utf8'), folder.path).map((finding) => ({
-    status: 'VIOLATION' as const,
-    level: 'WARN' as const,
-    message: `this entry file holds ${finding}; a Held line is one line, names the open change it waits on or the work it owes, holds no date and sets nothing aside (waiting work), so rewrite it in one line without a date, send work owed to another actor that can wait and remove its line, and put an item waiting on a trigger where dated waits and kinds of work send it`,
-    subject: join(folder.subject, ENTRY_FILE)
-  }))
-}
-
 const TIDY_GUIDANCE =
   'tidy it: apply each decided point to the outline or Steps and remove it, and delete the document once its work is finished or cancelled'
 
@@ -994,7 +910,6 @@ export const folderOutcomes = (
   const parked: AuditOutcome[] = []
   const dated: AuditOutcome[] = []
   const supervisor: AuditOutcome[] = []
-  const waiting: AuditOutcome[] = []
   for (const folder of layout?.packages ?? []) {
     tidy.push(...changeTidyOutcomes(folder))
     current.push(...currentOutcomes(folder))
@@ -1003,12 +918,19 @@ export const folderOutcomes = (
     parked.push(...parkedQuestionOutcomes(folder))
     dated.push(...datedWaitOutcomes(folder))
     supervisor.push(...supervisorOutcomes(folder, layout?.packages ?? []))
-    waiting.push(...waitingOutcomes(folder))
     const stray = packageStray(folder.path)
     if (stray.length > 0)
       closed.push({
         status: 'VIOLATION',
-        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, work documents \`NN-<slug>.work.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, stand-alone HTML pages \`<name>.html\` a Markdown page beside them links, review images a Markdown page beside them links or a \`<slug>/\` folder of them beside a change document while a decision is pending, and sub-packages of the same shape (no empty folder; a \`done/\` folder is outside the list, since finished and cancelled change documents are deleted and Git keeps them); outside the closed list: ${stray.join(', ')}`,
+        message: `a package holds only \`${ENTRY_FILE}\`, its change documents \`NN-<slug>.change.md\`, at most one draft file \`NN-<slug>.<word>.md\` beside each, a \`<slug>/\` folder of review images beside a change document while a decision is pending, and sub-packages of the same shape (no work document, companion map, HTML page or empty folder; a \`done/\` folder is outside the list, since finished and cancelled change documents are deleted and Git keeps them); outside the closed list: ${stray.join(', ')}`,
+        subject: folder.subject
+      })
+    const leftover = leftoverWorkDocuments(folder.path)
+    if (leftover.length > 0)
+      closed.push({
+        status: 'VIOLATION',
+        level: 'WARN',
+        message: `a work document is left from an earlier version of the standard, and a package no longer holds one: its rows become steps of a change document, the steps' ticks and sign-off steps carrying the stages, and what has landed goes to Git; until packages are swept this warns, never fails: ${leftover.join(', ')}`,
         subject: folder.subject
       })
     closed.push(...reviewImageSizeOutcomes(folder))
@@ -1057,7 +979,6 @@ export const folderOutcomes = (
     aside: one(aside, 'Every change document is open, done or cancelled, and none was removed while open.', absent),
     parked: one(parked, "No question is parked or set aside: each stays in its change's Open section.", absent),
     dated: one(dated, 'No open change waits on a date: dated work stands as a roadmap checkpoint.', absent),
-    supervisor: one(supervisor, 'Every package in a supervisor state has something for the owner to do now.', absent),
-    waiting: one(waiting, 'Every Held line is one line without a date, and links only open change documents.', absent)
+    supervisor: one(supervisor, 'Every package in a supervisor state has something for the owner to do now.', absent)
   }
 }

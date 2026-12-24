@@ -116,9 +116,12 @@ const ENTRY_REQUIRED: readonly string[] = [...DEFINITION_REQUIRED, ...STATE_REQU
 /** The body of `_index.md`: the id H1, then these sections, with an optional `## Values` after Scope. */
 const BODY_BEFORE_VALUES = ['Goals', 'Scope'] as const
 const VALUES_HEADING = 'Values'
-/** Optional `## Focus` on a territory's apex alone, after Scope and any Values: the bot focus chain and the apex coordinator's mode. */
-const FOCUS_HEADING = 'Focus'
-const BODY_AFTER_VALUES = ['Now', 'Held', 'Changes'] as const
+const BODY_AFTER_VALUES = ['Now', 'Changes'] as const
+/**
+ * Sections an earlier version of the standard kept in the entry file, `## Held` and, on an apex, `## Focus`: set aside
+ * when the outline is read and warned on, never failed, until packages are swept.
+ */
+const LEFTOVER_HEADINGS = ['Held', 'Focus'] as const
 /** Scope's Signposts line, plain or bold; its absence warns. */
 const SIGNPOSTS_LINE = /^\s*(?:\*\*)?Signposts:?(?:\*\*)?:?\s/m
 /**
@@ -168,7 +171,7 @@ const ROLE_ALIASES: Readonly<Record<string, string>> = {
 const TIER_ALIASES: Readonly<Record<string, string>> = { enablers: 'managers', doers: 'makers' }
 const REVISION = /^[0-9a-f]{7,40}$/
 /** The two limits the standard keeps, warned and never failed. */
-const LIMITS = { description: 500, nowLines: 5 } as const
+const LIMITS = { description: 500, nowLines: 3 } as const
 const DATED_LINE = /^\s*(?:[-*]|\d+\.)?\s*(?:\*\*)?\d{4}-\d{2}-\d{2}/gm
 const COMMIT_ID = /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/g
 // A zero count, such as the "0 FAIL" of a clean audit tally, is a state, not a log of test runs.
@@ -308,8 +311,8 @@ const outline = (body: string): { level: number; title: string }[] =>
     title: match[2] ?? ''
   }))
 
-const sameOutline = (body: string, h1: string, h2: readonly string[]): boolean =>
-  JSON.stringify(outline(body)) ===
+const sameOutline = (body: string, h1: string, h2: readonly string[], ignored: readonly string[] = []): boolean =>
+  JSON.stringify(outline(body).filter(({ level, title }) => level !== 2 || !ignored.includes(title))) ===
   JSON.stringify([{ level: 1, title: h1 }, ...h2.map((title) => ({ level: 2, title }))])
 
 /** The content under each H2 heading, keyed by its title. */
@@ -723,7 +726,7 @@ const workersChecks = (
   })
 }
 
-/** Bulk history in the state's Now and Held: dated log lines, runs of commit identifiers or test counts. */
+/** Bulk history in the state's Now: dated log lines, runs of commit identifiers or test counts. */
 const historyOutcome = (record: ParsedRecord, state: string): AuditOutcome | undefined => {
   const dated = state.match(DATED_LINE)?.length ?? 0
   const commits = state.match(COMMIT_ID)?.length ?? 0
@@ -732,7 +735,7 @@ const historyOutcome = (record: ParsedRecord, state: string): AuditOutcome | und
   return {
     status: 'VIOLATION',
     message:
-      'Now and Held appear to carry history (dated log lines, commit identifiers or test counts); the Git log and the commit hold it, so link one rather than copy it',
+      'Now appears to carry history (dated log lines, commit identifiers or test counts); the Git log and the commit hold it, so link one rather than copy it',
     subject: record.path
   }
 }
@@ -780,20 +783,21 @@ const packageEvidence = (
     )
   const legacy = legacySubPackageId(folder)
   const h1 = legacy !== undefined && fields.id === legacy ? legacy : folder.expectedId
-  const apex = !folder.parent && (isSummit(folder.expectedId) || isRoot(folder.expectedId))
-  const optionals: readonly (readonly string[])[] = apex
-    ? [[], [VALUES_HEADING], [FOCUS_HEADING], [VALUES_HEADING, FOCUS_HEADING]]
-    : [[], [VALUES_HEADING]]
+  const sections = h2Sections(entry.body)
+  const leftovers = LEFTOVER_HEADINGS.filter((heading) => sections.has(heading))
+  const optionals: readonly (readonly string[])[] = [[], [VALUES_HEADING]]
   const middle = optionals.find((optional) =>
-    sameOutline(entry.body, h1, [...BODY_BEFORE_VALUES, ...optional, ...BODY_AFTER_VALUES])
+    sameOutline(entry.body, h1, [...BODY_BEFORE_VALUES, ...optional, ...BODY_AFTER_VALUES], leftovers)
   )
   if (!middle)
-    fail(
-      `${ENTRY_FILE} headings must be the id H1 "# ${h1}", then Goals, Scope, an optional Values${apex ? ', an optional Focus' : ''}, Now, Held and Changes`
-    )
-  if (middle?.includes(FOCUS_HEADING) && (h2Sections(entry.body).get(FOCUS_HEADING)?.trim().length ?? 0) === 0)
-    fail('Focus must say something')
-  const sections = h2Sections(entry.body)
+    fail(`${ENTRY_FILE} headings must be the id H1 "# ${h1}", then Goals, Scope, an optional Values, Now and Changes`)
+  if (leftovers.length > 0)
+    evidence.schema.push({
+      status: 'VIOLATION',
+      level: 'WARN',
+      message: `tolerance: ${ENTRY_FILE} keeps ${leftovers.map((heading) => `a \`## ${heading}\` section`).join(' and ')} from an earlier version of the standard, which has neither: what waits is a clause on its step in a change document, or a roadmap item, and a focus goes to the store's focus file; until packages are swept this warns, never fails`,
+      subject: entry.path
+    })
   for (const heading of [...BODY_BEFORE_VALUES, ...BODY_AFTER_VALUES])
     if (sections.has(heading) && (sections.get(heading)?.trim().length ?? 0) === 0)
       fail(`${heading} must say something, if only None`)
@@ -813,7 +817,7 @@ const packageEvidence = (
   else if (fields.description.trim().length > LIMITS.description)
     warn(`description runs past ${LIMITS.description} characters`)
   if (nonEmptyLines(sections.get('Now') ?? '') > LIMITS.nowLines) warn(`Now runs past ${LIMITS.nowLines} lines`)
-  const history = historyOutcome(entry, `${sections.get('Now') ?? ''}\n${sections.get('Held') ?? ''}`)
+  const history = historyOutcome(entry, sections.get('Now') ?? '')
   if (history) evidence.size.push(history)
 
   definitionChecks(item, fields, parentFields, evidence)
@@ -1057,7 +1061,6 @@ export const createWorkPackageSession = ({
           parked: [notRead],
           dated: [notRead],
           supervisor: [notRead],
-          waiting: [notRead],
           held
         }
       : { ...folderOutcomes(root, declaredHeld, layout), held },

@@ -9,11 +9,10 @@ const FOLDER_1: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-1',
   title: 'every package holds only its closed list',
   description:
-    "A package holds only its `_index.md`, its change documents `NN-<slug>.change.md`, any work documents `NN-<slug>.work.md`, at most one draft file `NN-<slug>.<word>.md` beside each change document, its number and slug that document's and its word one lower-case word other than `change`, `work`, `state`, `decisions`, `discussions`, `messages`, `brief`, `report`, `findings` or `feedback`, any stand-alone HTML page `<name>.html` that its `_index.md`, a change document or a draft file beside it links, for a view Markdown cannot serve such as an interactive or 3D one, any review image (PNG, SVG, JPEG, WebP or GIF) that such a Markdown page beside it links, or a folder named by a change document's slug holding only the review images it needs, while a decision is pending, each image above 1 MB warned on and one above 5 MB failed, and sub-packages of the same shape, each a folder named by a lower-case kebab slug holding its own `_index.md` and one or more change documents. Any other file or folder fails: a draft file with no change document beside it, an HTML file no Markdown page beside it links, an image no Markdown page beside it links outside such a folder, a second draft of one change document, a draft whose word is barred, a `done/` folder, since finished and cancelled change documents are deleted and Git keeps them, an empty folder, `state.md`, `decisions.md`, `discussions.md`, `messages.md`, focus folders, run reports, briefs, findings, feedback, scripts, screenshots other than review images, scratch folders and tool output.",
+    "A package holds only its `_index.md`, its change documents `NN-<slug>.change.md`, at most one draft file `NN-<slug>.<word>.md` beside each change document, its number and slug that document's and its word one lower-case word other than `change`, `work`, `state`, `decisions`, `discussions`, `messages`, `brief`, `report`, `findings` or `feedback`, and a folder named by a change document's slug holding only the review images (PNG, SVG, JPEG, WebP or GIF) that the change document or its draft file links, while a decision is pending, each image above 1 MB warned on and one above 5 MB failed, and sub-packages of the same shape, each a folder named by a lower-case kebab slug holding its own `_index.md` and one or more change documents. Any other file or folder fails: a draft file with no change document beside it, a second draft of one change document, a draft whose word is barred, an HTML page, an image beside a Markdown page or outside such a folder, a `done/` folder, since finished and cancelled change documents are deleted and Git keeps them, an empty folder, `state.md`, `decisions.md`, `discussions.md`, `messages.md`, companion maps, focus folders, run reports, briefs, findings, feedback, scripts, screenshots other than review images, scratch folders and tool output. A work document `NN-<slug>.work.md` left from an earlier version of the standard warns, never fails, until packages are swept.",
   sources: [
     `${SOURCE}#43-the-shape`,
     `${SOURCE}#46-change-documents`,
-    `${SOURCE}#html-page`,
     `${SOURCE}#review-images`,
     `${SOURCE}#47-sub-packages`
   ],
@@ -221,9 +220,9 @@ const FOLDER_15: RubricItem<FolderOutcomes> = {
 
 const FOLDER_16: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-16',
-  title: 'waiting work sits in its one home, and a Held line is one dateless line',
+  title: 'waiting work sits in its one home',
   description:
-    'Work that waits has one home chosen by what it waits on, and its sender stays responsible for it until its receiver has taken it (waiting work). An `_index.md` Held line is one line, holds no date and no parked, set-aside or on-hold wording, and where it links a change document in the package, that change exists and is open. The audit reads only these properties of the entry file, as a heuristic: a date in another wording or a parking word in another phrase can be missed, a line with no link is not checked for its release condition, and an owed-work line has no marked receiver, so receivers are not checked. Fenced code and inline code are not read. Sender ownership, which writers wrote a package, prompt delivery of a deadline, a decision or a blocker, the use of each declared conduit and whether a quiet seat is shown rightly are not visible in the files and are judged, not mechanically proved.',
+    "Work that waits has one home chosen by what it waits on, and its sender stays responsible for it until its receiver has taken it: an item that waits carries its clause on its step in an open change, work owed to another actor that can wait is an unticked step in the sender's change, and nothing waits in `_index.md`.",
   sources: [
     `${SOURCE}#waiting-work`,
     `${SOURCE}#45-the-state`,
@@ -231,31 +230,22 @@ const FOLDER_16: RubricItem<FolderOutcomes> = {
     `${SOURCE}#dated-waits`,
     `${SOURCE}#no-setting-aside`
   ],
-  mechanical: {
-    level: 'WARN',
-    heuristic: true,
-    remediation: {
-      class: 'diagnostic',
-      guidance:
-        "Rewrite the Held line as one line without a date, send work owed to another actor that can wait and remove its line, send urgent work at once, and point a link at an open change document; put an item waiting on a trigger where dated waits and kinds of work send it. Fix only your own work's package; tell other work by a message."
-    },
-    audit: { phase: 'INSPECT', run: ({ waiting }) => waiting }
-  },
   judgment: {
     scope:
-      "Each `_index.md` Held and Now, each open change's Defer, Blocked and Do clauses, and the Git history of the packages the audit names, read with the repository's declared conduits.",
+      "Each `_index.md` Now, each open change's Defer, Blocked and Do clauses and owed-work steps, and the Git history of the packages the audit names, read with the repository's declared conduits.",
     prompt:
-      "Does each waiting item sit in the one home its kind sets? Is anything with a deadline, a decision someone is waiting on or a blocker held in Held or left for a drain? Was any package written by someone other than its keyholder or a writer 4.9 names, as distinct from work done in the change document a brief names? Would a fresh session find owed work in the package? Is a quiet seat treated as a seat's rest and not as waiting work, and is an outside-event wait handled as dated waits and kinds of work set?",
+      "Does each waiting item sit in the one home its kind sets? Is anything with a deadline, a decision someone is waiting on or a blocker held on a step or left for a drain? Was any package written by someone other than its keyholder or a writer 4.9 names, as distinct from work done in the change document a brief names? Would a fresh session find owed work in the package? Is a quiet seat treated as a seat's rest and not as waiting work, and is an outside-event wait handled as dated waits and kinds of work set?",
     outcomes: [
       'conforming',
       'move the item to its home',
-      'send urgent work now and remove it from Held',
+      'send urgent work now and remove it from its step',
       'restore from Git',
       'escalate to owner'
     ],
     guidance:
-      'Send urgent work now and remove it from Held; ask the keyholder to record what belongs in another package; fix only your own package. Judgment findings rest on Git authorship against `ki-workers` and the declared conduits, and are not claimed as mechanically proved.'
-  }
+      'Send urgent work now and remove it from its step; ask the keyholder to record what belongs in another package; fix only your own package. Judgment findings rest on Git authorship against `ki-workers` and the declared conduits, and are not claimed as mechanically proved.'
+  },
+  verdict: 'judgment'
 }
 
 export const FOLDER: RubricFamily<WorkPackageRubricContext, FolderOutcomes> = {

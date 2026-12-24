@@ -104,10 +104,6 @@ const entry = ({ id, fields = [], drop = [], body, changes = ['10-pilot.change.m
         '',
         '- The pilot runs.',
         '',
-        '## Held',
-        '',
-        'None',
-        '',
         '## Changes',
         '',
         links,
@@ -514,63 +510,47 @@ describe('RECORD-2 schema', () => {
       })
     )
     expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain(
-      'then Goals, Scope, an optional Values, Now, Held and Changes'
+      'then Goals, Scope, an optional Values, Now and Changes'
     )
   })
 
-  test('Focus is allowed on a territory apex, after Scope and Values', () => {
+  test('a leftover Focus or Held section warns, never fails, on an apex and on any other package', () => {
     const root = store()
-    const body = (id: string, values: string): string =>
-      `# ${id}\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all. Signposts: defaults.\n\n${values}## Focus\n\n- Alder: pass-down mode.\n\n## Now\n\n- Running.\n\n## Held\n\nNone\n\n## Changes\n\nNone\n`
+    const body = (id: string, leftovers: string): string =>
+      `# ${id}\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all.\n\nSignposts: the standard's defaults.\n\n${leftovers}## Now\n\n- Running.\n\n## Changes\n\nNone\n`
     write(
       root,
-      'work/ki/ki.apex/_index.md',
-      entry({ id: 'ki.apex', drop: ['parent'], changes: [], body: body('ki.apex', '') }).replace(
-        'level: regular',
-        'level: territory'
-      )
-    )
-    const messagesOut = messages(run(RECORD, 'RECORD-2', context(root)))
-    expect(messagesOut).not.toContain('headings must be')
-    expect(messagesOut).not.toContain('Focus')
-  })
-
-  test('Focus is allowed on the root apex, cairn.apex', () => {
-    const root = store()
-    write(
-      root,
-      'work/cairn/cairn.apex/_index.md',
+      'work/ki/ki.summit/_index.md',
       entry({
-        id: 'cairn.apex',
+        id: 'ki.summit',
         drop: ['parent'],
+        fields: ['territory-mode: delivery'],
         changes: [],
-        body: '# cairn.apex\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all. Signposts: defaults.\n\n## Focus\n\n- Alder: pass-down mode.\n\n## Now\n\n- Running.\n\n## Held\n\nNone\n\n## Changes\n\nNone\n'
-      })
-        .replace('level: regular', 'level: root')
-        .replace('role: warden', 'role: guardian')
+        body: body('ki.summit', '## Focus\n\n- Alder: pass-down mode.\n\n')
+      }).replace('level: regular', 'level: territory')
     )
-    expect(messages(run(RECORD, 'RECORD-2', context(root)))).not.toContain('headings must be')
-  })
-
-  test('Focus is still rejected on a package that is not an apex', () => {
-    const root = store()
     write(
       root,
       'work/ki/ki.pilot/_index.md',
       entry({
         id: 'ki.pilot',
-        body: '# ki.pilot\n\n## Goals\n\nPilot.\n\n## Scope\n\nIn: all.\n\n## Focus\n\n- `pilot`\n\n## Now\n\nx\n\n## Held\n\nNone\n\n## Changes\n\nNone\n'
+        body: body('ki.pilot', '## Focus\n\n- `pilot`\n\n').replace('## Changes', '## Held\n\nNone\n\n## Changes')
       })
     )
-    expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain(
-      'then Goals, Scope, an optional Values, Now, Held and Changes'
-    )
+    const outcomes = run(RECORD, 'RECORD-2', context(root))
+    expect(messages(outcomes)).not.toContain('headings must be')
+    expect(outcomes.map((outcome) => [outcome.status, outcome.level, outcome.subject])).toEqual([
+      ['VIOLATION', 'WARN', 'work/ki/ki.pilot/_index.md'],
+      ['VIOLATION', 'WARN', 'work/ki/ki.summit/_index.md']
+    ])
+    expect(outcomes[0]?.message).toContain('a `## Held` section and a `## Focus` section from an earlier version')
+    expect(outcomes[1]?.message).toContain('a `## Focus` section from an earlier version')
   })
 
   test('an empty section fails', () => {
     const root = store()
-    write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot' }).replace('None\n', '\n'))
-    expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain('Held must say something')
+    write(root, 'work/ki/ki.pilot/_index.md', entry({ id: 'ki.pilot' }).replace('- The pilot runs.\n', ''))
+    expect(messages(run(RECORD, 'RECORD-2', context(root)))).toContain('Now must say something')
   })
 
   test('cairn.summit is the root, standing apart, each summit carries no parent, and any node may split', () => {
@@ -1210,7 +1190,7 @@ describe('LIFECYCLE', () => {
 
   test('a long description, a long Now and history in the state warn', () => {
     const root = store({ drop: ['description'], fields: [`description: ${'x'.repeat(501)}`] })
-    const now = Array.from({ length: 6 }, (_, index) => `- 2026-11-0${index + 1} line ${index}`).join('\n')
+    const now = Array.from({ length: 4 }, (_, index) => `- 2026-11-0${index + 1} line ${index}`).join('\n')
     write(
       root,
       'work/ki/ki.pilot/_index.md',
@@ -1221,8 +1201,8 @@ describe('LIFECYCLE', () => {
     )
     const text = messages(run(LIFECYCLE, 'LIFECYCLE-3', context(root)))
     expect(text).toContain('description runs past 500 characters')
-    expect(text).toContain('Now runs past 5 lines')
-    expect(text).toContain('appear to carry history')
+    expect(text).toContain('Now runs past 3 lines')
+    expect(text).toContain('appears to carry history')
   })
 })
 

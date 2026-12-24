@@ -9,7 +9,6 @@ import {
   clauseFindings,
   datedWaitFindings,
   folderOutcomes,
-  heldFindings,
   ownerWorkFindings
 } from '../contexts/work-package-layout.ts'
 import { FOLDER } from './folder.ts'
@@ -61,20 +60,6 @@ describe('FOLDER-1 text', () => {
   test('names every word a draft file never takes', () => {
     const description = FOLDER.items.find(({ code }) => code === 'FOLDER-1')?.description ?? ''
     for (const word of BARRED_DRAFT_WORDS) expect(description).toContain(`\`${word}\``)
-  })
-
-  test('admits an HTML page only where a Markdown page beside it links it', () => {
-    const description = FOLDER.items.find(({ code }) => code === 'FOLDER-1')?.description ?? ''
-    expect(description).toContain('stand-alone HTML page `<name>.html`')
-    expect(description).toContain('an HTML file no Markdown page beside it links')
-  })
-
-  test('admits a review image only where a Markdown page beside it links it, or in its review-image folder', () => {
-    const description = FOLDER.items.find(({ code }) => code === 'FOLDER-1')?.description ?? ''
-    expect(description).toContain(
-      'any review image (PNG, SVG, JPEG, WebP or GIF) that such a Markdown page beside it links'
-    )
-    expect(description).toContain('an image no Markdown page beside it links outside such a folder')
   })
 })
 
@@ -695,52 +680,14 @@ describe('FOLDER-14 a supervisor state means the owner has something to do now',
 })
 
 describe('FOLDER-16 waiting work sits in its one home', () => {
-  const folder = join('work', 'ki', 'a.held')
-  const held = (lines: string[]): string =>
-    `---\nki-id: a.held\n---\n# a.held\n\n## Held\n\n${lines.join('\n')}\n\n## Changes\n`
+  const item = FOLDER.items.find(({ code }) => code === 'FOLDER-16')
 
-  test('reads a Held line that runs over lines, carries a date, says parked, or links a missing or closed change', () => {
-    const root = tempDir('ki-folder-waiting-')
-    roots.push(root)
-    write(root, join(folder, '10-open.change.md'), '---\nki-status: agreed\n---\n# Open\n')
-    write(root, join(folder, '20-done.change.md'), '---\nki-status: done\n---\n# Done\n')
-    const path = join(root, folder)
-    const text = held([
-      '- Send the notes to Alder when the run ends.',
-      '- Waits on [Open](10-open.change.md) landing.',
-      '- Wraps over two',
-      '  lines.',
-      '- Review on 2026-12-18.',
-      '- This one is parked.',
-      '- Waits on [Gone](30-gone.change.md).',
-      '- Waits on [Done](20-done.change.md).',
-      '- Example `2026-12-18 parked` in code.'
-    ])
-    expect(heldFindings(text, path).map((finding) => finding.replace(/: ".*$/, ''))).toEqual([
-      'a Held line runs over 2 lines',
-      'a Held line carries a date',
-      'a Held line says parked, set aside or on hold',
-      'a Held line links a change document that does not exist',
-      'a Held line links a change document that is closed'
-    ])
-  })
-
-  test('reads nothing outside the Held section, in fenced code, or where Held holds no list', () => {
-    const root = tempDir('ki-folder-waiting-none-')
-    roots.push(root)
-    expect(heldFindings('## Now\n\n- Review on 2026-12-18, parked.\n', root)).toEqual([])
-    expect(heldFindings('## Held\n\nNone.\n', root)).toEqual([])
-    expect(heldFindings('## Held\n\n```\n- 2026-12-18 parked\n```\n', root)).toEqual([])
-  })
-
-  test('warns per entry file, at WARN, and on no clean package', () => {
-    const root = tempDir('ki-folder-waiting-outcomes-')
-    roots.push(root)
-    write(root, join(folder, '_index.md'), held(['- Review on 2026-12-18.']))
-    write(root, join('work', 'ki', 'b.clean', '_index.md'), held(['- Send the notes to Alder when the run ends.']))
-    const found = folderOutcomes(root).waiting
-    expect(found.map((outcome) => [outcome.status, outcome.level, outcome.subject])).toEqual([
-      ['VIOLATION', 'WARN', join(folder, '_index.md')]
-    ])
+  test('is judged only: no mechanical audit reads a Held line, since there is no Held section', () => {
+    expect(item?.mechanical).toBeUndefined()
+    expect(item?.verdict).toBe('judgment')
+    expect(item?.description).toBe(
+      "Work that waits has one home chosen by what it waits on, and its sender stays responsible for it until its receiver has taken it: an item that waits carries its clause on its step in an open change, work owed to another actor that can wait is an unticked step in the sender's change, and nothing waits in `_index.md`."
+    )
+    expect(item?.judgment?.prompt).not.toContain('Held')
   })
 })
