@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-16T03:00:00Z
+ki-revised: 2026-12-24T09:23:43Z
 ki-status: in force
 ---
 
@@ -102,6 +102,7 @@ A review is not a matter of taste: it measures a thing against what it was meant
 5. **Coarser first.** Where a kind is made at levels, a coarser level is reviewed and agreed before the finer one is.
 6. **Not taste.** Every finding ties to the brief, a standard or precedent, and says which.
 7. **A plain rewrite is checked against its original.** Text rewritten into plain English, legal text above all, is reviewed point by point against the original, and a point lost, softened or changed is a finding ([faithful, not fluffed](standard-authoring.md#47-plain-english-for-readers)).
+8. **Less is more, for a rule.** Where the thing under review makes or changes a rule, ask three questions of each rule. Does it need this much precision? Does it add yet another element for its reader to cope with? Does it contradict or overlap another rule, here or in a skill? Each yes is a finding. The fix loosens, drops or merges the rule, and points to the one copy that stays live.
 
 [Back to contents](#contents)
 

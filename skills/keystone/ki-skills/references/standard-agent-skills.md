@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:02:05Z
+ki-revised: 2026-12-24T09:23:43Z
 ki-status: in force
 ---
 
@@ -177,6 +177,8 @@ Detailed or rarely-used material lives in separate files loaded on demand, and m
 #### 4.4.3 Body content quality
 
 Match **degrees of freedom to task fragility**: prose + judgment for open-ended work; parameterised scripts for preferred-but-flexible; exact commands + "do not modify" for fragile/destructive. Keep no time-sensitive content in the main body ("before August 2025…") — legacy goes in a collapsed "old patterns" note. Use **consistent terminology** (one term per concept, always "field", never field/box/element). Give **concrete examples** (2–3 input/output pairs) where output quality depends on style. Offer **one default approach with an escape hatch**, not a menu of options. Match template strictness to the contract ("use this exact structure" for data; "sensible default, adapt" for flexible documents). Provide a copyable checklist for multi-step tasks and a feedback loop (run validator → fix → repeat) for quality-critical ones. And state the **why alongside each rule**, not bare MUST/NEVER. (BP, COMMUNITY)
+
+**Less is more when making a rule.** Before adding or tightening a rule, check that it needs that much precision and adds no element its reader could do without. Check too that it neither contradicts nor repeats a rule already in force, in this skill, another skill or the instructions that load it. Where one already says it, point to that copy instead of writing a second.
 
 [Back to contents](#contents)
 
