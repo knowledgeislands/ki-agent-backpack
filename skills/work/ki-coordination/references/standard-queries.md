@@ -162,7 +162,7 @@ Questions converge and never multiply.
 
 - **Check before asking.** Before a question reaches the owner it is checked for being done, overtaken or already answered by one of the owner's decisions.
 - **Apply, do not ask.** Where an existing decision answers it, the bot applies that decision and names it; it does not ask again.
-- **One short batch a day.** The owner gets at most one short batch of questions a day, the quickest to answer first. A later relaxation needs the owner's decision.
+- **One batch a day.** The owner gets at most one batch of questions a day: one change's review, its questions together, about eight at most, the quickest to answer first. A later relaxation needs the owner's decision.
 
 [Back to contents](#contents)
 
@@ -170,7 +170,7 @@ Questions converge and never multiply.
 
 - **Every question lives in the store first.** It is written in its change document's Open section, as `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule sets, with its tag, Context, Query and Options, before it goes into a chat. Just before it goes, it is rechecked against the decisions and facts as they stand, and the time checked is given; one the check finds overtaken is not asked but struck through there as withdrawn, with its reason and date, under the [re-check](#421-query-re-check).
 - **Where a question stands.** The change document holds every question for the owner. Chat is where they talk it through, one at a time, as open discussion with its context, not as closed choices: a question there may come as an option card, its background first in plain chat, and a card always leaves room for the owner's own answer, so the talk stays open. Away from chat they answer in the Wayfinder's Outbox.
-- **A card is for a question that is due soon, blocks work, or comes up in the change document the owner is taking now.** In chat, ask only such a question. Every other open question stays in its change document, and the owner works through them change by change, bit by bit; a package's questions are never brought to them in bulk or moved onto cards in bulk.
+- **A card is for a question that is due soon, is a surprise met in rollout, or comes up in the change document the owner is taking now.** In chat, ask only such a question. Every other open question stays in its change document, and the owner works through them change by change, each change's together when it comes for review, under `ki-work-package`'s [plan first](../../ki-work-package/references/standard-work-package.md#plan-first); a package's questions are never brought to them in bulk or moved onto cards in bulk.
 - **A carded question keeps the reply block's form:** its context, the query and its options, the recommended one first with its confidence, so it can be answered from the card alone.
 - **Before the owner goes away,** ask enough to run without them for that time: what blocks the work planned for their absence and what keeps it busy through it, most blocking first and paced across replies rather than in one pile. Leave the rest in their change documents.
 
@@ -241,7 +241,7 @@ A trimmed example of a query in the pass is at [5.6](#56-a-trimmed-example).
 - **Talk it through now:** the pass pauses on this query, a short discussion of it follows in plain chat, then the query is asked again, its options revised where the talk changed them, and the pass carries on.
 - **Come back at the end:** the query moves to the end of this set and is taken again there, before the closing mark and Summary; it is not left open beyond the set. Taken again at the end, it adds no new card button: its options offer one plain choice beside the real ones, to leave the question open for another day, kept in its change document, and that choice changes nothing.
 
-A quick first run through the set thus decides what it can. While a query is talked through or waits for the end, work on queries already decided may launch in the background, each decision applied to its change document first, as [the decisions practice](standard-coordination.md#44-coordinating-practices) allows, so the decided work starts while the rest are discussed.
+A quick first run through the set thus decides what it can.
 
 <a id="plain-fallback"></a>**Plain fallback.** Where the runtime has no question card, or no way for a timer to wake the coordinator, ask in plain chat Markdown alone: one reply with the read-back of the previous answer and what it changes, the context and **The options**, numbered, each with a bold name, what it changes and a one-line _Why:_ giving its justification, the recommended one first and also carrying _(recommended, <confidence> confidence)_, then the two discussion options, closing with "Reply with a number, or your own words.". Then stop and wait. An unattended window asks in plain text, never through a card, because a card blocks the session.
 
@@ -258,7 +258,7 @@ A quick round gets through a set of queries quickly and acts on them once the an
 - **Asking:** the queries go in the owner report's shape, at most three a reply under the [query cap](#42-query-cap), each with its one recommended option, confidence and justification, and the reply block; the next three follow each set of answers until the set is through.
 - **Answering:** the owner answers several at once, by sending back the reply block, as it stands or changed, or by answering in a list, by tag or in order.
 - **Read-back:** the coordinator reads every answer back in one list, each with what was chosen and what it changes, as [the read-back](#the-read-back) does, and asks one line where an answer is unclear.
-- **Acting:** each answer is applied to its change document in the turn it arrives, under [Answers](standard-reporting.md#421-answers), and the decided work launches together once the round's answers are in, rather than after each one.
+- **Acting:** each answer is applied to its change document in the turn it arrives, under [Answers](standard-reporting.md#421-answers), and the decided work launches together once the round's answers are in and its change is agreed, rather than after each one.
 - **Discussion:** a query that needs talking through leaves the round for the one-at-a-time pass above.
 - **Closing:** the round closes as that pass does, with a mark and the Summary.
 

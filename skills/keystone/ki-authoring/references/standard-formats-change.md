@@ -43,7 +43,7 @@ The format of a change document, from its front matter to its last section, and 
 ### 2.2 Out of scope
 
 - What every type of document shares: the [format format](standard-formats-format.md).
-- A change document's life cycle, from draft to deletion: [`ki-work design`](../../ki-work/SKILL.md).
+- A change document's life cycle, from draft to deletion: `ki-work-package`'s [change documents](../../../work/ki-work-package/references/standard-work-package.md#46-change-documents), with [`ki-work design`](../../ki-work/SKILL.md) for the design loop.
 - Where a change document is kept: whoever keeps it says.
 
 [Back to contents](#contents)
@@ -54,7 +54,7 @@ The format of a change document, from its front matter to its last section, and 
 | --- | --- |
 | **Change document** | A proposal to change one or more standards, or how work is done: its design outline and a planning section. **Standard:** this one, [1](#1-introduction) |
 | **Deltas call-out** | A quote block at the end of a section listing what the section changes, leaves open or causes, each linking forward. **Standard:** this one, [4.3](#43-shape) |
-| **Question** | A point to be settled before the change is agreed. **Standard:** this one, [4.5](#45-landing) |
+| **Question** | A point for the owner to settle before the work it touches goes ahead. **Standard:** this one, [4.5](#45-landing) |
 | **Gap** | Something the change knowingly leaves uncovered, accepted by the time it is agreed. **Standard:** this one, [4.5](#45-landing) |
 | **Consequence** | Work the change causes beyond its own outputs. **Standard:** this one, [4.5](#45-landing) |
 | **Benefit** | How much a question's answer or a step helps or opens things up: high, medium or low. **Standard:** this one, [4.3](#43-shape) |
@@ -159,7 +159,7 @@ A change document uses the suffix pattern, `[<name>.]change.md`. Where several a
 
 ### 4.5 Landing
 
-- **Open fills** while a change is in `draft` and `review`, and empties as it moves on. A gap may be raised as a question and answered: either the change comes to cover it, or it is accepted as a known gap.
+- **Open fills** while a change is in `draft` and `review`, and empties as it moves on. A real surprise met in rollout reopens it, under `ki-work-package`'s [plan first](../../../work/ki-work-package/references/standard-work-package.md#plan-first). A gap may be raised as a question and answered: either the change comes to cover it, or it is accepted as a known gap.
 - **An answered question leaves Open** in the same turn its answer is applied to the Outline or Steps; a `_Answered <letter>_` marker left beside a question is temporary and goes at the next tidy.
 - **A question overtaken before it is asked** is struck through where it stands in 7.1, its tag and title as `~~TAG: <title>~~`, followed by `withdrawn: <reason>, <date>`, with no new call-out; it counts as closed. It stays struck through until the next tidy, so readers see it went, and leaves at the latest when the change moves to `agreed`.
 - **By `agreed`,** Questions is None, and every gap left is accepted by that status, with no marker.

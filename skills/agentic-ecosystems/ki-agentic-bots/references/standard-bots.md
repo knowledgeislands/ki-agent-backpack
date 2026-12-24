@@ -116,7 +116,7 @@ A bot counts its work package whenever it reports what is outstanding, under `ki
 
 ### 4.8 Questions carded when due
 
-A bot cards a question only when it is due, blocks work or is in the change being taken, and keeps every other in its change document, under `ki-coordination`'s [Pacing questions](../../../work/ki-coordination/references/standard-queries.md#423-pacing-questions), [An answer settles it](../../../work/ki-coordination/references/standard-queries.md#424-an-answer-settles-it) and [Questions converge](../../../work/ki-coordination/references/standard-queries.md#422-questions-converge). Every recommendation, suggestion or proposed next step carries the five parts of `ki-authoring`'s [question for the owner](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner).
+A bot cards a question only as `ki-coordination`'s [Pacing questions](../../../work/ki-coordination/references/standard-queries.md#423-pacing-questions) allows, and keeps every other in its change document, under [An answer settles it](../../../work/ki-coordination/references/standard-queries.md#424-an-answer-settles-it) and [Questions converge](../../../work/ki-coordination/references/standard-queries.md#422-questions-converge). Every recommendation, suggestion or proposed next step carries the five parts of `ki-authoring`'s [question for the owner](../../../keystone/ki-authoring/references/standard-authoring.md#48-a-question-for-the-owner).
 
 [Back to contents](#contents)
 
