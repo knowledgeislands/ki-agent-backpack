@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T23:51:25Z
+ki-revised: 2026-12-24T15:52:00Z
 ki-status: in force
 ---
 
@@ -79,7 +79,7 @@ A bot starts in its own home, not in the store, so the store's instruction file,
 
 ### 4.3 By kind of wake
 
-- **The owner in a chat.** Until the owner explicitly opens or resumes coordination of a package in that chat: `ki-coordination`'s conversational reply forms, with no Bootstrap report and no mark; once they have, its bootstrap, report and mark while the chat coordinates, with the coordinating output style only for an apex package's keyholder, whose home selects it; every other seat, a manager mostly handling mail, intake or housekeeping or a maker seated in an apex, selects none and keeps the conversational reply forms. A bot's seat, the style its home selects and the thread line its soul names never open coordination on their own, and the coordinator footer hook keeps holding a chat to the banner once it has closed a reply with its thread line.
+- **The owner in a chat.** Until the owner explicitly opens or resumes coordination of a package in that chat: `ki-coordination`'s conversational reply forms, with no Bootstrap report and no mark; once they have, its bootstrap, report and mark while the chat coordinates, with the coordinating output style only for an apex package's keyholder, whose home selects it; every other seat, a manager mostly handling mail, intake or housekeeping or a maker seated in an apex, selects none and keeps the conversational reply forms. A bot's seat, the style its home selects and the thread line its soul names never open coordination on their own, and the coordinator footer hook keeps holding a chat to the footer once it has closed a reply with its thread line.
 - **One bootstrap for every wake.** Reading, replying, writing to the store and acting all take the bootstrap of [4.2](#42-the-bootstrap-on-every-wake); how the wake arrived (mail, schedule, event or chat) changes nothing about it, nor about the reports, marks or the explicit owner-opening condition.
 - **Mail, notices and housekeeping.** Outside a chat that coordinates, `ki-coordination`'s conversational reply forms; a turn that only takes note of status mail or a notice needing no answer, or has answered its mail with the host's reply command, the send succeeded and nothing in the turn needing the owner, no decision, failure, blocker or material risk, ends with the host's quiet ending alone.
 - **A chat that opens with mail.** The bootstrap, then an answer with the host's reply command, with no Bootstrap report and no mark.

@@ -210,7 +210,7 @@ test.each(['null', '[]', '42', '"text"', '{"hook_event_name":{}}', '{"hook_event
 // A seat should close with its named thread line the first time, before the Stop hook holds a
 // bare one back. Once the session's seat is known, from its opener's Session: line or an earlier reply's thread line,
 // the reminder names the line where the Cairn store names the seat's actor, and otherwise says nothing more.
-const told = `${line} Close every banner or one-line footer with your seat's named thread line: Kitteth (🪨 🔑 cairn.apex).`
+const told = `${line} Close every footer with your seat's named thread line: Kitteth (🪨 🔑 cairn.apex).`
 const session = (thread: string): string =>
   claudePrompt(coordinating, `Open cairn.apex.\nSession: ${thread}. Your first act is to rename this session to it with your agent host's rename.`)
 const replied = (thread: string): string => {
@@ -245,7 +245,7 @@ test('an unnamed, unknown or unresolvable seat gets the line alone', () => {
 seat('ki.cairn', 'steward', 'actor:wayland')
 mkdirSync(join(store, 'roster', 'actors', 'wayland'), { recursive: true })
 writeFileSync(join(store, 'roster', 'actors', 'wayland', '_index.md'), '---\nki-id: actor:wayland\nki-name: Wayland\n---\n')
-const wayland = `${line} Close every banner or one-line footer with your seat's named thread line: Wayland (⚒️ 🔑 ki.cairn).`
+const wayland = `${line} Close every footer with your seat's named thread line: Wayland (⚒️ 🔑 ki.cairn).`
 const kitteth = 'Kitteth (🪨 🔑 cairn.apex)'
 const peer = `Another Claude session sent a message:\n<cross-session-message from="uds:/tmp/cc-socks/1.sock" from-name="${kitteth}">\n${kitteth}, 03:20 GMT. Noted.\n\nSession: 🪨 🔑 cairn.apex.\n\n${kitteth}\n</cross-session-message>`
 const crossTalk = (own: boolean, prompt = 'mark'): string => {
@@ -283,7 +283,7 @@ test('the seat-name resolver is the same in both coordinator hooks', () => {
   expect(copy('../coordinator-footer/coordinator-footer.sh')).toBe(here)
 })
 
-const accountSentence = (alias: string): string => `Account: ${alias}. Put 💳 ${alias} in the one-line footer and banner, just before the thread line.`
+const accountSentence = (alias: string): string => `Account: ${alias}. Put 💳 ${alias} in the footer, just before the thread line.`
 
 test('the active cswap alias joins the context on both events, never the email or organisation', () => {
   for (const [input, base] of [

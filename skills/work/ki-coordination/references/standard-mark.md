@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:04:45Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -47,7 +47,7 @@ The mark and the work done at it, noted tangents, pruning the package, closing o
 
 ### 2.2 Out of scope
 
-- The Summary the mark starts: [reply format and banner](standard-report-forms.md).
+- The Summary the mark starts: [the Summary](standard-reporting.md#46-the-summary).
 - The tidy rules over a package's closed list: `ki-work-package`'s [work-package standard](../../ki-work-package/references/standard-work-package.md).
 - Stopping an unfinished Orca worker, and every Orca worker command: Orca's own `orchestration` skill, since `ki-delegation-orca` retired.
 - The decisions life cycle the mark works: [decisions and change documents](standard-decisions.md).
@@ -61,7 +61,7 @@ The mark and the work done at it, noted tangents, pruning the package, closing o
 | **Mark** | Only a timestamp, `ki-mark` in `_index.md`'s state fields, and the default start of the next Summary; each package has one, moved only by the owner. **Standard:** this one, [4.1](#41-the-mark) |
 | **Noted tangent** | A side topic the owner raises in passing, recorded as one dated line in a new change document for its area and not explored unasked. **Standard:** this one, [4.2](#42-noting-tangents) |
 | **Close-out of an Orca worker** | Doing exactly one of reuse, retain or release with each settled worker the work started; release is the default. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
-| **Leftover** | A settled Orca worker left open, released before a mark or the Finished banner. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
+| **Leftover** | A settled Orca worker left open, released before a mark or the Stop at Finished. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
 
 [Back to contents](#contents)
 
@@ -71,10 +71,10 @@ The rules, part by part.
 
 ### 4.1 The mark
 
-The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state fields, and the default start of the next [Summary](standard-report-forms.md#417-the-summary). Each package has one mark; a new mark replaces it, and Git keeps the earlier ones. The mark bounds the logbook, record transitions, background-agent reports and the change documents' entries, which carry their own timestamps.
+The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state fields, and the default start of the next [Summary](standard-reporting.md#46-the-summary). Each package has one mark; a new mark replaces it, and Git keeps the earlier ones. The mark bounds the logbook, record transitions, background-agent reports and the change documents' entries, which carry their own timestamps.
 
 - **Who moves it:** only the owner, with `mark`, `mark only` or `mark, status only`, or with a regroup phrase, "regroup your area for delivery", "for maintenance" or "for unattended", each ending with the mark under [Regroup](standard-territory.md#regroup). A Summary or a Status never moves it.
-- **What follows it:** `mark` gives the Summary since the previous mark in the same reply, with the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap), or only their count where its summary runs long, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary), and so does the mark that closes a query set. `mark only` gives the Position, the banner after a line or two, `mark, status only` gives the [Status](standard-report-forms.md#41-coordinator-reply-format).
+- **What follows it:** `mark` gives [the Summary](standard-reporting.md#46-the-summary) since the previous mark in the same reply, the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap), or only their count where its `## Done` runs past ten lines, under **A long window** there, and so the mark closes the query set.
 - **Work at the mark,** in order:
   1. run the [repository level check](standard-sync.md#43-repository-level-check) before reporting the mark;
   2. work the [decisions life cycle](standard-decisions.md#413-decisions-life-cycle);
@@ -82,7 +82,7 @@ The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state 
   4. [close out Orca workers](#44-closing-out-orca-workers);
   5. refresh its own presence in the Cairn store's roster, each of its actor entry's presence fields that the [role fields, 4.5](../../ki-work-package/references/standard-roles.md#45-role-fields) list and that it can observe, `ki-environment` only once it has checked its isolation and otherwise `null`, never inventing a value, as at [bootstrap](standard-bootstrap.md#41-bootstrap), touching no other actor's entry;
   6. commit the package and its roster entry and confirm in one line.
-- **Open items carry forward:** a mark resets only the window of `## Summary`. Open queries in the change documents, open records in the work's scope, running and queued background agents and noted tangents stay on the status table and in `## Queries`; a mark never drops, closes or hides them.
+- **Open items carry forward:** the mark resets only the Summary's window. Open queries in change documents, open records in the work's scope, running and queued background agents and noted tangents stay in the Summary's `## In Progress` and `## Queries`; a mark never drops, closes or hides them.
 - **History:** comes from Git and run reports, never from the state. `git log -- work/<territory>/<id>/_index.md` in the Cairn store shows what the work is and its moves. The state holds no dated log, commit runs or test counts; it may link one report or commit instead of copying it, and the `ki-work-package` rubric's history check warns otherwise.
 - **No mark yet:** the Summary runs from the session's start, or from `_index.md`'s `ki-created-at` where that is unknown, and the first `mark` strikes the first mark.
 - **Not a recap:** a Summary covers the package since the mark, and `ki-work recap` covers one session at a lower level; they share no form or procedure.
@@ -94,7 +94,7 @@ The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state 
 When the owner raises a side topic in passing, record it as one dated line, say it is noted and carry on. Do not explore it unasked.
 
 - **Where:** a noted tangent becomes a new open change document for its area, numbered after the others, to come back to later; it is open like any change, never set aside. Its Open section holds the dated line. Work waiting on a named decision or event goes to `_index.md`'s `## Held` with its release condition. Deferred deliverable work becomes a triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
-- **Counting:** tangents count as outstanding in the [Summary](standard-report-forms.md#417-the-summary).
+- **Counting:** tangents count as outstanding in the [Summary](standard-reporting.md#46-the-summary).
 - **Picking up:** on request, such as "what tangents are open?", list them. When the owner picks one up, its change document is worked like any other, or the tangent gets a home elsewhere, a Project, a record through `ki-work next` or feedback up the tree to other work, or the owner cancels it, and its change document goes in the same update.
 
 [Back to contents](#contents)
@@ -103,7 +103,7 @@ When the owner raises a side topic in passing, record it as one dated line, say 
 
 At every send and every mark, prune your own package, so `work/<territory>/<id>/` shows only what is still open and Git holds the rest. The `ki-work-package` [tidy](../../ki-work-package/references/standard-work-package.md#410-the-tidy) rules, over its [closed list](../../ki-work-package/references/standard-work-package.md#43-the-shape), set what goes, what stays, how and who; `_index.md`, the live change documents and the sub-packages always stay. This standard sets the timing and the judgement.
 
-- **Judgement:** whether a report's outcome, or every point of a feedback package, has a durable home in a record, a change document or a commit. A report and its brief live in the run's packet, `$TMPDIR/ki-agents/<run>/`, never in the package, under the `ki-delegation` [run packet](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#44-run-packet). A packet is eligible for removal once its report's outcome is homed and every query has been copied in full into the change documents' Open sections; the queries need not be answered yet. Keep a packet whose outcome has no durable home, without homing it in haste. A later [Summary](standard-report-forms.md#417-the-summary) reads a removed report's outcome where it was homed.
+- **Judgement:** whether a report's outcome, or every point of a feedback package, has a durable home in a record, a change document or a commit. A report and its brief live in the run's packet, `$TMPDIR/ki-agents/<run>/`, never in the package, under the `ki-delegation` [run packet](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#44-run-packet). A packet is eligible for removal once its report's outcome is homed and every query has been copied in full into the change documents' Open sections; the queries need not be answered yet. Keep a packet whose outcome has no durable home, without homing it in haste. A later [Summary](standard-reporting.md#46-the-summary) reads a removed report's outcome where it was homed.
 - **Change documents:** at each mark, review the change documents in the package and its sub-packages, a `.design.md` design note among them. Delete each one that has graduated under the `ki-work design` [artefact home](../../../keystone/ki-work/references/standard-work-design.md#41-artefact-home), or that the package records as superseded; keep drafts, documents under review and any in doubt. The mark prompts a review, never an automatic deletion. Beyond graduation, a change document goes once its work has landed and its outputs carry every result it held, any standing grant moved to the work it governs, and every link into it has been rewritten first. Before it graduates or goes, search for links into it across the store's other documents and the other repositories, and in the Wayfinder's view data as well as its guides, since a view can hold a path no guide shows. A diagram's source and its renders go together.
 - **Temporary output:** remove, by literal path, each of your own run packets, `$TMPDIR/ki-agents/<run>/`, once its outcomes are homed or its output is superfluous.
 - **Record threshold:** deletion is operational work under the [record threshold](standard-decisions.md#412-decision-classes) and opens no record.
@@ -131,7 +131,7 @@ A coordinator that starts Orca supervised workers, or whose runs start them, clo
 
 - **Authority:** only an accepted settlement authorises release. Absence, a timeout, an idle terminal, a heartbeat, a status, a question, an escalation, a stale or rejected completion, `unverifiable` liveness or a status-file `DONE` without a settled Dispatch authorises nothing. `terminal close` is never a substitute. Follow the recovery action of a `release_pending` or `release_unknown` receipt exactly and report it.
 
-- **Mark and Finished:** before a mark is struck and before the Finished banner, the worker-list check in [5.1](#51-orca-close-out-commands) returns none for each Orca Run the work created. A settled worker left open, a leftover, is released then under the same authority and reported. A worker still owing a decision is named in the receive or mark commit and in the hold report's `## Left over`.
+- **Mark and Finished:** before a mark is struck and before the Stop at Finished, the worker-list check in [5.1](#51-orca-close-out-commands) returns none for each Orca Run the work created. A settled worker left open, a leftover, is released then under the same authority and reported. A worker still owing a decision is named in the receive or mark commit and in the hold report's `## Left over`.
 
 - **What release does:** cleanup after settlement, not cancellation. It archives the worker's output, so `worker-read` still returns it, then closes only that worker's own coordinator-owned agent terminal, never setup, configured, reused, pre-existing or user-taken-over terminals. Release is terminal accounting, reported apart from Task status, and the worker is then listed as `released`.
 
@@ -150,7 +150,7 @@ Project work moves to Finished once only, on the owner's `finish`, after the clo
 3. `_index.md`'s state is set to `ki-state: finished`, its durable information routed, and the commit `docs(work): <id> finish` made;
 4. the package is deleted at the mark that closes it, under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy), Git keeping it. Where the package outlives the finishing session, the State of play closes it at an owner-authorised mark of its own whose report names the package, rather than by steer into the finished work's package, which no coordinator reads.
 
-Before the Finished banner, every Orca worker the work started is settled under [Closing out Orca workers](#44-closing-out-orca-workers). The last report is the Stop at Finished under [Templates](standard-report-forms.md#415-templates), closing with the Finished banner. The Project note then points at the outcome. Reopening a Project is a new opener from the State of play, not a send.
+Before the Stop at Finished, every Orca worker the work started is settled under [Closing out Orca workers](#44-closing-out-orca-workers). The last report is the Stop at Finished, an [owner report](standard-reporting.md#42-owner-report) closing with the `🏁 Finished` footer. The Project note then points at the outcome. Reopening a Project is a new opener from the State of play, not a send.
 
 [Back to contents](#contents)
 
@@ -177,6 +177,6 @@ The commands behind [Closing out Orca workers](#44-closing-out-orca-workers). Ev
 
 - **Retain:** `orca orchestration worker-retain --dispatch <id> --json`, only at the owner's explicit request.
 - **Release:** `orca orchestration worker-release --dispatch <id> --json`, the default.
-- **Reclaimable check:** `orca orchestration worker-list --run <run id> --terminal-state reclaimable --json`, which returns none for each Orca Run the work created before a mark is struck and before the Finished banner.
+- **Reclaimable check:** `orca orchestration worker-list --run <run id> --terminal-state reclaimable --json`, which returns none for each Orca Run the work created before a mark is struck and before the Stop at Finished.
 
 [Back to contents](#contents)

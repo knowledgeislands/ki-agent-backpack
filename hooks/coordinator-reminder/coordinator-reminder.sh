@@ -134,7 +134,7 @@ if [ -z "$seat" ] && [ -f "$transcript" ]; then
 fi
 if [ -n "$seat" ]; then
   named=$(seat_named "$seat")
-  [ -z "$named" ] || context="$context Close every banner or one-line footer with your seat's named thread line: $named."
+  [ -z "$named" ] || context="$context Close every footer with your seat's named thread line: $named."
 fi
 
 # The Claude account this machine runs on, as its cswap alias only (never the email, organisation or uuid).
@@ -162,7 +162,7 @@ account_alias() {
 
 acct=$(account_alias 2>/dev/null) || acct=unknown
 [ -n "$acct" ] || acct=unknown
-context="$context Account: $acct. Put 💳 $acct in the one-line footer and banner, just before the thread line."
+context="$context Account: $acct. Put 💳 $acct in the footer, just before the thread line."
 
 jq -cn --arg event "$event" --arg line "$context" \
   '{hookSpecificOutput: {hookEventName: $event, additionalContext: $line}}' 2>/dev/null || exit 0

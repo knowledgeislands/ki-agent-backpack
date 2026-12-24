@@ -5,7 +5,7 @@
  * the review-independence line of the run-prompt skeleton and the `ki-work design` brief template.
  *
  * Boundary: reads the standard's reference files and the current surfaces under the backpack root and returns each surface's rendered
- * bytes; it never writes. `ki dev skill generate ki-coordination` compares or publishes them, and the banner test checks the
+ * bytes; it never writes. `ki dev skill generate ki-coordination` compares or publishes them, and the surfaces test checks the
  * committed surfaces against them.
  */
 import { readdirSync, readFileSync } from 'node:fs'
@@ -27,8 +27,6 @@ const DELEGATION_ASSETS = 'skills/agentic-ecosystems/ki-delegation/assets'
 const RUN_PROMPT = `${DELEGATION_ASSETS}/run-prompt.md`
 const DESIGN_BRIEF = 'skills/keystone/ki-work/assets/design/brief.md'
 const FOOTERS = ['none', 'push', 'prune', 'release'].map((tier) => `${DELEGATION_ASSETS}/rules-${tier}.md`)
-/** The Banner examples the output style's short core names by token, each written once in the standard. */
-const BANNER_BLOCKS = ['heading-example', 'with-worker-banner'] as const
 
 type Marked = { readonly block: string; readonly body: string }
 
@@ -74,13 +72,7 @@ export const generate = (backpackRoot: string): readonly GeneratedSurface[] => {
   hook = spliceLine(hook, HOOK, /^line='.*'$/, shellValue('line', source('hook-line')))
   hook = spliceLine(hook, HOOK, /^pointer='.*'$/, shellValue('pointer', source('hook-pointer')))
 
-  let style = `${source('output-style')}\n`
-  for (const name of BANNER_BLOCKS) {
-    const token = `{{${name}}}\n`
-    if (style.split(token).length !== 2)
-      throw new Error(`ki-coordination:source output-style must name {{${name}}} once`)
-    style = style.replace(token, () => markedBlock(standard, 'block', name).block)
-  }
+  const style = `${source('output-style')}\n`
 
   const independence = source('review-independence')
   let prompt = spliceLine(read(RUN_PROMPT), RUN_PROMPT, /^\*\*Report\*\* to .*$/, source('run-report'))

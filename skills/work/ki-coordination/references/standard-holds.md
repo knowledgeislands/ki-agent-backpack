@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:12:48Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -41,8 +41,8 @@ How a coordinator drains its work, how a session rests and comes back, and how a
 
 ### 2.2 Out of scope
 
-- The states and moves and the banner: [the core](standard-coordination.md).
-- The Stop's reply structure and template, now the report that closes Finished work: [reply format and banner](standard-report-forms.md).
+- The states and moves and the footer: [the core](standard-coordination.md).
+- The Stop's shape, the owner report that closes Finished work: [Owner report](standard-reporting.md#42-owner-report).
 - Tidying a package: `ki-work-package`'s [work-package standard](../../ki-work-package/references/standard-work-package.md).
 - Urgent work sent to the owner: [messages and surfaces](standard-messages.md).
 - The roster's fields for a stood-down seat: the Cairn store's contract.
@@ -93,7 +93,7 @@ Drain is the activity before a handoff, a stand-down or a session's end, never a
 
 - **What it is:** a rest of the session alone. The package stays in the state its work lies in, nothing is committed for the rest, `ki-state` and Held do not change, and no package is on hold.
 - **What stays armed:** the inbox watcher, only where the owner asked the session to listen under [Listening](standard-listening.md); otherwise nothing is armed. `ki-listening-status: on` while it is armed and `off` otherwise, as at any arm or stop.
-- **How it shows:** the rest is the coordinator's own session state, not a package field, so `ki work banner` does not draw it. The coordinator writes it in its reply's mode lines, `💤 waiting for a message`, below the state, counts and items, which are the work's own and unchanged, under [Banner detail](standard-report-forms.md#42-banner-detail). No Stop is given for it. It is not the quiet seat's line, `💤 waiting for work`, which the package's state shows, With worker with no work in hand, under [States and moves](standard-coordination.md#45-states-and-moves).
+- **How it shows:** a rest is the coordinator's own session state, not a package field. The coordinator says it in its reply's `## In Progress`, `Waiting for a message`, and its footer keeps the work's own state. No Stop is given for it. It is not a quiet seat, With worker with no work in hand, which the package's state shows, under [States and moves](standard-coordination.md#45-states-and-moves).
 - **Ending it:** a new message, new work arriving or `resume` ends the rest and the coordinator acts on it. The work was never moved, so nothing is released. "Stop the wake" or "stop listening" sets `ki-listening-status: off`; the session stays at rest until the owner's next word.
 - **Once the session closes,** the State of play acts for the package on its lines alone, under [acting for idle work](standard-territory.md#411-territory-work).
 

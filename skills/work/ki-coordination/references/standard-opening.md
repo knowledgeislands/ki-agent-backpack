@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:14:43Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -80,7 +80,7 @@ The Work Process note's Levels and forms of work table sets the three levels, th
 | `_index.md` | `work/<territory>/<territory>.apex/_index.md` in the Cairn store, and `work/<territory>/<id>/_index.md` for each node beneath it | `work/<territory>/<territory>.<project>/_index.md` in the Cairn store | `work/<territory>/<id>/_index.md`, one package per ad hoc piece |
 | Coordinates | Assigned packages: priorities, the queue and cross-cutting decisions; a node beneath the apex, only the part the apex splits off to it; executes nothing | One Project's work items and runs when explicitly opened | Its own work, conversationally or through explicitly opened coordination |
 | Governed by | This standard | This standard while coordinating | Activity notes, [`ki-work-recurring`](../../ki-work-recurring/SKILL.md) and declared skills; this standard while coordinating |
-| Report forms | The coordinator forms, under the package's name, as `KI › apex` | The coordinator forms while coordinating, under the package's name | The coordinator forms while coordinating, under the package's name; otherwise the conversational reply forms |
+| Reply forms | The reply forms; a saved run report's heading names the package, as `# KI › apex › <run name>` | The reply forms while coordinating; a saved run report's heading names the package | The reply forms while coordinating; a saved run report's heading names the package; otherwise the conversational reply forms |
 
 `_index.md` declares the level in its `ki-level` field under the work-package standard: `territory`, `regular` or `project`, ad hoc work taking `regular`. The id names no kind, so the level is read from the `ki-level` field, never from the id, and a package changing kind keeps its id:
 
@@ -127,7 +127,7 @@ A member-repository Project session is a seat for its Capital package, not autho
 
 - **Territory:** the territory's name in the register where it is one word, `Personal` or `Techmedix`, otherwise its code in capitals, as listed for today's territories in [5.2](#52-territory-names-in-titles), and `Cairn` for the root's `cairn`.
 - **Theme and Project:** the `title` fields of the theme page and the Project note as they stand, such as `Model` and `Ways of working`. A title follows a registry change at `_index.md`'s next update; the id does not.
-- **State of play:** `SoP` in the title; the report heading names the package, as `KI › apex`.
+- **State of play:** `SoP` in the title; a saved run report's heading names the package, as `# KI › apex › <run name>`.
 - **Node:** a node's slug in words, in sentence case, unless the owner names it otherwise, as `KI > Tools` for `ki.tools`.
 - **Label:** the title, plus a `(<host>)` suffix, after a space, only when the work is limited to that machine. The id, slug and title never carry a host.
 - **Work name:** the label followed by the id in brackets, `<label> (<id>)`, as in `KI > Model > Ways of working (ki.ways-of-working)` and `KI > SoP (ki.apex)`.
@@ -140,8 +140,8 @@ A member-repository Project session is a seat for its Capital package, not autho
   - `<role glyph> <package>@<role>`, with no key, the seat's id, for a seat working in the package without its keys, such as a maker in a meeting;
   - `🧵 <work-id>` while it has no role.
 - Where the seat's actor is named, its `ki-name` in the Cairn store's roster, the name comes first and the form above in brackets, as in `Alder (🪨 🔑 cairn.apex)` and `Birch (🏛️ 🔑 5ge.apex)`; an unnamed seat keeps the bare form.
-- The launch name, the `Rename thread:` line, every report's [thread line](standard-coordination.md#46-banner) and the sender of every line the seat writes agree. A line's sender is the label with the thread line in brackets, as in `KI > Tools (⚒️ 🔑 ki.tools):` for an unnamed seat and `Cairn > SoP (Alder (🪨 🔑 cairn.apex)):` for a named one. The work id stays last, so the name still names the work.
-- The label stays in the opener. The [report heading](standard-report-forms.md#42-banner-detail) is the package's name, the territory's display name then the rest of the work id's parts, joined by ` › ` and linked whole to its `_index.md` in the Cairn store, as `# [KI › tools](<store>/work/ki/ki.tools/_index.md)`.
+- The launch name, the `Rename thread:` line, every report's [thread line](standard-coordination.md#46-footer) and the sender of every line the seat writes agree. A line's sender is the label with the thread line in brackets, as in `KI > Tools (⚒️ 🔑 ki.tools):` for an unnamed seat and `Cairn > SoP (Alder (🪨 🔑 cairn.apex)):` for a named one. The work id stays last, so the name still names the work.
+- The label stays in the opener. A reply carries no heading; a saved run report heads itself `# <work title> › <run name>`, `<work title>` being the package's name, the territory's display name then the rest of the work id's parts joined by ` › `, in plain text, as `# KI › tools › <run name>`, under [Owner report](standard-reporting.md#42-owner-report).
 
 Worked examples of ids and titles, with the earlier shape each replaced, are in [5.3](#53-worked-examples-of-names).
 
@@ -154,7 +154,7 @@ The owner opens a session in the actual package-home checkout, the Capital by de
 - **Runtime binding:** in the runtime-specific Claude Code binding, the opener launches the session as `claude --name "<thread line>"`: `<role glyph> 🔑 <work-id>` from `_index.md`'s `ki-role`, written `<Name> (<role glyph> 🔑 <work-id>)` where the seat's actor is named, as in `claude --name "Alder (🪨 🔑 cairn.apex)"`, or `🧵 <work-id>` with no role yet, the same name as the rename line and every report's thread line.
 - **Named in the opener:** every brief or opener that starts a new agent session, a coordinating opener, a meeting participant's or any other skill's, names the [thread line](../../ki-work-package/references/standard-roles.md#46-thread-line) the session is to take, named or bare, in a coordinating opener its `Session:` line, and tells it to rename itself to that line as its first act, before anything else, by its agent host's rename (runtime-specific: `/rename <thread line>` in Claude Code). A background run starts no session and needs none.
 - **Delegation in the opener:** the same opener or brief tells the session to delegate its work to its agent host's own subagents, to stay responsive to its messages and to the owner while that work runs, and to let the subagents do most of the work, checking what they return before posting it. A coordinating opener carries it in its role and `Background agents:` lines, which apply [the responsive coordinator](standard-coordination.md#412-the-responsive-coordinator) and its [turn budget](standard-coordination.md#43-coordinator-responsiveness); any other session-starting brief carries it in one line. How a session briefs, follows and checks those runs is `ki-delegation`'s. A background run starts no session and is itself the subagent, so its prompt carries none.
-- **Rename line:** every Bootstrap carries one `Rename thread: /rename <thread line>` line, so a session opened another way can take the name. It is one of two named exceptions to the rule that reports carry no paste line; the other is the [restart suggestion](standard-coordination.md#46-banner).
+- **Rename line:** every Bootstrap carries one `Rename thread: /rename <thread line>` line, so a session opened another way can take the name. It is the one exception to the rule that reports carry no paste line; a fresh session is suggested in one plain line, never with a paste line.
 - **Ownership:** the State of play prepares the package first, so every session opens with one opener and nothing else.
 - **Shape:** an opener is a steering-ready brief, not a transcript: it names the work and leaves state to the package. Its role line carries the three rules of [the responsive coordinator](standard-coordination.md#412-the-responsive-coordinator).
 
@@ -162,7 +162,7 @@ The opener templates are in [5.4](#54-opener-templates), one for each kind of pa
 
 For a session already on this contract, the one-line `Re-bootstrap as <id> under ki-coordination.` under [Bootstrap](standard-bootstrap.md#41-bootstrap) is enough.
 
-The owner takes each opener from the templates in [5.4](#54-opener-templates), filled from each work's `_index.md`, for the main State of play, each secondary and each unfinished eligible package, regular and ad hoc work included. Reports and banners carry none, under the [thread line](standard-coordination.md#46-banner).
+The owner takes each opener from the templates in [5.4](#54-opener-templates), filled from each work's `_index.md`, for the main State of play, each secondary and each unfinished eligible package, regular and ad hoc work included. Reports and footers carry none, under [Footer](standard-coordination.md#46-footer).
 
 [Back to contents](#contents)
 

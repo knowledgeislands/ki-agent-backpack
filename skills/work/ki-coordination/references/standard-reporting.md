@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T23:13:08Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -30,6 +30,7 @@ ki-status: in force
     - [4.4.1 Where the owner reads](#441-where-the-owner-reads)
     - [4.4.2 Runtime binding](#442-runtime-binding)
   - [4.5 Report rule sources](#45-report-rule-sources)
+  - [4.6 The Summary](#46-the-summary)
 - [5. Reference](#5-reference)
   - [5.1 A query and its options](#51-a-query-and-its-options)
   - [5.2 A reply block](#52-a-reply-block)
@@ -42,7 +43,7 @@ This file holds the reply forms every session uses and the owner report with its
 
 It is about the owner's side of the conversation: what every reply from a session or background agent looks like, and what a report owes when a unit of work ends. The rules run in this order:
 
-1. **Reply forms ([4.1](#41-reply-forms)).** Every reply takes one of three forms: a plain conversational reply by default, the owner report when a unit of work ends, and the coordinator forms while coordinating a package. Every reply opens with its id, so the owner can refer to it, often by voice, and a reply that asks the owner to decide anything ends with the reply block, so the owner can answer by sending it back. This part also says how a session weighs what to do alone, what it puts to the node above, and how steer and feedback move along the tree of work packages.
+1. **Reply forms ([4.1](#41-reply-forms)).** Every reply takes one of two forms: a plain conversational reply by default, and the owner report when a unit of work ends; while coordinating, each closes with its footer. Every reply opens with its id, so the owner can refer to it, often by voice, and a reply that asks the owner to decide anything ends with the reply block, so the owner can answer by sending it back. This part also says how a session weighs what to do alone, what it puts to the node above, and how steer and feedback move along the tree of work packages.
 2. **The owner report ([4.2](#42-owner-report)).** One shape for every report: Done, In Progress and Queries, with Findings only on request. Each query carries its tag, its context, one question and lettered options with one recommendation and its confidence, so the owner can decide without reading anything else, and a report puts at most three queries to the owner. Answers, quiet tools and tags follow from it ([4.2.1](#421-answers), [4.2.2](#422-quiet-tools), [4.2.3](#423-tags)).
 3. **Links and wording ([4.3](#43-links-and-wording), [4.4](#44-linking-records)).** A record is named by its title in plain words with its full code in brackets after it, and linked where the owner reads, because a link that will not open there is no use to them.
 4. **Sources ([4.5](#45-report-rule-sources)).** The run-report and footer-report texts that the generated surfaces copy.
@@ -57,7 +58,7 @@ The reply forms every session uses, and the owner report with its queries, answe
 
 ### 2.1 In scope
 
-- The three reply forms, the reply id and the reply block.
+- The two reply forms, the reply id, the reply block and the Summary.
 - Session kinds, units of work and conversational bounded work.
 - Weighing what to do, and steer and feedback along the tree.
 - The owner report: its heading, sections, findings, queries and levels.
@@ -69,10 +70,9 @@ The reply forms every session uses, and the owner report with its queries, answe
 
 ### 2.2 Out of scope
 
-- The coordinator reply format, its triggers, templates and banner detail: [reply format and banner](standard-report-forms.md).
+- The footer, the table of states and the generated surfaces: [the core](standard-coordination.md).
 - How queries reach the owner, the query cap and query review: [queries](standard-queries.md).
 - The run half of delegation, including authority tiers and the external-posting ban: `ki-delegation`'s [background-run standard](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md).
-- The banner layout, the table of states and the generated surfaces: [the core](standard-coordination.md).
 
 [Back to contents](#contents)
 
@@ -80,7 +80,7 @@ The reply forms every session uses, and the owner report with its queries, answe
 
 | Term | Definition |
 | --- | --- |
-| **Reply form** | One of the three shapes every reply to the owner takes: the conversational reply, the owner report or the coordinator forms. **Standard:** this one, [4.1](#41-reply-forms) |
+| **Reply form** | One of the two shapes every reply to the owner takes: the conversational reply or the owner report. **Standard:** this one, [4.1](#41-reply-forms) |
 | **Reply id** | The bold first line of every reply to the owner, `**Reply HH:MM**`, the UTC time read from the clock as the reply is written; a saved report carries none. **Standard:** this one, [4.1](#41-reply-forms) |
 | **Unit of work** | Work whose end owes a report: something changed, sent, a run finished, a deliverable produced, or the work stopped for the owner. **Standard:** this one, [4.1.2](#412-units-of-work) |
 | **Owner report** | The one shape of every report a unit of work owes: `## Done`, `## In Progress` and `## Queries`, with the optional `## Findings`. **Standard:** this one, [4.2](#42-owner-report) |
@@ -94,33 +94,27 @@ The rules, part by part.
 
 ### 4.1 Reply forms
 
-Every reply to the owner takes one of three forms.
+Every reply to the owner takes one of two forms.
 
 | Form | When | Shape |
 | --- | --- | --- |
-| Conversational reply | The default in every conversational session, for anything that does not end a [unit of work](#412-units-of-work): answers, acknowledgements, clarifying questions, plans proposed for agreement and timed progress updates | Plain prose after its reply id: no heading, section or banner. Where it asks the owner to decide anything, it names each decision by its tag and closes with the reply block |
-| Owner report | When a unit of work ends, in any session, and as every background agent's final report | The [owner report](#42-owner-report): `## Done`, `## In Progress` and `## Queries`. In a conversational session, including regular or ad hoc work without a coordinating opener, it has no report heading, form line or banner and opens at `## Done`, after its reply id |
-| Coordinator forms | Every reply while explicitly coordinating a valid package, and a run's final report to it | The [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format): each reply's [trigger](standard-report-forms.md#412-triggers) sets its structure, the [Summary](standard-report-forms.md#417-the-summary), Status, Bootstrap, Stop, Position, Update or Answer, and its layout, Full, Medium, Short or Minimal, with the package and mark that go with them; a run writes its run report in Medium |
+| Conversational reply | The default, for anything that does not end a [unit of work](#412-units-of-work): answers, acknowledgements, clarifying questions, plans proposed for agreement and timed progress updates | Plain prose after its reply id, with no heading or section |
+| Owner report | When a unit of work ends, in any session, and as every background agent's final report | The [owner report](#42-owner-report): `## Done`, `## In Progress` and `## Queries`, after its reply id |
 
-- While coordinating, the report at the end of a unit is the Summary.
+- **Footer.** While coordinating a valid package, every reply in either form closes with the [footer](standard-coordination.md#46-footer) as its last line. A conversational session has none.
 
-- In a conversational session, a request for a "summary", "full summary", "mark" or "status" gets a conversational reply, and a "recap" gets the ordinary [`ki-work recap`](../../../keystone/ki-work/SKILL.md) session recap in its own form; neither borrows a coordinator form.
+- **Summary.** While coordinating, `summary` and `mark` get [the Summary](#46-the-summary). In a conversational session, a "summary", "mark" or "status" gets a conversational reply, and a "recap" gets the ordinary [`ki-work recap`](../../../keystone/ki-work/SKILL.md) session recap in its own form.
 
 - **Suggestions carry a confidence.** In every reply form and every session, a suggestion is a recommendation carrying a confidence, `high`, `medium` or `low`: a query's options under the [owner report](#42-owner-report), a suggestion in a conversational reply, a plan proposed for agreement and a run report alike.
 
-- **Reply id.** Every reply to the owner, in every form, opens with its id as a bold first line, `**Reply HH:MM**`: the UTC time read from the clock as the reply is written, with `date -u +%H:%M`, never guessed or carried over from an earlier reply. The owner refers to a reply by it, often by voice, as in "about reply 13:27".
+- **Reply id.** Every reply to the owner opens with its id as a bold first line, `**Reply HH:MM**`: the UTC time read from the clock as the reply is written, with `date -u +%H:%M`, never guessed or carried over from an earlier reply. The owner refers to a reply by it, often by voice, as in "about reply 13:27".
   - The coordinator footer hook checks it in every session, holding the reply back once, then warning, when the id is missing or more than 2 minutes from the clock, as [Recording times](standard-coordination.md#483-recording-times) sets.
-  - The hook runs only where the host's setup loads it, as outside the Cairn store it may not. A session does not rely on it: in a chat that coordinates a package it checks its own reply id, banner and footer.
+  - The hook runs only where the host's setup loads it, as outside the Cairn store it may not. A session does not rely on it: in a chat that coordinates a package it checks its own reply id and footer.
   - It is a line of its own, not a heading, and counts as none of the reply's prose.
-  - A coordinator form puts it before its heading block, or, where it has none, before its Answer or banner, under [Blocks, parts and layouts](standard-report-forms.md#411-blocks-parts-and-layouts).
-  - A saved report, such as a run report written into a package, carries none: its `#` heading stays its first line.
+  - A saved report, such as a run report, carries none: its `#` heading stays its first line.
   - A bare `NO_REPLY` under **No reply** is no reply and carries none.
 
-- **Reply block.** Every reply that asks the owner to decide anything ends with the reply block, whatever its form, in the shape the owner report's **Reply block** sets. It sits:
-  - after its prose, in a conversational reply;
-  - after its queries and before any banner, in an owner report or coordinator form.
-
-  A reply that asks nothing carries none, and no reply carries a `No reply needed.` line. A query for the owner stays in the reply block even where the host also shows it as buttons. The Stop hook checks the block's shape in every session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
+- **Reply block.** Every reply that asks the owner to decide anything ends its body with the reply block, in the shape the owner report's **Reply block** sets, after its prose or queries and before any footer. A reply that asks nothing carries none, and no reply carries a `No reply needed.` line. A query for the owner stays in the reply block even where the host also shows it as buttons. The Stop hook checks the block's shape in every session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
 
 - **Off voice.** A message for the owner when they are not on voice goes in the session's direct chat with them, never only in the voice room.
 
@@ -130,8 +124,8 @@ Every reply to the owner takes one of three forms.
 
   Around that:
   - A send that failed, or whose success the session cannot confirm, is a failure the owner hears of in a reply.
-  - Orca's chat still shows any text written before the marker, so a footer there is posted for every notice.
-  - Status mail carrying an answer or something to act on is no notice of the first kind, and ends quietly only as the second. A run finishing in a coordinating chat is answered with its Update under the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format).
+  - Orca's chat still shows any text written before the marker.
+  - Status mail carrying an answer or something to act on is no notice of the first kind, and ends quietly only as the second. A run finishing in a coordinating chat is answered with a timed update of one or two lines.
   - A turn that answers, asks or reports anything replies in its form.
   - The Stop hook lets the bare marker through on any turn, leaving that judgement to the session, under [Generated surfaces](standard-coordination.md#47-generated-surfaces).
 
@@ -167,11 +161,11 @@ A conversational session does bounded work directly, without delegating, opening
 - It becomes a coordinator only when the owner opens or re-bootstraps it with a coordinating [opener](standard-opening.md#43-opening-work), never on its own.
 - When the work outgrows the bound, because it needs a Project's decisions, more than one run at once, or would keep the owner waiting across sessions, the session says so in one line and proposes the Project's work, or new Project work through the State of play.
 
-Work that must outlive the session takes an ad hoc package, `work/<territory>/<territory>.<slug>/` in the Cairn store, under the work-package standard. It rests by simply stopping, its `_index.md` state unchanged, with no Stop or banner. Its agents head their reports `# <work title> › <run name>` with `**Run report at <local time>**` and no banner.
+Work that must outlive the session takes an ad hoc package, `work/<territory>/<territory>.<slug>/` in the Cairn store, under the work-package standard. It rests by simply stopping, its `_index.md` state unchanged. Its agents head their reports as every run report is headed, under [Owner report](#42-owner-report).
 
 #### 4.1.4 Coordinator-only machinery
 
-The report heading and form line, the banner and its thread line, the mark, the acting rule for work received along the tree, re-anchoring after compaction, the turn budget and the watcher belong to coordinators only. A conversational session's optional package is a plain record: it notes a pause in `_index.md`'s state fields and how to carry on in its Now, and is finished and pruned when the work ends.
+The footer, the mark and the Summary, the acting rule for work received along the tree, re-anchoring after compaction, the turn budget and the watcher belong to coordinators only. A conversational session's optional package is a plain record: it notes a pause in `_index.md`'s state fields and how to carry on in its Now, and is finished and pruned when the work ends.
 
 #### 4.1.5 Weighing what to do
 
@@ -212,17 +206,13 @@ Work packages form one tree, and coordination between them runs along it.
 
 ### 4.2 Owner report
 
-Every report a unit of work owes under [Reply forms](#41-reply-forms) takes one shape, the **owner report**: a background agent's final `<name>.report.md`, which the owner reads directly; a coordinator's Bootstrap and Stop; and a conversational session's report when a unit ends. A coordinator's [Summary](standard-report-forms.md#417-the-summary), including the one it sends with, builds its own sections from the same parts: its queries, links, plain English and levels are the owner report's. This standard is the one source; `ki-delegation` links here, and the runtime surfaces are rendered from [Generated surfaces](standard-coordination.md#47-generated-surfaces).
+Every report a unit of work owes under [Reply forms](#41-reply-forms) takes one shape, the **owner report**: a background agent's final `<name>.report.md`, which the owner reads directly; a coordinator's report at bootstrap, its **Bootstrap**, at a close, its **Stop**, and over a window, [the Summary](#46-the-summary); and a conversational session's report when a unit ends. This standard is the one source; `ki-delegation` links here, and the runtime surfaces are rendered from [Generated surfaces](standard-coordination.md#47-generated-surfaces).
 
 The label is written `Outstanding - no action requested now` and the query heading `<tag> - <title>`, each with a spaced hyphen.
 
-- **Heading:**
-  - a coordinator's report opens with the heading block, its [report heading](standard-report-forms.md#42-banner-detail) and form line;
-  - a background agent's run report uses the heading of the work it reports to with `› <run name>` added, and the form line `**Run report at <local time> · last mark <local time>**`;
-  - a conversational session's report has no report heading, form line or banner and opens at `## Done`, after its [reply id](#41-reply-forms);
-  - a background agent reporting to a conversational session or to ad hoc work heads its saved file `# <work title> › <run name>`, with the form line `**Run report at <local time>**`, and no banner.
+- **Heading:** a reply opens at `## Done`, after its [reply id](#41-reply-forms), with no heading above it. A saved run report heads itself `# <work title> › <run name>`, `<work title>` being the package's name, `<Territory> › <rest of the id>`, in plain text, then the bold line `**Run report at <local time>**`, and carries no reply id or footer.
 
-- **Sections:** `## Done`, `## In Progress` and `## Queries`, in that order, every time, with the optional `## Findings` between `## In Progress` and `## Queries`. An empty section still appears and says so in one line, `Nothing is running` or `No outstanding queries`. One exception: a [Summary](standard-report-forms.md#417-the-summary) or Status keeps its own sections. A [Stop](standard-report-forms.md#415-templates) at Finished keeps the three, with Left over in `## In Progress` and the open queries in `## Queries`, one line each, with no Context, Query or Options, because the queries live in the package.
+- **Sections:** `## Done`, `## In Progress` and `## Queries`, in that order, every time, with the optional `## Findings` between `## In Progress` and `## Queries`. An empty section still appears and says so in one line, `Nothing is running` or `No outstanding queries`. A Stop at Finished gives Left over in `## In Progress` and the open queries in `## Queries`, one line each, with no Context, Query or Options, because the queries live in the package.
 
 - **Done:** completed outcomes, one line each, with material failures, corrections and limitations beside them, not behind them. A background agent puts its commit identifiers and check results here, because the owner reads the report, not the log.
 
@@ -230,19 +220,19 @@ The label is written `Outstanding - no action requested now` and the query headi
   - **Learning goes into the skills.** When work teaches something reusable, such as a pitfall, a working recipe or a corrected assumption, it goes to the guild lead of the skill it belongs to as the work lands, with the evidence, and the record says so. No secret goes in it, and each territory's boundary holds: no territory's own detail, a legal or sensitive territory's as much as any other, goes into a skill another territory owns.
 
 - **In Progress:** what is running and what is waiting, each with its owner or dependency. Then, under `Outstanding - no action requested now`, the matters that need nothing from the owner, grouped as agent work, receiver-owned work, verification limitations and retained material, apart from the decisions the owner must make.
-  - A [Summary](standard-report-forms.md#417-the-summary) is windowed on its start: a handoff to other work is reported once, under `## Summary`, and not carried after; an item a record holds is left to the roadmap; and its status table holds only this work's own holdings. A Summary since an earlier time gives the longer view.
+  - [The Summary](#46-the-summary) is windowed on its start: a handoff to other work is reported once and not carried after, and an item a record holds is left to the roadmap.
 
 - **Outstanding counts the package:** whenever a session that holds a work package says what is outstanding, gives a summary or a status, or closes a turn of work, it looks at its package as well as the items on its host: every open change document's unticked steps and open questions, and the package's Now and Held. It ticks each finished step with its evidence as it lands, closes a change once every decision has its home, and never reports nothing outstanding while its package still holds work.
 
 - **Findings:** optional, and only on the owner's request: anything the owner asks to have looked into or checked, such as whether a field still makes sense, is a finding with its own tag, and its finding is the output of that look, such as a survey, table, comparison, assessment or short answer, informing a judgement the owner has still to make. A run's own observations and check results stay in Done or become queries.
-  - **Placement:** while at least one is open, every Full and Medium reply carries `## Findings`, between `## In Progress` and `## Queries` in a run report, Bootstrap or other Medium reply, and between `## Status` and `## Queries` in a [Summary](standard-report-forms.md#417-the-summary) or Status. A Minimal reply, an Update or Answer, carries instead one line at the end of its Answer counting the findings still open and naming their tags, as `Findings open: 1, THEME-FIELD.` With none open, both are left out.
+  - **Placement:** while at least one is open, every owner report carries `## Findings` between `## In Progress` and `## Queries`, and a conversational reply carries instead one line at its end counting the findings still open and naming their tags, as `Findings open: 1, THEME-FIELD.` With none open, both are left out.
   - **Shape:** given in full, each finding is a `### <TAG> - <plain-language title>` heading, its tag in the [tag](#needs-tags) vocabulary. Before any table it opens with three lines: **Goal**, the question asked, in the owner's words where they exist, who asked and when; **Scope**, what was and was not looked at; **As of**, when the facts were last checked. The table or short list follows, then one line naming the queries it raised.
   - **Queries:** a finding raises queries rather than replacing them. Each decision it calls for is a query in `## Queries`, whose Context may name the finding by its tag.
-  - **Carrying:** a finding stays in every Full and Medium reply's `## Findings` until the owner acknowledges it; a mark, a Summary or the passing of time does not settle it. The first reply to give it gives it in full, table and all. Every later reply gives it in one line: its tag, its answer in brief and the reply that first gave it, as `THEME-FIELD · obsolete in packages, kept on records · first given in Reply 05:30`. A prompt drafted for the owner to hand on is carried the same way under `## Findings`: its goal line says who it is for and what it asks, and the first reply gives the prompt in full in one fenced block.
+  - **Carrying:** a finding stays in every owner report's `## Findings` until the owner acknowledges it; a mark, a Summary or the passing of time does not settle it. The first reply to give it gives it in full, table and all. Every later reply gives it in one line: its tag, its answer in brief and the reply that first gave it, as `THEME-FIELD · obsolete in packages, kept on records · first given in Reply 05:30`. A prompt drafted for the owner to hand on is carried the same way under `## Findings`: its goal line says who it is for and what it asks, and the first reply gives the prompt in full in one fenced block.
   - **Settling:** once the owner acknowledges it, give each finding or prompt one disposition in the change document it reaches: homed in a record or in a change document, or dropped.
   - **File:** between reports, a finding lives in the run packet of the run that made it, as `$TMPDIR/ki-agents/<run>/findings/<tag>.md`, holding exactly the text the report carries, goal first, never in the package, under `ki-work-package`'s [closed list](../../ki-work-package/references/standard-work-package.md#43-the-shape). A finding still open when its packet would go is carried into the change document it bears on. The read of the package counts an open finding with it.
 
-- **Queries:** one `###` heading per actionable query, `<tag> - <plain-language title>`, linked to its record where one exists, the tag from the [tag](#needs-tags) vocabulary. A routine open matter is not a query; it belongs in In Progress. Nor is a push of stacked commits: routine push state is left out of the report and banner. A query's body is three bold labels, with a fourth, **Confidence checks:**, below `high` confidence, and nothing else, in the template at [5.1](#51-a-query-and-its-options):
+- **Queries:** one `###` heading per actionable query, `<tag> - <plain-language title>`, linked to its record where one exists, the tag from the [tag](#needs-tags) vocabulary. A routine open matter is not a query; it belongs in In Progress. Nor is a push of stacked commits: routine push state is left out of the report. A query's body is three bold labels, with a fourth, **Confidence checks:**, below `high` confidence, and nothing else, in the template at [5.1](#51-a-query-and-its-options):
 
   - **Parts:** **Context** gives enough to decide without reading anything else, including the matter's significance and current state; where the matter has several parts, it may take the bold lead-ins of the interactive pass's [Where things stand](standard-queries.md#where-things-stand), such as why it comes to the owner and what an answer unblocks. **Query** is the question in one sentence. **Options** is the lettered list, `a)`, `b)` and so on, with no bullet before a letter. **Confidence checks** follow the options and say what check, fact, document or answer would move the confidence up a level; they are required for `medium` and `low`, and for `high` wherever anything would raise it.
   - **Concrete:** the Context and the Query name the thing itself, as the owner knows it, never an internal label or position that stands for it: on 22 November 2026 a query named a slot in a list when it meant one specific item left short by an earlier decision, and the owner withdrew the answer once he saw which (the `personal.tower` package's change 20).
@@ -263,7 +253,7 @@ The label is written `Outstanding - no action requested now` and the query headi
 
 - **Plain English:** everything in a report, reply or summary is in plain English and makes sense without knowing the bots' system, under `ki-authoring`'s [plain English rule](../../../keystone/ki-authoring/references/standard-authoring.md#47-plain-english-for-readers): no invented terms, tags, decision labels, change or step numbers or bot shorthand. Work is named in plain words first, and anything that has a code, such as a work record, roadmap item or form, is named by its title with its full code in brackets after it, as "Decide Orca adoption (PERSONAL-DOTFILES-UE-107)", never by the code alone and never by a shortened code such as "UE-107". A link sits on the plain words, never on a code alone, and a query's tag is only the handle the owner answers with, given a plain gloss. A technical term appears only where needed and is explained in plain words the first time, and a correct term of art stays and is explained, never swapped for an everyday word, as the plain English rule sets. Outside references, such as a rule, form, statute or standard, are named by plain title first with the formal reference in brackets after it, and explained in plain words on first use, under the same rule. Say it once, briefly.
 
-- **Headings:** the sections are `##` headings and each query a `###` heading, so a report nests the same way wherever it appears, under the one `#` report heading. Sub-headings in `Done`, where a long report groups outcomes by topic, and the banner heading are `###` too.
+- **Headings:** the sections are `##` headings and each query a `###` heading, so a report nests the same way wherever it appears, under the one `#` report heading. Sub-headings in `Done`, where a long report groups outcomes by topic, are `###` too.
 
 - **Links:** every record, package file, Project, theme, decision, receipt and evidence artefact is linked under [Linking records](#44-linking-records), a pruned record as `[<title> (<FULL-ID>) (pruned)](https://github.com/<owner>/<repo>/blob/<last revision>/<path>)`, the title in plain words and the full code in brackets.
 
@@ -272,7 +262,6 @@ The label is written `Outstanding - no action requested now` and the query headi
   - `standard`: adds material context and exceptions to each section.
   - `detailed`: adds the plan, validation evidence and rationale.
   - No level hides a failure, a required decision or a material risk.
-  - In a coordinator session the level never changes the layout and governs only the wording inside B1, the Answer, under the [coordinator reply format](standard-report-forms.md#41-coordinator-reply-format).
 
 #### 4.2.1 Answers
 
@@ -298,7 +287,7 @@ Every session and every background agent runs its tools quietly and reports what
 
 #### 4.2.3 Tags
 
-Each outstanding query carries a short mnemonic tag, such as `BOT-1`, `CSWAP` or `PUSH`, never a bare number, so the owner can answer "BOT-1 do it". The tag heads the query in a report and labels the same item in the change documents' open tags, the banner and a Summary's status table: it is the one vocabulary for open items, a handle the owner answers with and never the name of the matter: the plain words come first, and a tag alone never stands for it in what the owner reads. A tag is stable: it keeps its meaning across reports until the item is resolved and is never reused. Queries are never numbered.
+Each outstanding query carries a short mnemonic tag, such as `BOT-1`, `CSWAP` or `PUSH`, never a bare number, so the owner can answer "BOT-1 do it". The tag heads the query in a report and labels the same item in the change documents' open tags and the reply block: it is the one vocabulary for open items, a handle the owner answers with and never the name of the matter: the plain words come first, and a tag alone never stands for it in what the owner reads. A tag is stable: it keeps its meaning across reports until the item is resolved and is never reused. Queries are never numbered.
 
 [Back to contents](#contents)
 
@@ -339,7 +328,7 @@ A link directs the owner to the right way to see the thing from where they are r
 
 **Things for the owner to look at.** Anything the owner is to look at, such as a review sheet or a set of options, goes in the work package it serves, as Markdown with its images beside it, so it opens in the Wayfinder (`cairn://`) and on GitHub from the phone (`https://`), under `ki-work-package`'s [review images](../../ki-work-package/references/standard-work-package.md#review-images) and [stand-alone HTML page](../../ki-work-package/references/standard-work-package.md#html-page) rules. It is never a claude.ai artifact. Where Markdown cannot serve, such as an interactive or 3D view, a stand-alone HTML file is committed beside it and opened in the owner's own browser, and the host's inline chat is only for a passing look. Once decided, it moves to its durable home and leaves the package.
 
-**A where-reading record.** Where the host cannot tell where the owner reads, a store may keep it in one dated record its bootstrap names: where the owner reads (a rig's name or the phone), when it was set and by whom, and, where the owner says how long they stay, until when. Every session reads it at each wake and each reply. A value older than the age the store sets counts as the session's own rig, unless an until time still holds it. When the owner says where they are, the session that hears it sets the record and commits and pushes that file alone, clearing any until time the owner did not restate. While the record names anywhere other than the session's own rig, the banner and the one-line footer show the reading line, and links follow [Where the owner reads](#441-where-the-owner-reads) for that place.
+**A where-reading record.** Where the host cannot tell where the owner reads, a store may keep it in one dated record its bootstrap names: where the owner reads (a rig's name or the phone), when it was set and by whom, and, where the owner says how long they stay, until when. Every session reads it at each wake and each reply. A value older than the age the store sets counts as the session's own rig, unless an until time still holds it. When the owner says where they are, the session that hears it sets the record and commits and pushes that file alone, clearing any until time the owner did not restate. While the record names anywhere other than the session's own rig, the footer shows the reading line, and links follow [Where the owner reads](#441-where-the-owner-reads) for that place.
 
 Which links to give for each kind of thing:
 
@@ -375,6 +364,18 @@ Under the Claude runtimes, the agent hosts on a Mac are Orca, Claude Code and Cl
 ### 4.5 Report rule sources
 
 The run-report and footer-report texts are the rules of [the owner report](#42-owner-report) written out for a background agent, and the generator copies them into the background-run prompt and the footer files under `ki-delegation`'s assets. They are machine text, kept verbatim in [5.4](#54-run-report-and-footer-report-sources), and a change to the owner report that touches them changes them there.
+
+[Back to contents](#contents)
+
+### 4.6 The Summary
+
+The **Summary** is a coordinator's one summary: an owner report over a window, so that an owner who has been away can see where the work stands without the earlier messages.
+
+- **Window:** from the last mark, from the session's start where there is none, or from a time the owner names, which `## Done` then names in its first line.
+- **When:** on `summary`, `summary since <time>` and `mark`, and at a send. It never moves the mark; `mark` moves it first, under [The mark](standard-mark.md#41-the-mark).
+- **Sections:** the owner report's. `## Done` says what changed in the window; `## In Progress` what is running, what waits and on whom, uncommitted work, decisions not yet applied and repositories behind their remote included; `## Findings` while one is open; `## Queries` the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap), with a line counting the rest, then the reply block.
+- **A long window:** where `## Done` runs past ten lines, `## Queries` gives only the count of open queries and where they are held, and the queries come once the owner has taken stock.
+- **Sources:** the package's change documents, the reports received in the window, the open tags, the agent host's view of its agents, record transitions in the roadmap's Git history and the package's own Git log, each bounded by the window's start. Where a report can no longer be read and its outcome was not homed, the Summary says so rather than rebuilding it from memory.
 
 [Back to contents](#contents)
 
@@ -460,7 +461,7 @@ The two texts [4.5](#45-report-rule-sources) names, marked for the generator. Th
 <!-- ki-coordination:source run-report -->
 
 ```markdown
-**Report** to `<report path>` in your run packet, outside every repository, or as your final message where the brief names no path, as an owner report: the ki-coordination report heading of the work you report to with `› <run name>` added after the link, `# [<Territory> › <rest of the id>](<package _index.md>) › <run name>` at every level, the package's name linked whole, its one link, to its package's `_index.md` in the Cairn store by absolute path, never a repository, README, folder, theme page or Project note, the bold `**Run report at <local time> · last mark <local time>**` line and one `---`, then `## Done`, closing with one line, `**Lessons:** <what this run taught the next one>` or `**Lessons:** None`, `## In Progress` and `## Queries`, each query carrying **Context**, **Query** and lettered **Options** as separate paragraphs with a blank line between them, each option its own paragraph, `a) (recommended, confidence <level> - <reason>)` first and no bullets, closing the queries with a reply block, one fenced `text` block holding only the text to send back, the queries grouped under numbered headings in priority order, `<n> · <what the group is>`, adding `, can run while you're away` where the group can, a blank line between groups, and one line per query, its tag, the recommended letter and its confidence in brackets, as `<TAG> a (high)`, in plain English with a technical term only where needed and explained once, keeping links to work items and records; where the brief asks for findings, add `## Findings` between `## In Progress` and `## Queries`, each finding a `### <TAG> - <title>` heading opening with its **Goal**, **Scope** and **As of** lines before any table, and write it also to the finding file the brief names; then, for coordinating work, the glyph banner the ki-coordination [Banner](../../../work/ki-coordination/references/standard-coordination.md#46-banner) section prints, its `###` state heading, `### 🤖 → 👤 Handoff to supervisor · at <local time>`, or `· blocked · at <local time>` where you send back with a blocking query, its counts line with zeros written, `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, and its list, `- <glyph> do · what · holder · at <time>` or `- <glyph> defer · what · holder · <release>` for `🤖` and `👤`, and every other item `- <glyph> <what> · <holder> · at <time>`, closing with one thread line, `🧵 <work-id>` for every explicitly coordinating package, including main and secondary State of play, Project, regular and ad hoc work, using the work you report to, and no send or resume line; a run report to a conversational session, including regular or ad hoc work without coordination, has no mark in its form line and no banner. The report's first non-blank line is its `#` heading, after front matter if the report has any. Run tools quietly under the ki-coordination [quiet-tools rule](../../../work/ki-coordination/references/standard-coordination.md#quiet-tools): run Git with `-q`, never paste gate, audit or Git output, and report each outcome in one line. Owner reports, run reports and banners omit routine push state and other sessions' stacked commits; if your own unit could not be published because its push failed, Done names the affected unit and reason. A Stop keeps nothing about pushes beyond a failure.
+**Report** to `<report path>` in your run packet, outside every repository, or as your final message where the brief names no path, as an owner report: the heading `# <work title> › <run name>` and the bold line `**Run report at <local time>**`, then `## Done`, closing with one line, `**Lessons:** <what this run taught the next one>` or `**Lessons:** None`, `## In Progress` and `## Queries`, each query carrying **Context**, **Query** and lettered **Options** as separate paragraphs with a blank line between them, each option its own paragraph, `a) (recommended, confidence <level> - <reason>)` first and no bullets, closing the queries with a reply block, one fenced `text` block holding only the text to send back, the queries grouped under numbered headings in priority order, `<n> · <what the group is>`, adding `, can run while you're away` where the group can, a blank line between groups, and one line per query, its tag, the recommended letter and its confidence in brackets, as `<TAG> a (high)`, in plain English with a technical term only where needed and explained once, keeping links to work items and records; where the brief asks for findings, add `## Findings` between `## In Progress` and `## Queries`, each finding a `### <TAG> - <title>` heading opening with its **Goal**, **Scope** and **As of** lines before any table, and write it also to the finding file the brief names. The report carries no reply id and no footer, and its first non-blank line is its `#` heading, after front matter if the report has any. Run tools quietly under the ki-coordination [quiet-tools rule](../../../work/ki-coordination/references/standard-coordination.md#quiet-tools): run Git with `-q`, never paste gate, audit or Git output, and report each outcome in one line. Owner reports and run reports omit routine push state and other sessions' stacked commits; if your own unit could not be published because its push failed, Done names the affected unit and reason. A Stop keeps nothing about pushes beyond a failure.
 ```
 
 The second is the footer report's rule source.
@@ -468,7 +469,7 @@ The second is the footer report's rule source.
 <!-- ki-coordination:source footer-report -->
 
 ```markdown
-- Write the report as the owner report the ki-coordination [owner-report standard](../../../work/ki-coordination/references/standard-coordination.md#owner-report) sets: the ki-coordination report heading of the work you report to with `› <run name>` added after the link, `# [<Territory> › <rest of the id>](<package _index.md>) › <run name>` at every level, the package's name linked whole, its one link, to its package's `_index.md` in the Cairn store by absolute path, never a repository, README, folder, theme page or Project note, then the bold `**Run report at <local time> · last mark <local time>**` line and one `---`; `## Done`, with commit identifiers and each check's outcome in one line, closing with one line, `**Lessons:** <what this run taught the next one>` or `**Lessons:** None`; `## In Progress`; where the brief asks for findings, `## Findings`, each finding a `### <TAG> - <title>` heading opening with its **Goal**, **Scope** and **As of** lines before any table, also written to the finding file the brief names; `## Queries`, each query carrying **Context**, **Query** and **Options** as separate paragraphs with a blank line between them, each lettered option its own paragraph with a blank line between options, `a) (recommended, confidence <level> - <reason>)` first and no bullets, in plain English with a technical term only where needed and explained once, keeping links to work items and records, closing the queries with a reply block, one fenced `text` block holding only the text to send back, the queries grouped under numbered headings in priority order, `<n> · <what the group is>`, adding `, can run while you're away` where the group can, a blank line between groups, and one line per query, its tag, the recommended letter and its confidence in brackets, as `<TAG> a (high)`; then, for coordinating work, the glyph banner, its `###` state heading, `### 🤖 → 👤 Handoff to supervisor · at <local time>`, or `· blocked · at <local time>` where you send back with a blocking query, its counts line with zeros written, `🤖 <n> do · <n> defer · 👤 <n> do · <n> defer · ⛔ <n> blocked`, and its list, `- <glyph> do · what · holder · at <time>` or `- <glyph> defer · what · holder · <release>` for `🤖` and `👤`, and every other item `- <glyph> <what> · <holder> · at <time>`, closing with one thread line, `🧵 <work-id>` for every explicitly coordinating package, including main and secondary State of play, Project, regular and ad hoc work, using the work you report to, and no send or resume line; a run report to a conversational session, including regular or ad hoc work without coordination, has no mark in its form line and no banner. Run tools quietly under the ki-coordination [quiet-tools rule](../../../work/ki-coordination/references/standard-coordination.md#quiet-tools): run Git with `-q`, never paste gate, audit or Git output, and report each outcome in one line. Owner reports, run reports and banners omit routine push state and other sessions' stacked commits; if your own unit could not be published because its push failed, Done names the affected unit and reason. A Stop keeps nothing about pushes beyond a failure.
+- Write the report as the owner report the ki-coordination [owner-report standard](../../../work/ki-coordination/references/standard-coordination.md#owner-report) sets: the heading `# <work title> › <run name>` and the bold line `**Run report at <local time>**`; `## Done`, with commit identifiers and each check's outcome in one line, closing with one line, `**Lessons:** <what this run taught the next one>` or `**Lessons:** None`; `## In Progress`; where the brief asks for findings, `## Findings`, each finding a `### <TAG> - <title>` heading opening with its **Goal**, **Scope** and **As of** lines before any table, also written to the finding file the brief names; `## Queries`, each query carrying **Context**, **Query** and **Options** as separate paragraphs with a blank line between them, each lettered option its own paragraph with a blank line between options, `a) (recommended, confidence <level> - <reason>)` first and no bullets, in plain English with a technical term only where needed and explained once, keeping links to work items and records, closing the queries with a reply block, one fenced `text` block holding only the text to send back, the queries grouped under numbered headings in priority order, `<n> · <what the group is>`, adding `, can run while you're away` where the group can, a blank line between groups, and one line per query, its tag, the recommended letter and its confidence in brackets, as `<TAG> a (high)`. The report carries no reply id and no footer. Run tools quietly under the ki-coordination [quiet-tools rule](../../../work/ki-coordination/references/standard-coordination.md#quiet-tools): run Git with `-q`, never paste gate, audit or Git output, and report each outcome in one line. Owner reports and run reports omit routine push state and other sessions' stacked commits; if your own unit could not be published because its push failed, Done names the affected unit and reason. A Stop keeps nothing about pushes beyond a failure.
 ```
 
 [Back to contents](#contents)

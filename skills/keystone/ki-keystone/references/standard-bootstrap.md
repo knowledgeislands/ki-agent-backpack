@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:24:21Z
+ki-revised: 2026-12-24T15:46:00Z
 ki-status: in force
 ---
 
@@ -173,7 +173,7 @@ This checklist is the one path from a fresh machine to a working coordinator. It
 
    It prints one JSON object whose `additionalContext` opens "In coordinating work only". Silence from the package home means `jq` is missing, the checkout does not declare `ki-coordination`, or the script is not where chezmoi registered it; silence from a repository that does not declare `ki-coordination` is correct.
 
-6. **The style works.** Open a session in the actual package-home repository and send a message: the hook's line is present and the reply takes the `ki-coordinator` shape, the reply forms in a conversational session and the heading and banner after a coordinating opener. In an open Claude Code session, `/output-style` shows `ki-coordinator` selected; a Codex session has no style and shows readiness by the hook's line alone. A reply without heading and banner after a coordinating opener means the style link or the settings selection is wrong: return to steps 2 and 4.
+6. **The style works.** Open a session in the actual package-home repository and send a message: the hook's line is present and the reply takes the `ki-coordinator` shape, the reply forms in a conversational session and the footer after a coordinating opener. In an open Claude Code session, `/output-style` shows `ki-coordinator` selected; a Codex session has no style and shows readiness by the hook's line alone. A reply that opens without its reply id, or whose last line is not the footer after a coordinating opener, means the style link or the settings selection is wrong: return to steps 2 and 4.
 
 7. **The opener.** Each work's opener comes from `ki-coordination`'s [Opening work](../../../work/ki-coordination/references/standard-opening.md#43-opening-work) templates, filled from its `_index.md`. Its session is named by its thread line, in the agent host's own way (runtime-specific: `claude --name "<thread line>"` in Claude Code). The thread line takes one of these forms, the work id read from `_index.md`:
 
@@ -187,7 +187,7 @@ This checklist is the one path from a fresh machine to a working coordinator. It
 
 A member home must be the existing deliberately approved regular/ad hoc exception, declared in Scope and discoverable through its parent's coverage/home reference; no Project-home exception or package move is implied. An explicitly opened regular coordinator needs the same capability checks, unless its specific owner-approved exception covers the opening, as Acquire intake already has. A package, regular level or successful checklist never opens a coordinator; conversational capture remains available. Missing or ambiguous reader/home evidence is surfaced rather than guessed.
 
-**Ready to coordinate** is the result when every step passes; the first reply after the opener is then the full re-bootstrap report, heading and banner exact. Any failing step is not ready: name it, repair it with its owner's tool, and run the checklist again. A later `ki doctor` check in `tools-ki` may carry steps 1 to 5; readiness never depends on it before it exists.
+**Ready to coordinate** is the result when every step passes; the first reply after the opener is then the Bootstrap, an owner report closing with its footer. Any failing step is not ready: name it, repair it with its owner's tool, and run the checklist again. A later `ki doctor` check in `tools-ki` may carry steps 1 to 5; readiness never depends on it before it exists.
 
 [Back to contents](#contents)
 

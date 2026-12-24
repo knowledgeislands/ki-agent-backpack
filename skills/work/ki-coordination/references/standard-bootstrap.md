@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:08:15Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -20,14 +20,12 @@ ki-status: in force
   - [4.4 Picking work up](#44-picking-work-up)
   - [4.5 Recovering a session showing a red x](#45-recovering-a-session-showing-a-red-x)
   - [4.6 Targeted refresh and landed notices](#46-targeted-refresh-and-landed-notices)
-- [5. Reference](#5-reference)
-  - [5.1 The Bootstrap report's layout](#51-the-bootstrap-reports-layout)
 
 ## 1. Introduction
 
 This file holds bootstrap, resolving the opener, re-anchoring after compaction, picking work up, red-x recovery and targeted refresh. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
 
-It says how a coordinator comes onto the contract, and back onto it, from the package alone. The package holds everything needed to resume, so every way into the work is the same read: a new opener, a one-line re-bootstrap, a compaction, a model switch, picking work up in a fresh session, or recovering a session that shows a red x. The bootstrap reads this standard and the package, checks which agents still run, takes the top line of the package's Now as its first step, and ends in a report to the owner. The opener is resolved to exactly one package first, and where its home is absent or ambiguous, coordination stops instead of guessing. After a compaction the coordinator re-anchors on the files before it answers, because the summary that replaces its transcript can lag them. Section 5 holds the exact layout of the Bootstrap report that step 8 of [4.1](#41-bootstrap) points to. It adds no rule.
+It says how a coordinator comes onto the contract, and back onto it, from the package alone. The package holds everything needed to resume, so every way into the work is the same read: a new opener, a one-line re-bootstrap, a compaction, a model switch, picking work up in a fresh session, or recovering a session that shows a red x. The bootstrap reads this standard and the package, checks which agents still run, takes the top line of the package's Now as its first step, and ends in a report to the owner. The opener is resolved to exactly one package first, and where its home is absent or ambiguous, coordination stops instead of guessing. After a compaction the coordinator re-anchors on the files before it answers, because the summary that replaces its transcript can lag them.
 
 [Back to contents](#contents)
 
@@ -50,7 +48,7 @@ How a coordinator comes onto this contract and back onto it: bootstrap, re-ancho
 
 - The machine half of getting ready to coordinate: the `ki-keystone bootstrap` [machine-readiness checklist](../../../keystone/ki-keystone/references/standard-bootstrap.md).
 - The openers themselves and the thread line a session takes: [opening and naming](standard-opening.md).
-- The shape of the Bootstrap report and its banner: [reply format and banner](standard-report-forms.md).
+- The shape of the Bootstrap report: [the owner report](standard-reporting.md#42-owner-report).
 - The package's state fields, Now and Held: the `ki-work-package` [work-package standard](../../ki-work-package/references/standard-work-package.md).
 
 [Back to contents](#contents)
@@ -88,11 +86,11 @@ A one-line opener brings a new or running session onto this contract, for exampl
    - a session with no entry adds one in the seat form, with that contract's front matter, and tells the guardian, who keeps names, character pages and every other actor's entry; a session never edits another actor's entry;
 6. acts first on the top line of `_index.md`'s Now, the work's first step, then on whatever has reached the work along the tree under [Work between packages](standard-messages.md#messages-between-work), before launching any work;
 7. as the apex, gathers every record awaiting acceptance across its territory's repositories, the work beneath its nodes included, and brings them first, ahead of every other query, as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles);
-8. gives the Bootstrap, the reply the [coordinator reply format](standard-report-forms.md#412-triggers) triggers at bootstrap, as a full Medium [report](standard-reporting.md#42-owner-report) under the [report heading](standard-report-forms.md#42-banner-detail), laid out as [5.1](#51-the-bootstrap-reports-layout) sets out:
-   - `## Done` gives its coordinator role and where the work stands, and ends with the line that renames the thread, the thread line being the same one the opener named, under [Opening work](standard-opening.md#43-opening-work);
+8. gives the Bootstrap, an [owner report](standard-reporting.md#42-owner-report):
+   - `## Done` gives its coordinator role and where the work stands, and ends with `Rename thread: /rename <thread line>`, the thread line being the same one the opener named, under [Opening work](standard-opening.md#43-opening-work);
    - `## In Progress` gives what is running;
    - `## Queries` gives the open queries in full, at most three under the [query cap](standard-queries.md#42-query-cap);
-   - the [banner](standard-coordination.md#46-banner) and thread line close it, rendered as every banner is, without the roadmap and package lines, the thread line last.
+   - the [footer](standard-coordination.md#46-footer) closes it.
 
 Work opened, bootstrapped or restarted in a new session with no mark strikes one at its start, writing `ki-mark` in `_index.md`'s state fields, so every work carries a mark. [Re-anchoring](#43-re-anchoring-after-compaction) in the same session moves none.
 
@@ -112,13 +110,13 @@ At [bootstrap](#41-bootstrap), resolve the owner-approved opener to the exact id
 
 A compaction keeps the session but replaces its transcript with a summary, so the coordinator re-anchors from durable state before it replies. A conversational session re-reads its package, if it has one, and carries on conversationally.
 
-The owner may compact a long session with the runtime's compaction facility, keeping the work id, Working rules block, mark, open tags, running and queued agents and the lines acted on. No send or resume prompt is given before or after; a second compaction instead warrants the [restart suggestion](standard-coordination.md#46-banner).
+The owner may compact a long session with the runtime's compaction facility, keeping the work id, Working rules block, mark, open tags, running and queued agents and the lines acted on. No send or resume prompt is given before or after; a second compaction instead warrants suggesting a fresh session, in one plain line.
 
 After any compaction, owner's or runtime's, the coordinator, before answering anything else:
 
 1. re-reads this standard, the backpack's output style `output-styles/ki-coordinator.md` from disk and its package's `_index.md`, the change documents in hand in full and every change document's Open section, and follows the style file wherever it differs from the loaded style;
 2. checks its agents through its agent host, takes the top line of `_index.md`'s Now as its first step, and reads any meeting it sits in, messages with `ki-priority: high` first, or with an `IMPORTANT` first line where older;
-3. confirms in one line that it has re-anchored, then answers with the Bootstrap, heading block to banner.
+3. confirms in one line that it has re-anchored, then answers with the Bootstrap.
 
 The style file wins because a session keeps the style it loaded at start through a compaction, so the loaded copy can lag the file on disk; the [compact pointer](standard-coordination.md#47-generated-surfaces) and the style's re-anchoring paragraph say the same.
 
@@ -130,7 +128,7 @@ Re-anchoring moves no mark. The backpack's hook injects a one-line pointer to th
 
 Prefer a fresh session once the package holds everything needed to resume.
 
-The package alone says how work is picked up. `_index.md`'s state fields, its state, since and mark, with the holder derived from its worker and supervisor, say where the work lies; its Now and Held say what the worker does when back in use. Every send, receive and mark rewrites the state fields, Now and Held to agree with the report's banner; the definition changes only with the work. The file records no session host seat; an inventory-based host requirement may appear in the work label under `ki-work-package`.
+The package alone says how work is picked up. `_index.md`'s state fields, its state, since and mark, with the holder derived from its worker and supervisor, say where the work lies; its Now and Held say what the worker does when back in use. Every send, receive and mark rewrites the state fields, Now and Held to agree with the report's footer; the definition changes only with the work. The file records no session host seat; an inventory-based host requirement may appear in the work label under `ki-work-package`.
 
 | State | First on pick-up |
 | --- | --- |
@@ -149,7 +147,7 @@ Run the [repository level check](standard-sync.md#43-repository-level-check) bef
 - After bootstrap, read only what changed since the last read, plus the entries bearing on the question, not every decision and query at each owner message.
 - A report's `## Queries` is rendered from the open questions in the package's change documents, each from its change document's Open section.
 
-**Identity.** The closing thread line identifies the work to pick up; no session gets a copyable send or resume prompt beyond the [restart suggestion](standard-coordination.md#46-banner) when a trigger holds. Before acting, the coordinator verifies the id and exact label against `_index.md` and grounds itself in the primary checkout of the package's repository. It re-bootstraps, takes stock from its change documents, its agents in its agent host, the meetings it sits in and the owner's messages, follows the state's first step above and restarts authorised work.
+**Identity.** The closing thread line identifies the work to pick up; no session gets a copyable send or resume prompt. Before acting, the coordinator verifies the id and exact label against `_index.md` and grounds itself in the primary checkout of the package's repository. It re-bootstraps, takes stock from its change documents, its agents in its agent host, the meetings it sits in and the owner's messages, follows the state's first step above and restarts authorised work.
 
 - Whatever must be done first on pick-up is the top line of `_index.md`'s Now, written there when the package is seeded and kept there at every move.
 - Work others wait on says `READY` up the tree as feedback, and the node above identifies each waiting piece by its thread line, in its own order.
@@ -160,7 +158,7 @@ Run the [repository level check](standard-sync.md#43-repository-level-check) bef
 
 A red x in the editor's session list means the backend turn errored, not that the work is lost: the package holds everything needed.
 
-1. Do not open a new session first. Ask the same session to pick up the work its closing [thread line](standard-coordination.md#46-banner) identifies. If it replies, it re-anchors, strikes the mark, gives a fresh Summary since the mark and takes stock.
+1. Do not open a new session first. Ask the same session to pick up the work its closing [thread line](standard-coordination.md#46-footer) identifies. If it replies, it re-anchors, strikes the mark, gives a fresh Summary since the mark and takes stock.
 2. If the editor will not send into the session, open a new one in the same project folder and identify the work by its id and exact label from the thread line. The coordinator verifies both against `_index.md` before acting; the old transcript becomes history.
 3. The recovered coordinator reports, as part of taking stock, what it missed and what it did about it. That report's `## Done` carries a line saying the session was recovered and when, in UTC.
 
@@ -171,18 +169,5 @@ A red x in the editor's session list means the backend turn errored, not that th
 **Targeted refresh.** No `REFRESH` line is sent since the message queue retired: a method change reaches work through the bootstrap and update revision checks under [Refreshing this guidance](standard-coordination.md#482-refreshing-this-guidance), and the receiver rereads at its next safe point, before launching further work. Held work is not woken.
 
 **Landed notices.** When a change a coordinator asked for lands, or one that changes how it works, the session that landed it says so along the tree, as steer recorded in that work's package. A coordinator that finds its `ki-method-read` behind at bootstrap, says in its next reply, in a line or two, how its own behaviour has changed, naming the Ways of working change. No acknowledgement line is needed: setting `ki-method-read` is the confirmation.
-
-[Back to contents](#contents)
-
-## 5. Reference
-
-Precise detail the rules in section 4 point to. It adds no rule.
-
-### 5.1 The Bootstrap report's layout
-
-The layout step 8 of [4.1](#41-bootstrap) gives the Bootstrap report. The reply is trigger T2 in the [coordinator reply format](standard-report-forms.md#412-triggers).
-
-- **Form line:** `**Bootstrap at <local time> · last mark <local time>**`.
-- **`## Done`:** ends with `Rename thread: /rename <thread line>`, the thread line being `<role glyph> 🔑 <work-id>`, written `<Name> (<role glyph> 🔑 <work-id>)` where the seat's actor is named, or `🧵 <work-id>` with no role yet.
 
 [Back to contents](#contents)

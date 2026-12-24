@@ -22,7 +22,7 @@ yes = [
   "Remove the finished package once its durable knowledge has reached its owners",
 ]
 no = [
-  "Give me the summary and banner of the coordinating session with its status table",
+  "Give me the summary of the coordinating session since the mark",
   "Capture a new idea as prospective work and decide what to do next",
 ]
 
@@ -40,7 +40,7 @@ no = [
 
 [ki-coordination]
 yes = [
-  "Give me the Summary with the status table and the closing banner for this work package",
+  "Give me the Summary since the mark, with the one-line footer, for this work package",
   "Strike the mark and give the Summary since the last mark",
   "As the lead of this area I have been told to regroup for delivery: what do I do?",
   "How should a coordinating session reply to the owner: full, medium or short layout?",
@@ -59,7 +59,7 @@ yes = [
   "Delegate this audit to subagents and apply the decisions when they finish",
 ]
 no = [
-  "How does the coordinator give its Summary and banner to the owner?",
+  "How does the coordinator give its Summary and footer to the owner?",
   "What does the word subagent mean across vendors?",
 ]
 
@@ -108,7 +108,7 @@ yes = [
   "Set up a standing room for the team",
 ]
 no = [
-  "Give me the coordinator Summary and banner",
+  "Give me the coordinator Summary and footer",
   "Update the work package state for this change",
 ]
 

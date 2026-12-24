@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T08:53:07Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -167,7 +167,7 @@ The leader works five steps, the same for every kind but the first:
 Every kind then:
 
 - **Checks nothing was dropped:** once the answers are applied, the leader lists every change document, step and record the regroup closed, cancelled, moved or deleted, each with where it went: a named roadmap item, done, or the owner's word. Nothing that still needs doing is deleted without one of those three, and an item with none is restored before the regroup ends.
-- **Closes with the mark:** after step 5's commit and push, with the no-drop check passed, the leader strikes [the mark](standard-mark.md#41-the-mark), the owner's regroup phrase standing for the owner's `mark`, and commits and pushes it. The owner gets the full Summary in its own [form](standard-report-forms.md#417-the-summary), with its status table, carrying the four parts in [5.3](#53-the-regroup-summarys-four-parts) and the no-drop list as its content.
+- **Closes with the mark:** after step 5's commit and push, with the no-drop check passed, the leader strikes [the mark](standard-mark.md#41-the-mark), the owner's regroup phrase standing for the owner's `mark`, and commits and pushes it. The owner gets [the Summary](standard-reporting.md#46-the-summary), its `## Done` carrying the four parts in [5.3](#53-the-regroup-summarys-four-parts) and the no-drop list.
 
 After the mark, the area works in its kind, under [Area kinds](#area-kinds):
 
@@ -277,7 +277,7 @@ A secondary State of play is a node beneath its territory's apex that splits off
 Each piece of Project work is capped at eight records awaiting acceptance and at eight open queries across its package's change documents. The caps stop work piling up faster than the owner can answer it: over either, no unrelated new build or planning run starts until the owner catches up.
 
 - Over either cap, launch no new build or planning run until the owner catches up; acceptance fixes and work that clears the backlog stay allowed.
-- Bring acceptance as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles); the banner's counts line shows the records waiting, under [Banner](standard-coordination.md#46-banner).
+- Bring acceptance as one bundle per work under [Acceptance bundles](standard-queries.md#48-acceptance-bundles); each report's `## In Progress` names the records waiting for acceptance.
 - No rubric item warns over either cap; the coordinator keeps both by judgement, under [Pruning the package](standard-mark.md#43-pruning-the-package), until the check returns in `ki-work-package` as a warning.
 
 [Back to contents](#contents)
@@ -300,7 +300,7 @@ A request or query a package's keyholder has left with the owner for more than 2
 At each mark the State of play sweeps its territory's repositories for work left between a run and `main`, and reports only what it finds.
 
 - **Reads:** each repository's linked worktrees, branches not merged into `main`, stashes, and mains ahead of their upstream, through read-only Git.
-- **Shows:** each finding in its banner as `- 🧹 stranded <worktree or branch> · <owning work>`, `🧹 branch` or `🧹 stash`, whatever its age, its glyph from the [table of glyphs](standard-coordination.md#46-banner). A clean sweep adds nothing, and routine push state is omitted.
+- **Shows:** each finding as a line in the report's `## In Progress`, `stranded <worktree or branch> · <owning work>`, `stranded branch` or `stranded stash`, whatever its age. A clean sweep adds nothing, and routine push state is omitted.
 - **Removes nothing:** integrating goes to the owning work; a stash drop, branch deletion or worktree removal goes to the owner by name under the `ki-git` [clean-down](../../../repository/ki-git/references/standard-git.md#46-clean-down-state) rule. The sweep reports Git state, not age.
 
 [Back to contents](#contents)

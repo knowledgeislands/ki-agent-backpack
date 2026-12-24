@@ -15,8 +15,6 @@ This file holds temporary adjustments to [the coordinating-work standard](standa
 - [Handoffs outstanding until done](#handoffs-outstanding-until-done)
 - [Pre-18-October reply blocks](#pre-18-october-reply-blocks)
 - [Older summary words](#older-summary-words)
-- [Pre-SUMMARY-MODEL summaries](#pre-summary-model-summaries)
-- [Older mode and sync lines](#older-mode-and-sync-lines)
 - [Thread-model re-bootstrap openers](#thread-model-re-bootstrap-openers)
 - [Legacy records at bootstrap](#legacy-records-at-bootstrap)
 - [Old-shape pick-up blocks](#old-shape-pick-up-blocks)
@@ -46,7 +44,7 @@ The model replaced the thread model of 13 to 17 October. the owner agreed it on 
 | Initiative, `Streams/Initiatives/`, `initiative:` | theme, `Streams/Themes/<theme>.md`, an optional `theme:` |
 | thread folder `+/_THREADS/<run>/` | the work package `work/<territory>/<id>/` in the Cairn store |
 | checkpoint, pick-up block, moves | the work package: `_index.md` for the definition, `state.md` for the state; Git as the logbook |
-| REST, BUSY, HOLD and DONE frames; resume line | the glyph banner and its closing thread line |
+| REST, BUSY, HOLD and DONE frames; resume line | the footer and its closing thread line |
 | the copyable stacked reply block | none; the owner answers in speech |
 | hold | none: nothing is put on hold, and a session may simply rest |
 | `+/_DESIGN/<subject>/`, `Streams/**/design/` | `work/<territory>/<id>/design/` in the Cairn store |
@@ -63,12 +61,7 @@ An old-shape checkpoint's REST reads as Handoff to supervisor or With supervisor
 
 ## Banners in past reports
 
-These adjust how a reader takes the banner of a past report under [Banner](standard-coordination.md#46-banner):
-
-- The block-letter frames retired with the model; a report written before 18 October keeps its frame, a report written before GLYPH-OWNER keeps 🧑 for the owner and 👤 for a target, and anything that reads past reports accepts every one of these.
-- A report written before FOOTER-LAYOUT keeps its bracketed heading, such as `🤖 With worker (draining → ⏸️ On hold)`, and anything that reads past reports accepts it.
-- A report written before SNOOZE, on 6 November 2026, may read `⏸️ On hold · more expected` or a banner heading ending `· since <time>`, and anything that reads past reports accepts them.
-- A report written before BANNER-TRIM keeps its `[handoff]`, `[committed]`, `[uncommitted]`, `[recovered]`, `[unlogged]` and `[behind]` items, and anything that reads past reports accepts them.
+A report saved before the one-line footer replaced the banner keeps its heading block, form line, status table, art and banner, in whatever earlier form it was written. Nothing reads them for state, and nothing rewrites them.
 
 ## Rubric tolerance for old work-package shapes
 
@@ -96,23 +89,7 @@ A report written before 18 October keeps its reply block, and anything that read
 
 ## Older summary words
 
-For the tolerance window the older words stay readable: `recap` is read as `summary`, `recap and mark` as `ki-mark`, and `full summary` or `summary in full` as a `summary since` the work's `ki-created-at`. This adjusts the verbs under [Report forms](standard-report-forms.md#41-coordinator-reply-format); delete it when [the tolerance window](#thread-model) closes.
-
-## Pre-SUMMARY-MODEL summaries
-
-A report written before SUMMARY-MODEL keeps its Summary, recap or full summary shape, its `## Decided` section and its `Out of scope`, `Waiting on you` and `What I heard` parts, and anything that reads past reports accepts them. This adjusts [The Summary](standard-report-forms.md#417-the-summary).
-
-In the report heading's form line, a report written before SUMMARY-MODEL, on 4 November 2026, may read `Recap` or `Full summary`, and one written before REPORT-FORMS-TIDY, on 6 November 2026, a Summary's `· last mark <local time>`; anything that reads past reports accepts them. This adjusts the **Form line** under [Banner detail](standard-report-forms.md#42-banner-detail).
-
-## Older mode and sync lines
-
-These adjust the **Mode lines** under [Banner detail](standard-report-forms.md#42-banner-detail):
-
-- A report written between REPORT-FORMS-TIDY and SNOOZE, both on 6 November 2026, may carry `👂 listening · a message releases the hold`, and anything that reads past reports accepts it.
-- A report written before SYNC-LINE-OFF may carry a `🔄 syncing for <host>` or `🔄 not syncing for <host>` line, and anything that reads past reports accepts it.
-- A report written before FOOTER-LAYOUT keeps its one listening line, such as `👂 listening · not the sync thread for alpha`, and one written before FOOTER-NOT-LISTENING may carry a `🔇` line on a thread that never listened; anything that reads past reports accepts both.
-- A report written before LISTEN-LINE, on 16 November 2026, may carry `👂 listening` or `🔇 not listening`, and anything that reads past reports accepts it; in a new reply the [footer check](standard-coordination.md#47-generated-surfaces) warns on it. Delete this line once the output styles in use render the meeting line.
-- A report written between LISTEN-LINE and FOOTER-DELEGATES, 16 to 19 November 2026, may carry `👂 in <meeting>`, with no `· with <names>`, and anything that reads past reports accepts it; in a new reply the [footer check](standard-coordination.md#47-generated-surfaces) warns on it. Delete this line once the output styles in use render `🤝 in <meeting> · with <names>`.
+For the tolerance window the older words stay readable: `recap` is read as `summary`, `recap and mark` as `ki-mark`, and `full summary` or `summary in full` as a `summary since` the work's `ki-created-at`. This adjusts the verbs under [The Summary](standard-reporting.md#46-the-summary); delete it when [the tolerance window](#thread-model) closes.
 
 ## Thread-model re-bootstrap openers
 
@@ -173,7 +150,7 @@ The owner's consolidated Observatory feedback package, `feedback/<date>-<slug>.m
 
 ## Openers that name the re-bootstrap report
 
-An opener whose first step says to give "the full re-bootstrap report", as the openers under [Opening work](standard-opening.md#43-opening-work) still print them, asks for the Bootstrap, and a past report headed `Re-bootstrap`, `Hold report` or `Finish report`, or carrying a state in its form line, stays readable as the Bootstrap or Stop it was. Delete this adjustment once the openers here name the Bootstrap. It adjusts trigger T2 in [Triggers](standard-report-forms.md#412-triggers).
+An opener whose first step says to give "the full re-bootstrap report", as the openers under [Opening work](standard-opening.md#43-opening-work) still print them, asks for the Bootstrap, and a past report headed `Re-bootstrap`, `Hold report` or `Finish report`, or carrying a state in its form line, stays readable as the Bootstrap or Stop it was. Delete this adjustment once the openers here name the Bootstrap. It adjusts [Bootstrap](standard-bootstrap.md#41-bootstrap).
 
 ## Retired message queues
 

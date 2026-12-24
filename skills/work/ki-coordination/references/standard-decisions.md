@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-19T11:21:00Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -76,7 +76,7 @@ A grant is not such a decision:
 - Pushing is not a matter for grants. Pushes follow the estate push rule in `ki-git` ([4.3.1](../../../repository/ki-git/references/standard-git.md#431-the-estate-push-rule)): finished, verified work is pushed without asking, and the only gate is a repository's recorded push-exception; a team pull-request process stays in force as a process.
 - By contrast, a decision on a stated scope, applied and unrevoked, still stands across sessions; a blanket grant does not.
 
-The coordinator applies each owner decision that meets the threshold below to the change document it belongs to in the turn it arrives, under the [rules below](#411-applying-decisions). A record, report or banner describes a decision by what it decided and its date, never by a number.
+The coordinator applies each owner decision that meets the threshold below to the change document it belongs to in the turn it arrives, under the [rules below](#411-applying-decisions). A record or report describes a decision by what it decided and its date, never by a number.
 
 #### 4.1.1 Applying decisions
 
@@ -84,7 +84,7 @@ The coordinator applies each owner decision that meets the threshold below to th
 
 The output the work produces, a skill, `AGENTS.md`, a note or the site, carries the result, and the change document is deleted once its work has landed. Git history is the only trace of the discussion: no change document, `_index.md` or skill keeps a decision log, a `Decided` section or the owner's words.
 
-A point still open, a question, gap or consequence, goes into that change document's Open section, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. A decision whose area has no change document yet opens one. Decisions carry no numbers, and a prompt, brief, record, report, package file or banner describes the decision it acts under by what it decided and its date.
+A point still open, a question, gap or consequence, goes into that change document's Open section, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. A decision whose area has no change document yet opens one. Decisions carry no numbers, and a prompt, brief, record, report or package file describes the decision it acts under by what it decided and its date.
 
 **The threshold:** apply the significant decisions and outcomes, those needed to pick up the work, not every minor decision or discussion point. This is a different test from the record threshold in [4.1.2](#412-decision-classes), which says whether a record opens.
 

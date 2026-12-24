@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T09:02:50Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -98,7 +98,7 @@ The rules, part by part.
 
 ### 4.1 Questions
 
-Queries reach the owner in the Summary by default, except that a Summary whose summary runs long gives only their count until the owner has taken stock, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary). After a Summary that lists open queries, or on the owner's request, use the [interactive pass](#43-interactive-pass), or its [quick round](#431-quick-round):
+Queries reach the owner in the Summary by default, except that a Summary over a long window gives only their count until the owner has taken stock, under **A long window** in [The Summary](standard-reporting.md#46-the-summary). After a Summary that lists open queries, or on the owner's request, use the [interactive pass](#43-interactive-pass), or its [quick round](#431-quick-round):
 
 - in the interactive pass: one decision per turn, its context in chat Markdown, then a short question card, or plain chat Markdown alone where the runtime has no card;
 - in a quick round: several answers at once, acted on together.
@@ -135,10 +135,10 @@ A page that shows a change document draws each open point in one of three forms.
 
 A reply puts at most three queries to the owner, so each reply stays short enough to deal with.
 
-- **Which three:** the most critical first: a query whose due date is close, or that blocks other work or another territory. Within the same criticality, the highest confidence first. The three come from the owner's do queries: a query whose question carries a Defer clause, under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause), is deferred, counted and listed in the banner as `👤 defer` with its release, and put in full only once released or when the owner asks for it.
+- **Which three:** the most critical first: a query whose due date is close, or that blocks other work or another territory. Within the same criticality, the highest confidence first. The three come from the owner's do queries: a query whose question carries a Defer clause, under `ki-work-package`'s [Defer clause](../../ki-work-package/references/standard-work-package.md#defer-clause), is deferred, the package holding it until its release, and put in full only once released or when the owner asks for it.
 - **The rest:** where more are open, one line after the last query says how many more there are and where they are held, as in `A further 7 are held in the package's change documents.`
 - **Reply block:** it carries the same three queries and no others.
-- **Where it applies:** to what one reply shows, in `## Queries` and the reply block: the Summary, the Status, the Bootstrap, a run report and every other form that carries queries in full. A Summary or Bootstrap that restates the open queries shows the top three in full and the further-queries line; a Summary under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary) shows only their count until the owner has taken stock.
+- **Where it applies:** to what one reply shows, in `## Queries` and the reply block: the Summary, the Bootstrap, a run report and every other owner report carries queries in full. A Summary or Bootstrap that restates open queries shows the top three in full and the further-queries line; a Summary over a long window, under **A long window** in [The Summary](standard-reporting.md#46-the-summary), shows only their count until the owner has taken stock.
 - **Where it does not:** the queries file and the change documents keep every open query in their Open sections.
 
 [Back to contents](#contents)
@@ -203,7 +203,7 @@ Each keeper clears its own packages' noise as it works, and at least weekly.
 
 After a Summary that lists open queries, or on the owner's request, the coordinator takes the open queries in an interactive pass; either one alone starts it.
 
-- After a Summary that gave only the count of its queries, under **Summary first** in [The Summary](standard-report-forms.md#417-the-summary), the reply after the owner has taken stock offers the pass, inline one by one or interactively with context, and the pass starts on the owner's word.
+- After a Summary that gave only the count of its queries, under **A long window** in [The Summary](standard-reporting.md#46-the-summary), the reply after the owner has taken stock offers the pass, inline one by one or interactively with context, and the pass starts on the owner's word.
 - The pass after the Summary that closes a pass asks only the queries that pass did not.
 - Unless the owner takes a [quick round](#431-quick-round), the pass never batches: one decision at a time, two replies per query, so the owner sends nothing between questions.
 

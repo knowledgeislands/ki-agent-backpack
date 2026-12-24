@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-11T02:45:34Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -44,7 +44,7 @@ Work that goes on without the owner: away grants, scheduled wakes, unattended wi
 ### 2.1 In scope
 
 - Logging an away grant and the deny-list items it lifts.
-- Scheduled wakes and their banner item.
+- Scheduled wakes and the report line that names them.
 - An unattended window from entry to return: clock, grant, keeping awake, progress, sync, questions, expiry and the return report.
 - Headless passes: trigger, eligible work, what a pass may do, its authority, model budget, overlaps, unavailable capacity, record and stopping.
 - A bot or run stopped by a usage limit: who resumes it, and how it is reported until then.
@@ -55,7 +55,7 @@ Work that goes on without the owner: away grants, scheduled wakes, unattended wi
 
 - Authority tiers, the unattended deny list and the questions rule for runs: the `ki-delegation` [background-run standard](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md).
 - Closing a frozen wave's records: `ki-work`'s [acceptance standard](../../../keystone/ki-work/references/standard-acceptance.md).
-- The return report's shape: [reply format and banner](standard-report-forms.md).
+- The return report's shape: [the Summary](standard-reporting.md#46-the-summary).
 - Draining: [holds](standard-holds.md).
 
 [Back to contents](#contents)
@@ -65,7 +65,7 @@ Work that goes on without the owner: away grants, scheduled wakes, unattended wi
 | Term | Definition |
 | --- | --- |
 | **Away grant** | An explicitly granted unattended window, recorded in the Steps of the change document it works from as what is in force, with its end, work, permitted actions, exclusions, wake and stop words, any records it permits pulling and any deny-list item it lifts. **Standard:** this one, [4.1](#41-away-grants-and-scheduled-wakes) |
-| **Scheduled wake** | A separately requested schedule that wakes the work, shown as a `⏰` banner item; it is a banner item, not a work state. **Standard:** this one, [4.1](#41-away-grants-and-scheduled-wakes) |
+| **Scheduled wake** | A separately requested schedule that wakes the work, named in each report's `## In Progress` while it runs; a report line, not work state. **Standard:** this one, [4.1](#41-away-grants-and-scheduled-wakes) |
 | **Unattended window** | An episode in With worker, not a state: a period the owner grants for work to go on without them, a mode on top of normal coordination. **Standard:** this one, [4.2](#42-unattended-windows) |
 | **Wave** | One repository's set of records, frozen before delivery starts, that a window delivers in order; nothing joins or leaves it while it runs. **Standard:** this one, [4.2](#42-unattended-windows) |
 | **Headless pass** | One bounded coordinator turn without a live session: a machine scheduler starts it, it reads one package, does only what that package already authorises, commits and exits. **Standard:** this one, [4.3](#43-headless-passes) |
@@ -86,7 +86,7 @@ The rules, part by part.
 
   Leave decisions outside that scope open. The window then runs under [Unattended windows](#42-unattended-windows). An ordinary steering message does not cancel it, and an existing "while I am away" grant stays authority until its return condition.
 
-- **Scheduled wakes:** a separately requested schedule needs an explicit request or away grant, and a `⏰` scheduled banner item naming its mechanism, observed next firing, session-only or durable lifetime, expiry and "stop the wake". Stop it at the window boundary or at a drain. It is a banner item, not a work state; its glyph is in the [table of glyphs](standard-coordination.md#46-banner).
+- **Scheduled wakes:** a separately requested schedule needs an explicit request or away grant, and each report's `## In Progress` names it in one line: the mechanism, observed next firing, session-only or durable lifetime, expiry and "stop wake". Stop it at the window boundary or at a drain. It is a report line, not work state.
 
 [Back to contents](#contents)
 
@@ -107,7 +107,7 @@ A window is an episode in With worker, not a state: a period the owner grants fo
 
 - **Awake:** the window keeps the leading chat session alive and its machine awake. The command that does it, on macOS and elsewhere, is in [5.1](#51-keeping-the-machine-awake); it starts detached at entry. Release it at expiry, an explicit return or "stop the wake"; it ends with the session anyway. Where the machine cannot be kept awake, the entry report says so and the window promises less.
 
-- **Banner:** while the window runs, the banner carries `- 🪟 until <end> · stop the wake`, its glyph from the [table of glyphs](standard-coordination.md#46-banner).
+- **Report line:** while the window runs, each report's `## In Progress` carries `Away window until <end> · stop wake`.
 
 - **Progress:** within the grant, the coordinator plans already adopted, authorised Now or Next drafts until they are ready to pull and delivers eligible pulled records to awaiting review through their packages, in waves citing the grant; a pull needs the owner's yes under `ki-work-package`'s [pull](../../ki-work-package/references/standard-work-package.md#the-pull), given in advance by a grant that names the record or records it may pull; a pull the grant does not name waits for the owner's return.
   - The grant in its change document is the window's one authority record; no batch record is written.
@@ -128,7 +128,7 @@ A window is an episode in With worker, not a state: a period the owner grants fo
 
 - **Expiry:** at the end, an explicit return or "stop the wake", stop launching, receive the runs that finish and report.
 
-- **Return:** the return report is the [Summary](standard-report-forms.md#417-the-summary) since the window's mark, across the repositories the window touched:
+- **Return:** the return report is the [Summary](standard-reporting.md#46-the-summary) since the window's mark, across the repositories the window touched:
   - this work's own units in detail, each with its compromise log;
   - other sessions' commits counted against the revisions recorded at entry;
   - each failure beside its unit;
@@ -186,10 +186,10 @@ A headless pass is one bounded coordinator turn without a live session: a machin
 
 - **Report:** a pass sends nothing to the owner and writes no report.
   - Its record is the change document whose grant or decision names the passes: one dated entry per pass that moved anything, naming the lines acted on, runs received and units launched, in the commit that carries them. A pass that found nothing writes nothing.
-  - The next attended Summary or return report carries what passes did since the mark under [the Summary](standard-report-forms.md#417-the-summary), with each miss beside its unit: usage-limit stops, skipped firings, passes that found a live session and failed runs.
-  - While the job watches a work, the banner carries it as a `⏰` scheduled item under **Scheduled wakes**, naming the launchd job, its observed next firing, its durable lifetime, its expiry and "stop the wake".
+  - The next attended Summary or return report carries what passes did since the mark under [the Summary](standard-reporting.md#46-the-summary), with each miss beside its unit: usage-limit stops, skipped firings, passes that found a live session and failed runs.
+  - While the job watches the work, each report's `## In Progress` names it under **Scheduled wakes**: the launchd job, observed next firing, durable lifetime, expiry and "stop wake".
 
-- **Stopping:** "stop the wake" stops the job starting passes for that work, recorded in the Steps of the change document that named the passes and dropped from the banner. A drain stops it under [Draining and resting a session](standard-holds.md#41-draining-and-resting-a-session), and Finished removes it. A pass stops a run only when the owner has named it and said stop.
+- **Stopping:** "stop the wake" stops the job starting passes for that work, recorded in the Steps of the change document that named the passes and no longer named in reports. A drain stops it under [Draining and resting a session](standard-holds.md#41-draining-and-resting-a-session), and Finished removes it. A pass stops a run only when the owner has named it and said stop.
 
 [Back to contents](#contents)
 

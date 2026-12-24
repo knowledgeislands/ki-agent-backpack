@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T13:13:03Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -88,7 +88,7 @@ Several sessions commit into one checkout, so one session's commits can sit on a
   - It stops on another session's content, uncertain ownership or a judgement call. File ownership alone does not prove a file holds no other session's content.
   - When it stops, record a blocking query as open and push nothing more from that repository in the window, under the delegation [conflict-run boundary](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#482-conflict-runs).
   - Nobody stashes, rebases or resets in the coordinator's checkout.
-- **Report:** reports and banners omit routine push state and other sessions' stacked commits. Where a run's own unit could not be published because its push failed, its `## Done` names the unit and the reason. A Stop says nothing about pushes beyond a failure.
+- **Report:** reports omit routine push state and other sessions' stacked commits. Where a run's own unit could not be published because its push failed, its `## Done` names the unit and the reason. A Stop says nothing about pushes beyond a failure.
 
 [Back to contents](#contents)
 
@@ -96,7 +96,7 @@ Several sessions commit into one checkout, so one session's commits can sit on a
 
 Check that the work's repositories are level before work resumes on another Mac, at every mark and before leaving a host: run `mgit fetch` across them, then read `mcp-git-audit`'s ahead and behind report. Check the repositories in the work's scope; a State of play checks its estate. Fetching and inspecting authorise no push and no change to another writer's working tree.
 
-- **Behind:** carry each behind repository as `<repository>: <count> commits behind`, in the next report's `## In Progress` or as a 🤖 line of a Summary's status table, until a fresh check proves it level. It is not a banner item.
+- **Behind:** carry each behind repository as `<repository>: <count> commits behind` in the next report's `## In Progress`, a Summary's included, until a fresh check proves it level.
 - **Ahead:** read under [Pushing beneath other sessions](#42-pushing-beneath-other-sessions). An unpublished change must not disappear in a host handoff.
 - **Failed check:** a failed or unavailable check is unknown, never level. Report the repository and what prevented the check.
 - **Reconciling:** reconcile a behind checkout only under [Keeping primary checkouts current](#44-keeping-primary-checkouts-current), leaving a dirty or diverged checkout to its owner.

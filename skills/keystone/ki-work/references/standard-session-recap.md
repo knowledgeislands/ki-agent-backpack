@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:00:12Z
+ki-revised: 2026-12-24T15:46:00Z
 ki-status: in force
 ---
 
@@ -198,7 +198,7 @@ The five-line frame is in [5.4](#54-the-completion-banner-frame-and-evidence-lin
 
 Each framed line is exactly 52 terminal display columns. Measure terminal display width by Unicode code point width, not byte length. Keep the frame byte-identical so transcript archives can find completed sessions by searching for `█▄▄▀ █▄▄█ █  █ █▄▄▄`.
 
-This frame closes an ordinary session recap only; a coordinating thread reports in `ki-coordination`'s forms instead. Their closing [banner](../../../work/ki-coordination/references/standard-coordination.md#46-banner) uses the same glyphs and 52-column frame for REST and BUSY and, once only at Project close, a DONE frame whose side lines read `project closed`, `decisions promoted` and `thread tidied away`, so the two DONE frames share their block word and are told apart by their side lines.
+This frame closes an ordinary session recap only; a coordinating session reports in `ki-coordination`'s owner report and closes each reply with its one-line [footer](../../../work/ki-coordination/references/standard-coordination.md#46-footer) instead.
 
 Immediately below the frame, render the variable evidence line with three leading spaces:
 

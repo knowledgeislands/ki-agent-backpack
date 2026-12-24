@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T15:30:46Z
+ki-revised: 2026-12-24T15:42:00Z
 ki-status: in force
 ---
 
@@ -27,7 +27,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A role is the job a seat does within a piece of work: what it owns and what it never does. This standard is the one home of the role catalogue, the three tiers, the glyph each role carries, the `ki-role` and `ki-workers` fields that record them, and the thread line a seat closes with. The catalogue gives every role its tier, a one-line definition of what it owns and what it never does, and its glyph. `ki-coordination` uses the thread line in its banner, session names and message senders; it holds no copy of the catalogue. Tolerance for the forms this standard replaces is in [the role migration file](migration-roles.md), which can be deleted whole once the territories have moved. The sources behind these rules are in [the sources file](sources.md).
+A role is the job a seat does within a piece of work: what it owns and what it never does. This standard is the one home of the role catalogue, the three tiers, the glyph each role carries, the `ki-role` and `ki-workers` fields that record them, and the thread line a seat closes with. The catalogue gives every role its tier, a one-line definition of what it owns and what it never does, and its glyph. `ki-coordination` uses the thread line in its footer, session names and message senders; it holds no copy of the catalogue. Tolerance for the forms this standard replaces is in [the role migration file](migration-roles.md), which can be deleted whole once the territories have moved. The sources behind these rules are in [the sources file](sources.md).
 
 The rules begin with the principle every role answers to ([4.1](#41-prime-directive)) and the three tiers of authority ([4.2](#42-tiers)). They then list the roles themselves, with what each owns and never does ([4.3](#43-role-catalogue)), and the two marks that stand beside a role's glyph ([4.4](#44-marks)). The next two parts say how a package and the Cairn store's roster record roles and seats ([4.5](#45-role-fields)) and how a session names its seat ([4.6](#46-thread-line)). The last part gathers the remaining rules of the role model ([4.7](#47-rules-of-the-role-model)). The keys of a seat's entry and an agent actor's presence fields are tabulated in [section 5](#5-reference).
 
@@ -49,7 +49,7 @@ The roles seats take within work, and how a package and a session record them.
 ### 2.2 Out of scope
 
 - The work package that carries the fields: [the work-package standard](standard-work-package.md).
-- The banner, session names and message senders that show the thread line: `ki-coordination`.
+- The footer, session names and message senders that show the thread line: `ki-coordination`.
 - The admission gate, vote and seat folders, which land with the later seat rules.
 
 [Back to contents](#contents)
@@ -138,7 +138,7 @@ The harbourmaster is the manager once called the gatekeeper, renamed with no new
 
 The graphic designer is the maker once called the illustrator, renamed; its glyph stays 🎨 and its seat reads `<package>@graphic-designer`, such as `ki.cairn@graphic-designer`. The old `illustrator` is read under [the role migration file](migration-roles.md).
 
-Every territory's apex, `<territory>.apex`, is seated by its governor; councillor is kept for any further leader. The quartermaster's seat is `ki.tools`, under `ki.apex`; first `ki.sop.tools`, its id became `ki.tools` on 11 November 2026, when secondary States of play gave way to nodes beneath the apex. The quartermaster is a manager, ranked after the guildmaster: it holds one package, `ki.tools`, kept working and released within the territory, never heads the territory or decides how a tool behaves, and answers to KI's governor, as a manager across the tools repositories. The guardian's seat is `cairn.apex`, the estate package at `ki-level: root`, which stands apart from the territories' trees; the role, first called the agoranomos, was renamed the guardian, glyph 🪨, on 11 November 2026. Each role glyph differs from every other and from the banner's state and line glyphs under `ki-coordination`'s [Banner](../../ki-coordination/references/standard-coordination.md#46-banner).
+Every territory's apex, `<territory>.apex`, is seated by its governor; councillor is kept for any further leader. The quartermaster's seat is `ki.tools`, under `ki.apex`; first `ki.sop.tools`, its id became `ki.tools` on 11 November 2026, when secondary States of play gave way to nodes beneath the apex. The quartermaster is a manager, ranked after the guildmaster: it holds one package, `ki.tools`, kept working and released within the territory, never heads the territory or decides how a tool behaves, and answers to KI's governor, as a manager across the tools repositories. The guardian's seat is `cairn.apex`, the estate package at `ki-level: root`, which stands apart from the territories' trees; the role, first called the agoranomos, was renamed the guardian, glyph 🪨, on 11 November 2026. Each role glyph differs from every other and from the footer's state and line glyphs under `ki-coordination`'s [Footer](../../ki-coordination/references/standard-coordination.md#46-footer).
 
 [Back to contents](#contents)
 
@@ -197,7 +197,7 @@ Whether a session is listening is in neither: it is read from meetings alone, a 
 
 ### 4.6 Thread line
 
-The thread line is the one string that names a session's seat. It closes every banner under `ki-coordination`'s [Banner](../../ki-coordination/references/standard-coordination.md#46-banner), names the session, ends a bootstrap or re-bootstrap report's `Rename thread:` line and signs every message the seat sends:
+The thread line is the one string that names a session's seat. It closes every coordinating reply's footer under `ki-coordination`'s [Footer](../../ki-coordination/references/standard-coordination.md#46-footer), names the session, ends a bootstrap or re-bootstrap report's `Rename thread:` line and signs every message the seat sends:
 
 ```text
 thread-line = name " (" seat-line ")"  ; a seat whose actor is named
@@ -222,7 +222,7 @@ The same string appears on each surface:
 
 | Surface | Form |
 | --- | --- |
-| Banner's closing line | `<thread line>` |
+| Footer's closing line | `<thread line>` |
 | Session name | `claude --name "<thread line>"` at launch, as in `claude --name "Alder (🪨 🔑 cairn.apex)"`, or `/rename <thread line>` as the session's first act when its opener names it, its `Session:` line naming the same |
 | Bootstrap and re-bootstrap report | `Rename thread: /rename <thread line>`, the last line of `## Done` |
 | Message sender | `<label> (<thread line>):`, as in `KI > Guilds (⚖️ 🔑 ki.guilds):` for an unnamed seat and `Cairn > SoP (Alder (🪨 🔑 cairn.apex)):` for a named one |

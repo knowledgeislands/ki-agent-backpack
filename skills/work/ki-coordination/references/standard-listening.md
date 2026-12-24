@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:05:37Z
+ki-revised: 2026-12-24T15:52:38Z
 ki-status: in force
 ---
 
@@ -43,7 +43,6 @@ How a coordinator listens for news and keeps its machine in sync: the inbox watc
 
 - Messages in a meeting: `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md).
 - A session's rest and the drains that disarm the watcher: [holds](standard-holds.md).
-- The banner's meeting line: [reply format and banner](standard-report-forms.md).
 - The package's state fields and tidy rules: the `ki-work-package` [work-package standard](../../ki-work-package/references/standard-work-package.md).
 
 [Back to contents](#contents)
@@ -89,7 +88,7 @@ The rules, part by part.
   - where the runtime cannot be woken;
   - where the owner has not asked the session to listen and it is no host sync thread, `ki-listening-enabled: false`.
 
-  A session at rest, under [a session rest](standard-holds.md#41-draining-and-resting-a-session), keeps the watcher armed. The watcher shows no line in the banner: the [banner's meeting line](standard-report-forms.md#42-banner-detail) names only the meetings the session is in and who it works with there.
+  A session at rest, under [a session rest](standard-holds.md#41-draining-and-resting-a-session), keeps the watcher armed. The watcher shows nowhere in the footer, which carries only the state and thread line.
 
 <a id="thread-capabilities"></a>
 
@@ -120,6 +119,6 @@ It mentions a tidy only when something needs the owner. It never edits another p
 
 **Host sync.** The coordinator is its Mac's sync thread. It repeats each pass until the Mac and GitHub are clean and level, or something needs judgement, and only then waits for its next slot. A quiet pass says nothing, a pass that changed something says at most one short line, and only a matter for judgement or the owner gets a full report. Host sync implies listening.
 
-Neither capability has a banner line: the meeting line names only the meetings the session is in and who it works with there. Host sync has no banner line either, because Cairn keeps the machines in sync through each machine's household package; the `ki-syncing-enabled` and `ki-syncing-status` fields stay in `_index.md`'s state fields.
+Neither capability shows in the footer, which carries only the state and thread line. Host sync needs none either, because Cairn keeps the machines in sync through each machine's household package; the `ki-syncing-enabled` and `ki-syncing-status` fields stay in `_index.md`'s state fields.
 
 [Back to contents](#contents)
