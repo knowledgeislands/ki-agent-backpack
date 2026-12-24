@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:09:04Z
+ki-revised: 2026-12-24T16:55:25Z
 ki-status: in force
 ---
 
@@ -243,7 +243,7 @@ The slug is lower-case kebab-case and names the question's subject, not the type
 
 ### 4.5 The manifest
 
-`docs/diagrams/diagrams.toml` is the machine-readable authority: a reader such as the Observatory can list a repository's diagrams and flag stale ones without parsing prose. It has one table per slug and no other content. Every field is required except `commit_html` and `svg_form`.
+`docs/diagrams/diagrams.toml` is the machine-readable authority: a reader can list a repository's diagrams and flag stale ones without parsing prose. It has one table per slug and no other content. Every field is required except `commit_html` and `svg_form`.
 
 The fields are in [5.1](#51-the-manifests-fields).
 
@@ -261,7 +261,7 @@ The fields are in [5.1](#51-the-manifests-fields).
 A diagram is embedded as its SVG, never as a screenshot. The inline figure always links onward to the interactive view:
 
 - **A diagram that commits its HTML** under `commit_html = true` links the figure to it: in `_index.md` as a link around the image, and on a site that serves its diagrams, for example, as an **Interactive** control that opens the viewer in an overlay, or in a new tab on a modified click.
-- **A diagram that does not** commits only the source and the SVG. A reader that can build the HTML locally, such as the Observatory, offers the interactive view once `finalize` has written it under `+/diagrams/<slug>/`, and otherwise says it is not built.
+- **A diagram that does not** commits only the source and the SVG. A reader that can build the HTML locally offers the interactive view once `finalize` has written it under `+/diagrams/<slug>/`, and otherwise says it is not built.
 
 Any other Markdown document embeds a diagram with a relative path to its SVG. Where a guide may embed one is `ki-guides`' concern.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T16:27:00Z
+ki-revised: 2026-12-24T16:55:58Z
 ki-status: in force
 ---
 
@@ -238,7 +238,7 @@ The state lives in `_index.md`: its state fields, at most three Now lines and `k
 
 **Derived, not stored.** The holder the work lies with now and its role are worked out from `ki-state`, `ki-target`, `ki-worker` and `ki-supervisor`, never stored. Timestamps use UTC RFC 3339 second precision; quote `ki-label` in YAML where it contains `>`. There is no `title` field: a package's id and its place in the tree name it, and a view works out its words from them.
 
-**Thread capabilities.** Four fields record the thread capabilities under `ki-coordination`'s [Thread capabilities](../../ki-coordination/references/standard-listening.md#thread-capabilities): `ki-listening-enabled`, `ki-listening-status`, `ki-syncing-enabled` and `ki-syncing-status`. `-enabled` says whether the thread has the capability, and `-status` says whether it is on now. If `ki-syncing-enabled` is true, `ki-listening-enabled` must be true, because a syncing thread is always a listening thread. These are the fields the Work Process note's Observatory fields read through `ki work status`.
+**Thread capabilities.** Four fields record the thread capabilities under `ki-coordination`'s [Thread capabilities](../../ki-coordination/references/standard-listening.md#thread-capabilities): `ki-listening-enabled`, `ki-listening-status`, `ki-syncing-enabled` and `ki-syncing-status`. `-enabled` says whether the thread has the capability, and `-status` says whether it is on now. If `ki-syncing-enabled` is true, `ki-listening-enabled` must be true, because a syncing thread is always a listening thread. These are the fields the Work Process note's fields read through `ki work status`.
 
 **Workers.** `ki-workers` lists the package's seats, live or vacant, each with its binding, under [the role standard's fields](standard-roles.md#45-role-fields); presence stays in the actor's roster file. It is absent or empty when the package has no seat, since a node may have no worker, as when a seat above carries it under [sub-packages](#47-sub-packages).
 
@@ -337,7 +337,7 @@ Every writer is named, and every other party only reads. This standing contract 
 
 **Seeding a new package.** A new package is seeded by its parent node's keyholder, usually the guardian, or by any session the owner points at it on the owner's word, which holds the new package's keys while it seeds it. It writes `_index.md` Handoff to worker, `ki-state: handoff-to-worker`, until the owner opens it, with the package's first step as the top line of its Now, and a first change document only if there is a change to carry. Whatever must be done first on pick-up stays the top line of Now. A package is created in the state its actual move supports; an absent package never implies `with-worker`.
 
-**The description.** The `ki-description` in `_index.md` is written at seeding by whoever seeds the package, and afterwards by its keyholder; anyone else proposes a change to it to the keyholder. Readers, such as `ki work status`, the Observatory and the rubrics, change nothing; a change of shape names them as consumers.
+**The description.** The `ki-description` in `_index.md` is written at seeding by whoever seeds the package, and afterwards by its keyholder; anyone else proposes a change to it to the keyholder. Readers, such as `ki work status`, the Wayfinder and the rubrics, change nothing; a change of shape names them as consumers.
 
 **Changing hands.** A seat changes hands by acknowledged handover. The old seat reconciles its runs in flight, queued launches and pending writes, stops launching for the package and commits the change to `ki-workers` in one coherent write; the new seat acknowledges before it acts and takes supervision of the reconciled runs. Before it stops, the old seat also brings its package current, lists what is in flight and what lies with the owner, and says what the new seat must know first. A closed or quiet session, a missing binding or an old last-seen time transfers nothing, and there is no timeout takeover. Uncertain ownership is reported. A node acting for a package whose session is idle, under `ki-coordination`'s [acting for idle work](../../ki-coordination/references/standard-territory.md#411-territory-work), takes over nothing.
 
@@ -585,25 +585,25 @@ The layout that [4.3](#43-the-shape) describes. A package holds its entry file a
 
 ### 5.2 The entry file's front matter
 
-An example of a package's front matter, then the definition's closed field set that [4.4](#44-the-entry-file) explains. The state fields of [5.4](#54-the-state-fields) stand beside these, and nothing else.
+An illustrative package's front matter, then the definition's closed field set that [4.4](#44-the-entry-file) explains. The state fields of [5.4](#54-the-state-fields) stand beside these, and nothing else.
 
 ```yaml
 ---
-ki-id: ki.observatory
+ki-id: ki.wayfinder
 ki-parent: ki.apex
 ki-level: project
-ki-project: observatory
+ki-project: wayfinder
 ki-description: >-
-  Builds and runs the local Observatory in apps-observatory.local, the territory's read-only view of work, runs
-  and diagrams. Takes Observatory features, its design system and `ki work status` consumers. Not for timelines
+  Builds and runs the Wayfinder in apps-cairn.local, the territory's read-only view of work, runs
+  and diagrams. Takes Wayfinder features, its design system and `ki work status` consumers. Not for timelines
   and calendars (ki.timelines) or the work model itself (ki.ways-of-working).
 ki-worker: agent
 ki-supervisor: owner
 ki-role: warden
 ki-created-at: 2026-10-13T23:50:00Z
 ki-repositories:
-  - ki/apps-observatory.local
-ki-primary-repository: ki/apps-observatory.local
+  - ki/apps-cairn.local
+ki-primary-repository: ki/apps-cairn.local
 ki-state: with-worker
 ki-since: 2026-10-19T11:25:41Z
 ki-workers:
@@ -637,7 +637,7 @@ ki-workers:
 The body has exactly this heading sequence, with an optional one-line `## Values` after Scope. What each section holds is in [4.4](#44-the-entry-file).
 
 ```markdown
-# ki.observatory
+# ki.wayfinder
 
 ## Goals
 
