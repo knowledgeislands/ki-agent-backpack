@@ -45,4 +45,4 @@ The step waits on the owner, so it carries no clause.
 
 ### Questions
 
-None: the change's questions were decided on 3 December 2026.
+None: the change's questions are settled.

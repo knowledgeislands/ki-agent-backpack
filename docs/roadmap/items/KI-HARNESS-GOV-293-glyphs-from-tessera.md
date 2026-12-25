@@ -41,4 +41,4 @@ Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as 
 
 ### Questions
 
-None: the change's questions were decided on 3 December 2026.
+None: the change's questions are settled.

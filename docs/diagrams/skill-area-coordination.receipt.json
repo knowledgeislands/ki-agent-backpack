@@ -4,12 +4,12 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-coordination.architecture.json",
-    "sha256": "f6ea321ee4f5bf8a38d0ab00210f11c8efdc1f6e69f9713a9166411c21a2f868",
+    "sha256": "d5422dd3e0fb85bac7d808eb79d1c76f7adb5936f90db57ea89ff3acb2873c59",
     "bytes": 7203
   },
   "html": {
     "file": "skill-area-coordination.html",
-    "sha256": "b8356a43a6698f2e0ce331ac32670be46fee77e86da4be0321c948b37feb900c",
+    "sha256": "bea4172dcff8dc08c3e3d57c0569df4fbcebaa07ab1bed8afa3162653c9705ed",
     "bytes": 1224493
   },
   "renderer": {

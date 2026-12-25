@@ -4,12 +4,12 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-agentic-ecosystems.architecture.json",
-    "sha256": "f466d2c533a0c26602a668407b743a94bf79f11128c3e37fffa673bf96ee35bb",
+    "sha256": "f33cfd4c729a6e4f608b01849b2830f22f1deac485f7724ce71ff23b7b318bac",
     "bytes": 7528
   },
   "html": {
     "file": "skill-area-agentic-ecosystems.html",
-    "sha256": "8d92341ebf17cf178be4816c241aa823c6e7d7f2855c61bad6c3f39beebbeefe",
+    "sha256": "ba57a720fffce87d3cb7ff2ea5f88959e68a9ba9866559bd59c955e217907ce0",
     "bytes": 1225091
   },
   "renderer": {
