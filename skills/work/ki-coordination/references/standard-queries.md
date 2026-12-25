@@ -379,7 +379,7 @@ Each page of a step pass is headed `point <n> of <N>`, followed by its tag and a
 
 ### 5.2 Identifiers and bindings
 
-A page is bound to five things: a stable question id, the document's path, the Git commit it was built at, the passage's anchor, and the fingerprint of the proposal it was built from. The question id does not change when the `n of N` numbering does.
+A page is bound to four things: a stable question id, the document's path, the Git commit it was built at, and the passage's anchor. The question id does not change when the `n of N` numbering does.
 
 An answer applies to the page and the wording it was given on, and to no other.
 

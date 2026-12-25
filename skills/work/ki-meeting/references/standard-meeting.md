@@ -38,7 +38,7 @@ ki-status: in force
 
 A meeting is a room at one node of the work tree, where named participants come together for a while, with a purpose and an express remit, to make, review or look back on something, and then go back to working alone. It is held by hand today, in a folder of plain files that every participant reaches by its own route; a tool may later hold the same shape. The owner, the person whose work it is, owns every meeting, and the meeting holds the conversation, never the decision. The sources behind these rules are in [the sources file](sources.md).
 
-A meeting is not the ordinary way for sessions to talk: sessions in Orca reach each other directly, and each keeps its own state in its own work package. A room earns its place when someone has to be reached who cannot be reached that way, or when several participants need one place to work on one thing together. The rules below say when a room is worth calling, who calls, keeps and owns it, how its participants reach each other and are counted as present, how messages, minutes and decisions are kept, and how a room is closed and cleared. One idea runs through them: the room holds the conversation, and every decision goes to the change document that owns it, so the minutes carry the outcomes. Eligible messages are then pruned under the retention rules in [4.17](#417-pruning). The entry file's front matter, which tools read, is set out in [5.1](#51-the-entry-files-front-matter).
+A meeting is not the ordinary way for sessions to talk: sessions in Orca reach each other directly, and each keeps its own state in its own work package. A room earns its place when someone has to be reached who cannot be reached that way, or when several participants need one place to work on one thing together. The rules below say when a room is worth calling, who calls, keeps and owns it, how its participants reach each other and are counted as present, how messages, minutes and decisions are kept, and how a room is closed and cleared. One idea runs through them: the room holds the conversation, and every decision goes to the change document that owns it, so the change documents carry the outcomes and the minutes only what is still to do. Eligible messages are then pruned under the retention rules in [4.17](#417-pruning). The entry file's front matter, which tools read, is set out in [5.1](#51-the-entry-files-front-matter).
 
 Rooms are optional, since sessions in Orca reach each other by Orca mail: seats run in Orca wherever they can, and a room is set up either to reach a seat outside Orca or as a shared workbench, both first-class uses. A room's message opens with Orca mail's fields, and a room's messages are pruned, by a scripted step at each adjournment and at the close.
 
@@ -92,7 +92,7 @@ What a meeting is, how it is called, held and closed, and how its participants r
 | **Roll call** | Who is present at a sitting and who has confirmed it is listening, said at the sitting's start from each participant's check-in, its clock, its role and the sitting's goal in its own words, and kept current by announcing each join and leave as it happens. **Standard:** this one, [4.7](#47-sittings-and-the-roll-call) |
 | **Message** | One file in the meeting's `messages/`, opening with a front matter block of Orca mail's fields, never edited once written. **Standard:** this one, [4.8](#48-messages) |
 | **Open ask** | Something a message asks of a named participant, tracked in the entry file until answered. **Standard:** this one, [4.8](#48-messages) |
-| **Minutes** | A sitting's short record in the entry file: what was agreed and the outcomes, other business, actions with their owners and deadlines, choices left to the owner, points carried to the next agenda and one link to its messages. **Standard:** this one, [4.14](#414-minutes) |
+| **Minutes** | The meeting's one current record in the entry file: actions with their owners and deadlines, choices left to the owner, points carried to the next agenda and one link to its messages. **Standard:** this one, [4.14](#414-minutes) |
 | **Pruning** | Deleting from the working tree a room's messages whose outcomes have a home elsewhere; Git history keeps them. **Standard:** this one, [4.17](#417-pruning) |
 
 [Back to contents](#contents)
@@ -180,7 +180,7 @@ After the block, the file holds, in order:
 3. **Agenda:** the sittings, each with its items and its end, stated when it opens ([4.7](#47-sittings-and-the-roll-call)), and each participant with its role, its session line ([4.7](#47-sittings-and-the-roll-call)), how it is reached, how it is woken, how it writes, where its outputs go, and who listens at what interval and until when.
 4. **Boundaries:** what the meeting may and may not do.
 5. **Open asks,** as a checklist the caller ticks as each is answered.
-6. **Minutes,** one part per sitting ([4.14](#414-minutes)).
+6. **Minutes,** one current part, rewritten at each adjournment ([4.14](#414-minutes)).
 
 [Back to contents](#contents)
 
@@ -315,20 +315,16 @@ The old message queue's best parts come into meetings here:
 
 ### 4.14 Minutes
 
-1. **Each sitting ends with short minutes** in the entry file, recording what was agreed and the outcomes, never who said what or the owner's words at length:
-   - what was agreed and done;
-
-- the current actions and open questions only: minutes are never a decision archive, under [no history in documents](../../../keystone/ki-authoring/references/standard-authoring.md#49-no-history-in-documents);
-  - any other business;
-  - the actions, each with its owner and a deadline agreed in the room, which its owner carries into its own work;
-  - the choices left to the owner, each with its recommendation;
-  - each point left unresolved, carried to the next sitting's agenda;
-  - the resume note, after an adjournment;
-  - one link to the room's `messages/` folder at the commit that last held the sitting's messages, as `prune-room.ts` prints it, since they are then pruned ([4.17](#417-pruning)), never a line for each message or its sender.
+1. **Each sitting ends by bringing the minutes up to date** in the entry file. They hold the current actions and open questions only, under [no history in documents](../../../keystone/ki-authoring/references/standard-authoring.md#49-no-history-in-documents), never an archive of what was agreed, who said what or the owner's words at length:
+   - the actions, each with its owner and a deadline agreed in the room, which its owner carries into its own work;
+   - the choices left to the owner, each with its recommendation;
+   - each point left unresolved, carried to the next sitting's agenda;
+   - the resume note, after an adjournment;
+   - one link to the room's `messages/` folder at the commit that last held the sitting's messages, as `prune-room.ts` prints it, since they are then pruned ([4.17](#417-pruning)), never a line for each message or its sender.
 
 2. **Choices left to the owner.** Whoever did the work lists them, each with its recommendation, and the caller carries them into the change document's open questions, which feeds the owner's next report.
 3. **Choices go to the owner whole.** Each choice carries its context, its options and a recommendation with its confidence, in the message itself.
-4. **A short pointer at a pause.** When a sitting pauses, the room needs only a short pointer to the change it fed, since the change, not the room's messages, carries the decisions and outcomes.
+4. **A short pointer at a pause.** When a sitting pauses, the room needs only a short pointer to the change it fed, since the change, not the room's messages, carries the work.
 
 [Back to contents](#contents)
 
@@ -337,7 +333,7 @@ The old message queue's best parts come into meetings here:
 1. **The caller's last message closes the meeting,** naming each outcome and the change document that now holds it. Nothing closes by itself, and a standing room closes only on the owner's word. The close restates each choice and recommendation it carries, and never refers back to an earlier message for them.
 2. **Listening ends.** The caller's watcher stops, and with `ki-status` no longer `open` in the entry file no participant reads as listening.
 3. **Work that landed** during the meeting gets its record, as the store's own rule for records sets.
-4. **Its messages go** once the minutes carry each outcome: the caller runs `prune-room.ts close`, as [4.17](#417-pruning) sets.
+4. **Its messages go** once the change documents carry each outcome: the caller runs `prune-room.ts close`, as [4.17](#417-pruning) sets.
 5. **The folder is removed** from the tree once the owner has reviewed the record of the work that landed, and Git history keeps it.
 
 [Back to contents](#contents)
@@ -370,8 +366,8 @@ Pruning is a scripted step, not a chore left to memory. The caller runs the skil
 - keeps each message carrying an ask not yet answered by itself, and each the caller names with `--keep`, as for the owner's words not yet recorded;
 - stops on a message not yet committed, which the linked commit would not hold.
 
-1. **At each adjournment,** once the minutes carry each outcome, the caller runs `prune-room.ts adjourn`, puts its link in the minutes ([4.14](#414-minutes)) and commits the deletions in the same commit.
-2. **At the close,** likewise, the caller runs `prune-room.ts close` once the minutes carry the outcomes ([4.15](#415-closing)), deleting the room's remaining messages.
+1. **At each adjournment,** once the change documents carry each outcome, the caller runs `prune-room.ts adjourn`, puts its link in the minutes ([4.14](#414-minutes)) and commits the deletions in the same commit.
+2. **At the close,** likewise, the caller runs `prune-room.ts close` once the change documents carry the outcomes ([4.15](#415-closing)), deleting the room's remaining messages.
 3. **In a sitting that runs on,** as a standing room's or a long workshop's does, the caller runs `prune-room.ts running` at each roll call and each check-in with news, deleting each message 24 hours or more after it was posted, read from its file name: a no-ask message whether or not anyone acknowledged it, and an asking message only once a message whose `ki-answers` names it has answered it; the minutes carry the link each such prune prints beside the adjournment's.
 4. **Never pruned:** the entry file, with its summary, open asks and minutes; a message carrying an ask not yet answered; a message carrying the owner's words, a voice client's above all, until they are recorded in a change document; the current brief and outputs, which are what a room is for; and Git history, which is never rewritten.
 5. **A link to pruned messages** points to their folder at a commit, so it still opens.

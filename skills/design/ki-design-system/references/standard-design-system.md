@@ -365,7 +365,7 @@ Every point the owner marks up or rules on that states a general expectation, ra
 
 The independent visual reviewer runs every rule on every page the row changes before setting Checked; for a quick fix, the batch check runs them. A failure on a page the row changes returns the row to Built, and a failure on a page it does not change becomes a new row. Except for a quick fix, a change reaches the owner only when it passes every rule.
 
-Each rule is one line: a bold name, the rule, how it is checked, and where it came from. Rules are numbered in the order they are added, never renumbered or reused. A rule the owner retires is struck through, with the reason and date added to its Source cell. The rules below are the seed set for Atrium apps; a repository's own guide holds any further ones that are only its own.
+Each rule is one line: a bold name, the rule, how it is checked, and where it came from. Rules are numbered in the order they are added, never renumbered or reused. A rule the owner retires is deleted, and its number is never reused. The rules below are the seed set for Atrium apps; a repository's own guide holds any further ones that are only its own.
 
 | Rule | Check | Source |
 | --- | --- | --- |
@@ -439,7 +439,7 @@ Every view published outside the repository, of any artifact or canvas, is a pro
 
 The guide names each projection of the design system. Every view records its url, type, publishing account and the source revision it was last refreshed from, so the guide holds no state that dates: a view of the design system in its copy's index, as below, and a view of another artifact in the same record beside that artifact's files. A projection that disagrees with its source, the token source, the artifact's files or what the interface draws, is stale, whatever its date.
 
-**Each view's copy**. A projection of the system published outside the repository, such as a design-system artifact or a canvas, keeps its copy in the [design system folder](#411-the-design-system-folder) under `projections/<name>/`, as last published or exported, with an `index.json` recording its url, type, publishing account, source revision, and when and by whom it was last published, so that a reader can tell which account may republish it and which source it was last refreshed from. Where the view came from a design tool's export, the index extends that export's own record, as [5.2](#52-a-views-index) sets.
+**Each view's copy**. A projection of the system published outside the repository, such as a design-system artifact or a canvas, keeps its copy in the [design system folder](#411-the-design-system-folder) under `projections/<name>/`, as last published or exported, with an `index.json` recording its url, type, publishing account, source revision, and the account that last published it, so that a reader can tell which account may republish it and which source it was last refreshed from. Where the view came from a design tool's export, the index extends that export's own record, as [5.2](#52-a-views-index) sets.
 
 **Who republishes a view**. A view belongs to one account and the files are the one source, so only a seat in the view's own account republishes it, and every other seat works through the files:
 
@@ -474,7 +474,7 @@ The checker can prove that the declared files exist, that the guide names its to
 [Canon](https://github.com/knowledgeislands/packages-canon) is the common design system of Knowledge Islands, as documents only: principles, token names, the shell glossary, interaction, accessibility, the content style guide, patterns, and deviation and contribution. Stoa, Atrium and Tessera are its peers and cite it. This standard keeps the method, the floor and the review checklist; for principles, names and patterns it cites Canon and does not repeat them, and an app's guide cites Canon for them in the same way.
 
 1. **Canon is the source for principles, names and patterns.** A guide, mock-up or review that needs the name of a shell part, a token, an action or a pattern uses Canon's, and links to it rather than copying it.
-2. **A deviation is one of two things**. An approved exception is recorded in the app's own guide, one row each with the app, what differs and the Canon section it departs from, the override, the reason, who approved it and when, and a status of `proposed`, `approved` or `ended`; only `approved` takes effect. Or it is a correction, fed back to Canon through its contribution route, after which the deviation goes. [Review rule 14](#482-the-review-checklist) is the named check; Canon's `ds-deviation` check is described there and not yet built.
+2. **A deviation is one of two things**. An approved exception is recorded in the app's own guide, one row each with the app, what differs and the Canon section it departs from, the override, the reason, and a status of `proposed`, `approved` or `ended`; only `approved` takes effect. Or it is a correction, fed back to Canon through its contribution route, after which the deviation goes. [Review rule 14](#482-the-review-checklist) is the named check; Canon's `ds-deviation` check is described there and not yet built.
 3. **A large or repeated deviation is a candidate component**. Something an app builds that departs a lot from Canon, or the same deviation in more than one app, is flagged as a candidate to join the kit library and goes to the design-system maintainers, who decide whether it becomes a kit component, stays an approved exception or goes; it does not stay app-local by default. [Review rule 15](#482-the-review-checklist) is the check, and Canon's `ds-deviation` report is to list repeats across apps when it is built.
 4. **Where this standard and Canon disagree, neither wins here.** The disagreement is added to Canon's open issues for the owner, and the standard is changed only on the owner's answer.
 
@@ -496,7 +496,7 @@ The layout that [4.1.1](#411-the-design-system-folder) sets, with the files that
     <the components document>
     <the design book: its design document and boards, by level>
     projections/<name>/                 each view's copy, as last published or exported
-      index.json                        url, type, account, source revision, when and by whom
+      index.json                        url, type, account, source revision
 ```
 
 [Back to contents](#contents)

@@ -12,7 +12,7 @@
 
 ## Established facts
 
-- <Fact, or an earlier decision stated as what was decided, by whom and when> - <source path or link>
+- <Fact, or what stands now> - <source path or link>
 
 ## Reflection
 

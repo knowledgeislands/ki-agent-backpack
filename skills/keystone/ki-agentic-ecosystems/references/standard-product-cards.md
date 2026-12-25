@@ -56,7 +56,7 @@ The shape of a product card.
 | --- | --- |
 | **Product card** | A card of type `product`: one agentic product, kept with the site, its maker, its capabilities, its state of play and its sources. **Standard:** this one, [4.1](#41-where-a-product-card-sits) |
 | **Capability row** | One row of a product card's capabilities table: a term or specification card, a value from a closed list, a detail and its sources. **Standard:** this one, [4.4](#44-capabilities) |
-| **State of play** | A product card's dated record of how things stand with the product, newest first. **Standard:** this one, [4.3](#43-body) |
+| **State of play** | A product card's short statement of how things stand with the product now. **Standard:** this one, [4.3](#43-body) |
 
 The agentic terms themselves are the graph's industry, specification and system cards.
 
@@ -96,7 +96,7 @@ In this order:
 2. **What it is,** in one paragraph, purpose first: what the product lets its users do, then what it is, who makes it, the surfaces it runs on and its licence, each fact cited.
 3. **`## Contents`:** links to the three sections that follow.
 4. **`## Capabilities`:** the capabilities table, [4.4](#44-capabilities).
-5. **`## State of play`:** a list of dated items, newest first, each `- **YYYY-MM-DD:** <what happened>` with its sources. An item is added, never rewritten; one that stops being true is answered by a newer item.
+5. **`## State of play`:** a few lines on how things stand now, with their sources, rewritten in place when they change; Git keeps what it said before.
 6. **`## Sources`:** a table of the card's sources, `| Id | Source | Read |`, each id a reference link, `[S1]`, to the source's URL, the source named by its publisher and title, and the date it was read. The URLs are the card's link reference definitions, `[S1]: https://…`, after the table. A source with no URL, such as a command's help read on a rig, says so in its Source cell and has no link.
 
 A product card's sources sit on the card, not in [the sources](sources.md), so nothing is kept twice; the sources file records the standards' sources and the latest review.

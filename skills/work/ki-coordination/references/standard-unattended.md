@@ -185,7 +185,7 @@ A headless pass is one bounded coordinator turn without a live session: a machin
   - Each stop is a miss the next attended report lists; a trigger is not processed work.
 
 - **Report:** a pass sends nothing to the owner and writes no report.
-  - Its record is the change document whose grant or decision names the passes: one dated entry per pass that moved anything, naming the lines acted on, runs received and units launched, in the commit that carries them. A pass that found nothing writes nothing.
+  - Its record is the change document whose grant or decision names the passes: the lines acted on, runs received and units launched, named in the commit that carries them and in no file. A pass that found nothing writes nothing.
   - The next attended Summary or return report carries what passes did since the mark under [the Summary](standard-reporting.md#46-the-summary), with each miss beside its unit: usage-limit stops, skipped firings, passes that found a live session and failed runs.
   - While the job watches the work, each report's `## In Progress` names it under **Scheduled wakes**: the launchd job, observed next firing, durable lifetime, expiry and "stop wake".
 

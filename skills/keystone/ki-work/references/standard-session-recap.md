@@ -327,9 +327,9 @@ The digest [4.8](#48-preserve-the-handoff-and-compact-at-the-boundary) asks for,
 
 <the next work cycle and the minimum context it needs; omit resolved material that does not inform it>
 
-## Outcomes
+## Open actions
 
-<decisions made, one line each>
+<current actions and open questions, one line each>
 
 ## Files Touched
 

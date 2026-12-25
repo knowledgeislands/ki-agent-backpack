@@ -22,7 +22,7 @@
 
 ## Challenges
 
-- <An earlier decision, by what it changed> - <which review challenged it and why; the decision tag that puts it to the owner>
+- <What stands now, by what it changes> - <which review challenged it and why; the bare question tag that puts it to the owner>
 
 <Or `None`.>
 
@@ -30,11 +30,11 @@
 
 <The records to capture, the pilot, and the waves that follow it.>
 
-## Outcomes
+## Open questions
 
 ### <TAG> - <Question>
 
-**Options:** a) <option>; b) <option>. **Recommendation:** <choice and reason>.
+**Options:** <option>; <option>. **Recommendation:** <choice and reason>.
 
 ## Changes after review
 

@@ -324,7 +324,7 @@ They preserve the intended outcome, why the item exists, its deliberate exclusio
 
 #### 4.13.2 Cancelled
 
-A human-approved cancellation may close any open record, including triage, without adopting or implementing the work. Insert terminal `## Cancelled` immediately before the final `Discussion`. It records who approved the cancellation and when, why, and any outstanding changes the cancellation leaves; for a target in another repository it also names that repository and the target's path, so the evidence survives pruning. A record cancelled before it started keeps `ki-baseline-ref: null` and gains no Review packet merely to close. A record cancelled after delivering a phase may keep that phase's `## Review`, with its six subsections in order and a non-empty Delivered, as evidence of what shipped, even with a null baseline; a Review with no delivered work on a record cancelled before it started still fails.
+A human-approved cancellation may close any open record, including triage, without adopting or implementing the work. Insert terminal `## Cancelled` immediately before the final `Discussion`. It records why, and any outstanding changes the cancellation leaves; for a target in another repository it also names that repository and the target's path, so the evidence survives pruning. A record cancelled before it started keeps `ki-baseline-ref: null` and gains no Review packet merely to close. A record cancelled after delivering a phase may keep that phase's `## Review`, with its six subsections in order and a non-empty Delivered, as evidence of what shipped, even with a null baseline; a Review with no delivered work on a record cancelled before it started still fails.
 
 [Back to contents](#contents)
 
@@ -382,7 +382,7 @@ This is the required evidence and review packet for an explicit acceptance decis
 
 After explicit acceptance, insert terminal `## Done` immediately before `Discussion` and set `ki-status: done`. Keep the reviewed record until an explicitly selected prune path or glob removes it.
 
-`## Done` is required, not optional decoration: the checker rejects a `done` record without it, so a record cannot reach the terminal state by changing `ki-status` alone. It records who accepted the work and when, against the review packet above — `Accepted <date> by <name> on the review packet above.` — and nothing else. Evidence belongs in `## Review`, and anything learned during acceptance belongs in `Discussion`.
+`## Done` is required, not optional decoration: the checker rejects a `done` record without it, so a record cannot reach the terminal state by changing `ki-status` alone. It states that the work is accepted against the review packet above — `Accepted on the review packet above.` — and nothing else. Evidence belongs in `## Review`, and anything learned during acceptance belongs in `Discussion`.
 
 Retain the accepted or cancelled record until an explicitly selected prune path or glob.
 

@@ -20,9 +20,9 @@ ki-author:
 
 <!-- Discussion points, context and the key content of the meeting. -->
 
-## Decisions
+## Open questions
 
-<!-- Each decision made. -->
+<!-- Each question still open. -->
 
 ## Actions
 

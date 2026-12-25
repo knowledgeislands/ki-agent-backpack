@@ -59,7 +59,7 @@ The mark and the work done at it, noted tangents, pruning the package, closing o
 | Term | Definition |
 | --- | --- |
 | **Mark** | Only a timestamp, `ki-mark` in `_index.md`'s state fields, and the default start of the next Summary; each package has one, moved only by the owner. **Standard:** this one, [4.1](#41-the-mark) |
-| **Noted tangent** | A side topic the owner raises in passing, recorded as one dated line in a new change document for its area and not explored unasked. **Standard:** this one, [4.2](#42-noting-tangents) |
+| **Noted tangent** | A side topic the owner raises in passing, recorded as one plain line in a new change document for its area and not explored unasked. **Standard:** this one, [4.2](#42-noting-tangents) |
 | **Close-out of an Orca worker** | Doing exactly one of reuse, retain or release with each settled worker the work started; release is the default. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
 | **Leftover** | A settled Orca worker left open, released before a mark or the Stop at Finished. **Standard:** this one, [4.4](#44-closing-out-orca-workers) |
 
@@ -91,9 +91,9 @@ The mark is only a timestamp, `ki-mark: <UTC timestamp>` in `_index.md`'s state 
 
 ### 4.2 Noting tangents
 
-When the owner raises a side topic in passing, record it as one dated line, say it is noted and carry on. Do not explore it unasked.
+When the owner raises a side topic in passing, record it as one plain line, say it is noted and carry on. Do not explore it unasked.
 
-- **Where:** a noted tangent becomes a new open change document for its area, numbered after the others, to come back to later; it is open like any change, never set aside. Its Open section holds the dated line. Work waiting on a named decision or event becomes a clause on the step it holds up, with its release condition. Deferred deliverable work becomes a triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
+- **Where:** a noted tangent becomes a new open change document for its area, numbered after the others, to come back to later; it is open like any change, never set aside. Its Open section holds the plain line. Work waiting on a named decision or event becomes a clause on the step it holds up, with its release condition. Deferred deliverable work becomes a triage record in its home repository under `ki-work next`'s [capture rule](../../../keystone/ki-work/references/standard-next-work.md#432-capture-substantive-prospective-work).
 - **Counting:** tangents count as outstanding in the [Summary](standard-reporting.md#46-the-summary).
 - **Picking up:** on request, such as "what tangents are open?", list them. When the owner picks one up, its change document is worked like any other, or the tangent gets a home elsewhere, a Project, a record through `ki-work next` or feedback up the tree to other work, or the owner cancels it, and its change document goes in the same update.
 
