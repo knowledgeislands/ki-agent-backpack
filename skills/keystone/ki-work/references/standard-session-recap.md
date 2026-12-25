@@ -132,7 +132,7 @@ For a repository-review checklist candidate, name the concept and the gap it wou
 
 #### 4.4.2 Per-record review mini recap
 
-When `ki-work accept` requests a record-scoped recap, do not run or imply a full-session recap. Ground only the record's delivered outputs and verification evidence, then record these H3 parts in a roadmap item's `## Review` section or the equivalent proposal review evidence: **Delivered**, **Change Summary**, **Verification**, **Outstanding concerns**, and **Mini recap**. The summary names the material changes and useful primary paths; verification records concrete commands, outcomes, and the checked evidence revision; concerns hold open questions and further review analysis. The mini recap may name a learning and its proposed route, but it must say that the route is unapproved. User closure of the record sets it Done only; it does not approve a guide, rubric, agent, hook, memory, or other durable learning write.
+When `ki-work accept` requests a record-scoped recap, do not run or imply a full-session recap. Ground only the record's delivered outputs and verification evidence, then record these H3 parts in a roadmap item's `## Review` section or the equivalent proposal review evidence: **Verification** and **Outstanding concerns**. Verification records concrete commands, outcomes, and the checked evidence revision; concerns hold open questions and further review analysis. A learning is proposed in the recap, never written here. A recap is read and discarded; it is never saved into a package, record or change document. User closure of the record sets it Done only; it does not approve a guide, rubric, agent, hook, memory, or other durable learning write.
 
 [Back to contents](#contents)
 

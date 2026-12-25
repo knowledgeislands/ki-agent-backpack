@@ -45,7 +45,7 @@ test('never starts a record: a ready or draft record goes to the pull first', ()
   })
 })
 
-test('hands off only a complete verified in-progress record with the canonical six-heading packet', () => {
+test('hands off only a complete verified in-progress record with the canonical two-heading packet', () => {
   expect(
     evaluateImplementationCycle(input({ item: { ...input().item, status: 'in-progress', stepsComplete: true } }))
   ).toEqual({
@@ -60,7 +60,7 @@ test('hands off only a complete verified in-progress record with the canonical s
     )
   ).toMatchObject({
     kind: 'stop',
-    reason: 'review packet does not match the canonical six-heading schema',
+    reason: 'review packet does not match the canonical two-heading schema',
     writes: false
   })
 })

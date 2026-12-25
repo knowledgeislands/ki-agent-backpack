@@ -175,7 +175,7 @@ The horizon rule is one line: `ki-horizon` is present if and only if the record 
 | `draft` | `now`, `next`; `hold` as a [dated roadmap checkpoint](#dated-roadmap-checkpoint); `soon`, `future` and any other `hold` only until the record's next review, under **Upcoming only** below |
 | `ready` | `now`, `next`, `hold` |
 | `in-progress`, `awaiting-review` | `now`, `hold` |
-| `done`, `cancelled` | none; kept as history |
+| `done`, `cancelled` | none; deleted at prune, and Git keeps it |
 
 Starting implementation moves the record to Now in the same change, so Now holds work in flight and Next holds work prepared to follow. Views may report the Now and Next counts as signals; there is no cap on upcoming records, per repository, on work awaiting review or per territory, until a cap is needed.
 

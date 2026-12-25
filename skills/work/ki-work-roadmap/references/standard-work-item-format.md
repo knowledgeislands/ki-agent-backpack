@@ -275,7 +275,7 @@ When present, it is a non-empty map from provider names matching `^[a-z][a-z0-9-
 
 `relation` is one of `evaluation`, `implementation`, `review`, `integration`, `coordination`, or `related`. It describes why the item cites the task, not whether the task is active, complete, or assigned. A single item may cite several tasks from one provider and several providers. The qualified identity is provider + authority + scope + id; `key` and `url` are readable locators that may change without changing identity. A duplicate identity with the same relation within one item is invalid. A task may be referenced as context from several items, but a delivery task has at most one governing KI work item, recorded in the task-side locator.
 
-These links preserve historical evaluation, implementation and integration evidence after task completion. They are neither a current claim nor a release. Before assigning work, reconcile the item's local claim or hold note against current task and worktree evidence and record the decision on the item through its designated writing checkout. Missing links, stale locators, paused agents and finished historical tasks do not establish availability. Offline structural validation cannot certify live task ownership. Map writes preserve `ki-created-at`, advance `ki-updated-at`, and follow the [roadmap write locus](standard-repository-roadmaps.md#412-roadmap-write-locus).
+These links name the tasks that hold or held the work. They are neither a current claim nor a release. Before assigning work, reconcile the item's local claim or hold note against current task and worktree evidence and record the decision on the item through its designated writing checkout. Missing links, stale locators, paused agents and finished historical tasks do not establish availability. Offline structural validation cannot certify live task ownership. Map writes preserve `ki-created-at`, advance `ki-updated-at`, and follow the [roadmap write locus](standard-repository-roadmaps.md#412-roadmap-write-locus).
 
 [Back to contents](#contents)
 
@@ -298,7 +298,7 @@ The body is where a record explains itself to a person, so every record has the 
 - **`Goal`** is mandatory and non-empty. State the outcome in one to three plain-language sentences that a reader can understand without implementation detail. It names the change in the world, not a file, command, or internal mechanism.
 - **`Context`** says why the work exists now, including current evidence and technical background. It supplies the supporting evidence and technical rationale; it does not substitute for the Goal.
 - **`Boundary`** says what this item deliberately does not include.
-- **`Discussion`** is topic-oriented rather than chronological, holding decision-useful reasoning, alternatives, or unresolved questions. Use descriptive `###` headings such as `### Authority model`, `### Source analysis`, `### Alternatives`, or `### Open questions`. Do not turn it into a session log. Material decisions that outlive the item still belong in a Decision Record.
+- **`Discussion`** is topic-oriented rather than chronological, holding the current reasoning, live alternatives, or unresolved questions. Use descriptive `###` headings such as `### Authority model`, `### Source analysis`, `### Alternatives`, or `### Open questions`. Do not turn it into a session log or a dated progress section: a record states its current state only, and Git keeps the rest.
 
 An item may add concise structured sections between `## Boundary` and `## Discussion`, but never a plan or progress: those live in the work package it is pulled into, under [4.13](#413-detail-by-stage). A focused one-step item may remain brief.
 
@@ -357,20 +357,16 @@ A record carries no plan and no progress, which live in the package's change doc
 
 The Pull move takes the record to `ki-status: in-progress` at `now`, records the immutable full `HEAD` commit in `ki-baseline-ref`, and names the package as its `ki-assignee`, `work/<id>`, under the roadmap standard's [Lifecycle moves](standard-repository-roadmaps.md#45-lifecycle-moves). The record keeps its sections, its Pull section as written when it was pulled.
 
-From then on nothing keeps the record in step with the package: the package moves past it and goes into far more detail, in its change documents. Anything useful may be reflected back into the record, such as a material decision under its topic in the final `Discussion`, but nothing ties the two, and the record's body never tracks the package's progress.
+From then on nothing keeps the record in step with the package: the package moves past it and goes into far more detail, in its change documents. Anything useful may be reflected back into the record, such as a point worth keeping under its topic in the final `Discussion`, but nothing ties the two, and the record's body never tracks the package's progress.
 
 [Back to contents](#contents)
 
 #### 4.13.6 Awaiting review
 
-When the work is delivered, the record carries the evidence for one acceptance decision. Before setting `ki-status: awaiting-review`, insert `## Review` immediately before `Discussion` with `### Delivered`, `### Change Summary`, `### Verification`, `### Outstanding concerns`, `### Post-change review`, and `### Mini recap` in that exact order. The roadmap checker enforces this review-packet shape.
+When the work is delivered, the record carries the evidence for one acceptance decision. Before setting `ki-status: awaiting-review`, insert `## Review` immediately before `Discussion` with `### Verification` and `### Outstanding concerns`, in that order. The roadmap checker enforces this shape; the earlier six-part packet still reads, with a warning.
 
-- **Delivered** states the approved boundary and exclusions, plus immutable baseline and resulting evidence.
-- **Change Summary** names concrete changed files, material decisions, and approved deviations.
-- **Verification** records exact gates and their outcomes.
-- **Outstanding concerns** records unresolved, unchecked, or failing issues, or explicitly says none. A concern that names work somebody should still do needs its own identifier before acceptance, and this section cites it. This section is evidence for one acceptance decision, not a backlog: it is deleted with the record at the prune, and anything held only here is held nowhere.
-- **Post-change review** freshly assesses goal, scope, regression risk, and acceptance readiness.
-- **Mini recap** restates item-scoped delivery, verification, and concerns, then proposes learning routes without promoting them.
+- **Verification** records exact gates and outcomes.
+- **Outstanding concerns** records unresolved, unchecked, or failing issues, or explicitly says none. A concern that names work somebody should still do needs its own identifier before acceptance, and this section cites it. The section is evidence for one acceptance decision, not a backlog: it is deleted at prune, and anything held only here is held nowhere.
 
 Later process skills reuse these producer/consumer semantics; they do not reinterpret heading names or insert parallel review sections.
 

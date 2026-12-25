@@ -1,11 +1,4 @@
-export const REVIEW_PACKET_HEADINGS = [
-  'Delivered',
-  'Change Summary',
-  'Verification',
-  'Outstanding concerns',
-  'Post-change review',
-  'Mini recap'
-] as const
+export const REVIEW_PACKET_HEADINGS = ['Verification', 'Outstanding concerns'] as const
 
 export type ImplementationAdapter =
   | { kind: 'local'; adapter: 'roadmap' }
@@ -84,7 +77,7 @@ export const evaluateImplementationCycle = ({
       return { kind: 'stop', reason: "the change document's steps for it are incomplete", writes: false }
     if (!verificationPasses) return { kind: 'stop', reason: 'required verification has failed', writes: false }
     if (!reviewPacketMatches(reviewHeadings))
-      return { kind: 'stop', reason: 'review packet does not match the canonical six-heading schema', writes: false }
+      return { kind: 'stop', reason: 'review packet does not match the canonical two-heading schema', writes: false }
     return { kind: 'handoff', transition: 'in-progress-to-awaiting-review', reviewHeadings, writes: false }
   }
   return { kind: 'stop', reason: `work record is not implementable from ${item.status}`, writes: false }

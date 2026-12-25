@@ -448,7 +448,9 @@ const PLAN_SECTIONS = [
   'Status',
   'Progress'
 ] as const
-const REVIEW_SECTIONS = [
+const REVIEW_SECTIONS = ['Verification', 'Outstanding concerns'] as const
+/** The earlier six-part packet, still read but warned about. */
+const LEGACY_REVIEW_SECTIONS = [
   'Delivered',
   'Change Summary',
   'Verification',
@@ -562,12 +564,13 @@ const validateNoPlan = (item: WorkItem, present: readonly string[]): void => {
     )
 }
 
-/** A real Review packet: the six ordered subsections with a non-empty Delivered, as a delivered phase leaves. */
+/** A real Review packet: its ordered subsections with a non-empty Verification, as a delivered phase leaves. */
 const hasDeliveredReview = (body: string): boolean => {
   const review = sectionContent(body, 'Review')
   if (!review) return false
-  if (JSON.stringify(subsectionHeadings(review)) !== JSON.stringify(REVIEW_SECTIONS)) return false
-  return Boolean(subsectionContent(review, 'Delivered'))
+  const found = JSON.stringify(subsectionHeadings(review))
+  if (found !== JSON.stringify(REVIEW_SECTIONS) && found !== JSON.stringify(LEGACY_REVIEW_SECTIONS)) return false
+  return Boolean(subsectionContent(review, 'Verification'))
 }
 
 const validateBody = (item: WorkItem): void => {
@@ -612,7 +615,10 @@ const validateBody = (item: WorkItem): void => {
   validateNoPlan(item, present)
   if (item.status === 'awaiting-review' || item.status === 'done' || item.status === 'cancelled') {
     const review = sectionContent(item.body, 'Review')
-    if (review && JSON.stringify(subsectionHeadings(review)) !== JSON.stringify(REVIEW_SECTIONS))
+    const found = review ? JSON.stringify(subsectionHeadings(review)) : undefined
+    if (review && found === JSON.stringify(LEGACY_REVIEW_SECTIONS))
+      tolerate(`## Review holds the earlier six parts; keep ${REVIEW_SECTIONS.join(' → ')}`, item.file, 'ITEM-3')
+    else if (review && found !== JSON.stringify(REVIEW_SECTIONS))
       add('FAIL', 'ITEM-3', `## Review must contain ${REVIEW_SECTIONS.join(' → ')} in order`, FORMAT, item.file)
   }
 }

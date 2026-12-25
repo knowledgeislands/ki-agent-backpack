@@ -746,15 +746,15 @@ test('awaiting-review carries the ordered review packet', () => {
       .replace('ki-baseline-ref: null', 'ki-baseline-ref: 0123456789abcdef0123456789abcdef01234567')
       .replace(
         '## Discussion',
-        '## Review\n\n### Delivered\n\nThe first slice is delivered.\n\n### Change Summary\n\nOne change.\n\n### Verification\n\n`bun test` passes.\n\n### Outstanding concerns\n\nNone.\n\n### Post-change review\n\nReady for the user review.\n\n### Mini recap\n\nNo learning route proposed.\n\n## Discussion'
+        '## Review\n\n### Verification\n\n`bun test` passes.\n\n### Outstanding concerns\n\nNone.\n\n## Discussion'
       )
   )
   expect(inspectRoadmap(repository).filter((finding) => finding.area === 'ITEM-3')).toEqual([])
-  writeFileSync(item, readFileSync(item, 'utf8').replace('### Delivered', '### Delivered boundary'))
+  writeFileSync(item, readFileSync(item, 'utf8').replace('### Verification', '### Verification gates'))
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-3',
-      msg: '## Review must contain Delivered → Change Summary → Verification → Outstanding concerns → Post-change review → Mini recap in order'
+      msg: '## Review must contain Verification → Outstanding concerns in order'
     })
   )
 })
