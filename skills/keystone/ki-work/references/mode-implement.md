@@ -19,7 +19,7 @@ It does not choose work, create or reshape a plan, close a lifecycle, or delete 
 3. Work the change document's steps within the record's boundary, keeping the plan and its progress in the package, never in the record.
 4. In territory or Project coordinating work, dispatch every implementation unit to a detached background run under [`ki-delegation`](../../../agentic-ecosystems/ki-delegation/SKILL.md); keep the coordinator responsive. A background run delivering this record may use bounded runtime subagents only when the approved plan or explicit authority permits them. Apply the durable-packet suitability test before a handoff.
 5. Review and integrate bounded results, run the required verification, and record the evidence.
-6. Create the roadmap-owned required review packet—`Verification` then `Outstanding concerns`—transition the record to `awaiting-review`, and stop.
+6. Create the roadmap-owned required review packet—`Delivered`, `Verification`, `Outstanding concerns`, then `Post-change review`—transition the record to `awaiting-review`, and stop.
 
 The caller or `ki-work accept` owns the next decision.
 

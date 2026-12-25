@@ -1,6 +1,20 @@
 import { workIdentifier, workIdentifierSource } from '../shared/work-identifiers.ts'
 
-export const REVIEW_PACKET_HEADINGS = ['Verification', 'Outstanding concerns'] as const
+export const REVIEW_PACKET_HEADINGS = [
+  'Delivered',
+  'Verification',
+  'Outstanding concerns',
+  'Post-change review'
+] as const
+/** The earlier six-part packet, which an in-flight record may still carry and which closes like the current one. */
+const LEGACY_REVIEW_PACKET_HEADINGS = [
+  'Delivered',
+  'Change Summary',
+  'Verification',
+  'Outstanding concerns',
+  'Post-change review',
+  'Mini recap'
+] as const
 
 const WORK_ITEM_ID_RE = workIdentifier()
 const EMBEDDED_WORK_ITEM_ID_RE = new RegExp(`(?<![A-Z0-9-])${workIdentifierSource()}(?![A-Z0-9-])`, 'g')
@@ -135,9 +149,11 @@ export type AcceptanceCycleOutcome =
     }
   | { kind: 'stop'; reason: string; writes: false }
 
+const sameHeadings = (headings: readonly string[], expected: readonly string[]): boolean =>
+  headings.length === expected.length && headings.every((heading, index) => heading === expected[index])
+
 const matchesReviewPacket = (headings: readonly string[]): boolean =>
-  headings.length === REVIEW_PACKET_HEADINGS.length &&
-  headings.every((heading, index) => heading === REVIEW_PACKET_HEADINGS[index])
+  sameHeadings(headings, REVIEW_PACKET_HEADINGS) || sameHeadings(headings, LEGACY_REVIEW_PACKET_HEADINGS)
 
 /** A skill's text, beside its `SKILL.md`: its references, its templates and other assets, and its knowledge graph. */
 const SKILL_TEXT_FOLDERS = ['references', 'assets', 'templates', 'knowledge'] as const
@@ -294,7 +310,7 @@ export const evaluateAcceptanceCycle = ({
   if (!item.stepsComplete) return { kind: 'stop', reason: 'approved plan steps are incomplete', writes: false }
   if (!item.deliveryEvidencePresent) return { kind: 'stop', reason: 'delivery evidence is incomplete', writes: false }
   if (!matchesReviewPacket(item.reviewHeadings))
-    return { kind: 'stop', reason: 'review packet does not match the canonical two-heading schema', writes: false }
+    return { kind: 'stop', reason: 'review packet does not match the canonical four-heading schema', writes: false }
   if (!closureAuthorised(authority, item.id))
     return {
       kind: 'stop',

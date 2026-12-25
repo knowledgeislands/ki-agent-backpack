@@ -363,10 +363,12 @@ From then on nothing keeps the record in step with the package: the package move
 
 #### 4.13.6 Awaiting review
 
-When the work is delivered, the record carries the evidence for one acceptance decision. Before setting `ki-status: awaiting-review`, insert `## Review` immediately before `Discussion` with `### Verification` and `### Outstanding concerns`, in that order. The roadmap checker enforces this shape; the earlier six-part packet still reads, with a warning.
+When the work is delivered, the record carries the evidence for one acceptance decision. Before setting `ki-status: awaiting-review`, insert `## Review` immediately before `Discussion` with `### Delivered`, `### Verification`, `### Outstanding concerns` and `### Post-change review`, in that order. The roadmap checker enforces this shape; the earlier six-part packet still reads, with a warning.
 
+- **Delivered** states the approved boundary and exclusions, plus immutable baseline and resulting evidence.
 - **Verification** records exact gates and outcomes.
 - **Outstanding concerns** records unresolved, unchecked, or failing issues, or explicitly says none. A concern that names work somebody should still do needs its own identifier before acceptance, and this section cites it. The section is evidence for one acceptance decision, not a backlog: it is deleted at prune, and anything held only here is held nowhere.
+- **Post-change review** is an independent assessment, by an agent that did not deliver the work, of goal, scope, regression risk and acceptance readiness; it is the review the quick lane's third condition needs.
 
 Later process skills reuse these producer/consumer semantics; they do not reinterpret heading names or insert parallel review sections.
 

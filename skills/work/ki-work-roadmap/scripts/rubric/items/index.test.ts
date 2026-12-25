@@ -746,7 +746,7 @@ test('awaiting-review carries the ordered review packet', () => {
       .replace('ki-baseline-ref: null', 'ki-baseline-ref: 0123456789abcdef0123456789abcdef01234567')
       .replace(
         '## Discussion',
-        '## Review\n\n### Verification\n\n`bun test` passes.\n\n### Outstanding concerns\n\nNone.\n\n## Discussion'
+        '## Review\n\n### Delivered\n\nThe slice.\n\n### Verification\n\n`bun test` passes.\n\n### Outstanding concerns\n\nNone.\n\n### Post-change review\n\nReady.\n\n## Discussion'
       )
   )
   expect(inspectRoadmap(repository).filter((finding) => finding.area === 'ITEM-3')).toEqual([])
@@ -754,9 +754,26 @@ test('awaiting-review carries the ordered review packet', () => {
   expect(inspectRoadmap(repository)).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-3',
-      msg: '## Review must contain Verification → Outstanding concerns in order'
+      msg: '## Review must contain Delivered → Verification → Outstanding concerns → Post-change review in order'
     })
   )
+})
+
+test('a legacy six-part review packet warns once and does not fail', () => {
+  const repository = createFixture()
+  const item = join(repository, 'docs', 'roadmap', 'items', 'TEST-001-build-the-foundation.md')
+  writeFileSync(
+    item,
+    readFileSync(item, 'utf8')
+      .replace('ki-status: draft', 'ki-status: awaiting-review')
+      .replace('ki-baseline-ref: null', 'ki-baseline-ref: 0123456789abcdef0123456789abcdef01234567')
+      .replace(
+        '## Discussion',
+        '## Review\n\n### Delivered\n\nx\n\n### Change Summary\n\nx\n\n### Verification\n\nx\n\n### Outstanding concerns\n\nNone.\n\n### Post-change review\n\nx\n\n### Mini recap\n\nx\n\n## Discussion'
+      )
+  )
+  const found = inspectRoadmap(repository).filter((finding) => finding.area === 'ITEM-3')
+  expect(found.map((finding) => finding.level)).toEqual(['WARN'])
 })
 
 test('conform repairs only a stale root orientation', () => {

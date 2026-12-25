@@ -448,7 +448,7 @@ const PLAN_SECTIONS = [
   'Status',
   'Progress'
 ] as const
-const REVIEW_SECTIONS = ['Verification', 'Outstanding concerns'] as const
+const REVIEW_SECTIONS = ['Delivered', 'Verification', 'Outstanding concerns', 'Post-change review'] as const
 /** The earlier six-part packet, still read but warned about. */
 const LEGACY_REVIEW_SECTIONS = [
   'Delivered',

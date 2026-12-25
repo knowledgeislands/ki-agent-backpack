@@ -47,6 +47,20 @@ test('accepts one canonical awaiting-review record with explicit human authority
   })
 })
 
+test('accepts a record still carrying the earlier six-part packet, and stops on any other', () => {
+  const item = input().item
+  const legacy = [
+    'Delivered',
+    'Change Summary',
+    'Verification',
+    'Outstanding concerns',
+    'Post-change review',
+    'Mini recap'
+  ]
+  expect(evaluateAcceptanceCycle(input({ item: { ...item, reviewHeadings: legacy } })).kind).toBe('accept')
+  expect(evaluateAcceptanceCycle(input({ item: { ...item, reviewHeadings: ['Verification'] } })).kind).toBe('stop')
+})
+
 test('accepts a recorded grant naming a frozen wave closure and reconciles one successful housekeeping run', () => {
   expect(
     evaluateAcceptanceCycle(

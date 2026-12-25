@@ -61,7 +61,7 @@ How one pulled record's work is delivered and brought to review.
 | Term | Definition |
 | --- | --- |
 | **Baseline** | The full current `HEAD` commit ID the pull records in `ki-baseline-ref`, the immutable starting evidence. **Standard:** this one, [4.2](#42-one-pulled-record) |
-| **Review packet** | The two `###` headings under a roadmap record's `## Review`, in fixed order, that bring delivered work to review. **Standard:** `ki-work-roadmap`'s [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4136-awaiting-review) |
+| **Review packet** | The four `###` headings under a roadmap record's `## Review`, in fixed order, that bring delivered work to review. **Standard:** `ki-work-roadmap`'s [work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4136-awaiting-review) |
 
 [Back to contents](#contents)
 
@@ -121,7 +121,7 @@ Verification-only reads do not advance timestamps; remote adapters project provi
 
 Run the verification the change document's steps name, and check the outcome against the Acceptance in the record's Pull section, after integration; inspect the actual results.
 
-For a roadmap record, insert `## Review` immediately before `## Discussion`, with the two exact `###` headings of the review packet, in the order [5.1](#51-the-review-packets-headings) gives. The roadmap work-item format owns this schema; do not create a parallel version.
+For a roadmap record, insert `## Review` immediately before `## Discussion`, with the four exact `###` headings of the review packet, in the order [5.1](#51-the-review-packets-headings) gives. The roadmap work-item format owns this schema; do not create a parallel version.
 
 Set the record to `awaiting-review` only when the change document's steps for it are done, all required checks pass, the approved scope has held, required delegation is authorised and integrated, and the canonical review packet is complete. Then stop.
 
@@ -149,10 +149,12 @@ Precise detail the rules in section 4 point to. It adds no rule.
 
 ### 5.1 The review packet's headings
 
-The two `###` headings under a roadmap record's `## Review`, in this order:
+The four `###` headings under a roadmap record's `## Review`, in this order:
 
-1. `Verification` — exact gates and outcomes.
-2. `Outstanding concerns` — unresolved, unchecked, or failing issues, or an explicit none.
+1. `Delivered` — approved boundary and exclusions, with immutable baseline and resulting evidence.
+2. `Verification` — exact gates and outcomes.
+3. `Outstanding concerns` — unresolved, unchecked, or failing issues, or an explicit none.
+4. `Post-change review` — an independent assessment, by an agent that did not deliver the work, of goal, scope, regression risk and acceptance readiness.
 
 ### 5.2 The preflight model script
 

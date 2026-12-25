@@ -63,7 +63,7 @@ How a record is closed, cancelled and pruned.
 
 | Term | Definition |
 | --- | --- |
-| **Delivery acceptance** | Closing an `awaiting-review` record as `done` against its two-part review packet, with the owner's approval or within the owner's quick lane. **Standard:** this one, [4.1](#41-resolve-the-record-and-closure-evidence) |
+| **Delivery acceptance** | Closing an `awaiting-review` record as `done` against its four-part review packet, with the owner's approval or within the owner's quick lane. **Standard:** this one, [4.1](#41-resolve-the-record-and-closure-evidence) |
 | **Cancellation** | Closing an open record as `cancelled` with exactly one `ki-resolution`, approved by a human. **Standard:** this one, [4.1](#41-resolve-the-record-and-closure-evidence) |
 | **Acceptance bundle** | A coordinating work's `awaiting-review` records brought to the owner as one `ACCEPT` query, whose answer approves delivery closure for each listed record not named as an exception. **Standard:** this one, [4.2](#42-obtain-closure-authority) |
 | **Quick lane** | The owner's recorded delegation letting the territory's governor accept a delivered record for the owner when all seven conditions hold, each acceptance listed in the sign-off digest and open to the owner's reopen. **Standard:** this one, [4.2.1](#421-the-quick-lane) |
@@ -90,9 +90,15 @@ The steps run in order.
 
 5. For delivery, confirm each of these:
    - The record is `awaiting-review`, the steps of its package's change document for it are done, and its immutable delivery evidence is present.
-   - `## Review` occurs immediately before `## Discussion` and contains, exactly once and in order, these two parts:
-     1. `### Verification`
-     2. `### Outstanding concerns`
+
+   - `## Review` occurs immediately before `## Discussion` and contains, exactly once and in order, these four parts:
+     1. `### Delivered`
+     2. `### Verification`
+     3. `### Outstanding concerns`
+     4. `### Post-change review`
+
+     A record still carrying the earlier six parts, with `### Change Summary` after `### Delivered` and `### Mini recap` last, closes the same way.
+
    - The governing audits pass on the record as it will be committed: the selected adapter's record audit (`ki-work-roadmap` for `roadmap`), `ki-authoring`, and every check the Acceptance in the record's Pull section names, judged by its stated criterion.
 
    A failing governing audit blocks closure, and there is no waiver: repair the failure and re-run, or return the record to `in-progress` under a failed review.
@@ -114,7 +120,7 @@ Do not repair missing delivery or review evidence by inference. Return a record 
 
 ### 4.2 Obtain closure authority
 
-Present the exact canonical record, its two-part delivery review packet or exact proposed cancellation, known concerns, and proposed terminal state.
+Present the exact canonical record, its four-part delivery review packet or exact proposed cancellation, known concerns, and proposed terminal state.
 
 When the owner must decide, ask as the [owner questions rule](../SKILL.md#asking-the-owner) sets. Include the canonical record link, the proposed disposition, material evidence or concern, and what approval would close. Recommend closure only when the evidence supports it, otherwise recommend retaining the current state.
 
@@ -133,7 +139,7 @@ Everything outside an acceptance bundle, a recorded grant and the quick lane nee
 The owner may record a quick lane for a territory: a decision on a stated scope, held as its current scope, with no date or decider, letting the territory's governor accept a delivered record for the owner. The lane is in force only from the day its rule text is in place, never while it is paused, and only as the owner recorded it; it has no automatic expiry unless the owner set one, and stands until the owner changes it. A look-back the owner set, such as after a month's sign-off digests, is the governor's to bring, with those digests, and the boundary then stands, widens or narrows on the owner's word.
 
 1. **What the governor may accept.** An `awaiting-review` record of the territory, only when every one of these holds, each checked afresh against the record as it will be committed:
-   1. **Evidence:** its done-means is met, with the evidence in its two-part review packet, as [4.1](#41-resolve-the-record-and-closure-evidence) requires.
+   1. **Evidence:** its done-means is met, with the evidence in its four-part review packet, as [4.1](#41-resolve-the-record-and-closure-evidence) requires.
    2. **Checks:** every governing check and audit passes.
    3. **Independent review:** a review by an agent that did not deliver it agreed, finding none of the four faults that [hold a change back](../../ki-authoring/references/standard-review.md#45-the-outcome); its other findings go to the builder as the next change.
    4. **Git can undo it:** nothing was published, released, sent or deleted outside Git.
@@ -151,7 +157,7 @@ The owner may record a quick lane for a territory: a decision on a stated scope,
 
 Append the terminal closure evidence required by the selected local adapter and set the approved record to `done` or `cancelled` in one coherent change, removing its horizon and any `ki-hold` mapping.
 
-For delivery, append `## Done` against the two-part Review packet. For a quick-lane acceptance, `## Done` states that the work was accepted under the lane's recorded scope, and `Discussion` records the path-test result and that the other six conditions held. For cancellation, set `ki-status: cancelled`, the approved `ki-resolution` and any required `ki-resolution-target`, and insert `## Cancelled` immediately before `## Discussion`: why, and any outstanding changes it leaves. Where the replacing work lives in another repository, name that repository and describe the work in plain words, with no identifier or link, so the evidence survives pruning. Keep `ki-baseline-ref` as it stands and do not fabricate delivery evidence or adoption.
+For delivery, append `## Done` against the four-part Review packet. For a quick-lane acceptance, `## Done` states that the work was accepted under the lane's recorded scope, and `Discussion` records the path-test result and that the other six conditions held. For cancellation, set `ki-status: cancelled`, the approved `ki-resolution` and any required `ki-resolution-target`, and insert `## Cancelled` immediately before `## Discussion`: why, and any outstanding changes it leaves. Where the replacing work lives in another repository, name that repository and describe the work in plain words, with no identifier or link, so the evidence survives pruning. Keep `ki-baseline-ref` as it stands and do not fabricate delivery evidence or adoption.
 
 A failed review is one that finds a fault the [review standard](../../ki-authoring/references/standard-review.md#45-the-outcome) holds a change back for, and no other finding fails it. It sets an `awaiting-review` record back to `in-progress` with the findings recorded in `Discussion`; it is not a terminal transition.
 

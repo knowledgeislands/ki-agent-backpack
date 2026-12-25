@@ -644,7 +644,7 @@ test('a cancelled record needs a resolution, a local target and a terminal Cance
     })
   )
   const review = (verified: string): string =>
-    `## Review\n\n### Verification\n\n${verified}\n\n### Outstanding concerns\n\nx\n\n`
+    `## Review\n\n### Delivered\n\nx\n\n### Verification\n\n${verified}\n\n### Outstanding concerns\n\nx\n\n### Post-change review\n\nx\n\n`
   expect(
     failures(
       cancelled('ki-resolution: returned', `${EXECUTION}${review('One phase shipped.')}## Cancelled\n\nApproved.\n\n`)
