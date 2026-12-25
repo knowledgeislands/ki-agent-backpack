@@ -50,15 +50,70 @@ describe('PROV-tags no history in documents', () => {
     )
   })
 
-  test('does not read decision records, closed records or archived folders', () => {
+  test('reads decision records, closed records and archive folders like any document', () => {
     const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
-    expect(hits('skills/x/references/decisions/ADR-X-001-name.md', tag)).toEqual([])
-    expect(hits('skills/x/references/XDR-X-001-name.md', tag)).toEqual([])
-    expect(hits('skills/x/references/archive/old.md', tag)).toEqual([])
-    expect(hits('AGENTS.md', `---\nki-decision-type: architecture\n---\n${tag}`)).toEqual([])
-    expect(hits('AGENTS.md', `---\nki-status: cancelled\n---\n${tag}`)).toEqual([])
-    expect(hits('AGENTS.md', `---\nki-status: done\n---\n${tag}`)).toEqual([])
-    expect(hits('AGENTS.md', `---\nki-status: triage\n---\n${tag}`)).toEqual([6])
+    expect(hits('skills/x/references/decisions/ADR-X-001-name.md', tag)).toEqual([3])
+    expect(hits('skills/x/references/archive/old.md', tag)).toEqual([3])
+    expect(hits('AGENTS.md', `---\nki-decision-type: architecture\n---\n${tag}`)).toEqual([6])
+    expect(hits('AGENTS.md', `---\nki-status: done\n---\n${tag}`)).toEqual([6])
+  })
+
+  test('finds a tag with its letter in every form of the answer', () => {
+    for (const line of [
+      'SEATS-FIX a — chosen',
+      'Use SEATS-FIX a - chosen here',
+      'SEATS-FIX a/b',
+      'SEATS-FIX a or b',
+      'SEATS-FIX: a',
+      'SEATS-FIX (a)',
+      'Robin chose SEATS-FIX a because it is small',
+      'SEATS-FIX a?',
+      'ESTATE a.  Next',
+      'SEATS-FIX → a',
+      'SEATS-FIX = a',
+      'SEATS-FIX f',
+      'SEATS-FIX A',
+      'FASTER a — go',
+      'FASTER: a',
+      '**SEATS-FIX a** — go'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
+  test('spares a bare tag, a heading, an identifier and an article after an upper-case word', () => {
+    for (const line of [
+      '#### SEATS-FIX: How many seats?',
+      '### SEATS-FIX: a short question',
+      'SEATS-FIX (high): go',
+      'SEATS-FIX is open; see SEATS-FIX-2.',
+      'The TLS a client uses, and HK-003 a signal review.',
+      'KI-HARNESS-GOV-235 and UTF-8 character set.',
+      'Answer with SEATS-FIX and its recommendation.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+  })
+
+  test('finds a decision with an abbreviated month, an ISO date, a slash date or a named decider', () => {
+    for (const line of [
+      'Signed off (23 Dec 2026 22:10 UTC) by the owner.',
+      'The shape was approved 2026-12-03.',
+      'Agreed 3 Dec 2026.',
+      'Robin approved it on 03/12/2026.',
+      'Decided by Robin.',
+      'Keep it (Robin, 3 Dec 2026): small.',
+      'Keep it (Robin, 2026-12-03): small.',
+      'Decided on Dec 3, 2026.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
+  test('spares a date that is no decision', () => {
+    for (const line of [
+      'Defer until 2026-12-03 and release on 3 Dec 2026.',
+      'The deadline is 03/12/2026.',
+      'The owner approved the plan.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
   })
 
   test('reads a change document everywhere, a decisions section included', () => {
@@ -147,10 +202,6 @@ describe('PROV-tags no history in documents', () => {
     writeFileSync(join(repository, 'AGENTS.md'), '# Agents\n\nKeep it small (NAME-STAYS a).\n')
     writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\nKept (NAME-STAYS a).\n')
     writeFileSync(join(repository, 'work/tn/case.md'), '# Case\n\nKept (NAME-STAYS a, 3 December 2026).\n')
-    writeFileSync(
-      join(repository, 'skills/x/references/decisions/ADR-X-001-name.md'),
-      '# ADR\n\nKept (NAME-STAYS a).\n'
-    )
     const run = (
       configuration: Record<string, unknown>
     ): ReturnType<NonNullable<(typeof PROVENANCE.items)[0]['mechanical']>['audit']['run']> => {

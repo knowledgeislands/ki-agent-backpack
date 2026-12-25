@@ -15,7 +15,7 @@ A commit gate that runs only when a writer remembers it lets findings reach hist
 
 The mechanism is an executable hook committed outside `node_modules` and bound by a relative `core.hooksPath`, so the hook resolves in every working tree. Husky binds `core.hooksPath` to its generated, untracked `.husky/_`, which a linked worktree that has never run `bun install` lacks, so Git finds no hook and the commit goes through unchecked. A hook that runs a tool the clone has not installed fails the same way, open.
 
-A hook that runs slow or whole-project work is skipped in practice, and a hook every repository writes by hand drifts into variants no audit can tell apart from intended difference. A repository audit or conform at commit time is not wanted: Kris chose COMMIT-VS-CI a) on 26 October 2026, "I don't see why we'd ever want to be doing that", and "I think we just need to keep them simple".
+A hook that runs slow or whole-project work is skipped in practice, and a hook every repository writes by hand drifts into variants no audit can tell apart from intended difference. A repository audit or conform at commit time is not wanted: Hooks stay simple, and a hook never runs a repository audit or conform.
 
 ## Decision
 

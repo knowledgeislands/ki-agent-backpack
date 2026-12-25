@@ -19,7 +19,7 @@ ki-updated-at: 2026-12-09T21:10:48Z
 
 ## Goal
 
-The system's words that the backpack rename left alone get names of their own, chosen by Kris: the other senses of thread, the word principal, and worker where the work model still uses it. Whatever he picks is then carried through the skills, the store and any repository he decides to rename.
+The system's words that the backpack rename left alone get names of their own: the other senses of thread, the word principal, and worker where the work model still uses it. The chosen names are then carried through the skills, the store and any repository that is renamed.
 
 ## Context
 
