@@ -400,143 +400,15 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     expect(found[2]?.message).toContain('write `cancelled`')
   })
 
-  test('fails a change removed while open, passes one removed done, cancelled or replaced, or brought back closed under a new number', () => {
+  test('says nothing of a change removed from its package, whatever its last status: Git keeps it', () => {
     const root = setup()
     gitIn(root, 'init', '-q')
-    const names: Record<string, string> = {
-      '10-open.change.md': 'rolling out',
-      '11-done.change.md': 'done',
-      '12-cancelled.change.md': 'cancelled',
-      '13-replaced.change.md': 'replaced',
-      '14-draft.change.md': 'draft',
-      '15-moved.change.md': 'agreed'
-    }
-    for (const [name, status] of Object.entries(names))
-      write(root, join(PACKAGE, name), change(status, name.replace('.change.md', '')))
+    write(root, join(PACKAGE, '10-open.change.md'), change('draft', 'Open'))
     gitIn(root, 'add', '-A')
     gitIn(root, 'commit', '-q', '-m', 'add')
-    gitIn(root, 'rm', '-q', ...Object.keys(names).map((name) => join(PACKAGE, name)))
+    gitIn(root, 'rm', '-q', join(PACKAGE, '10-open.change.md'))
     gitIn(root, 'commit', '-q', '-m', 'remove')
-    // 14 is brought back and closed in place; 15 comes back closed under a free number.
-    write(root, join(PACKAGE, '14-draft.change.md'), change('cancelled', '14-draft'))
-    write(root, join(PACKAGE, '25-moved.change.md'), change('done', '15-moved'))
-    const found = failing(asideOf(root))
-    expect(found.map((outcome) => outcome.subject)).toEqual([join(PACKAGE, '10-open.change.md')])
-    expect(found[0]?.message).toContain('rolling out')
-    expect(found[0]?.level).toBe('FAIL')
-  })
-
-  test('passes a change moved or renamed rather than removed, and one that carried no status', () => {
-    const root = setup()
-    gitIn(root, 'init', '-q')
-    const body = (status: string, title: string): string =>
-      `${change(status, title)}\n${'A line of the change that a move keeps.\n'.repeat(20)}`
-    write(root, join(PACKAGE, '10-renamed.change.md'), body('draft', 'Renamed'))
-    write(root, join(PACKAGE, '11-elsewhere.change.md'), change('draft', 'Moved elsewhere'))
-    write(root, join(PACKAGE, '12-renumbered.change.md'), change('agreed', 'Renumbered'))
-    write(root, join(PACKAGE, '13-retitled.change.md'), change('review', 'Old title'))
-    write(root, join(PACKAGE, '14-old-format.change.md'), '# Old format\n\nstatus: draft\n')
-    write(root, join(PACKAGE, '15-gone.change.md'), change('draft', 'Gone'))
-    gitIn(root, 'add', '-A')
-    gitIn(root, 'commit', '-q', '-m', 'add')
-    // 10 moves to another territory with its text, which Git reads as a rename.
-    mkdirSync(join(root, 'work', 'tc', 'tc.apex'), { recursive: true })
-    gitIn(root, 'mv', join(PACKAGE, '10-renamed.change.md'), join('work', 'tc', 'tc.apex', '30-renamed.change.md'))
-    // 13 is renumbered and retitled in the commit that removes it, keeping its slug.
-    gitIn(root, 'rm', '-q', join(PACKAGE, '13-retitled.change.md'))
-    write(root, join('work', 'ki', 'ki.apex', '40-retitled.change.md'), change('draft', 'New title'))
-    gitIn(root, 'add', '-A')
-    gitIn(root, 'commit', '-q', '-m', 'move')
-    gitIn(
-      root,
-      'rm',
-      '-q',
-      ...['11-elsewhere', '12-renumbered', '14-old-format', '15-gone'].map((name) => join(PACKAGE, `${name}.change.md`))
-    )
-    gitIn(root, 'commit', '-q', '-m', 'remove')
-    gitIn(root, 'rm', '-q', join('work', 'ki', 'ki.apex', '40-retitled.change.md'))
-    gitIn(root, 'commit', '-q', '-m', 'close')
-    // 11 stands later in another territory under its title, open; 12 stands in its territory under a new number.
-    write(root, join('work', 'tc', 'tc.apex', '31-other.change.md'), change('draft', 'Moved elsewhere'))
-    write(root, join('work', 'ki', 'ki.apex', '25-renumbered.change.md'), change('draft', 'Renumbered again'))
-    // 10 is since retitled where it stands, so only Git's rename detection clears it.
-    write(root, join('work', 'tc', 'tc.apex', '30-renamed.change.md'), body('done', 'Renamed later'))
-    const found = failing(asideOf(root))
-    expect(found.map((outcome) => outcome.subject).sort()).toEqual([
-      join('work', 'ki', 'ki.apex', '40-retitled.change.md'),
-      join(PACKAGE, '15-gone.change.md')
-    ])
-  })
-
-  test('gives no finding for a change removed open before 5 December 2026, and fails one removed on that day', () => {
-    const root = setup()
-    gitIn(root, 'init', '-q')
-    write(root, join(PACKAGE, '10-before.change.md'), change('draft', 'Before'))
-    write(root, join(PACKAGE, '11-after.change.md'), change('draft', 'After'))
-    gitIn(root, 'add', '-A')
-    gitIn(root, 'commit', '-q', '-m', 'add')
-    const at = (date: string, name: string): void => {
-      gitIn(root, 'rm', '-q', join(PACKAGE, name))
-      execFileSync(
-        'git',
-        ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false'].concat([
-          'commit',
-          '-q',
-          '-m',
-          `remove ${name}`
-        ]),
-        { stdio: 'ignore', env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } }
-      )
-    }
-    at('2026-12-04T23:59:59Z', '10-before.change.md')
-    at('2026-12-05T00:00:00Z', '11-after.change.md')
-    const found = failing(asideOf(root))
-    expect(found.map((outcome) => [outcome.level, outcome.subject])).toEqual([
-      ['FAIL', join(PACKAGE, '11-after.change.md')]
-    ])
-  })
-
-  test('a waiver listed in the package index never makes a removed open change clean', () => {
-    const root = setup()
-    gitIn(root, 'init', '-q')
-    write(root, join(PACKAGE, '10-first.change.md'), change('draft', 'First'))
-    gitIn(root, 'add', '-A')
-    gitIn(root, 'commit', '-q', '-m', 'add')
-    gitIn(root, 'rm', '-q', join(PACKAGE, '10-first.change.md'))
-    gitIn(root, 'commit', '-q', '-m', 'remove open')
-    const head = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim().slice(0, 9)
-    const subjects = (): (string | undefined)[] => failing(asideOf(root)).map((outcome) => outcome.subject)
-    expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md')])
-    // NEGATIVE: listing the commit, or the commit and document, as a waiver still fails the removal.
-    for (const entry of [head, `${head}:10-first.change.md`]) {
-      write(
-        root,
-        join(PACKAGE, '_index.md'),
-        `---\nki-id: ki.reg.held\nki-reviewed-removals:\n  - ${entry}\n---\n# ki.reg.held\n`
-      )
-      expect(subjects()).toEqual([join(PACKAGE, '10-first.change.md')])
-    }
-  })
-
-  test('says nothing about removals where there is no Git history', () => {
-    const root = setup()
-    write(root, join(PACKAGE, '10-open.change.md'), change('done', 'Open'))
     expect(failing(asideOf(root))).toEqual([])
-  })
-
-  test('reads a shallow clone without failing, missing parents read as no removal', () => {
-    const source = setup()
-    gitIn(source, 'init', '-q')
-    write(source, join(PACKAGE, '10-open.change.md'), change('draft', 'Open'))
-    gitIn(source, 'add', '-A')
-    gitIn(source, 'commit', '-q', '-m', 'add')
-    gitIn(source, 'rm', '-q', join(PACKAGE, '10-open.change.md'))
-    gitIn(source, 'commit', '-q', '-m', 'remove')
-    const clone = tempDir('ki-folder-shallow-')
-    roots.push(clone)
-    execFileSync('git', ['clone', '-q', '--depth', '1', `file://${source}`, join(clone, 'store')], { stdio: 'ignore' })
-    expect(failing(asideOf(join(clone, 'store')))).toEqual([])
-    expect(failing(asideOf(source)).map((outcome) => outcome.subject)).toEqual([join(PACKAGE, '10-open.change.md')])
   })
 })
 

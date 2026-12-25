@@ -8,7 +8,6 @@ import { tempDir } from '#temp-dir'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import catalogue from '../items/index.ts'
 import { heldWhole, idHeld, packagePath, relevantHeld } from './held.ts'
-import { removedOpenOutcomes } from './set-aside.ts'
 import { workLayout } from './work-package-layout.ts'
 
 // Every path below is synthetic. A held package is made unreadable (chmod 000) and every fs and subprocess entry point
@@ -258,32 +257,6 @@ describe('held paths in ki-work-package are never opened', () => {
     expect(messages(result, 'FOLDER-1').join('|')).toContain('held-stray.txt')
     for (const code of MECHANICAL())
       expect((result.outcomes.get(code) ?? []).filter(isHeldOutcome).map(({ message }) => message)).toEqual([])
-  })
-
-  test('a removed-open change check excludes held paths from Git itself and reads no held blob', () => {
-    const root = store({ held: ['work/tn'], history: true })
-    lock(root, 'work/tn')
-    const result = run(root)
-    const calls = result.subprocesses
-    expect(calls.some((call) => call.includes('"log"'))).toBe(true)
-    // The held path reaches Git only as an exclude pathspec, never as a path, a revision or an object name.
-    for (const call of calls.filter((entry) => entry.includes('work/tn'))) {
-      expect(call).toContain(':(exclude,icase,literal)work/tn')
-      expect(call.replace(':(exclude,icase,literal)work/tn', '')).not.toContain('work/tn')
-    }
-    expect(calls.filter((call) => call.includes('cat-file') && call.includes('tn.apex'))).toEqual([])
-    // Positive control: the unheld removal is still found, and the held one is neither found nor named.
-    const aside = result.outcomes.get('FOLDER-11') ?? result.outcomes.get('FOLDER-6') ?? []
-    const all = [...result.outcomes.values()].flat()
-    expect(all.some((o) => o.status === 'VIOLATION' && o.subject === 'work/ki/ki.apex/02-gone.change.md')).toBe(true)
-    expect(all.some((o) => (o.subject ?? '').includes('work/tn') && o.status === 'VIOLATION')).toBe(false)
-    expect(aside).toBeDefined()
-  })
-
-  test('a removed-open check filters held paths again from Git output', () => {
-    const root = store({ held: ['work/tn/tn.apex/02-gone.change.md'], history: true })
-    const outcomes = removedOpenOutcomes(root, ['work/tn/tn.apex/02-gone.change.md'])
-    expect(outcomes.map(({ subject }) => subject)).toEqual(['work/ki/ki.apex/02-gone.change.md'])
   })
 })
 
