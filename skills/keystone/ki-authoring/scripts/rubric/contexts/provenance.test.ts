@@ -11,6 +11,10 @@ const hits = (path: string, content: string) => provenanceTagHits(path, content)
 
 describe('PROV-tags no history in documents', () => {
   test('finds a decision id with its letter, in brackets, bold or bare', () => {
+    expect(hits('AGENTS.md', '# A\n\nSEATS-FIX a to the pool.\n')).toEqual([3])
+    expect(hits('AGENTS.md', '# A\n\nSEATS-FIX a in Scope.\n')).toEqual([3])
+    expect(hits('AGENTS.md', '# A\n\nSEATS-FIX -> a\n')).toEqual([3])
+    expect(hits('AGENTS.md', '# A\n\nKris agrees: keep it.\n')).toEqual([3])
     expect(hits('AGENTS.md', '# A\n\nKeep it small (NAME-STAYS a).\n')).toEqual([3])
     expect(hits('AGENTS.md', '# A\n\n**9 December 2026, SHARED-CONTRACTS a:** keep it.\n')).toEqual([3])
     expect(hits('AGENTS.md', '# A\n\n(LIFE-ADMIN a, Robin, 7 December 2026, relayed by Quill)\n')).toEqual([3])

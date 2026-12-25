@@ -24,11 +24,11 @@ const DATE = String.raw`(?:\d{1,2}(?:st|nd|rd|th)? (?:${MONTH})\b\.?,? 20\d\d|(?
  * What may follow an option letter that is also an English word (`a`, `I`): the end of the line, closing or joining
  * punctuation, a dash, a slash, or a word that continues an answer. A letter that is no English word needs none.
  */
-const AFTER_WORD_LETTER = String.raw`(?=\s*(?:$|[),;:.?!*\]\`"”’/=–—]|\(|-(?:\s|$))|\s+(?:or|and|is|because|on|as|wins|chosen|stands|was)\b)`
+const AFTER_WORD_LETTER = String.raw`(?=\s*(?:$|[),;:.?!*\]\`"”’/=–—]|\(|-(?:\s|$))|\s+(?:or|and|is|because|on|as|wins|chosen|stands|was|to|in|for|from|with|at|of|by|over|into)\b)`
 /** A letter standing alone, not the start of a word or a contraction. */
 const LETTER = String.raw`(?:[b-hj-z](?![\w'’])|[aiA](?![\w'’])${AFTER_WORD_LETTER})`
 /** What joins a tag to its answer: a space, a colon, an equals sign or an arrow, after any closing mark. */
-const JOIN = String.raw`[*\`_)\]]*(?:\s*[:=→]\s*|\s+)`
+const JOIN = String.raw`[*\`_)\]]*(?:\s*(?:[:=→]|-+>|=+>)\s*|\s+)`
 /**
  * A decision tag, upper-case words joined by hyphens or a single upper-case word of three or more letters, then the
  * answer's option letter in any form: `TAG a`, `TAG: a`, `TAG (a)`, `TAG a — x`, `TAG a/b`, `TAG a or b`.
@@ -44,7 +44,8 @@ const DATED_DECISION = new RegExp(
   'i'
 )
 /** A decision with its decider named: "decided by Robin". */
-const DECIDED_BY = /\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+/
+const DECIDED_BY =
+  /\b[A-Z][a-z]+ (?:agrees|approves|decides|chooses|answers)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+/
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/
 /** Folders whose Markdown is another source's, a test input or knowledge rather than authored operational text. */
 const NOT_OPERATIONAL = new Set([

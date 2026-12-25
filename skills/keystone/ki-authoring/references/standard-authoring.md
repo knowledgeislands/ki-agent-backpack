@@ -252,7 +252,7 @@ A document holds the current state and nothing of how it got there. This is an a
 
 A bare id that other text cross-references is changed to plain words or a link by title, with the record's full identifier in brackets after it as 4.7 sets, before it is removed.
 
-Rubric item **PROV-tags** reads every Markdown document, in a Cairn store as in any repository, and fails a decision tag with its option letter, hyphenated or a single word, a name with a full date in brackets and a decision with its full date. It does not read fenced blocks, where protocol examples live; decision records, changelogs and archives; review artefacts in a `<name>.review/` or `reviews/` folder; test fixtures and vendored or knowledge material; or the declared chronology paths. `scripts/provenance-added-lines.ts` runs the same check on the lines a commit adds and on its subject, so a new breach is refused at the commit; a repository adopts it as a lint-staged command on its Markdown and as a commit-message check.
+Rubric item **PROV-tags** reads every Markdown document, in a Cairn store as in any repository, and fails a decision tag with its option letter, hyphenated or a single word, a name with a full date in brackets and a decision with its full date. It does not read fenced blocks, where protocol examples live; changelogs; review artefacts in a `<name>.review/` or `reviews/` folder; test fixtures and vendored or knowledge material; or the declared chronology paths. `scripts/provenance-added-lines.ts` runs the same check on the lines a commit adds and on its subject, so a new breach is refused at the commit; a repository adopts it as a lint-staged command on its Markdown and as a commit-message check.
 
 An answer applied, before and after:
 

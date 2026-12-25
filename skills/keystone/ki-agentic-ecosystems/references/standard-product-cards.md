@@ -120,7 +120,7 @@ A product card's sources sit on the card, not in [the sources](sources.md), so n
 1. **Every fact is sourced,** from a page read on the date the Sources table gives, the maker's own documentation, changelog, repository or announcement first. A card holds no fact from memory.
 2. **The maker's claim, unless observed.** A fact read from the maker's own pages is the maker's claim. One the card's author saw for themselves, such as a command's help on a rig, says "observed" in its Detail or item.
 3. **Nothing is invented.** Where no source settles a question, the card says `unknown`; a guess is never written as a fact.
-4. **Dated,** by `reviewed` for the card and by each state-of-play item and source for its own fact. Re-checking a card updates `reviewed`, the Read dates of the sources re-read, and any value that changed, with a state-of-play item saying so.
+4. **Dated,** by `reviewed` for the card and by the Read date of each source. Re-checking a card updates `reviewed`, the Read dates of the sources re-read, and any value that changed.
 
 [Back to contents](#contents)
 
