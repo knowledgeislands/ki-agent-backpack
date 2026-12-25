@@ -84,8 +84,9 @@ interface Removal {
 
 /**
  * The change documents removed from their package and not yet on the remote: staged or uncommitted removals, whose last
- * version is HEAD's, and removals in commits ahead of the upstream branch, whose last version is their parent's. With
- * no upstream only the first kind is read. A removal already pushed is never read. Undefined when `root` is not a Git
+ * version is HEAD's, and removals in commits ahead of the upstream branch, whose last version is their parent's. On a
+ * detached HEAD or a branch with no upstream, the commits ahead of origin's default branch are read instead, when it
+ * exists; otherwise only the first kind is read. A removal already pushed is never read. Undefined when `root` is not a Git
  * work tree. Git's rename detection runs, so a moved change is never read as removed.
  */
 const removedChanges = (root: string, held: readonly string[]): readonly Removal[] | undefined => {
@@ -108,16 +109,9 @@ const removedChanges = (root: string, held: readonly string[]): readonly Removal
   const pending = git(root, ['diff', 'HEAD', '-M', '-l1000', '--diff-filter=D', '--name-only', ...spec])
   if (pending === undefined) return undefined
   for (const path of pending.split('\n')) add(path, `HEAD:${path}`)
-  const log = git(root, [
-    'log',
-    '@{u}..HEAD',
-    '-M',
-    '-l1000',
-    '--diff-filter=D',
-    '--name-status',
-    '--format=@@%H',
-    ...spec
-  ])
+  // A detached HEAD or a branch with no upstream compares with origin's default branch, when it exists.
+  const range = git(root, ['rev-parse', '--verify', '-q', '@{u}']) === undefined ? 'origin/HEAD..HEAD' : '@{u}..HEAD'
+  const log = git(root, ['log', range, '-M', '-l1000', '--diff-filter=D', '--name-status', '--format=@@%H', ...spec])
   let commit = ''
   for (const line of (log ?? '').split('\n')) {
     if (line.startsWith('@@')) commit = line.slice(2)
@@ -234,6 +228,9 @@ export const removedOpenOutcomes = (root: string, held: readonly string[] = []):
   return removed.flatMap(({ commit, path }, index): AuditOutcome[] => {
     const last = lasts[index]
     if (last === undefined || !heldQuestion(last)) return []
+    // A closed change's questions are withdrawn with it.
+    const { status } = changeIdentity(last)
+    if (status !== undefined && [...CLOSED_STATUSES, RETIRED_STATUS].includes(status)) return []
     const key = titleKey(changeIdentity(last).title)
     if (key !== undefined && titles.has(key)) return []
     return [
