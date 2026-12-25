@@ -173,19 +173,22 @@ const PLACEMENT_FUNCTIONS = [
 // biome-ignore-end lint/suspicious/noTemplateCurlyInString: these are the hook's shell parameter expansions.
 
 // `ki-authoring` PROV-tags at commit time: the script has no dependencies beyond `bun`, so it runs from the repository's own
-// copy or the installed backpack; a host without the script skips it, and one with the script but not `bun` says so.
+// copy or the installed backpack and refuses a breach. Where the script or `bun` is genuinely absent the hook warns,
+// naming it, since the audit is the gate there; it never skips without a word.
 const PROVENANCE_RESOLVE = [
   'provenance="$(git rev-parse --show-toplevel)/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"',
   // biome-ignore lint/suspicious/noTemplateCurlyInString: the hook's shell parameter expansion.
   '[ -f "$provenance" ] || provenance="${XDG_DATA_HOME:-${HOME:-}/.local/share}/ki/backpacks/knowledgeislands/ki-agent-backpack/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"'
 ]
 const provenanceStep = (hook: HookName, argument: string): string[] => [
-  `# No history in documents (ki-authoring 4.9): refuse ${hook === 'pre-commit' ? 'a decision tag with its option letter or a dated decision on an added Markdown line' : 'a decision tag with its option letter in the subject'}.`,
+  `# No history in documents (ki-authoring 4.9): refuse ${hook === 'pre-commit' ? 'a decision tag with its option letter or a dated decision on an added line of a document' : 'a decision tag with its option letter in the subject'}.`,
   ...PROVENANCE_RESOLVE,
-  'if [ -f "$provenance" ] && command -v bun >/dev/null 2>&1; then',
+  'if [ ! -f "$provenance" ]; then',
+  `  echo "${hook}: warning: the no-history check did not run; provenance-added-lines.ts is in neither the repository nor the installed backpack, so the audit is the gate" >&2`,
+  'elif ! command -v bun >/dev/null 2>&1; then',
+  `  echo "${hook}: warning: the no-history check did not run; bun is missing, so the audit is the gate" >&2`,
+  'else',
   `  bun "$provenance"${argument} || exit 1`,
-  'elif [ -f "$provenance" ]; then',
-  `  echo "${hook}: the no-history check did not run; it needs bun" >&2`,
   'fi'
 ]
 

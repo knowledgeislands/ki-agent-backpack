@@ -75,45 +75,11 @@ const ROOT_2: RubricItem<RootRubricContext> = {
   }
 }
 
-/** The most records a collection normally holds; more suggests ordinary choices are being recorded. */
-const RECORD_CEILING = 20
-
-const ROOT_3: RubricItem<RootRubricContext> = {
-  code: 'ROOT-3',
-  title: 'The collection stays small',
-  description: `A collection normally holds fewer than ${RECORD_CEILING} records: Decision Records are for rare, high-level architecture and strategy decisions, so more suggests that ordinary choices are being recorded.`,
-  sources: [SOURCE],
-  mechanical: {
-    level: 'WARN',
-    remediation: {
-      class: 'diagnostic',
-      guidance:
-        'Delete each record that states an ordinary choice, which belongs in the standard it changes, and merge overlapping records; Git keeps what is deleted.'
-    },
-    audit: {
-      phase: 'PREPARE',
-      run: (context: RootRubricContext) =>
-        outcomes(
-          context.records.length < RECORD_CEILING
-            ? []
-            : [
-                {
-                  status: 'VIOLATION',
-                  message: `The collection holds ${context.records.length} records, at or past ${RECORD_CEILING}.`,
-                  subject: 'docs/decisions'
-                } satisfies AuditOutcome
-              ],
-          'The collection is within its ceiling.'
-        )
-    }
-  }
-}
-
 export const ROOT: RubricFamily<DecisionRecordsRubricContext, RootRubricContext> = {
   code: 'ROOT',
   title: 'collection-root checks',
-  description: 'Every record is scoped to the repository code, and the collection stays small.',
+  description: 'Every record is scoped to the repository code.',
   standard: SOURCE,
   selectContext: (context) => context.root,
-  items: [ROOT_1, ROOT_2, ROOT_3]
+  items: [ROOT_1, ROOT_2]
 }

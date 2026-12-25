@@ -14,8 +14,10 @@ commitlint --edit "$1" || exit 1
 # No history in documents (ki-authoring 4.9): refuse a decision tag with its option letter in the subject.
 provenance="$(git rev-parse --show-toplevel)/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
 [ -f "$provenance" ] || provenance="${XDG_DATA_HOME:-${HOME:-}/.local/share}/ki/backpacks/knowledgeislands/ki-agent-backpack/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
-if [ -f "$provenance" ] && command -v bun >/dev/null 2>&1; then
+if [ ! -f "$provenance" ]; then
+  echo "commit-msg: warning: the no-history check did not run; provenance-added-lines.ts is in neither the repository nor the installed backpack, so the audit is the gate" >&2
+elif ! command -v bun >/dev/null 2>&1; then
+  echo "commit-msg: warning: the no-history check did not run; bun is missing, so the audit is the gate" >&2
+else
   bun "$provenance" --message "$1" || exit 1
-elif [ -f "$provenance" ]; then
-  echo "commit-msg: the no-history check did not run; it needs bun" >&2
 fi

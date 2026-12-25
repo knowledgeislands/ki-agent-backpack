@@ -26,7 +26,7 @@ const mechanical = (
 const ADMIN_1 = mechanical(
   'ADMIN-1',
   'Admin subdivisions',
-  'admin/ holds governance/, operations/ and templates/, lowercase, whether or not anything is in them yet; governance/ and operations/ each open on an `_index.md` folder page, a same-name note being the old form, and templates/ holds its templates. An absent governance/ or operations/ warns, since a base may not yet need it, an absent templates/ passes, and one spelt in the old capitals, as `Governance/`, the one-time migration renaming it. Any other folder directly in admin/ warns, since it moves into governance/ or operations/, or to a Pillar.',
+  'admin/ holds governance/, operations/ and templates/, lowercase, whether or not anything is in them yet; governance/ and operations/ each open on an `_index.md` folder page, a same-name note being the old form, and templates/ holds its templates. An absent subdivision warns, since a base may not yet need it, and so does one spelt in the old capitals, as `Governance/`, the one-time migration renaming it. Any other folder directly in admin/ warns, since it moves into governance/ or operations/, or to a Pillar.',
   (context) => context.subdivisions
 )
 const ADMIN_2 = mechanical(
