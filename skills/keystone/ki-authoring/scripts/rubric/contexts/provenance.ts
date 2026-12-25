@@ -42,7 +42,7 @@ export const DECISION_TAG = new RegExp(
 )
 /** Words that make a bracketed capitalised phrase an event, a place in a plan or a day, not a person. */
 const NOT_A_PERSON =
-  'Workshop|Conference|Meeting|Summit|Forum|Symposium|Webinar|Event|Congress|Expo|Festival|Day|Week|Show|Fair|Hearing|Session|Call|Launch|Deadline|Kickoff|Demo|Review|Milestone|Release|Phase|Sprint|Deliverable|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday'
+  'Tribunal|Court|Council|Commission|Authority|Board|Committee|Agency|Office|Ministry|Department|Company|Ltd|Limited|House|University|Bank|Trust|Chambers|Registry|Police|Solicitors|Partnership|Association|Institute|Society|Union|Workshop|Conference|Meeting|Summit|Forum|Symposium|Webinar|Event|Congress|Expo|Festival|Day|Week|Show|Fair|Hearing|Session|Call|Launch|Deadline|Kickoff|Demo|Review|Milestone|Release|Phase|Sprint|Deliverable|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday'
 /**
  * A person's name then a full date in brackets: `(Robin, 13 November 2026)`. An event or an organisation, `(ESA Open
  * Industry Workshop, 6 October 2026)`, is content and not a decider: a phrase with an acronym or an event word is no name.
@@ -50,6 +50,17 @@ const NOT_A_PERSON =
 const DATED_NAME = new RegExp(
   String.raw`\((?![^,()]*\b(?:[A-Z]{2,}|${NOT_A_PERSON})\b)[A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*, (?:on )?${DATE}`
 )
+/**
+ * A heading or an event line that opens with an event word ("## Hearing (Bristol, 12 March 2026)", "- Meeting [Robin, 3 Feb 2026]"):
+ * its bracketed place, party and date name the event, not a decider. The line must say no decision verb.
+ */
+const EVENT_OPENER =
+  'Hearing|Meeting|Call|Session|Conference|Workshop|Trial|Mediation|Appointment|Interview|Inquest|Conciliation|Webinar|Summit|Forum|Event|Deadline|Kickoff|Demo|Launch'
+const EVENT_LINE = new RegExp(
+  String.raw`^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)?(?:\*\*|__)?(?:[\w'’-]+\s+){0,3}?(?:${EVENT_OPENER})\b[^()\[\]|]{0,40}[(\[]`,
+  'i'
+)
+const DECISION_VERB = /\b(?:agree\w*|approv\w*|decid\w*|chose|chosen|answer\w*|signed off)\b/i
 /** A decision verb with its full date: "agreed on 3 Dec 2026", "approved 2026-12-03", "signed off (23 Dec 2026". */
 const DATED_DECISION = new RegExp(
   String.raw`\b(?:agreed|approv(?:ed|es)|decid(?:ed|es)|chose|chosen|answered|signed off)\b[^.\n|]{0,40}?${DATE}`,
@@ -57,7 +68,7 @@ const DATED_DECISION = new RegExp(
 )
 /** A decision with its decider named: "decided by Robin". A question word ("Who decides:") names no one. */
 const DECIDED_BY =
-  /\b(?!(?:Who|Whoever|Whom|Which|What)\b)[A-Z][a-z]+ (?:agrees|agreed|approves|approved|decides|decided|chooses|chose|answers|answered)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+|(?:^|[.!?]\s+)(?:[-*]\s+)?(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless)\b)[A-Z][a-z]+ (?:agreed|approved|decided|chose|answered)\s*(?:[.!]|$)/g
+  /\b(?!(?:Who|Whoever|Whom|Which|What|Not|Never|No)\b)[A-Z][a-z]+ (?:agrees|agreed|approves|approved|decides|decided|chooses|chose|answers|answered)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+|(?:^|[.!?]\s+)(?:[-*]\s+)?(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless|Not|Never|No)\b)[A-Z][a-z]+ (?:agreed|approved|decided|chose|answered)\s*(?:[.!]|$)/g
 /** Words that make a date the day something applies from, "applies from 1 January 2027", not the day it was decided. */
 const EFFECTIVE_CUE = /\b(?:applies|applying|apply|effective|takes? effect|in force|valid|starts?|starting|begins?)\b/i
 /** A decision stated as a label and its answer: "Agreed: use X", "**Decided:** keep Y". The answer must open with a verb. */
@@ -68,7 +79,7 @@ const DECISION_LABEL =
  * Pronouns, question words and plural common nouns ("Customers chose to stay") name no one.
  */
 const NAME_DECIDED_TO =
-  /\b(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless|Users?|Authors?|Owners?|Agents?|Teams|Members|Groups|People|Staff)\b)[A-Z][a-z]+(?<!(?:er|or|ant|ent|ist)s) (?:(?:has|have|had|finally|then|also|now|just|later|eventually|ultimately) )*(?:decided|chose|agreed|resolved) (?:to|on|that)\b/g
+  /\b(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless|Not|Never|No|Users?|Authors?|Owners?|Agents?|Teams|Members|Groups|People|Staff)\b)[A-Z][a-z]+(?<!(?:er|or|ant|ent|ist)s) (?:(?:has|have|had|finally|then|also|now|just|later|eventually|ultimately) )*(?:decided|chose|agreed|resolved) (?:to|on|that)\b/g
 /** A first-person account of a decision: "We decided to ship", "we agreed on B". */
 const WE_DECIDED = /\b[Ww]e (?:decided|agreed|chose|resolved) (?:to|on|that)\b/g
 /** Inline code and double-quoted text. */
@@ -76,6 +87,12 @@ const QUOTED = /`[^`]*`|"[^"]*"|“[^”]*”/g
 /** What makes a decision still ahead: "if approved by", "once agreed", "to be decided". */
 const FORWARD =
   /\b(?:if|when|once|until|unless|before|pending|awaits?|requires?|needs?|will|to be|must|should|shall|can|may|needs? to)\s+(?:\w+\s+){0,3}$/i
+/**
+ * Open or negated wording ahead of a decision: "not (yet) been approved by", "whether Robin decided to", "has Kim agreed to",
+ * "never agreed". The negation must touch the decision words, so "decided not to" and a later "Robin agreed." are still read.
+ */
+const OPEN_WORDING =
+  /\b(?:not|never|neither|nor|whether|yet to|n['’]t)\s+(?:(?:yet|been|be|currently|formally|actually|ever|still)\s+){0,3}$|\b(?:has|have|did|does|do)\s+$/i
 /** A clause that itself says the answer is still to come: "a dependency on an answer still to come". */
 const STILL_AHEAD =
   /\b(?:still to (?:come|be)|yet to (?:come|be)|not yet|depend(?:s|ent|ency|encies)? on|waiting (?:on|for)|awaiting|blocked on)\b/i
@@ -141,6 +158,8 @@ const EARLIER_STATE = new RegExp(
 const READER_IDIOM = /\b(?:as|is|was|were) previously stated\b/gi
 const ARCHIVE_HEADING = /^#{1,6}\s*(?:agreed|decided|decisions?|outcomes?)\b/i
 const RECORD_STATE = /\b(?:awaiting|approved|sign-?off)\b/i
+/** "not (yet) approved" says the approval has not happened: an open state, not an account of one. */
+const NOT_APPROVED = /\b(?:not|never|n['’]t)\s+(?:(?:yet|been|be|currently)\s+){0,2}(?:approved|signed off)\b/gi
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/
 /** Folders, at any depth, whose Markdown is installed rather than authored. */
 const NOT_OPERATIONAL = new Set(['node_modules'])
@@ -180,6 +199,37 @@ export const provenanceInScope = (path: string, options: ProvenanceOptions = {})
   return true
 }
 
+/** A table row, and the divider under a table's header. */
+const TABLE_ROW = /^\s*\|/
+const TABLE_DIVIDER = /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/
+/**
+ * A header cell that makes a table a layout of options: an Option, Choice or Alternative column, or a cell that is one option letter
+ * ("| Option | a | b |").
+ */
+const OPTION_HEADER = /^(?:options?|choices?|alternatives?|variants?|opt|[a-h])$/i
+/** What makes a row of an options table record a choice: a stated confidence, or a chosen, decided or recommended word. */
+const TABLE_CHOICE =
+  /\((?:very )?(?:high|medium|low)(?: confidence)?\)|\b(?:chosen|selected|picked|decided|agreed|approved|adopted|recommended)\b/i
+
+/** The indexes of the lines that are rows of a table laying out options, found by its header row. */
+const optionTableRows = (lines: readonly string[]): ReadonlySet<number> => {
+  const rows = new Set<number>()
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!TABLE_ROW.test(lines[start] ?? '') || (start > 0 && TABLE_ROW.test(lines[start - 1] ?? ''))) continue
+    let end = start
+    while (end + 1 < lines.length && TABLE_ROW.test(lines[end + 1] ?? '')) end += 1
+    if (end === start || !TABLE_DIVIDER.test(lines[start + 1] ?? '')) continue
+    const cells = (lines[start] ?? '')
+      .trim()
+      .replace(/^\||\|$/g, '')
+      .split('|')
+      .map((cell) => cell.replace(/[*`_]/g, '').trim())
+    if (cells.some((cell) => OPTION_HEADER.test(cell)))
+      for (let index = start; index <= end; index += 1) rows.add(index)
+  }
+  return rows
+}
+
 /** A Decision Record's file name, `GDR-KI-PRINCIPAL-011-the-capital.md`: the one document whose subject is a decision. */
 const DECISION_RECORD = /^[A-Z]DR-[A-Z0-9]+(?:-[A-Z0-9]+)*-(?:\d{3,}|XXX)-[^/]+\.md$/
 
@@ -188,20 +238,27 @@ const DECISION_RECORD = /^[A-Z]DR-[A-Z0-9]+(?:-[A-Z0-9]+)*-(?:\d{3,}|XXX)-[^/]+\
  * Record the decision and its ratification, "On 2026-10-18 Robin decided", are the record's own content, so only the tag with
  * its letter and a dated name are read there.
  */
-export const provenanceLine = (line: string, options: { decisionRecord?: boolean } = {}): boolean => {
+export const provenanceLine = (
+  line: string,
+  options: { decisionRecord?: boolean; optionTable?: boolean; quote?: boolean } = {}
+): boolean => {
   // A trailing HTML comment hides nothing: the line is read without it and with its words left in.
   const variants = /<!--/.test(line) ? [line.replace(/<!--.*?-->/g, ' '), line.replace(/<!--|-->/g, ' ')] : [line]
-  return variants.some(
-    (text) =>
-      DECISION_TAG.test(text) ||
-      DATED_NAME.test(text) ||
+  return variants.some((text) => {
+    // A row of a table that lays out options is content; a row that also says which was chosen is still read.
+    const layout = options.optionTable === true && !TABLE_CHOICE.test(text)
+    const event = EVENT_LINE.test(text) && !DECISION_VERB.test(text)
+    // A blockquote quotes someone else, whose own "agreed" or "decided" is not this document's account.
+    const own = options.quote === true ? [] : [DECIDED_BY, NAME_DECIDED_TO, WE_DECIDED, DECISION_LABEL]
+    return (
+      (!layout && DECISION_TAG.test(text)) ||
+      (!event && DATED_NAME.test(text)) ||
       (!options.decisionRecord &&
-        ([DATED_DECISION, DECIDED_BY].some((pattern) => pastDecision(text, pattern)) ||
+        (pastDecision(text, DATED_DECISION) ||
           // Quoted and inline-code text is a mention of the wording, not a use of it.
-          [DECISION_LABEL, WE_DECIDED, NAME_DECIDED_TO].some((pattern) =>
-            pastDecision(text.replace(QUOTED, ''), pattern)
-          )))
-  )
+          own.some((pattern) => pastDecision(text.replace(QUOTED, ''), pattern))))
+    )
+  })
 }
 
 /** Whether a line holds a decision already made by this work: not one still ahead, nor an external body's. */
@@ -216,7 +273,7 @@ const pastDecision = (line: string, pattern: RegExp): boolean => {
     const label = [...before.matchAll(/\*\*([^*:]+):\*\*/g)].pop()?.[1]?.trim()
     const field =
       label !== undefined && DEPENDENCY_LABEL.test(label) && !/\.\s/.test(before.slice(before.lastIndexOf(label)))
-    return !FORWARD.test(before) && !STILL_AHEAD.test(clause) && !field
+    return !FORWARD.test(before) && !OPEN_WORDING.test(before) && !STILL_AHEAD.test(clause) && !field
   })
 }
 
@@ -246,12 +303,17 @@ export const historyLine = (line: string): boolean => {
 export const commitSubjectCarriesTag = (subject: string): boolean => DECISION_TAG.test(subject)
 
 /** The kind of hit one body line is, if any. */
-const lineKind = (path: string, line: string): ProvenanceKind | undefined => {
-  if (provenanceLine(line, { decisionRecord: DECISION_RECORD.test(path.split('/').pop() ?? '') })) return 'tag'
+const lineKind = (
+  path: string,
+  line: string,
+  context: { optionTable?: boolean; quote?: boolean } = {}
+): ProvenanceKind | undefined => {
+  if (provenanceLine(line, { decisionRecord: DECISION_RECORD.test(path.split('/').pop() ?? ''), ...context }))
+    return 'tag'
   if (/\.change\.md$/i.test(path) && new RegExp(DATE).test(line)) return 'history'
   if (!SUBJECT_MATTER.test(path) && historyLine(line)) return 'history'
   if (/(?:^|\/)meetings\//.test(path) && ARCHIVE_HEADING.test(line)) return 'state'
-  if (/^record\/[^/]+\.md$/.test(path) && RECORD_STATE.test(line)) return 'state'
+  if (/^record\/[^/]+\.md$/.test(path) && RECORD_STATE.test(line.replace(NOT_APPROVED, ' '))) return 'state'
   return undefined
 }
 
@@ -281,8 +343,14 @@ export const provenanceTagHits = (
   let fence = ''
   let fenceFrom = 0
   const lines = content.split('\n')
+  const tables = optionTableRows(lines)
+  // A GitHub alert ("> [!NOTE]") is the document's own voice, not a quotation.
+  let alert = false
   const read = (index: number, line: string): void => {
-    const kind = lineKind(path, line)
+    const quoted = /^\s*>/.test(line)
+    if (!quoted) alert = false
+    else if (/^\s*>\s*\[![A-Za-z]+\]/.test(line)) alert = true
+    const kind = lineKind(path, line, { optionTable: tables.has(index), quote: quoted && !alert })
     if (kind) hits.push({ path, line: index + 1, text: line.trim(), kind })
   }
   for (const [index, line] of lines.entries()) {

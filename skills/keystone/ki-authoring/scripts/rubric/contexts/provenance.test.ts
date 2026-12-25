@@ -619,3 +619,142 @@ describe('PROV-tags no history in documents', () => {
     expect(PROVENANCE.items[0]?.mechanical?.level).toBe('FAIL')
   })
 })
+
+describe('PROV-tags generic shapes that are not history', () => {
+  const read = (content: string, path = 'docs/x.md') => hits(path, content)
+  const spared = (lines: readonly string[], path = 'docs/x.md') => {
+    for (const line of lines) expect({ line, lines: read(`# A\n\n${line}\n`, path) }).toEqual({ line, lines: [] })
+  }
+  const read3 = (lines: readonly string[], path = 'docs/x.md') => {
+    for (const line of lines) expect({ line, lines: read(`# A\n\n${line}\n`, path) }).toEqual({ line, lines: [3] })
+  }
+
+  test('spares a table that lays out options, and reads a row that records the choice', () => {
+    const table = (...rows: string[]) => `# A\n\n${rows.join('\n')}\n`
+    expect(read(table('| Option | a | b |', '|---|---|---|', '| Seats | Two | Four |'))).toEqual([])
+    expect(read(table('| Option | Meaning |', '|---|---|', '| a | Keep the pool small |', '| b | Grow it |'))).toEqual(
+      []
+    )
+    expect(read(table('| Option | FASTER a | FASTER b |', '|---|---|---|', '| Cost | low | high |'))).toEqual([])
+    expect(read(table('| Choice | Effect |', '|:--|:--|', '| SEATS-FIX b | Four seats |'))).toEqual([])
+    // A row that says which was chosen, or its confidence, is history in the same shape.
+    expect(read(table('| Option | Meaning |', '|---|---|', '| CFP a (high) | Keep the pool small |'))).toEqual([5])
+    expect(read(table('| Option | Meaning |', '|---|---|', '| FASTER b | chosen |'))).toEqual([5])
+    expect(read(table('| Option | Meaning |', '|---|---|', '| FASTER b | recommended (medium) |'))).toEqual([5])
+    // A table with no option header, and a bare tag row outside any table, are not spared.
+    expect(read(table('| Item | Note |', '|---|---|', '| CFP a (high) | x |'))).toEqual([5])
+    expect(read(table('| Item | Note |', '|---|---|', '| FASTER b | x |'))).toEqual([5])
+    expect(read('# A\n\n| CFP a (high) | x |\n')).toEqual([3])
+    // The table ends with its last row.
+    expect(read(table('| Option | Meaning |', '|---|---|', '| a | Keep |') + '\nFASTER b\n')).toEqual([7])
+  })
+
+  test('spares a blockquote that quotes someone else, and reads the same shape that records history', () => {
+    spared([
+      '> Robin decided to ship it.',
+      '> We agreed to ship it.',
+      '> Agreed: use the short form.',
+      '> Kim agreed. Then we left.',
+      '> The plan was approved by Kim.',
+      '  > > Robin chose to stay.'
+    ])
+    read3([
+      '> SEATS-FIX a',
+      '> Option B chosen',
+      '> Robin decided to ship it on 3 December 2026.',
+      '> This was formerly called the pool.',
+      '> The hearing note (Robin, 13 November 2026).'
+    ])
+    // A GitHub alert is the document's own voice; the line after the quote is not a quote.
+    expect(read('# A\n\n> [!NOTE]\n> Robin decided to ship it.\n')).toEqual([4])
+    expect(read('# A\n\n> Robin decided to ship it.\n\nRobin decided to ship it.\n')).toEqual([5])
+  })
+
+  test('spares quoted speech reporting another person, and reads the same words unquoted', () => {
+    spared([
+      'The clerk said "approved by Robin".',
+      'Kim said: "Robin agreed: ship".',
+      'He said “Kim decided: ship” and left.',
+      'The note read "we agreed to ship".'
+    ])
+    read3([
+      'Robin agreed. "Fine."',
+      'Approved by Robin, who said "yes".',
+      'He said "yes" and Robin decided to ship.',
+      'Kim said "we agreed on 3 December 2026".'
+    ])
+    read3(["Robin agreed to 'ship' it. Robin agreed."])
+  })
+
+  test('spares open or negated wording, and reads a decision made beside it', () => {
+    spared([
+      'Not decided. Whether Robin decided to ship is open.',
+      'The plan has not been approved by Robin.',
+      'It is not yet decided by Robin.',
+      'Whether Kim agreed to the terms is open.',
+      'Has Kim agreed to the terms?',
+      'Robin has not agreed to the terms.',
+      'Robin never agreed to the terms.',
+      'The choice is yet to be agreed by Robin.',
+      'Whether to agree is open.',
+      'Robin is yet to decide.'
+    ])
+    read3([
+      'Robin agreed. Not decided: the date.',
+      'The plan was approved by Robin, not by Kim.',
+      'Robin decided to ship, and Kim has not agreed. Robin agreed.',
+      'Kim agreed to the terms. Whether to ship is open.',
+      'It was not changed. Approved by Robin.'
+    ])
+    // A store record's state: "not approved" is open, "awaiting" and "approved" are read.
+    expect(read('# R\n\nStatus: not yet approved.\n', 'record/a.md')).toEqual([])
+    expect(read('# R\n\nStatus: has not been approved.\n', 'record/a.md')).toEqual([])
+    expect(read('# R\n\nStatus: approved.\n', 'record/a.md')).toEqual([3])
+    expect(read('# R\n\nStatus: awaiting sign-off.\n', 'record/a.md')).toEqual([3])
+    expect(read('# R\n\nNot reviewed. Approved.\n', 'record/a.md')).toEqual([3])
+  })
+
+  test('spares a bracketed date or event in a heading or an event line, and reads a decision date', () => {
+    for (const heading of [
+      '## Hearing (12 March 2026)',
+      '## Hearing [12 March 2026]',
+      '## Hearing (Bristol, 12 March 2026)',
+      '## Hearing (Employment Tribunal, 12 March 2026)',
+      '- Meeting [Robin, 3 Feb 2026]',
+      'Meeting [3 Feb 2026]',
+      'Call (Kim Smith, 3 February 2026): agenda',
+      'Filed with the Employment Tribunal (Bristol Employment Tribunal, 12 March 2026).',
+      'The claim form (Companies House, 3 February 2026) is attached.'
+    ])
+      expect({ heading, lines: read(`# A\n\n${heading}\n`) }).toEqual({ heading, lines: [] })
+    for (const heading of [
+      'Decision (Robin, 13 November 2026)',
+      'Update (3 Feb 2026): the pool grew',
+      'Updated [3 Feb 2026] — pool',
+      '## Hearing (Robin, 3 Feb 2026), approved by Kim',
+      'Hearing (Robin, 3 Feb 2026) Robin agreed.',
+      'Costs approved (12 March 2026)',
+      'Robin agreed on [3 February 2026]',
+      'Keep it (Mary Ann Smith, 13 November 2026).'
+    ])
+      expect({ heading, lines: read(`# A\n\n${heading}\n`) }).toEqual({ heading, lines: [3] })
+  })
+
+  test('spares sub-paragraph letters in statute, rule and form references, and reads an option letter beside one', () => {
+    spared([
+      'See rule 28.3(4)(b) and s.25(2)(a) and para 4(c).',
+      'Under CPR r.28.3(4)(b) the party may apply.',
+      'ERA 1996 s.98(4)(b) and ERA s.94(1)(a) apply.',
+      'GDPR art 6(1)(f), TUPE reg 7(2)(b) and FPR rule 12.3 (b).',
+      'ET1 box 8(b) and CPR PD 28 para 3.1(a)–(c).',
+      '| CPR | rule 28.3(4)(b) |',
+      'Sub-paragraph (b) of para 4 and paragraph 4(c)/(d).'
+    ])
+    read3([
+      'See rule 28.3(4)(b). SEATS-FIX a',
+      'ERA s.25(2)(a) was agreed by Robin.',
+      'Para 4(c) is kept (FASTER b).',
+      'Under s.25(2)(a) Robin decided to ship.'
+    ])
+  })
+})
