@@ -327,6 +327,15 @@ const exclusionIssue = (
 }
 
 /**
+ * Reads `chronology_paths` under `[skills.ki-authoring]`: the globs of material that keeps every event in order, such
+ * as legal case records, which the no-history check does not read. Anything but an array of strings is ignored.
+ */
+const declaredChronology = (configuration: Readonly<Record<string, unknown>>): readonly string[] => {
+  const declared = configuration.chronology_paths
+  return Array.isArray(declared) ? declared.filter((entry): entry is string => typeof entry === 'string') : []
+}
+
+/**
  * Reads `rumdl_exclude` and `rumdl_exclude_verifiers` under `[skills.ki-authoring]`: the folders a repository's
  * generated or imported Markdown fills, each with the generator or lock that verifies it.
  */
@@ -1195,11 +1204,9 @@ export const createAuthoringSession = (
     provenance: {
       hits: targetExists
         ? typedPaths.flatMap((path) =>
-            provenanceTagHits(
-              path,
-              readFileSync(join(target, path), 'utf8'),
-              !isHeld(held, 'STORE.md') && existsSync(join(target, 'STORE.md'))
-            )
+            provenanceTagHits(path, readFileSync(join(target, path), 'utf8'), {
+              chronology: declaredChronology(configuration)
+            })
           )
         : [],
       held

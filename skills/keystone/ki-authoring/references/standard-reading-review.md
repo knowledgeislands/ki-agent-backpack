@@ -43,7 +43,7 @@ How a viewer draws a Markdown document, and what an author can rely on it keepin
 
 - The renderer and its API: `packages-atrium` and each app's own record.
 - Page chrome and capture speed: the app's own record.
-- The sidecar's files and answers: the [review record standard](../../../work/ki-coordination/references/standard-review-record.md#413-review-on-any-ordinary-document).
+- The sidecar's files and answers: the legal skills own their own review record, `lgl-track-review` in `tn` and `fo-review-tracks` in `fo`.
 - How a question is written: the [queries standard](../../../work/ki-coordination/references/standard-queries.md#412-questions-actions-and-completed-forms).
 
 [Back to contents](#contents)
@@ -55,7 +55,7 @@ How a viewer draws a Markdown document, and what an author can rely on it keepin
 | **Profile** | A document type, such as a change record, that adds its own structure to the shared base rendering. **Standard:** this one, [4.1](#41-one-base-with-profiles) |
 | **Reading mode** | Normal reading, with no generated block numbers and no review layer. **Standard:** this one, [4.2](#42-reading-and-review-are-two-modes) |
 | **Review mode** | A mode apart from reading in which notes and block references show. **Standard:** this one, [4.2](#42-reading-and-review-are-two-modes) |
-| **Review sidecar** | An optional file beside any ordinary document that holds its review notes. **Standard:** the [review record](../../../work/ki-coordination/references/standard-review-record.md#413-review-on-any-ordinary-document) |
+| **Review sidecar** | An optional file beside any ordinary document that holds its review notes. **Standard:** none in the general skills; the legal skills own theirs |
 
 [Back to contents](#contents)
 
@@ -75,7 +75,7 @@ The rules, part by part.
 ### 4.2 Reading and review are two modes
 
 - **Reading is the default.** Review is chosen, never forced on a record by its type.
-- Once review is chosen, the document is drawn on the [review page](../../../work/ki-coordination/references/standard-review-record.md#412-reading-the-record-modes-and-toggles).
+- Once review is chosen, the document is drawn on the review page.
 - The two modes are independent of the profile. A change record can be read or reviewed. So can an ordinary document.
 - Entering review does not rewrite the source.
 - Reading mode has no generated block numbers and no review marks.
@@ -84,7 +84,7 @@ The rules, part by part.
 
 ### 4.3 The review sidecar
 
-- Any ordinary document may have a review sidecar, and review mode opens on it. The rules are in the [review record standard](../../../work/ki-coordination/references/standard-review-record.md#413-review-on-any-ordinary-document).
+- Any ordinary document may have a review sidecar, and review mode opens on it. Its files and rules belong to the skill of the domain that keeps the review record, such as the legal skills `lgl-track-review` in `tn` and `fo-review-tracks` in `fo`.
 - There is one note store. A viewer adds no second, conflicting store.
 - Binding and provenance are kept, and existing notes carry over.
 

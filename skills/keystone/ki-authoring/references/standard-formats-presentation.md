@@ -106,7 +106,7 @@ ki-inputs:
 | `ready` | Agreed by its owner and fit to give; it may be given more than once, and is changed in place between showings. |
 | `retired` | No longer given; the notes under its title open with why, in a line, or link the presentation that replaces it. |
 
-**A presentation decides nothing.** It is changed directly, not through change documents, since it holds no rule; any decision it leads to is recorded where that work keeps its decisions, and the presentation then cites it in `ki-inputs`.
+**A presentation decides nothing.** It is changed directly, not through change documents, since it holds no rule; any decision it leads to is applied to the work it concerns, and the presentation then cites it in `ki-inputs`.
 
 [Back to contents](#contents)
 

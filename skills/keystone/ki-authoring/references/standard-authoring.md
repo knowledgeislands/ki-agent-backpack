@@ -22,7 +22,7 @@ ki-status: in force
   - [4.6 Synchronisation](#46-synchronisation)
   - [4.7 Plain English for readers](#47-plain-english-for-readers)
   - [4.8 A question for the owner](#48-a-question-for-the-owner)
-  - [4.9 No provenance in rule text](#49-no-provenance-in-rule-text)
+  - [4.9 No history in documents](#49-no-history-in-documents)
 - [5. Reference](#5-reference)
   - [5.1 A good and a bad question](#51-a-good-and-a-bad-question)
 
@@ -235,16 +235,47 @@ Where a question is delivered, how many are asked at once and how a reply is che
 
 [Back to contents](#contents)
 
-### 4.9 No provenance in rule text
+### 4.9 No history in documents
 
-Rule and guidance text in every Knowledge Islands document, skill, standard and rubric carries no provenance at all: no decision id, no date, no name of who decided or who relayed it, and no "replacing", "amends" or "formerly" history. A rule states what holds now, and nothing beside it says where it came from. This is an absolute rule, and the owner asked for it.
+A document holds the current state and nothing of how it got there. This is an absolute rule, and the owner asked for it. It is the one owner of the rule: every other standard links here and carries no exception to it.
 
-History lives in Git and in a change document's own decision list, never in the rule text. Two places only may carry a decision's id or date:
+1. **History lives in Git.** No document keeps a log, list, archive or note of what was decided, answered, replaced, amended, withdrawn or done, or when; no "replacing", "amends" or "formerly" wording.
+2. **A choice made while working is acted on and done.** No file keeps a decisions list, a decision entry, an option letter, who chose, who agreed or when. A commit does not say who agreed either: who made a change does not matter.
+3. **Tags stay in the conversation.** A bare tag, such as `SEATS-FIX`, may head a question in a change document's Open section while it is open, because the Outbox, deep links and voice handover find the question by it; it leaves with the question. A tag with an option letter goes in no file and no commit subject.
+4. **An answered question leaves Open** in the commit that applies it. Its substance becomes part of Scope, Terms and definitions or Outline, with the work in Steps, written as intent, in plain words, unattributed and undated. The Outline carries most of what the change is to do. A declined option worth keeping goes in Out of scope; a rationale, where needed, is one clause.
+5. **Change documents stay small,** within the hard limits of [the change format](standard-formats-change.md#47-size-and-the-template). When one is large, prune the part that is done, which Git keeps, and move the remaining work into a new change.
+6. **A Now section is the current state in two or three lines,** never a dated log.
+7. **Decision Records stay** for rare, high-level architecture and strategy decisions only, under [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md).
+8. **Meeting minutes hold the current actions and open questions only,** never a decision archive.
+9. **Legal material keeps its ordered events, in its own territory.** Legal and family-case content lives entirely in its own territories, never in a Cairn store (no theme record, no New and Noteworthy), and keeps its events in order there, because their order may matter. The territory declares it in `chronology_paths` under `[skills.ki-authoring]` of its `.ki.toml`; no sweep, tidy or audit touches it, and that declaration is the only exception.
+10. **A record of what landed is not a sign-off queue.** A theme record has no awaiting or approved state, and what is new shows brief, high-level news of features and direction from today on.
 
-- **A change document's decision list,** where the id and the date are the record itself.
-- **A link to a decision record by its title,** with the record's full identifier in brackets after it, as 4.7 sets.
+A bare id that other text cross-references is changed to plain words or a link by title, with the record's full identifier in brackets after it as 4.7 sets, before it is removed.
 
-A bare id that other text cross-references is changed to plain words or a link before it is removed. Rubric item **PROV-tags** fails a decision-id tag in rule and guidance text only: AGENTS.md, CLAUDE.md, souls, skills (`SKILL.md` and their `references/` files) and standards, and, in a Cairn store, its BOTS.md, BINDINGS.md, STORE.md, `bots/` pages and `bindings/` topic files. Records, change documents, meetings, changelogs, roadmap items, inboxes and app docs are not read, nor are decision records and closed or archived documents.
+Rubric item **PROV-tags** reads every Markdown document, in a Cairn store as in any repository, and fails a decision tag with its option letter, hyphenated or a single word, a name with a full date in brackets and a decision with its full date. It does not read fenced blocks, where protocol examples live; decision records, changelogs and archives; review artefacts in a `<name>.review/` or `reviews/` folder; test fixtures and vendored or knowledge material; or the declared chronology paths. `scripts/provenance-added-lines.ts` runs the same check on the lines a commit adds and on its subject, so a new breach is refused at the commit; a repository adopts it as a lint-staged command on its Markdown and as a commit-message check.
+
+An answer applied, before and after:
+
+```markdown
+## 7.1 Questions
+
+### SEATS-FIX: How many seats does the pool open with?
+
+Context: the pool opens empty and a first seat waits for a request.
+Recommendation: open with two seats.
+```
+
+```markdown
+## 2.1 In scope
+
+- The pool opens with two seats, so a first request is served at once.
+
+## 7.1 Questions
+
+None.
+```
+
+The commit that applies the answer carries it in its body in plain words, as "The pool now opens with two seats", with no tag, letter or decider.
 
 [Back to contents](#contents)
 

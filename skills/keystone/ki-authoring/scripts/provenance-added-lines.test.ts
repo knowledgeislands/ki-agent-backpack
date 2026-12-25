@@ -1,0 +1,57 @@
+import { describe, expect, test } from 'bun:test'
+import { addedBreaches, addedLines, subjectOf } from './provenance-added-lines.ts'
+
+const diff = [
+  'diff --git a/docs/a.md b/docs/a.md',
+  '--- a/docs/a.md',
+  '+++ b/docs/a.md',
+  '@@ -3,0 +4,2 @@',
+  '+Keep it small.',
+  '+Two seats (SEATS-FIX a).',
+  '@@ -9 +11 @@',
+  '-old',
+  '+Plain line.',
+  'diff --git a/work/tn/case.md b/work/tn/case.md',
+  '--- a/work/tn/case.md',
+  '+++ b/work/tn/case.md',
+  '@@ -1,0 +2 @@',
+  '+Hearing set (HEARING-DATE a, 3 December 2026).',
+  'diff --git a/gone.md b/gone.md',
+  '--- a/gone.md',
+  '+++ /dev/null',
+  '@@ -1 +0,0 @@',
+  '-removed'
+].join('\n')
+
+const files: Record<string, string> = {
+  'docs/a.md': '# A\n\nline\nKeep it small.\nTwo seats (SEATS-FIX a).\n\n\n\n\n\nPlain line.\n',
+  'work/tn/case.md': '# Case\nHearing set (HEARING-DATE a, 3 December 2026).\n'
+}
+const contentOf = (path: string): string | undefined => files[path]
+
+describe('the commit-time provenance check', () => {
+  test('reads the added line numbers of each file and ignores a deleted file', () => {
+    const added = addedLines(diff)
+    expect([...(added.get('docs/a.md') ?? [])]).toEqual([4, 5, 11])
+    expect([...(added.get('work/tn/case.md') ?? [])]).toEqual([2])
+    expect(added.has('gone.md')).toBe(false)
+  })
+
+  test('refuses a tag with its letter on an added line only', () => {
+    const hits = addedBreaches(diff, contentOf, ['work/tn/**'])
+    expect(hits.map((hit) => [hit.path, hit.line])).toEqual([['docs/a.md', 5]])
+  })
+
+  test('does not read declared chronology, and reads everything else', () => {
+    expect(addedBreaches(diff, contentOf, ['work/tn/**', 'docs']).length).toBe(0)
+    expect(addedBreaches(diff, contentOf).map((hit) => hit.path)).toEqual(['docs/a.md', 'work/tn/case.md'])
+  })
+
+  test('narrows to the named paths', () => {
+    expect(addedBreaches(diff, contentOf, [], ['work/tn/case.md']).map((hit) => hit.path)).toEqual(['work/tn/case.md'])
+  })
+
+  test('takes the subject as the first line that is not a comment', () => {
+    expect(subjectOf('# a comment\n\nfeat(x): add a thing\n\nBody (TAG-NAME a).')).toBe('feat(x): add a thing')
+  })
+})

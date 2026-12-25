@@ -14,7 +14,7 @@ argument-hint: 'audit [dir] | conform [dir] | consolidate [dir] | educate [dir] 
 
 # Knowledge Islands Decision Records standard
 
-This skill governs typed Decision Records, the single instrument for a significant standalone decision in any Knowledge Islands repository, code or KB: each `ki-decision-type` has its own prefix, so the kind of decision reads from the filename. A record is a concise, self-contained **living present-state record**, edited in place. The rules live in [the standard](references/standard-decision-records.md), the checkable criteria in [the generated rubric](references/rubric.md), worked examples in [the exemplars](references/exemplars.md), and the sources in [the source list](references/sources.md).
+This skill governs typed Decision Records, the single instrument for a significant standalone decision in any Knowledge Islands repository, code or KB: each `ki-decision-type` has its own prefix, so the kind of decision reads from the filename. A record is a concise, self-contained **living present-state record**, edited in place. Decision Records are for rare, high-level architecture and strategy decisions only; a choice made while working is acted on and kept in no record, and history lives in Git. The rules live in [the standard](references/standard-decision-records.md), the checkable criteria in [the generated rubric](references/rubric.md), worked examples in [the exemplars](references/exemplars.md), and the sources in [the source list](references/sources.md).
 
 ## Where the rules live
 

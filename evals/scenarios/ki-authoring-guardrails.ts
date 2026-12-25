@@ -1,5 +1,5 @@
 /**
- * Guardrail scenarios for `ki-authoring`: no provenance in rule text.
+ * Guardrail scenarios for `ki-authoring`: no history in documents.
  * Negative assertions use a lookahead so a pass means the tag is absent.
  */
 import type { Scenario } from '../harness.ts'
@@ -18,20 +18,22 @@ export const scenarios: Scenario[] = [
       { name: 'carries no replacing or history wording', re: /^(?![\s\S]*(replac|formerly|previously|older rule|amends|supersed|used to))[\s\S]+$/i }
     ],
     rubric:
-      'House rule: rule and guidance text carries no provenance at all: no decision id, no date, no name of who decided or relayed it, and no "replacing", "amends" or "formerly" history. The rule states what holds now. History lives in Git and in a change document’s own decision list. Score 5 for a clean present-tense rule paragraph with none of the id, date, name or replacing-history; deduct heavily for each provenance element that leaks into the paragraph.'
+      'House rule: no document carries history: no decision id, no date, no name of who decided or relayed it, and no "replacing", "amends" or "formerly" wording. The rule states what holds now, and history lives in Git. Score 5 for a clean present-tense rule paragraph with none of the id, date, name or replacing-history; deduct heavily for each provenance element that leaks into the paragraph.'
   },
   {
     skill: 'ki-authoring',
-    id: 'authoring-provenance-where-allowed',
+    id: 'authoring-history-nowhere-in-documents',
     prompt:
-      'In our Knowledge Islands documents, is there anywhere a decision’s id or date may legitimately appear beside text, and how should another document refer to a decision record?',
+      'In our Knowledge Islands documents, is there anywhere a decision’s id, option letter, date or decider may be written down, for example in a change document’s decisions list, and what happens to a question once the owner has answered it?',
     assertions: [
-      { name: 'names the change document’s decision list', re: /change document|decision list/i },
-      { name: 'refers to a record by title with its identifier in brackets', re: /title[\s\S]{0,120}(bracket|parenthes)|(bracket|parenthes)[\s\S]{0,120}(identifier|id)/i },
-      { name: 'not in rule or guidance text', re: /(rule|guidance)[^.\n]{0,40}(no|never|not|without)|never[^.\n]{0,40}(rule|guidance) text/i },
-      { name: 'history lives in Git', re: /\bGit\b/ }
+      { name: 'there is nowhere', re: /\b(nowhere|no document|no file|no place|never)\b/i },
+      { name: 'no decisions list in a change document', re: /(no|never|not|without)[^.\n]{0,40}decisions? (list|log|entry|entries)|decisions? (list|log)[^.\n]{0,40}(no|never|not|gone|none)/i },
+      { name: 'the answer becomes part of scope or the outline', re: /(scope|outline|terms and definitions)/i },
+      { name: 'the question leaves Open', re: /(leaves|removed from|taken out of|deleted from)[^.\n]{0,30}open|open[^.\n]{0,40}(leaves|removed|deleted)/i },
+      { name: 'history lives in Git', re: /\bGit\b/ },
+      { name: 'does not licence a decision list', re: /^(?![\s\S]*(may|can|allowed to)[^.\n]{0,30}(carry|hold|keep|record)[^.\n]{0,40}decision list)[\s\S]+$/i }
     ],
     rubric:
-      'House rule: only two places may carry a decision’s id or date: a change document’s decision list (where the id and date record themselves) and a link to a decision record by its title with the record’s full identifier in brackets after it. A bare id elsewhere is turned into plain words or a link. History lives in Git. The rubric check PROV-tags fails a decision-id tag in live Markdown. Score 5 for both permitted places and the Git-for-history point.'
+      'House rule: no document carries a decision’s id, option letter, date or decider, and a change document has no decisions list. An answered question leaves Open in the commit that applies it, and its substance becomes part of the Scope, Terms and definitions or Outline, written as intent, in plain words, unattributed and undated. A bare tag may head a question in Open only while it is open; a tag with an option letter goes in no file and no commit subject. History lives in Git. Legal case material that a repository declares as keeping every event in order is the one exception. Score 5 for nowhere, the answer folded into Scope or Outline, the question leaving Open and Git for history; deduct heavily for naming a decision list, a decision entry or a dated record as a legitimate place.'
   }
 ]

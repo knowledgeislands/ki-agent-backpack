@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import { PROVENANCE } from '../items/provenance.ts'
 import { createAuthoringSession } from './authoring.ts'
-import { provenanceTagHits } from './provenance.ts'
+import { commitSubjectCarriesTag, provenanceTagHits } from './provenance.ts'
 
 const hits = (path: string, content: string) => provenanceTagHits(path, content).map((hit) => hit.line)
 
-describe('PROV-tags provenance in rule text', () => {
+describe('PROV-tags no history in documents', () => {
   test('finds a decision id with its letter, in brackets, bold or bare', () => {
     expect(hits('AGENTS.md', '# A\n\nKeep it small (NAME-STAYS a).\n')).toEqual([3])
     expect(hits('AGENTS.md', '# A\n\n**9 December 2026, SHARED-CONTRACTS a:** keep it.\n')).toEqual([3])
@@ -17,20 +17,31 @@ describe('PROV-tags provenance in rule text', () => {
     expect(hits('AGENTS.md', '# A\n\nA rule that holds (ITEMS-NONE a); and GD12-AUTO b, too.\n')).toEqual([3])
   })
 
-  test('finds a name with a full date in brackets', () => {
-    expect(hits('AGENTS.md', '# A\n\nKeep it (Robin, 13 November 2026): small.\n')).toEqual([3])
+  test('finds a single-word tag and a tag in inline code', () => {
+    expect(hits('docs/x.md', '# A\n\nGo faster (FASTER a): yes.\n')).toEqual([3])
+    expect(hits('docs/x.md', '# A\n\nThe push rule is PUSH a.\n')).toEqual([3])
+    expect(hits('docs/x.md', '# A\n\nThe estate chose `ESTATE a`, then moved on.\n')).toEqual([3])
   })
 
-  test('spares plain ids, links, prose and ordinary dates', () => {
+  test('finds a name with a full date in brackets and a decision with its full date', () => {
+    expect(hits('AGENTS.md', '# A\n\nKeep it (Robin, 13 November 2026): small.\n')).toEqual([3])
+    expect(hits('docs/x.md', '# A\n\nThe questions were decided on 3 December 2026.\n')).toEqual([3])
+    expect(hits('docs/x.md', '# A\n\nAgreed by Robin, 3 December 2026.\n')).toEqual([3])
+  })
+
+  test('spares a bare tag, plain ids, links, prose, ordinary dates and a review date', () => {
     const text = [
       '# A',
       '',
+      '#### SEATS-FIX: How many seats?',
+      '',
       'See [ADR-PERSONAL-DOTFILES-003](decisions/ADR-PERSONAL-DOTFILES-003-x.md) and KI-HARNESS-GOV-235.',
-      'Take a look at UTF-8 a character set, or HK-003 a signal review.',
+      'Take a look at UTF-8 a character set, or HK-003 a signal review, or a TLS a client uses.',
       'Released on 3 December 2026 and checked in Q4-2026.',
+      'The latest review, on 22 November 2026, confirmed the sources.',
       'The rubric item COLL-3 and the code GEN-1 stand.'
     ].join('\n')
-    expect(hits('AGENTS.md', text)).toEqual([])
+    expect(hits('docs/x.md', text)).toEqual([])
   })
 
   test('does not read fenced blocks or front matter', () => {
@@ -50,7 +61,7 @@ describe('PROV-tags provenance in rule text', () => {
     expect(hits('AGENTS.md', `---\nki-status: triage\n---\n${tag}`)).toEqual([6])
   })
 
-  test('reads a change document everywhere but its decision list', () => {
+  test('reads a change document everywhere, a decisions section included', () => {
     const text = [
       '---',
       'ki-document-type: change@2026-12-01T00:00:00Z',
@@ -64,18 +75,14 @@ describe('PROV-tags provenance in rule text', () => {
       '',
       '- NAME-STAYS a, 7 December 2026: keep it.',
       '',
-      '### Sub-decision',
-      '',
-      '- ITEMS-NONE b (Robin, 8 December 2026): never.',
-      '',
       '## Planning',
       '',
       'More text (NAME-STAYS a).'
     ].join('\n')
-    expect(hits('AGENTS.md', text)).toEqual([7, 19])
+    expect(hits('work/x/01-a.change.md', text)).toEqual([7, 11, 15])
   })
 
-  test('reads rule and guidance documents only', () => {
+  test('reads every authored Markdown document, whatever its kind', () => {
     const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
     for (const path of [
       'AGENTS.md',
@@ -84,66 +91,88 @@ describe('PROV-tags provenance in rule text', () => {
       'skills/x/SKILL.md',
       'skills/x/references/guide.md',
       'docs/standard-thing.md',
-      'skills/x/references/standard-thing.md'
-    ])
-      expect(hits(path, tag)).toEqual([3])
-    const change = `---\nki-document-type: change@2026-12-01T00:00:00Z\n---\n\n# Change\n\nRule text (NAME-STAYS a).\n`
-    expect(hits('work/x/01-a.change.md', change)).toEqual([])
-    for (const path of [
-      'CHANGELOG.md',
       'README.md',
       'meetings/2026-12-01.md',
       'ROADMAP.md',
       'roadmap/item.md',
       'inbox/note.md',
-      'apps/site/docs/page.md',
       'docs/guide.md',
-      'references/guide.md',
       'BOTS.md',
       'bots/example.md',
-      'bindings/runs.md'
+      'bindings/runs.md',
+      'record/cairn.md',
+      'work/x/01-a.change.md',
+      'work/x/_index.md'
     ])
-      expect(hits(path, tag)).toEqual([])
+      expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [3] })
   })
 
-  test('reads the store pages only in a Cairn store', () => {
+  test('does not read changelogs, review artefacts, fixtures, vendored or knowledge material', () => {
     const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
-    const store = (path: string) => provenanceTagHits(path, tag, true).map((hit) => hit.line)
-    for (const path of ['BOTS.md', 'BINDINGS.md', 'STORE.md', 'bots/example.md', 'bindings/runs.md'])
-      expect(store(path)).toEqual([3])
-    for (const path of ['docs/BOTS.md', 'bots/x/notes.md', 'bindings/x/notes.md', 'record/x.md', 'README.md'])
-      expect(store(path)).toEqual([])
+    for (const path of [
+      'CHANGELOG.md',
+      'docs/changelog/2026.md',
+      'docs/guide.review/index.md',
+      'docs/reviews/REV-001-x.md',
+      'tests/fixtures/doc.md',
+      'node_modules/x/README.md',
+      'vendor/x/README.md',
+      'knowledge/note.md',
+      'notes.txt'
+    ])
+      expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [] })
   })
 
-  test('the audit fails a tag in a rule document and passes a clean or exempt repository', () => {
+  test('does not read declared chronology, and only that', () => {
+    const tag = '# A\n\nHearing set (HEARING-DATE a, 3 December 2026).\n'
+    const read = (path: string) =>
+      provenanceTagHits(path, tag, { chronology: ['work/tn', 'work/fo/**', 'cases/legal.md'] }).map((hit) => hit.line)
+    for (const path of ['work/tn/tn.apex/100-case.change.md', 'work/fo/fo.apex/_index.md', 'cases/legal.md'])
+      expect({ path, lines: read(path) }).toEqual({ path, lines: [] })
+    for (const path of ['work/cairn/cairn.apex/85-x.change.md', 'record/cairn.md', 'work/tnx/a.md'])
+      expect({ path, lines: read(path) }).toEqual({ path, lines: [3] })
+  })
+
+  test('refuses a tag with its letter in a commit subject, and only that', () => {
+    expect(commitSubjectCarriesTag('docs(store): approve every theme (NOTEWORTHY-SIGNOFF a)')).toBe(true)
+    expect(commitSubjectCarriesTag('docs(store): go faster, FASTER a')).toBe(true)
+    expect(commitSubjectCarriesTag('docs(store): apply the NOTEWORTHY-SIGNOFF answer')).toBe(false)
+    expect(commitSubjectCarriesTag('feat(ki-authoring): refuse history in documents')).toBe(false)
+  })
+
+  test('the audit fails a breach in any document and passes a clean or exempt repository', () => {
     const repository = tempDir('ki-authoring-prov-')
     mkdirSync(join(repository, 'skills/x/references/decisions'), { recursive: true })
+    mkdirSync(join(repository, 'work/tn'), { recursive: true })
     writeFileSync(join(repository, 'AGENTS.md'), '# Agents\n\nKeep it small (NAME-STAYS a).\n')
     writeFileSync(join(repository, 'CHANGELOG.md'), '# Changelog\n\nKept (NAME-STAYS a).\n')
+    writeFileSync(join(repository, 'work/tn/case.md'), '# Case\n\nKept (NAME-STAYS a, 3 December 2026).\n')
     writeFileSync(
       join(repository, 'skills/x/references/decisions/ADR-X-001-name.md'),
       '# ADR\n\nKept (NAME-STAYS a).\n'
     )
-    const run = (): ReturnType<NonNullable<(typeof PROVENANCE.items)[0]['mechanical']>['audit']['run']> => {
-      const session = createAuthoringSession(
-        { mode: 'audit', repository, userHome: tmpdir(), configuration: {} },
-        () => ({
-          clean: true
-        })
-      )
+    const run = (
+      configuration: Record<string, unknown>
+    ): ReturnType<NonNullable<(typeof PROVENANCE.items)[0]['mechanical']>['audit']['run']> => {
+      const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration }, () => ({
+        clean: true
+      }))
       const subject = session.subjects.find((candidate) => candidate.families.includes('PROV'))
       const [item] = PROVENANCE.items
       return item?.mechanical?.audit.run(PROVENANCE.selectContext(subject?.context() as never)) as never
     }
-    expect(run()).toEqual([
+    expect(run({ chronology_paths: ['work/tn'] })).toEqual([
       {
         status: 'VIOLATION',
-        message: 'line 3: provenance tag in rule text — Keep it small (NAME-STAYS a).',
+        message: 'line 3: decision history in a document — Keep it small (NAME-STAYS a).',
         subject: 'AGENTS.md'
       }
     ])
+    expect(run({}).map((outcome) => outcome.subject)).toEqual(['AGENTS.md', 'work/tn/case.md'])
     writeFileSync(join(repository, 'AGENTS.md'), '# Agents\n\nKeep it small.\n')
-    expect(run()).toEqual([{ status: 'PASS', message: 'no rule or guidance document carries a provenance tag' }])
+    expect(run({ chronology_paths: ['work/tn'] })).toEqual([
+      { status: 'PASS', message: 'no document carries decision history' }
+    ])
     expect(PROVENANCE.items[0]?.mechanical?.level).toBe('FAIL')
   })
 })

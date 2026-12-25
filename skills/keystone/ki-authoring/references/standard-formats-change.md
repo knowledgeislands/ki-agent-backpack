@@ -21,6 +21,7 @@ ki-status: in force
   - [4.4 Naming](#44-naming)
   - [4.5 Landing](#45-landing)
   - [4.6 Validation](#46-validation)
+  - [4.7 Size and the template](#47-size-and-the-template)
 
 ## 1. Introduction
 
@@ -122,7 +123,7 @@ The items below run from the sections themselves, through the links and tables t
 6. **Changes** is a numbered table: number, Where, Before, After. Each row is a change to an output: Before is what the output says at its input ref, After what it will say once the change lands. Rows carry no status: the table may change during review like the rest, and is agreed with the whole. For an output that is code, Where names the repository and the component, Before and After say the behaviour or interface a user or caller meets, never the code, and the commits that carry it go in Steps.
 7. **New and changed outputs.** For a new document, Steps say where it will live and what it takes to put it there, and Changes has one row: Before is None, After is the new document at its path. For a changed document, Steps say where it lives and what happens to it, such as edits, a move, a split or a rename, and Changes has a row for each change.
 8. **Refinements are edits, not changes.** Improving the document's own wording or ideas during review leaves no trace in it; Git history keeps it.
-9. **No names or dates on agreements:** Git history records who agreed what, and when. A date stays where it is itself content, such as a decision quoted from elsewhere.
+9. **No history:** the change holds the current state only, under [4.9](standard-authoring.md#49-no-history-in-documents). It has no decisions list, and no name, date or option letter on any agreement; Git records the rest. A date stays only where it is itself content.
 10. **Scope and Gaps do not repeat each other.** Out of scope sets the boundary and may link to a gap; Gaps holds the detail.
 11. **Questions are weighed.** Questions in 7.1 are numbered.
     - Each carries, one line after its recommendation, `Benefit: high · Cascade: contained · Confidence: high (reason) · Waits on: none`; below high confidence, the line adds what would settle it.
@@ -134,8 +135,8 @@ The items below run from the sections themselves, through the links and tables t
     - There is no separate plan document: a change's Steps and a Ready work record's steps are the two places a plan is kept.
     - Step numbers are plain integers: a step added later takes a number of its own, never one like `31a.`, which `rumdl fmt` silently joins to the step before it.
     - Each step carries a GitHub task checkbox straight after its number, `1. [x]` once carried out and `1. [ ]` until then.
-    - A ticked step names when it was done and its proof, as "(13:14 GMT, `9b6d36c6`)", with the date where it is not plain.
-    - An open step may name what it waits on, such as a query tag, and a step begun but not finished says so with its date, as "Begun 14 November".
+    - A ticked step names its proof, as "(`9b6d36c6`)", and no time, date or doer.
+    - An open step may name what it waits on, such as an open question; it carries no date of when it began.
     - **Optional evidence clauses** sit on the step after its plain-language lead and before any trailing Defer, Blocked or Do clause. Each occurs at most once on an outcome, with the bold label and colon exactly as shown. The separator inside a clause is the middle dot, ` · `; it is not a new table or a second status store:
       - `**Outcome:** <id>`: a document-local lower-case kebab-case id, such as `theme-picker`. It is unique in that change and stays the same when the step is renumbered or its title changes. A reference names both the change document and this id; the step number alone is not the identity. Do not reuse a retired id for different work.
       - `**Who:** <holder>`: one accountable holder, using the store's actor id (`actor:<id>`), `work/<package-id>`, or `owner` for the human owner. Other contributors belong in the prose. Missing Who means unknown, not the last person mentioned.
@@ -147,7 +148,7 @@ The items below run from the sections themselves, through the links and tables t
 
 13. **The Introduction carries the context, once.** It says why the change matters and links to fuller context, such as the work, record or discussion behind it; Scope then bounds it, and nothing else in the document says it again. An older change takes this up when it is next worked on.
 14. **Questions and gaps inherit that context.** Each question's Context and each gap adds only the facts it needs to stand alone, such as addresses, revisions, current values and links, so it can be discussed without a round trip; it never restates why the change matters. Each question also carries the five labelled parts of [a question for the owner](standard-authoring.md#48-a-question-for-the-owner), Context, Recommendation, Confidence, Reasoning and Confidence checks, and one missing a part is not asked. An older change takes this up when it is next worked on.
-15. **Plain words lead.** A change document is written for its owner, so each title, lead-in, question and step opens in plain English under the [plain English rule](standard-authoring.md#47-plain-english-for-readers), and a tag or number is a handle or a link target, never the lead and never alone. A record is named by its title with its full code in brackets after it, never by the code alone or a shortened one. This changes none of the mechanical structure above: the section numbers, call-out openers, Changes numbers and question tags stay as they are.
+15. **Plain words lead.** A change document is written for its owner, so each title, lead-in, question and step opens in plain English under the [plain English rule](standard-authoring.md#47-plain-english-for-readers), and a tag or number is a handle or a link target, never the lead and never alone. A record is named by its title with its full code in brackets after it, never by the code alone or a shortened one. This changes none of the mechanical structure above: the section numbers, call-out openers and Changes numbers stay as they are, and a bare question tag stays only while its question is open, under [4.9](standard-authoring.md#49-no-history-in-documents).
 
 [Back to contents](#contents)
 
@@ -160,12 +161,12 @@ A change document uses the suffix pattern, `[<name>.]change.md`. Where several a
 ### 4.5 Landing
 
 - **Open fills** while a change is in `draft` and `review`, and empties as it moves on. A real surprise met in rollout reopens it, under `ki-work-package`'s [plan first](../../../work/ki-work-package/references/standard-work-package.md#plan-first). A gap may be raised as a question and answered: either the change comes to cover it, or it is accepted as a known gap.
-- **An answered question leaves Open** in the same turn its answer is applied to the Outline or Steps; a `_Answered <letter>_` marker left beside a question is temporary and goes at the next tidy.
-- **A question overtaken before it is asked** is struck through where it stands in 7.1, its tag and title as `~~TAG: <title>~~`, followed by `withdrawn: <reason>, <date>`, with no new call-out; it counts as closed. It stays struck through until the next tidy, so readers see it went, and leaves at the latest when the change moves to `agreed`.
+- **An answered question leaves Open** in the same commit its answer is applied to the Scope, Terms and definitions or Outline, with the work in Steps, as [4.9](standard-authoring.md#49-no-history-in-documents) sets. Nothing marks it, and its tag goes with it.
+- **A question overtaken before it is asked** is deleted from 7.1, with its call-out.
 - **By `agreed`,** Questions is None, and every gap left is accepted by that status, with no marker.
 - **Before `done`,** each consequence and gap gets a home outside the standard, chosen by whatever manages the change: a step in this change if it is done in the rollout, or otherwise a record or a new change wherever that work keeps them. A home may lie ahead, and the item links forward to it. A link to its home then replaces the item, so by `done`, Gaps and Consequences are None too.
 - **A new standard may stand first as a draft.** A change that creates a standard may put it at its final path with `ki-status: draft` before it lands, where something must name or link it first, as documents of a new type name their format standard; it need not, and otherwise the standard lands with the change.
-- **Record once, when a step lands.** One commit per landed step, or per completed batch of steps, written by whoever did the work, holds the result, its evidence and the commit id, ticking the step as the Steps rules set. What is running now stays in the host's run and the package's Now line, never in the change. A review verdict or an install confirmation is one line on that step in the next landing commit, not a commit of its own. A decision taken on the way is a one-line decision entry in the next landing record. A step is sized at about half a day of work. Where the order of events may matter, such as the content of legal or case proceedings, a deployment may declare that a named kind of record keeps every event, and a tidy never removes a declared exemption, which does not extend to other work.
+- **Record once, when a step lands.** One commit per landed step, or per completed batch of steps, written by whoever did the work, holds the result, its evidence and the commit id, ticking the step as the Steps rules set. What is running now stays in the host's run and the package's Now line, never in the change. A review verdict or an install confirmation is one line on that step in the next landing commit, not a commit of its own. A choice made on the way is acted on, and written in plain words into the Scope, Outline or Steps it changes, in no list. A step is sized at about half a day of work. Where the order of events may matter, such as legal case proceedings, a deployment may declare that a named kind of record keeps every event, in `chronology_paths` under [4.9](standard-authoring.md#49-no-history-in-documents); that is the one exception, and it does not extend to other work.
 - **Nothing from Open is written into a standard,** which stands complete within its scope.
 
 [Back to contents](#contents)
@@ -175,9 +176,18 @@ A change document uses the suffix pattern, `[<name>.]change.md`. Where several a
 Beyond the format format's checks, a validator checks:
 
 1. **Front matter:** every field is present, and `ki-status` is one of the six values; `replaced` is warned on and any other value, `on hold` included, fails.
-2. **Open against status:** an `agreed` change has no questions left; a `done` change has Gaps and Consequences of None. A question struck through as withdrawn, or marked `_Answered <letter>_`, counts as closed while it stands in a change still in `draft` or `review`, and a marker is named for the next tidy.
+2. **Open against status:** an `agreed` change has no questions left; a `done` change has Gaps and Consequences of None. A question left in Open after its answer is applied, with a note or marker beside it, is reported.
 3. **Inputs:** an input that has moved past its version ref is reported, asking for each Before to be checked against the new version; it does not block.
 4. **Shape:** the seven sections and Deltas call-outs are present, and links run both ways.
-5. **Portable:** the parts that land, the Outline and each After, refer to no other change document, nothing still to come, and no particular package, session, person or process, unless the change is about that thing; such references belong in the Introduction, Steps and Open.
+5. **Small and clean:** the change is within the limits of [4.7](#47-size-and-the-template) and carries no decisions section, tag with an option letter, decider or date of agreement.
+6. **Portable:** the parts that land, the Outline and each After, refer to no other change document, nothing still to come, and no particular package, session, person or process, unless the change is about that thing; such references belong in the Introduction, Steps and Open.
+
+[Back to contents](#contents)
+
+### 4.7 Size and the template
+
+A change document is small, and the limits are hard: the audit of `ki-work-package` fails a change document over about 1,500 prose words or 30 KB, an `_index.md` over about 15 KB or a Now of more than three lines, and a change document with a Decided, Decisions or Decision log heading. A change that outgrows them is pruned, the part that is done going to Git, and its remaining work moves into a new change, named under [4.4](#44-naming). A change in progress is therefore never a place to keep what was done: its Outline says what the change is to do, its Steps what remains.
+
+The [template](../assets/templates/change-document.md) is the skeleton of every section, and the [worked example](../assets/templates/change-document-example.md) shows one small change with a question asked and a question answered, the answer standing in its Scope and Outline and nowhere else.
 
 [Back to contents](#contents)
