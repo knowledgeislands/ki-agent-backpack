@@ -649,25 +649,26 @@ describe('PROV-tags generic shapes that are not history', () => {
     expect(read(table('| Option | Meaning |', '|---|---|', '| a | Keep |') + '\nFASTER b\n')).toEqual([7])
   })
 
-  test('spares a blockquote that quotes someone else, and reads the same shape that records history', () => {
+  test("spares a blockquote that clearly quotes someone else, and reads an author's own callout like prose", () => {
     spared([
-      '> Robin decided to ship it.',
-      '> We agreed to ship it.',
-      '> Agreed: use the short form.',
-      '> Kim agreed. Then we left.',
-      '> The plan was approved by Kim.',
-      '  > > Robin chose to stay.'
+      '> "Robin decided to ship it."',
+      '> “We agreed to ship it.”',
+      '> We agreed to ship it.\n> — Kim',
+      '> Robin decided to ship it.\n>\n> -- Kim Smith',
+      '> Agreed: use the short form.\n> — Source, 2026',
+      '> "We decided to\n> use the short form."'
     ])
     read3([
+      '> We decided to use B.',
+      '> Robin decided to use B.',
+      '> **Decided:** use b',
+      '> Agreed by Robin.',
       '> SEATS-FIX a',
-      '> Option B chosen',
-      '> Robin decided to ship it on 3 December 2026.',
-      '> This was formerly called the pool.',
-      '> The hearing note (Robin, 13 November 2026).'
+      '> Option B chosen'
     ])
-    // A GitHub alert is the document's own voice; the line after the quote is not a quote.
     expect(read('# A\n\n> [!NOTE]\n> Robin decided to ship it.\n')).toEqual([4])
-    expect(read('# A\n\n> Robin decided to ship it.\n\nRobin decided to ship it.\n')).toEqual([5])
+    // The line after the quote is not a quote.
+    expect(read('# A\n\n> Kim: "Robin decided to ship it."\n\nRobin decided to ship it.\n')).toEqual([5])
   })
 
   test('spares quoted speech reporting another person, and reads the same words unquoted', () => {

@@ -243,12 +243,13 @@ export const provenanceLine = (
   options: { decisionRecord?: boolean; optionTable?: boolean; quote?: boolean } = {}
 ): boolean => {
   // A trailing HTML comment hides nothing: the line is read without it and with its words left in.
-  const variants = /<!--/.test(line) ? [line.replace(/<!--.*?-->/g, ' '), line.replace(/<!--|-->/g, ' ')] : [line]
+  const bare = line.replace(/^\s*(?:>\s*)+/, '')
+  const variants = /<!--/.test(bare) ? [bare.replace(/<!--.*?-->/g, ' '), bare.replace(/<!--|-->/g, ' ')] : [bare]
   return variants.some((text) => {
     // A row of a table that lays out options is content; a row that also says which was chosen is still read.
     const layout = options.optionTable === true && !TABLE_CHOICE.test(text)
     const event = EVENT_LINE.test(text) && !DECISION_VERB.test(text)
-    // A blockquote quotes someone else, whose own "agreed" or "decided" is not this document's account.
+    // A quotation of someone else, whose own "agreed" or "decided" is not this document's account.
     const own = options.quote === true ? [] : [DECIDED_BY, NAME_DECIDED_TO, WE_DECIDED, DECISION_LABEL]
     return (
       (!layout && DECISION_TAG.test(text)) ||
@@ -317,6 +318,33 @@ const lineKind = (
   return undefined
 }
 
+/** An attribution line in a blockquote: "> — Robin", "> -- Robin". */
+const ATTRIBUTION = /^\s*>\s*(?:—|–|--)\s*\S/
+const OPENS_QUOTE = /^["“]/
+const CLOSES_QUOTE = /["”]$/
+
+/**
+ * The indexes of blockquote lines that clearly quote someone else: a block that carries an attribution line, or whose
+ * text opens and closes in quotation marks. An author's own callout blockquote is read like prose.
+ */
+const quotationLines = (lines: readonly string[]): ReadonlySet<number> => {
+  const found = new Set<number>()
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!/^\s*>/.test(lines[start] ?? '') || (start > 0 && /^\s*>/.test(lines[start - 1] ?? ''))) continue
+    let end = start
+    while (end + 1 < lines.length && /^\s*>/.test(lines[end + 1] ?? '')) end += 1
+    const block = lines.slice(start, end + 1)
+    const text = block
+      .filter((line) => !ATTRIBUTION.test(line))
+      .map((line) => line.replace(/^\s*>\s?/, '').trim())
+      .join(' ')
+      .trim()
+    if (block.some((line) => ATTRIBUTION.test(line)) || (OPENS_QUOTE.test(text) && CLOSES_QUOTE.test(text)))
+      for (let index = start; index <= end; index += 1) found.add(index)
+  }
+  return found
+}
+
 /** Each line of an authored operational document that carries a provenance hit, outside fenced blocks. */
 export const provenanceTagHits = (
   path: string,
@@ -344,13 +372,9 @@ export const provenanceTagHits = (
   let fenceFrom = 0
   const lines = content.split('\n')
   const tables = optionTableRows(lines)
-  // A GitHub alert ("> [!NOTE]") is the document's own voice, not a quotation.
-  let alert = false
+  const quotes = quotationLines(lines)
   const read = (index: number, line: string): void => {
-    const quoted = /^\s*>/.test(line)
-    if (!quoted) alert = false
-    else if (/^\s*>\s*\[![A-Za-z]+\]/.test(line)) alert = true
-    const kind = lineKind(path, line, { optionTable: tables.has(index), quote: quoted && !alert })
+    const kind = lineKind(path, line, { optionTable: tables.has(index), quote: quotes.has(index) })
     if (kind) hits.push({ path, line: index + 1, text: line.trim(), kind })
   }
   for (const [index, line] of lines.entries()) {
