@@ -304,7 +304,7 @@ describe('FOLDER-15 current-only warnings', () => {
     pkg(root)
     change(root, pad(CHANGE_DOCUMENT_WARN_BYTES + 100))
     const outcomes = folderOutcomes(root).current
-    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(statuses(outcomes)).toEqual(['VIOLATION'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/10-pilot.change.md')
     expect(outcomes[0]?.message).toContain('delete what is no longer current')
     expect(outcomes[0]?.message).toContain('must-not-lose')
@@ -318,7 +318,7 @@ describe('FOLDER-15 current-only warnings', () => {
     change(root, '# Pilot\n\n- [ ] Open.\n')
     write(root, join(PACKAGE, '_index.md'), `${index(['10-pilot.change.md'])}${'x'.repeat(INDEX_WARN_BYTES)}`)
     const outcomes = folderOutcomes(root).current
-    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(statuses(outcomes)).toEqual(['VIOLATION'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/_index.md')
     expect(outcomes[0]?.message).toContain('delete what is no longer current')
     expect(outcomes[0]?.message).not.toContain('done/')
@@ -334,7 +334,7 @@ describe('FOLDER-15 current-only warnings', () => {
     )
     write(root, join(PACKAGE, 'viewer', '20-view.change.md'), '# View\n')
     const outcomes = folderOutcomes(root).current
-    expect(statuses(outcomes)).toEqual(['WARN'])
+    expect(statuses(outcomes)).toEqual(['VIOLATION'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/viewer/_index.md')
   })
 
@@ -344,7 +344,7 @@ describe('FOLDER-15 current-only warnings', () => {
       pkg(root)
       change(root, `# Pilot\n\n${heading}\n\nWe did a thing.\n`)
       const outcomes = folderOutcomes(root).current
-      expect({ heading, statuses: statuses(outcomes) }).toEqual({ heading, statuses: ['WARN'] })
+      expect({ heading, statuses: statuses(outcomes) }).toEqual({ heading, statuses: ['VIOLATION'] })
       expect(outcomes[0]?.message).toContain('progress log')
     }
   })
@@ -360,7 +360,7 @@ describe('FOLDER-15 current-only warnings', () => {
       const root = fixture()
       pkg(root)
       change(root, `# Pilot\n\n${line}\n`)
-      const warned = statuses(folderOutcomes(root).current).includes('WARN')
+      const warned = statuses(folderOutcomes(root).current).includes('VIOLATION')
       expect({ line, warned }).toEqual({ line, warned: !line.startsWith('>') })
     }
   })
@@ -448,8 +448,8 @@ describe('FOLDER-9 change documents due a tidy', () => {
     expect(statuses(outcomes)).toEqual(['VIOLATION'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/10-pilot.change.md')
     expect(outcomes[0]?.message).toContain('runs to 1,501 words, past about 1,500')
-    expect(outcomes[0]?.message).toContain('apply each decided point to the outline or Steps and remove it')
-    expect(outcomes[0]?.message).toContain('delete the document once its work is finished or cancelled')
+    expect(outcomes[0]?.message).toContain('prune the done part, which Git keeps')
+    expect(outcomes[0]?.message).toContain('move the remaining work into a new change')
   })
 
   test('a draft file past the limit is not warned', () => {
@@ -480,17 +480,19 @@ describe('FOLDER-9 change documents due a tidy', () => {
     expect(changeTidy(file).decided).toEqual(['Decided', '7.4 Decided on 24 November', '**Decided** points'])
     const outcomes = folderOutcomes(root).tidy
     expect(statuses(outcomes)).toEqual(['VIOLATION'])
-    expect(outcomes[0]?.message).toContain('holds a Decided section ("Decided", ')
+    expect(outcomes[0]?.message).toContain('holds a decisions section ("Decided", ')
   })
 
-  test('a Decisions heading, Decided in running text or a heading in a code block is not warned', () => {
+  test('a Decisions or Decision log heading is a decisions section; running text, a longer word and a code block are not', () => {
     const root = fixture()
     pkg(root)
-    const file = change(
+    const file = change(root, '# Pilot\n\n## 4.3 Decisions\n\nx\n\n### Decision log\n\ny\n')
+    expect(changeTidy(file).decided).toEqual(['4.3 Decisions', 'Decision log'])
+    const clean = change(
       root,
-      '# Pilot\n\n## Decisions\n\nDecided points go to Steps.\n\n### Decidedly open\n\n```md\n## Decided\n```\n'
+      '# Pilot\n\n## Outline\n\nDecided points go to Steps.\n\n### Decidedly open\n\n```md\n## Decided\n```\n'
     )
-    expect(changeTidy(file).decided).toEqual([])
+    expect(changeTidy(clean).decided).toEqual([])
     expect(statuses(folderOutcomes(root).tidy)).toEqual(['PASS'])
   })
 

@@ -64,16 +64,16 @@ const FOLDER_8: RubricItem<FolderOutcomes> = {
 
 const FOLDER_9: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-9',
-  title: 'change documents are kept short and hold no Decided section',
-  description: `A change document carries the agreed change and its open points, not settled matter: it is flagged for a tidy when its prose runs past about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words, its front matter, fenced code blocks, HTML comments and link targets not counted, or when it holds a Decided section, a heading at any level that is or begins with Decided once any section number is set aside. Both are warned, never failed. A change document's draft file is not a change document, and is not read.`,
+  title: 'change documents are kept short and hold no decisions section',
+  description: `A change document carries the agreed change and its open points, not settled matter: it fails when its prose runs past about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words, its front matter, fenced code blocks, HTML comments and link targets not counted, or when it holds a decisions section, a heading at any level that is or begins with Decided, Decisions or Decision log once any section number is set aside. The limits are hard: a change that outgrows them is pruned and its remaining work moves to a new change. A change document's draft file is not a change document, and is not read.`,
   sources: [`${SOURCE}#46-change-documents`, TIDY],
   mechanical: {
-    level: 'WARN',
+    level: 'FAIL',
     heuristic: true,
     remediation: {
       class: 'diagnostic',
       guidance:
-        "At the package's next tidy, apply each decided point to the outline or Steps and remove it from the document, and delete the document once its work has landed. Fix only your own work's package; tell other work by a message."
+        "Prune the part that is done, which Git keeps, apply each answered point to the scope, terms or outline and remove its section, and move the remaining work into a new change. Fix only your own work's package; tell other work by a message."
     },
     audit: { phase: 'INSPECT', run: ({ tidy }) => tidy }
   }
@@ -196,10 +196,10 @@ const FOLDER_15: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-15',
   title: 'a package says only what is current, and holds no history',
   description:
-    'A package holds current understanding only: finished and cancelled change documents are deleted outright and Git keeps them, and an `_index.md` and its change documents say only what is true now and what is next, with no progress log, no record of who said what, and no superseded or resolved text. There is no `done/` folder. The audit warns, as a heuristic, on a change document over about 30 KB or an `_index.md` over about 15 KB, on a heading that opens with a date or is named a log or history, and on a line that opens with Superseded or Resolved; it can miss history in other wording and cannot tell whether prose is current, so that part is judged on review. Lines the owner named must-not-lose stay.',
+    'A package holds current understanding only: finished and cancelled change documents are deleted outright and Git keeps them, and an `_index.md` and its change documents say only what is true now and what is next, with no progress log, no record of who said what, and no superseded or resolved text. There is no `done/` folder. The audit fails, as a heuristic, on a change document over about 30 KB or an `_index.md` over about 15 KB, on a heading that opens with a date or is named a log or history, and on a line that opens with Superseded or Resolved; it can miss history in other wording and cannot tell whether prose is current, so that part is judged on review. Lines the owner named must-not-lose stay.',
   sources: [`${SOURCE}#current-only`, `${SOURCE}#410-the-tidy`],
   mechanical: {
-    level: 'WARN',
+    level: 'FAIL',
     heuristic: true,
     remediation: {
       class: 'diagnostic',

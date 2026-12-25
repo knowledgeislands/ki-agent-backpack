@@ -54,9 +54,9 @@ export const BARRED_DRAFT_WORDS = [
 export const DRAFT_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.(?!(?:${BARRED_DRAFT_WORDS.join('|')})\\.md$)[a-z]+\\.md$`)
 /** The retired `done/` folder: never a sub-package, and outside the closed list, so a package holding one fails it. */
 export const DONE_FOLDER = 'done'
-/** The size above which a change document is flagged for a tidy, about 30 KB, in bytes. */
+/** The size above which a change document fails, about 30 KB, in bytes. */
 export const CHANGE_DOCUMENT_WARN_BYTES = 30 * 1024
-/** The size above which an `_index.md` is flagged for a tidy, about 15 KB, in bytes. */
+/** The size above which an `_index.md` fails, about 15 KB, in bytes. */
 export const INDEX_WARN_BYTES = 15 * 1024
 /** A territory folder's name, and a sub-package folder's slug. */
 export const SLUG = new RegExp(`^${KEBAB}$`)
@@ -82,9 +82,9 @@ export type Layout = {
 }
 
 /**
- * The prose words past which a change document is flagged for a tidy. A change document carries agreed change and its
- * open points, so one this long most likely still holds settled matter that belongs in its outline, its Steps or its
- * output; the figure is a prompt to tidy, not a hard limit.
+ * The prose words past which a change document fails. A change document carries the agreed change and its open
+ * points, so one this long still holds settled matter: it is pruned, Git keeping the done part, and its remaining
+ * work moves to a new change.
  */
 export const CHANGE_WORD_LIMIT = 1500
 
@@ -399,8 +399,11 @@ const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})(.*)$/
 /** A fence's closing line: its marker alone, with no info string. */
 const FENCE_CLOSE = /^ {0,3}(`{3,}|~{3,})[ \t]*$/
 const ATX_HEADING = /^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
-/** A heading that is or begins with Decided, after any section number and emphasis, followed by no word character. */
-const DECIDED = /^decided(?![\p{L}\p{N}_])/iu
+/**
+ * A heading that is or begins with Decided or Decisions, or names a decision log or list, after any section number and
+ * emphasis, followed by no word character: a change document keeps no decisions list.
+ */
+const DECIDED = /^(?:decided|decisions|decision (?:log|list|record))(?![\p{L}\p{N}_])/iu
 
 /**
  * A document's body lines: front matter is set aside only when the document opens with a `---` line, a later `---` line
@@ -478,7 +481,7 @@ const proseWords = (lines: readonly string[]): number =>
     .split(/\s+/)
     .filter((token) => /[\p{L}\p{N}]/u.test(token)).length
 
-/** The text of each heading that is or begins with Decided, at any level, its section number and emphasis aside. */
+/** The text of each heading that is or begins with Decided or Decisions, at any level, its section number and emphasis aside. */
 const decidedHeadings = (lines: readonly string[]): string[] =>
   lines.flatMap((line) => {
     const text = ATX_HEADING.exec(line)?.[1]
@@ -812,7 +815,7 @@ const supervisorOutcomes = (folder: PackageFolder, all: readonly PackageFolder[]
 }
 
 const TIDY_GUIDANCE =
-  'tidy it: apply each decided point to the outline or Steps and remove it, and delete the document once its work is finished or cancelled'
+  'prune the done part, which Git keeps, apply each answered point to the scope, terms or outline and remove its section, and move the remaining work into a new change'
 
 const changeTidyOutcomes = (folder: PackageFolder): AuditOutcome[] =>
   changeDocuments(folder.path).flatMap((name) => {
@@ -821,7 +824,7 @@ const changeTidyOutcomes = (folder: PackageFolder): AuditOutcome[] =>
       ...(words > CHANGE_WORD_LIMIT
         ? [`runs to ${words.toLocaleString('en-GB')} words, past about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')}`]
         : []),
-      ...(decided.length > 0 ? [`holds a Decided section (${decided.map((text) => `"${text}"`).join(', ')})`] : [])
+      ...(decided.length > 0 ? [`holds a decisions section (${decided.map((text) => `"${text}"`).join(', ')})`] : [])
     ]
     if (found.length === 0) return []
     return [
@@ -849,7 +852,7 @@ const CLOSED_MARKER = /^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)?[*_~[(]*\s*(?:super
 /**
  * What a change document or entry file shows of history rather than current understanding: a heading opening with a
  * date or named as a log, and a heading, item or paragraph opening with Superseded or Resolved. Each is a heuristic
- * prompt and a warning only; whether the rest says only what is true now and what is next is left to review.
+ * prompt and a failure; whether the rest says only what is true now and what is next is left to review.
  */
 export const notCurrentFindings = (file: string): readonly string[] => {
   const lines = proseLines(readFileSync(file, 'utf8'))
@@ -862,8 +865,9 @@ export const notCurrentFindings = (file: string): readonly string[] => {
 }
 
 /**
- * Change documents past about 30 KB and an `_index.md` past about 15 KB, each warned to delete what is no longer
- * current, and each file showing a progress-log heading or a Superseded or Resolved marker, warned as a heuristic.
+ * Change documents past about 30 KB and an `_index.md` past about 15 KB, each failed until what is no longer
+ * current is deleted, and each file showing a progress-log heading or a Superseded or Resolved marker, failed as a
+ * heuristic.
  */
 const currentOutcomes = (folder: PackageFolder): AuditOutcome[] => {
   const files = [
@@ -886,7 +890,6 @@ const currentOutcomes = (folder: PackageFolder): AuditOutcome[] => {
     return [
       {
         status: 'VIOLATION' as const,
-        level: 'WARN' as const,
         message: `this ${kind} ${found.join(' and ')}; ${DELETE_GUIDANCE}`,
         subject: join(folder.subject, name)
       }
@@ -963,7 +966,7 @@ export const folderOutcomes = (
     changes: one(changes, 'Every package links each of its change documents and sub-packages.', absent),
     tidy: one(
       tidy,
-      `Every change document keeps within about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words and holds no Decided section.`,
+      `Every change document keeps within about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words and holds no decisions section.`,
       absent
     ),
     current: one(
