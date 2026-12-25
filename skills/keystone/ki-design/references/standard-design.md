@@ -120,7 +120,7 @@ This skill owns a design's life cycle: it moves from `draft` to `proposed`, `agr
 
 **Every design has a durable, browsable home.** The benefiting repository owns the design, its portable previews and its catalogue entry in its design folder. Work packages and maker-local delivery folders are review and routing locations; they link to that entry and are never the only home. Editable sources stay in the repository where suitable for Git, or in its declared, approved source store with a durable reference and an allowed preview. Do not create a source-store binding by inference.
 
-**Keep what was considered.** Current, proposed, alternative and shelved work remains listed and available, each variant under a stable id. A replaced design is no longer kept: the folder and its catalogue show the current state only, and Git holds the earlier designs and edits. Removing a design that is still current, proposed, alternative or shelved is an explicit owner decision, not part of a maker's tidy-up.
+**Keep only current work and live alternatives.** Current, proposed and alternative work remains listed and available, each variant under a stable id. A design that is replaced, shelved or set aside is deleted: the folder and its catalogue show the current state only, and Git holds the earlier designs and edits. Removing a design that is still current, proposed or alternative is an explicit owner decision, not part of a maker's tidy-up.
 
 **A page and a sidecar in every design folder.** Every design folder has a readable page for the narrative: what stands and why, and a metadata sidecar beside it, `_index.json`, for the technical details, as an extension of the page's front matter. The page is `docs/design/_index.md`, with `docs/design/_index.json` beside it, in a project repository and a Knowledge Base alike. A nested design folder has its own page and `_index.json`. A `README.md` standing as a design folder's page is the old form: the checks warn on it and do not read it, and the one-time migration renames it.
 
@@ -128,13 +128,13 @@ This skill owns a design's life cycle: it moves from `draft` to `proposed`, `agr
 
 **One catalogue contract.** The sidecar is JSON, mostly written by makers' tools, and formatted and checked by Biome. It extends the existing design-book index and gives every design covered by this design-folder catalogue one entry, so that a reader or a tool finds each design, its standing and its owner in one place; the wrapper, the entry fields and the id form are set out in [5.1](#51-the-catalogue-sidecar). Paths are relative to the containing sidecar, ids are stable and unique within the repository, and image dimensions apply to visual files. Privacy is set as [5.1](#51-the-catalogue-sidecar) says. An index never widens the source's disclosure permissions or authorises publication.
 
-**The rubric checks consistency, never checksums.** It checks that the design page, the sidecar and the files agree, as [5.2](#52-what-the-rubric-checks-in-a-design-folder) lists, so that the three do not disagree. Every design page names an entry, and every current entry is on a page; an alternative, superseded, discounted or obsolete entry need not be. The checks read a sidecar only as `_index.json`. Conform adds an empty sidecar to a `docs/design/` that has none and gives each design folder its page; it never moves or renames files.
+**The rubric checks consistency, never checksums.** It checks that the design page, the sidecar and the files agree, as [5.2](#52-what-the-rubric-checks-in-a-design-folder) lists, so that the three do not disagree. Every design page names an entry, and every current entry is on a page; an alternative entry need not be. The checks read a sidecar only as `_index.json`. Conform adds an empty sidecar to a `docs/design/` that has none and gives each design folder its page; it never moves or renames files.
 
 **The checks turn strict once a repository has passed.** The checks of the design folders, DESIGN-7 to DESIGN-11, warn until the repository has passed conform once, and fail from then on. The switch is set out in [5.3](#53-the-strict-switch). When every design folder passes all five, conform sets `strict = true`; a run that still has findings leaves it off. An owner who sets `strict = false` holds the checks at warnings, and conform leaves that alone.
 
 **Delivery includes placement.** A maker's hand-back names the owning repository, catalogue entry id, previews, editable source or approved store reference, decision and any retained alternative. If placement is guarded or awaiting its owner, report it as pending durable placement with its present location and receiving seat. A local delivery is not a completed migration. The receiving repository owner places its assets; sharing a design uses references to its owning entry rather than new masters. The work package keeps the routing and decision links.
 
-The catalogue shows what stands first, with an accessible “Show what was considered” control for the rest and stable addresses for every entry. Superseded work retains its previews, a link to the replacement and the reason. Maturity and placement do not imply adoption.
+The catalogue shows what stands first, with an accessible “Show alternatives” control for the live alternatives and stable addresses for every entry. It keeps only current work and alternatives still live; work set aside is deleted, and Git keeps it. Maturity and placement do not imply adoption.
 
 A Project's shape, before any work exists, is `ki-work design`'s. Rubric **DESIGN-5** reviews how a design is written down, **DESIGN-6** its home and what it keeps, and **DESIGN-7** to **DESIGN-11** each design folder's page and sidecar.
 
@@ -158,7 +158,7 @@ The sidecar, `_index.json`, extends the existing design-book index through a `de
 - Every design file in the folder is listed, every listed path exists and none is under `pillars/` or inside a graph folder.
 - Ids are unique.
 - Every entry has kind, standing, maker and benefiting repositories.
-- Every standing value comes from the agreed list: `current`, `alternative`, `superseded`, `discounted` or `obsolete`.
+- Every standing value comes from the agreed list: `current` or `alternative`.
 - Every design the page names has an entry and every current entry is named on the page.
 - Every cross-repository reference resolves.
 

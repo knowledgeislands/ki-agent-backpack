@@ -328,7 +328,7 @@ const DESIGN_10: RubricItem<DesignContext> = {
   code: 'DESIGN-10',
   title: 'each page and its sidecar name the same designs',
   description:
-    'Every current entry a design folder owns is named on its page, by its id or the name of one of its files, and every design file the page links or draws has an entry. The page tells the narrative: what stands, the decisions and what was considered.',
+    'Every current entry a design folder owns is named on its page, by its id or the name of one of its files, and every design file the page links or draws has an entry. The page tells the narrative: what stands, the decisions.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -343,7 +343,7 @@ const DESIGN_10: RubricItem<DesignContext> = {
   judgment: {
     scope: 'Each design folder page and its sidecar.',
     prompt:
-      'Does each page tell what stands, the decisions and what was considered, and does every design it names in prose, not only by link, have an entry?',
+      'Does each page tell what stands, and the decisions, and does every design it names in prose, not only by link, have an entry?',
     outcomes: ['conforming', 'gap', 'exclusion'],
     guidance: 'Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.'
   }

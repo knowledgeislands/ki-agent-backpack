@@ -11,7 +11,7 @@ export const OLD_PAGE = 'README.md'
 const CATALOGUE_TYPE = 'design-catalogue'
 
 /** The agreed standing values, from `standard-design.md` 4.4. */
-export const STANDINGS = ['current', 'alternative', 'superseded', 'discounted', 'obsolete'] as const
+export const STANDINGS = ['current', 'alternative'] as const
 
 /** Visual files, design-tool sources and design documents: the files a design folder's sidecar must list. */
 const DESIGN_EXTENSIONS = new Set([
@@ -323,7 +323,7 @@ const words = (folder: string): string => {
 
 /** A new folder page: the narrative's opening, pointing at the sidecar beside it. */
 export const pageSkeleton = (folder: string): string =>
-  `# ${folder === DESIGN_ROOT ? 'Design' : words(folder)}\n\nWhat stands here, the decisions behind it and what was considered. The sidecar beside this page, [\`${SIDECAR}\`](${SIDECAR}), lists each design with its technical details.\n`
+  `# ${folder === DESIGN_ROOT ? 'Design' : words(folder)}\n\nWhat stands here and the decisions behind it. The sidecar beside this page, [\`${SIDECAR}\`](${SIDECAR}), lists each design with its technical details.\n`
 
 /** A new, empty sidecar for a design folder that has none. */
 export const SIDECAR_SKELETON = `{\n  "ki-document-type": "${CATALOGUE_TYPE}",\n  "pages": []\n}\n`

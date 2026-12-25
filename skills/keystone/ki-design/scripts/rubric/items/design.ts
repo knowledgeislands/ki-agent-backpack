@@ -58,12 +58,12 @@ const DESIGN_5: RubricItem<DesignContext> = {
 
 const DESIGN_6: RubricItem<DesignContext> = {
   code: 'DESIGN-6',
-  title: 'each design has a durable home and keeps what was considered',
+  title: 'each design has a durable home and keeps only current work and live alternatives',
   description:
-    "Each design, with its portable previews and its catalogue entry, is owned by the repository it benefits, never only by a work package or a maker's delivery folder; its editable source is in that repository or its declared, approved source store; current, proposed, alternative, superseded, discounted and obsolete work stays listed and available, set aside by its standing rather than deleted; and a maker's hand-back names its placement, or reports it pending with its present location and receiving seat.",
+    "Each design, with its portable previews and its catalogue entry, is owned by the repository it benefits, never only by a work package or a maker's delivery folder; its editable source is in that repository or its declared, approved source store; the catalogue lists only current work and alternatives still live, and work set aside is deleted, since Git keeps it; and a maker's hand-back names its placement, or reports it pending with its present location and receiving seat.",
   sources: ['standard-design.md#44-where-a-design-is-written-down'],
   judgment: judgment(
-    'Does each design have its home and catalogue entry in the repository it benefits, with its source there or in an approved source store, is everything considered still listed and available by its standing, and did each hand-back name its placement or report it pending?'
+    'Does each design have its home and catalogue entry in the repository it benefits, with its source there or in an approved source store, does the catalogue list only current work and live alternatives, and did each hand-back name its placement or report it pending?'
   ),
   verdict: 'judgment'
 }
@@ -72,7 +72,7 @@ export const DESIGN: RubricFamily<DesignContext, DesignContext> = {
   code: 'DESIGN',
   title: 'Design shaping',
   description:
-    "Each design starts from a brief, weighs options, is reviewed, is drawn at its kind's levels and is written down as a design document linking its records in Authoring's forms, in a durable home that keeps what was considered, with a page and an `_index.json` sidecar in every design folder that agree.",
+    "Each design starts from a brief, weighs options, is reviewed, is drawn at its kind's levels and is written down as a design document linking its records in Authoring's forms, in a durable home that keeps only current work and live alternatives, with a page and an `_index.json` sidecar in every design folder that agree.",
   standard: 'standard-design.md',
   selectContext: (context) => context,
   items: [DESIGN_1, DESIGN_2, DESIGN_3, DESIGN_4, DESIGN_5, DESIGN_6, ...CATALOGUE_ITEMS]

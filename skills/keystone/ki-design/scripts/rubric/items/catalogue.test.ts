@@ -68,7 +68,7 @@ const catalogue = (boards: object[], extra: object = {}) => ({
 const conforming = () =>
   repository({
     'docs/design/_index.md': '# Design\n\nWhat stands: `alpha`.\n',
-    'docs/design/_index.json': catalogue([entry('alpha'), entry('beta', { standing: 'superseded' })]),
+    'docs/design/_index.json': catalogue([entry('alpha'), entry('beta', { standing: 'alternative' })]),
     'docs/design/alpha.png': 'png',
     'docs/design/beta.png': 'png',
     'docs/design/notes.md': 'not a design file'
@@ -260,14 +260,14 @@ test('DESIGN-9 flags duplicate ids, missing required fields and unknown standing
     'alpha id is used 2 times: docs/design/_index.json, docs/design/_index.json',
     'docs/design/_index.json 1 entry(ies) have neither id nor file',
     'docs/design/_index.json 2 entry(ies) lack required fields: gamma (kind, standing, maker, benefits), (no id) (kind, standing, maker, benefits)',
-    'docs/design/_index.json 1 standing value(s) are not current, alternative, superseded, discounted, obsolete: delta (proposed)'
+    'docs/design/_index.json 1 standing value(s) are not current, alternative: delta (proposed)'
   ])
 })
 
 test('DESIGN-10 flags current designs missing from the page and page links with no entry', () => {
   const root = repository({
     'docs/design/_index.md': '# Design\n\n![Alpha](alpha.png) and [gamma](gamma.html) and [guide](../guides/x.md).\n',
-    'docs/design/_index.json': catalogue([entry('alpha'), entry('beta'), entry('old', { standing: 'superseded' })])
+    'docs/design/_index.json': catalogue([entry('alpha'), entry('beta'), entry('old', { standing: 'alternative' })])
   })
   const messages = run('DESIGN-10', root).map((outcome) => `${outcome.subject} ${outcome.message}`)
   expect(messages).toEqual([
@@ -290,7 +290,7 @@ test('DESIGN-11 flags unresolved overlays and relations, and malformed reference
         }),
         entry('beta', { relations: { superseded_by: 'bad:ref:form' }, benefits: ['not a repo'] })
       ],
-      { overlays: { ghost: { standing: 'obsolete' } } }
+      { overlays: { ghost: { standing: 'alternative' } } }
     )
   })
   const messages = run('DESIGN-11', root).map((outcome) => `${outcome.subject} ${outcome.message}`)
