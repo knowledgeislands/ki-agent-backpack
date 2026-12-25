@@ -65,7 +65,7 @@ const FOLDER_8: RubricItem<FolderOutcomes> = {
 const FOLDER_9: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-9',
   title: 'change documents are kept short and hold no decisions section',
-  description: `A change document carries the agreed change and its open points, not settled matter: it fails when its prose runs past about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words, its front matter, fenced code blocks, HTML comments and link targets not counted, or when it holds a decisions section, a heading at any level that is or begins with Decided, Decisions or Decision log once any section number is set aside. A change that outgrows them is pruned and its remaining work moves to a new change. A change document's draft file is read against the same limits.`,
+  description: `A change document carries the agreed change and its open points, not settled matter: it fails when its prose runs past about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')} words, its front matter, fenced code blocks, HTML comments and link targets not counted, or when it holds a decisions section, a heading at any level that is or begins with Decided, Decisions or Decision log once any section number is set aside. The limits are hard: a change that outgrows them is pruned and its remaining work moves to a new change. A change document's draft file is read against the same limits.`,
   sources: [`${SOURCE}#46-change-documents`, TIDY],
   mechanical: {
     level: 'FAIL',
