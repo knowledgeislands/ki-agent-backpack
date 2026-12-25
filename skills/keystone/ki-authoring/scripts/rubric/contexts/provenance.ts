@@ -1,11 +1,13 @@
 /**
- * No history in documents (standard-authoring.md 4.9): a decision tag with its option letter, such as `NAME-STAYS a`
- * or the single word `FASTER a`, a name with a full date in brackets, and a decision with its full date, in any
- * authored operational Markdown document, in any form (`TAG a`, `TAG: a`, `TAG (a)`, `TAG a — x`, `a/b`, `a or b`) and
- * with abbreviated months, ISO dates and a named decider. Git is the only history. Not read: the exemptions 4.9 lists.
+ * No history in documents (standard-authoring.md 4.9). Three kinds of hit: `tag` (a decision tag with its option
+ * letter, such as `NAME-STAYS a` or `FASTER a`, in any form; a name or a decision with a full date; a decider named),
+ * `history` (history wording, or a full date in a change document's body) and `state` (an archive heading in meeting
+ * minutes, an awaiting or approved state in a store record). Read: Markdown, and the comments of TOML and YAML. Git is
+ * the only history. Not read: the exemptions 4.9 lists.
  */
 
-export type ProvenanceTagHit = { path: string; line: number; text: string }
+export type ProvenanceKind = 'tag' | 'history' | 'state'
+export type ProvenanceTagHit = { path: string; line: number; text: string; kind: ProvenanceKind }
 
 export type ProvenanceOptions = {
   /** Repository-relative globs of material that keeps every event in order, declared in `.ki.toml`. */
@@ -42,6 +44,11 @@ const DATED_DECISION = new RegExp(
 /** A decision with its decider named: "decided by Robin". */
 const DECIDED_BY =
   /\b[A-Z][a-z]+ (?:agrees|approves|decides|chooses|answers)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+/
+/** History wording; quoted and inline-code text is not read. */
+const HISTORY_WORDS =
+  /\b(?:formerly|was renamed|previously (?:called|named|known|was|were|had|used|stated|decided|agreed))\b/i
+const ARCHIVE_HEADING = /^#{1,6}\s*(?:agreed|decided|decisions?|outcomes?)\b/i
+const RECORD_STATE = /\b(?:awaiting|approved|sign-?off)\b/i
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/
 /**
  * Folders whose Markdown is another source's, an inbound capture, a dated journal note, a test input or knowledge
@@ -75,7 +82,7 @@ const matchesGlobs = (path: string, globs: readonly string[]): boolean => {
  * fixture, vendored, knowledge, source or inbound material, a journal note, or a path the repository declares as keeping every event in order.
  */
 export const provenanceInScope = (path: string, options: ProvenanceOptions = {}): boolean => {
-  if (!/\.md$/i.test(path)) return false
+  if (!/\.(?:md|toml|ya?ml)$/i.test(path)) return false
   const parts = path.split('/')
   const name = parts[parts.length - 1] ?? ''
   if (/^(?:CHANGELOG|HISTORY|RELEASES?)(?:\..+)?\.md$/i.test(name)) return false
@@ -99,22 +106,45 @@ export const provenanceInScope = (path: string, options: ProvenanceOptions = {})
 export const provenanceLine = (line: string): boolean =>
   DECISION_TAG.test(line) || DATED_NAME.test(line) || DATED_DECISION.test(line) || DECIDED_BY.test(line)
 
+/** Whether a line words how a document got to its state; text in backticks or double quotes is not read. */
+export const historyLine = (line: string): boolean => HISTORY_WORDS.test(line.replace(/`[^`]*`|"[^"]*"|“[^”]*”/g, ''))
+
 /** Whether a commit subject carries a decision tag with its option letter. */
 export const commitSubjectCarriesTag = (subject: string): boolean => DECISION_TAG.test(subject)
 
-/** Each line of an authored operational document that carries a provenance tag, outside fenced blocks. */
+/** The kind of hit one body line is, if any. */
+const lineKind = (path: string, line: string): ProvenanceKind | undefined => {
+  if (provenanceLine(line)) return 'tag'
+  if (/\.change\.md$/i.test(path) && new RegExp(DATE).test(line)) return 'history'
+  if (historyLine(line)) return 'history'
+  if (/(?:^|\/)meetings\//.test(path) && ARCHIVE_HEADING.test(line)) return 'state'
+  if (/^record\/[^/]+\.md$/.test(path) && RECORD_STATE.test(line)) return 'state'
+  return undefined
+}
+
+/** Each line of an authored operational document that carries a provenance hit, outside fenced blocks. */
 export const provenanceTagHits = (
   path: string,
   content: string,
   options: ProvenanceOptions = {}
 ): readonly ProvenanceTagHit[] => {
   if (!provenanceInScope(path, options)) return []
-  const frontmatter = FRONTMATTER.exec(content)
   const hits: ProvenanceTagHit[] = []
-  let fence = ''
+  if (!/\.md$/i.test(path)) {
+    for (const [index, line] of content.split('\n').entries()) {
+      const comment = /(?:^|\s)#\s.*$/.exec(line)?.[0]
+      if (comment && provenanceLine(comment)) hits.push({ path, line: index + 1, text: line.trim(), kind: 'tag' })
+    }
+    return hits
+  }
+  const frontmatter = FRONTMATTER.exec(content)
   const skip = frontmatter ? frontmatter[0].split('\n').length - 1 : 0
+  let fence = ''
   for (const [index, line] of content.split('\n').entries()) {
-    if (index < skip) continue
+    if (index < skip) {
+      if (DECISION_TAG.test(line)) hits.push({ path, line: index + 1, text: line.trim(), kind: 'tag' })
+      continue
+    }
     const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
     if (marker) {
       if (!fence) fence = marker[0]
@@ -122,7 +152,8 @@ export const provenanceTagHits = (
       continue
     }
     if (fence) continue
-    if (provenanceLine(line)) hits.push({ path, line: index + 1, text: line.trim() })
+    const kind = lineKind(path, line)
+    if (kind) hits.push({ path, line: index + 1, text: line.trim(), kind })
   }
   return hits
 }

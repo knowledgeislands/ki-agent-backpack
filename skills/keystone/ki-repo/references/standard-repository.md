@@ -233,7 +233,7 @@ Some names are not read, because a tool, a standard or a record fixes them:
 
 #### 4.1.5 Held paths
 
-A repository declares the paths it holds in its tracked `.ki.toml`, as `held_paths = [...]` under `[skills.ki-repo]`. A path a repository declares held is never opened, and its checks report held, not evaluated.
+A repository declares the paths it holds in its tracked `.ki.toml`, as `held_paths = [...]` under `[skills.ki-repo]`. A path a repository declares held is never opened, and its checks report held, not evaluated. A held path is not a `ki-authoring` chronology path: that one is opened for every rule except no-history ([4.9](../../ki-authoring/references/standard-authoring.md#49-no-history-in-documents)).
 
 - **Entries.** Each entry is a glob-free, repository-relative path with `/` separators: an exact file, or a folder prefix that holds everything below it. `"."` holds the whole repository. Matching is case-insensitive. An entry that is a glob, an absolute path, contains `..` or contains a comma is unsupported: `CHECKS-2` warns, and it is not a shared held declaration, so it protects no graph or knowledge-base content. A comma is unsupported because rumdl splits `--exclude` on commas and cannot name such a path literally; `ki-authoring` therefore withholds its formatter, reporting `held, not evaluated`, when a declared or on-disk held name cannot be passed literally.
 - **No declaration, nothing held.** There is no implicit hold by name or by location; a repository holds only what its own `.ki.toml` declares.

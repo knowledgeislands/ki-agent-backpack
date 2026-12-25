@@ -47,7 +47,7 @@ Supporting evidence, not normative rules: an advisory source informs a rule here
 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
-| [Agent Host Protocol](https://microsoft.github.io/agent-host-protocol/specification/overview.html), Microsoft, v1.1.0 of 12 November 2026 | What may later replace the Agora Beacon's polling for an agent host that supports it; adoption per agent host is tracked in [`ki-radar`](../../../agentic-ecosystems/ki-radar/SKILL.md), formerly `ki-agentic-radar` | 2026-11-23 |
+| [Agent Host Protocol](https://microsoft.github.io/agent-host-protocol/specification/overview.html), Microsoft, v1.1.0 of 12 November 2026 | What may later replace the Agora Beacon's polling for an agent host that supports it; adoption per agent host is tracked in [`ki-radar`](../../../agentic-ecosystems/ki-radar/SKILL.md) | 2026-11-23 |
 
 [Back to contents](#contents)
 

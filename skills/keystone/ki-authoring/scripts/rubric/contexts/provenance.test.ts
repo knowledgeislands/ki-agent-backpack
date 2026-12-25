@@ -48,10 +48,39 @@ describe('PROV-tags no history in documents', () => {
     expect(hits('docs/x.md', text)).toEqual([])
   })
 
-  test('does not read fenced blocks or front matter', () => {
-    expect(hits('AGENTS.md', '---\nkey: ROW-ONE a\n---\n\n# A\n\n```text\nWINDOW-BUILD a (high): go\n```\n')).toEqual(
-      []
-    )
+  test('does not read fenced blocks, but reads front matter', () => {
+    expect(hits('AGENTS.md', '# A\n\n```text\nWINDOW-BUILD a (high): go\n```\n')).toEqual([])
+    expect(hits('AGENTS.md', '---\nkey: ROW-ONE a\n---\n\n# A\n')).toEqual([2])
+  })
+
+  test('reads the comments of TOML and YAML', () => {
+    expect(hits('.ki.toml', 'a = 1 # keep it (SEATS-FIX a)\nb = 2\n')).toEqual([1])
+    expect(hits('ci.yaml', '# NAME-STAYS a\nkey: value\n')).toEqual([1])
+    expect(hits('ci.yaml', 'key: FASTER a\n')).toEqual([])
+  })
+
+  test('finds history wording but not quoted or inline-code words', () => {
+    for (const line of ['It was formerly called X.', 'The seat was renamed.', 'Previously called X.'])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+    expect(
+      hits(
+        'docs/x.md',
+        '# A\n\nNo "formerly" wording, no `was renamed`, a previously recorded value and parked since 12 November 2026.\n'
+      )
+    ).toEqual([])
+  })
+
+  test('finds a full date in a change document body, not in its fences or elsewhere', () => {
+    const body = '# A\n\nShip on 3 December 2026.\n\n```text\n3 December 2026\n```\n'
+    expect(hits('work/x/1-a.change.md', body)).toEqual([3])
+    expect(hits('docs/x.md', body)).toEqual([])
+  })
+
+  test('finds an archive heading in minutes and a sign-off state in a record', () => {
+    expect(hits('meetings/n/20261204-x/_index.md', '# M\n\n## Agreed\n\n- x\n')).toEqual([3])
+    expect(hits('docs/x.md', '# M\n\n## Agreed\n')).toEqual([])
+    expect(hits('record/skills.md', '# R\n\nAwaiting review.\n')).toEqual([3])
+    expect(hits('docs/record.md', '# R\n\nAwaiting review.\n')).toEqual([])
   })
 
   test('reads decision records, closed records and archive folders like any document', () => {
@@ -224,14 +253,14 @@ describe('PROV-tags no history in documents', () => {
     expect(run({ chronology_paths: ['work/tn'] })).toEqual([
       {
         status: 'VIOLATION',
-        message: 'line 3: decision history in a document — Keep it small (NAME-STAYS a).',
+        message: 'line 3: Keep it small (NAME-STAYS a).',
         subject: 'AGENTS.md'
       }
     ])
     expect(run({}).map((outcome) => outcome.subject)).toEqual(['AGENTS.md', 'work/tn/case.md'])
     writeFileSync(join(repository, 'AGENTS.md'), '# Agents\n\nKeep it small.\n')
     expect(run({ chronology_paths: ['work/tn'] })).toEqual([
-      { status: 'PASS', message: 'no document carries decision history' }
+      { status: 'PASS', message: 'no document carries a decision tag, option letter or dated decision' }
     ])
     expect(PROVENANCE.items[0]?.mechanical?.level).toBe('FAIL')
   })

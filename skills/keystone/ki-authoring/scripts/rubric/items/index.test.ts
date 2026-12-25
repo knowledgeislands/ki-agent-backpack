@@ -69,6 +69,8 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'FMT-plain',
     'PAGE-index',
     'PROV-tags',
+    'PROV-history',
+    'PROV-state',
     'MD-mech',
     'MD-frontmatter',
     'MD-table',

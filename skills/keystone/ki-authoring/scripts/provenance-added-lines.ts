@@ -1,8 +1,7 @@
 #!/usr/bin/env bun
 /**
- * Purpose: The commit-time form of PROV-tags (standard-authoring.md 4.9): refuses a decision tag with its option letter, a
- * dated name or a dated decision on any line a commit adds to a Markdown document, and a tag with its option letter
- * in a commit subject. It reads only added lines, so a repository that has not yet cleared its older text can adopt it
+ * Purpose: The commit-time form of PROV-tags (standard-authoring.md 4.9): refuses a tag, history or state hit (see `contexts/provenance.ts`) on any line a commit adds to a
+ * document, and a tag with its option letter in a commit subject. It reads only added lines, so a repository that has not yet cleared its older text can adopt it
  * at once, and a new breach never lands.
  *
  *   bun provenance-added-lines.ts                  the staged changes (the default, for a pre-commit step)
@@ -108,7 +107,10 @@ export const checkRepository = (
     '--no-ext-diff',
     '--diff-filter=ACMR',
     '--',
-    '*.md'
+    '*.md',
+    '*.toml',
+    '*.yaml',
+    '*.yml'
   )
     .split('\0')
     .filter((path) => path !== '' && (only.length === 0 || only.includes(path)))
@@ -161,7 +163,7 @@ const main = (argv: readonly string[]): number => {
     console.error(`provenance check could not run: ${error instanceof Error ? error.message : String(error)}`)
     return 2
   }
-  for (const hit of hits) console.error(`${hit.path}:${hit.line}: decision history on an added line: ${hit.text}`)
+  for (const hit of hits) console.error(`${hit.path}:${hit.line}: history on an added line: ${hit.text}`)
   if (hits.length > 0)
     console.error(
       'Write the result in plain words where it applies; tags, option letters, dates and deciders stay out of documents (standard-authoring.md 4.9).'
