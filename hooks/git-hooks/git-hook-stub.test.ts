@@ -1,7 +1,7 @@
 import { afterAll, afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { tempDir } from '#temp-dir'
 
 const repositoryRoot = resolve(import.meta.dir, '..', '..')
@@ -98,7 +98,7 @@ test('a working tree without ki on PATH still commits: the gate is check-only an
   const result = spawnSync('git', ['commit', '-m', 'chore: change'], {
     cwd: worktree,
     encoding: 'utf8',
-    env: { ...process.env, ...identity, PATH: `${join(worktree, 'node_modules', '.bin')}:/usr/bin:/bin` }
+    env: { ...process.env, ...identity, PATH: `${join(worktree, 'node_modules', '.bin')}:${dirname(process.execPath)}:/usr/bin:/bin` }
   })
 
   expect(result.status, result.stderr).toBe(0)

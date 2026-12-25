@@ -57,8 +57,14 @@ test('accepts a record still carrying the earlier six-part packet, and stops on 
     'Post-change review',
     'Mini recap'
   ]
-  expect(evaluateAcceptanceCycle(input({ item: { ...item, reviewHeadings: legacy } })).kind).toBe('accept')
-  expect(evaluateAcceptanceCycle(input({ item: { ...item, reviewHeadings: ['Verification'] } })).kind).toBe('stop')
+  expect(
+    evaluateAcceptanceCycle(input({ item: { ...item, reviewHeadings: legacy } as AcceptanceCycleInput['item'] })).kind
+  ).toBe('accept')
+  expect(
+    evaluateAcceptanceCycle(
+      input({ item: { ...item, reviewHeadings: ['Verification'] } as AcceptanceCycleInput['item'] })
+    ).kind
+  ).toBe('stop')
 })
 
 test('accepts a recorded grant naming a frozen wave closure and reconciles one successful housekeeping run', () => {

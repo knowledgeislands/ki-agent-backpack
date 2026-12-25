@@ -39,7 +39,7 @@ const fixture = (lintExit = 0) => {
   write(repository, '.gitignore', 'node_modules/\ncalls\n')
   execFileSync('git', ['init', '-q'], { cwd: repository })
   execFileSync('git', ['add', '.gitignore'], { cwd: repository })
-  const run = (path = '/usr/bin:/bin') =>
+  const run = (path = `${dirname(process.execPath)}:/usr/bin:/bin`) =>
     spawnSync('/bin/sh', [hook], { cwd: repository, encoding: 'utf8', env: { ...process.env, PATH: path } })
   const calls = (): string[] => readFileSync(capture, 'utf8').trim().split('\n')
   return { repository, run, calls }
