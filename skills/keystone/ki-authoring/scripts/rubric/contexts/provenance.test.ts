@@ -140,6 +140,42 @@ describe('PROV-tags no history in documents', () => {
       expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
   })
 
+  test('spares SQL, a partnership name and a letter beyond an option letter', () => {
+    for (const line of [
+      'SELECT sum(x) OVER w FROM t WINDOW w AS (PARTITION BY y);',
+      'The HNR x Sky meeting is on Tuesday.',
+      'Notes for the TLS z client.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+  })
+
+  test('spares a decision still ahead, an external body and a question word', () => {
+    for (const line of [
+      'If approved by Robin, the pool opens.',
+      'Once agreed by Robin the plan starts.',
+      'The plan is to be approved by 3 December 2026.',
+      'It will be decided by Robin.',
+      'Approved by Ofcom.',
+      'Approved by the Charity Commission on 3 December 2026.',
+      'The Council approved the licence on 3 December 2026.',
+      'Who decides: the owner.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+  })
+
+  test('still finds a decision made here beside a forward clause or a body', () => {
+    for (const line of ['Agreed by Robin, once the board met.', 'Decided by Robin; the Council noted it.'])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
+  test('spares subject-matter history in content and a reader idiom', () => {
+    const line = 'The choir was founded as the Town Singers, formerly known as the Glee Club.'
+    expect(hits('apps/site/content/about.md', `# A\n\n${line}\n`)).toEqual([])
+    expect(hits('docs/x.md', `# A\n\n${line}\n`)).toEqual([3])
+    expect(hits('docs/x.md', '# A\n\nAs previously stated, the pool is open.\n')).toEqual([])
+    expect(hits('apps/site/content/about.md', '# A\n\nSEATS-FIX a.\n')).toEqual([3])
+  })
+
   test('spares a date that is no decision', () => {
     for (const line of [
       'Defer until 2026-12-03 and release on 3 Dec 2026.',

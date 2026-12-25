@@ -186,6 +186,6 @@ The guardian runs the cutover when an actor that runs as a session moves to a bo
 
 ### 4.18 Presence
 
-A bot keeps its own presence current in its roster entry: when it was last seen, and its host, harness, rig and model. It stamps them by hand while the store's presence tool cannot see it, at the bootstrap of a chat with the owner, at a chat that opens with mail, and otherwise at most hourly. It never touches another actor's entry; a stand-down follows the store's own rule.
+Presence comes from the host's own records, the idle-hook records of each bot, through the store's stamper. A bot never edits another actor's entry; a stand-down follows the store's own rule.
 
 [Back to contents](#contents)
