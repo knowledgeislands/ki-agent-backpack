@@ -406,7 +406,11 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     const question = '1. Which option?\n   - **Context:** two.'
     write(root, join(PACKAGE, '10-asks.change.md'), change('draft', 'Asks', question))
     write(root, join(PACKAGE, '11-none.change.md'), change('draft', 'None', 'None.'))
-    write(root, join(PACKAGE, '12-empty.change.md'), change('draft', 'Empty'))
+    write(
+      root,
+      join(PACKAGE, '12-empty.change.md'),
+      change('draft', 'Empty', 'None here; the questions are in [x](x.md).')
+    )
     write(root, join(PACKAGE, '13-closed.change.md'), change('done', 'Closed', 'None.'))
     write(root, join(PACKAGE, '14-moves.change.md'), change('draft', 'Moves', question))
     gitIn(root, 'add', '-A')

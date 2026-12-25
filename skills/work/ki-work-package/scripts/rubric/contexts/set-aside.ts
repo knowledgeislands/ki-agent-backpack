@@ -223,8 +223,8 @@ export const openQuestionsText = (text: string): string => {
   return lines.join('\n').trim()
 }
 
-/** Whether a removed change's Open Questions held a question: anything but empty or `None.`. */
-const heldQuestion = (text: string): boolean => !/^(?:none\.?|n\/a)?$/i.test(openQuestionsText(text))
+/** Whether a removed change's Open Questions held a question: anything but empty or opening `None`. */
+const heldQuestion = (text: string): boolean => !/^(?:none\b[\s\S]*)?$/i.test(openQuestionsText(text))
 
 /**
  * Each change removed, on or after the date the rule took effect, whose last version's Open Questions held a question:
