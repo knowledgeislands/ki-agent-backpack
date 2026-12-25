@@ -10,8 +10,8 @@
  *                                                   and a single revision A for A..HEAD
  *   bun provenance-added-lines.ts --message FILE   a commit message file's subject (for a commit-msg step)
  *
- * Paths after the options narrow the check, as lint-staged passes them. A repository adopts it by adding the command
- * to its `*.md` lint-staged entry and, for the subject, to its commit-message check. The exemptions 4.9 lists are not read.
+ * Paths after the options narrow the check, as lint-staged passes them. The canonical pre-commit and commit-msg hooks
+ * that `ki repo conform` writes call it. The exemptions 4.9 lists are not read.
  * Run: bun scripts/provenance-added-lines.ts --help
  * Boundary: reads the Git index, a revision range or a commit message file and `.ki.toml`; it writes nothing and
  * changes no repository state.

@@ -172,6 +172,23 @@ const PLACEMENT_FUNCTIONS = [
 ]
 // biome-ignore-end lint/suspicious/noTemplateCurlyInString: these are the hook's shell parameter expansions.
 
+// `ki-authoring` PROV-tags at commit time: the script has no dependencies beyond `bun`, so it runs from the repository's own
+// copy or the installed backpack; a host without the script skips it, and one with the script but not `bun` says so.
+const PROVENANCE_RESOLVE = [
+  'provenance="$(git rev-parse --show-toplevel)/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"',
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: the hook's shell parameter expansion.
+  '[ -f "$provenance" ] || provenance="${XDG_DATA_HOME:-${HOME:-}/.local/share}/ki/backpacks/knowledgeislands/ki-agent-backpack/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"'
+]
+const provenanceStep = (hook: HookName, argument: string): string[] => [
+  `# No history in documents (ki-authoring 4.9): refuse ${hook === 'pre-commit' ? 'a decision tag with its option letter or a dated decision on an added Markdown line' : 'a decision tag with its option letter in the subject'}.`,
+  ...PROVENANCE_RESOLVE,
+  'if [ -f "$provenance" ] && command -v bun >/dev/null 2>&1; then',
+  `  bun "$provenance"${argument} || exit 1`,
+  'elif [ -f "$provenance" ]; then',
+  `  echo "${hook}: the no-history check did not run; it needs bun" >&2`,
+  'fi'
+]
+
 const PRE_COMMIT_PLACEMENT = [...PLACEMENT_FUNCTIONS, 'placement_check pre-commit : diff --cached || exit 1']
 
 // Git LFS: a repository whose `.gitattributes` names `filter=lfs` keeps the push-time upload that Git LFS's own hook
@@ -228,7 +245,12 @@ const preCommit = (shape: RepositoryShape, variant: HookVariant, block: ShapeBlo
     lines.push(...refusal('pre-commit', PACKAGE_TOOLS, true))
     lines.push(...refusal('pre-commit', block.tools, false), ...PATH_LINES)
   } else lines.push(...refusal('pre-commit', ['rumdl', ...block.tools], false))
-  lines.push(...(packaged ? PACKAGE_LINES : MARKDOWN_LINES), ...block.lines, ...PRE_COMMIT_PLACEMENT)
+  lines.push(
+    ...(packaged ? PACKAGE_LINES : MARKDOWN_LINES),
+    ...block.lines,
+    ...provenanceStep('pre-commit', ''),
+    ...PRE_COMMIT_PLACEMENT
+  )
   return `${lines.join('\n')}\n`
 }
 
@@ -244,7 +266,8 @@ const commitMsg = (shape: RepositoryShape, variant: HookVariant): string => {
     ...header('commit-msg', shape, variant),
     ...(packaged
       ? [ROOT, ...refusal('commit-msg', ['commitlint'], true), ...PATH_LINES, 'commitlint --edit "$1" || exit 1']
-      : [...refusal('commit-msg', ['ki'], false), 'ki git check-message "$1" || exit 1'])
+      : [...refusal('commit-msg', ['ki'], false), 'ki git check-message "$1" || exit 1']),
+    ...provenanceStep('commit-msg', ' --message "$1"')
   ]
   return `${lines.join('\n')}\n`
 }

@@ -150,7 +150,8 @@ export const inspectFrame = (hook: string, source: string): AuditOutcome => {
       subject: hook
     }
   const tested = testedTools(frame)
-  const untested = calledTools(lines).filter((tool) => !tested.has(tool))
+  const guarded = guardedTools(lines)
+  const untested = calledTools(lines).filter((tool) => !tested.has(tool) && !guarded.has(tool))
   if (untested.length)
     return {
       status: 'VIOLATION',
@@ -235,6 +236,11 @@ const testedTools = (frame: readonly string[]): Set<string> => {
   }
   return tools
 }
+
+// An optional step's tool, called only inside an `if` that tests for it with `command -v`, so its absence skips the step
+// and refuses nothing: the no-history check's `bun`.
+const guardedTools = (lines: readonly string[]): Set<string> =>
+  new Set(lines.flatMap((line) => /^if\b.*\bcommand\s+-v\s+([\w.+-]+)/.exec(line)?.[1] ?? []))
 
 // Every command a hook calls, conditional branches and function bodies included. A path is
 // the repository's own script, and a name the hook defines as a function is its own.

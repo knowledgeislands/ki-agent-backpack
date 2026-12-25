@@ -65,7 +65,7 @@ test('no pre-commit calls ki, so the gate needs no ki on PATH and the full audit
       const hook = canonicalHooks(shape, variant)?.['pre-commit']
       if (!hook) continue
       // `.ki.toml`, which the placement check reads, is a file, not the CLI.
-      expect(hook, `${shape} ${variant}`).not.toMatch(/(?<![-\w.])ki(?![-\w.])/)
+      expect(hook, `${shape} ${variant}`).not.toMatch(/(?<![-\w./])ki(?![-\w./])/)
     }
   const project = canonicalHooks('ki-repo-project', 'no-package')?.['pre-commit'] ?? ''
   expect(project).toContain(

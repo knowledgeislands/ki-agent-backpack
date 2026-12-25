@@ -37,8 +37,7 @@
       "biome check --no-errors-on-unmatched"
     ],
     "*.md": [
-      "rumdl check",
-      "bun skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
+      "rumdl check"
     ]
   },
   "packageManager": "bun@1.4.5",
