@@ -332,9 +332,9 @@ The old message queue's best parts come into meetings here:
 
 1. **The caller's last message closes the meeting,** naming each outcome and the change document that now holds it. Nothing closes by itself, and a standing room closes only on the owner's word. The close restates each choice and recommendation it carries, and never refers back to an earlier message for them.
 2. **Listening ends.** The caller's watcher stops, and with `ki-status` no longer `open` in the entry file no participant reads as listening.
-3. **Work that landed** during the meeting gets its record, as the store's own rule for records sets.
+3. **Work that landed** during the meeting is already in its change document or its commit.
 4. **Its messages go** once the change documents carry each outcome: the caller runs `prune-room.ts close`, as [4.17](#417-pruning) sets.
-5. **The folder is removed** from the tree once the owner has reviewed the record of the work that landed, and Git history keeps it.
+5. **The folder is removed** from the tree once the minutes carry no open action, and Git history keeps it.
 
 [Back to contents](#contents)
 
