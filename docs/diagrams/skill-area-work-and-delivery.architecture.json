@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "fbc1201e65eb49e721cbe43739eb381512e354f7"
+      "revision": "aad30f92d1646ba74220689fd8626465c164c101"
     },
     "legend": {
       "mode": "auto",
@@ -182,7 +182,7 @@
           "path": "skills/authoring/ki-decision-records/SKILL.md"
         }
       ],
-      "tag": "R37 · CL · F9",
+      "tag": "R36 · CL · F9",
       "pos": [
         352,
         596
