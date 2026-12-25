@@ -87,6 +87,8 @@ Establish what was supplied, the authorised source and date window and the requi
 
 State coverage honestly: supplied text, URL reference, bounded digest, partial source or complete export. A digest is not a raw export, and a provider route that requires a complete transcript or attachment inventory keeps that requirement. Preserve uncertainty and the owner's explicit corrections; do not screen for relevance. A URL alone is a reference unless visiting it is authorised.
 
+Anything the owner supplies, such as notes, a transcript, an image or a fact, is captured once without asking whether to keep it; only where it goes may be queried.
+
 [Back to contents](#contents)
 
 ### 4.3 Identity and routing
@@ -94,6 +96,8 @@ State coverage honestly: supplied text, URL reference, bounded digest, partial s
 Find any existing capture of the same source identity before writing. An unchanged verified retry is a no-op; changed scope is a linked new segment or a deliberate refresh in place, with Git keeping the earlier bytes. An empty search alone does not prove absence. Never overwrite source bytes to make an incomplete capture look complete.
 
 Route from owner and source evidence and the relevant territory context. An unknown or conflicting route stays visible, held for owner routing; do not invent a territory to close a capture. A capture that belongs in two places may be kept in both or in one; consolidation happens at dispatch.
+
+A text match on a message is a hint only: confirm its author and kind before treating it as the source, so a bot's summary card is never captured as a person's note.
 
 [Back to contents](#contents)
 

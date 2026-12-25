@@ -90,6 +90,8 @@ Only `[skills.ki-env-tokenomics]` is read, validate-down. Recognised scalar keys
 
 `budgets` and `model_tier_bindings`, when present, must be tables. `budgets` may contain only positive numeric values for the default budget categories. `model_tier_bindings` may contain only portable model-type keys with non-empty strings. Unknown keys WARN; malformed recognised values, including non-table nested values, FAIL.
 
+When context runs low, an agent says what is done and what remains, and never lets a context limit pass as normal completion. A slow-changing input is cached only when its runs outnumber its changes several times over.
+
 [Back to contents](#contents)
 
 ### 4.4 Model purpose

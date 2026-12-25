@@ -162,6 +162,8 @@ An ordinary repeat run must not redo or overwrite work already done, and must no
 - Several captures of one meeting, or a capture bound to another account, are always kept and reported.
 - A skip claims nothing about unchanged source content, and a missing identity or changed entitlement never authorises deletion.
 
+Before filing a Slack huddle canvas, check whether Granola already holds the same meeting, and keep one note.
+
 [Back to contents](#contents)
 
 ### 4.6 Acquisition fidelity
