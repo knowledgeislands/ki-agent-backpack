@@ -417,11 +417,11 @@ describe('PROV-tags no history in documents', () => {
 
   test('spares a dependency field, a label before a code term, a standing rule, a route, a byline and a cited status', () => {
     for (const line of [
-      '**Repository:** apps-sky. **Depends on:** U1, U4; SKY-PURPOSE answered by Kris. **Until then:** nothing.',
+      '**Repository:** apps-sky. **Depends on:** U1, U4; SKY-PURPOSE answered by Robin. **Until then:** nothing.',
       'A home for people outside HNR: a `Resources/External People/` folder with its index note.',
-      '**Migration runs one repository at a time, each approved by Kris.** Mechanical changes are applied.',
+      '**Migration runs one repository at a time, each approved by Robin.** Mechanical changes are applied.',
       'CCN 12 was aimed for mid-November: checked by Elena, pre-approved by Rebecca, then to ESA.',
-      '- **Authors:** prepared by Darko Ratkaj of the [EBU](../../resources/EBU/_index.md) and Kris Brown of HNR with the WP1.2 participants, and approved by Bram Tullemans.',
+      '- **Authors:** prepared by Sam Rowe of the [EBU](../../resources/EBU/_index.md) and Robin Hale of Acme with the WP1.2 participants, and approved by Alex Moor.',
       '- **Version:** v3.0, the MS3 issue, status Approved, issued 16 October 2026.',
       '[B] The Bubo specification, cs.example.be/bubo/ (apps-cs, from Linear CS-356, the spec approved on 19 October 2026).',
       '- [B] The Bubo specification (the spec approved on 19 October 2026).'
@@ -457,7 +457,7 @@ describe('PROV-tags no history in documents', () => {
 
   test('reads the decision and ratification lines of a Decision Record as its content, and only there', () => {
     const decision =
-      '# GDR\n\nOn 2026-10-18 Kris decided: use the Capital. Migration is each approved by Kris, agreed on 3 December 2026.\n'
+      '# GDR\n\nOn 2026-10-18 Robin decided: use the Capital. Migration is each approved by Robin, agreed on 3 December 2026.\n'
     const record = 'admin/governance/decisions/GDR-KI-PRINCIPAL-011-the-capital.md'
     expect(hits(record, decision)).toEqual([])
     expect(hits('docs/GDR-notes.md', decision)).toEqual([3])

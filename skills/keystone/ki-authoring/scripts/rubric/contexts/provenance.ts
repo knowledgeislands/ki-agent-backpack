@@ -99,9 +99,9 @@ const OUTSIDE_FACT = new RegExp(
   ].join('|'),
   'gi'
 )
-/** A rule that holds for every case, "each approved by Kris", states how work is approved, not a decision made. */
+/** A rule that holds for every case, "each approved by Robin", states how work is approved, not a decision made. */
 const STANDING_RULE = /\b(?:each|every)\b(?:\s+\w+){0,3}\s+(?:approved|agreed|signed off) by\b/gi
-/** A field label that makes everything to the end of its field a dependency still ahead: "**Depends on:** U1; X answered by Kris." */
+/** A field label that makes everything to the end of its field a dependency still ahead: "**Depends on:** U1; X answered by Robin." */
 const DEPENDENCY_LABEL = /^(?:depends on|blocked (?:on|by)|waiting (?:on|for)|awaiting|until then|requires|needs)$/i
 /** A reference-list entry, `[B] The Bubo specification, ...`, which cites a source and its own status; a task box `[x]` is not one. */
 const CITATION = /^\s*(?:[-*]\s+)?\[(?![xX ]\])[A-Za-z0-9]{1,3}\](?!\()\s+\S/
@@ -167,7 +167,7 @@ const DECISION_RECORD = /^[A-Z]DR-[A-Z0-9]+(?:-[A-Z0-9]+)*-(?:\d{3,}|XXX)-[^/]+\
 
 /**
  * Whether one line of prose carries a decision tag with its option letter, a dated name or a dated decision. In a Decision
- * Record the decision and its ratification, "On 2026-10-18 Kris decided", are the record's own content, so only the tag with
+ * Record the decision and its ratification, "On 2026-10-18 Robin decided", are the record's own content, so only the tag with
  * its letter and a dated name are read there.
  */
 export const provenanceLine = (line: string, options: { decisionRecord?: boolean } = {}): boolean =>
