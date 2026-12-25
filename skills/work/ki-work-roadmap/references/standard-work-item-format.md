@@ -365,7 +365,7 @@ From then on nothing keeps the record in step with the package: the package move
 
 When the work is delivered, the record carries the evidence for one acceptance decision. Before setting `ki-status: awaiting-review`, insert `## Review` immediately before `Discussion` with `### Delivered`, `### Verification`, `### Outstanding concerns` and `### Post-change review`, in that order. The roadmap checker enforces this shape; the earlier six-part packet still reads, with a warning.
 
-- **Delivered** states the approved boundary and exclusions, plus immutable baseline and resulting evidence.
+- **Delivered** states the approved boundary and exclusions, plus immutable baseline and resulting evidence, and any approved deviation from the boundary. The packet has no Change Summary or Mini recap: the changed files are what Git shows between the baseline and the result, so listing them would only restate it, and a session recap belongs to `ki-work recap`, not the record.
 - **Verification** records exact gates and outcomes.
 - **Outstanding concerns** records unresolved, unchecked, or failing issues, or explicitly says none. A concern that names work somebody should still do needs its own identifier before acceptance, and this section cites it. The section is evidence for one acceptance decision, not a backlog: it is deleted at prune, and anything held only here is held nowhere.
 - **Post-change review** is an independent assessment, by an agent that did not deliver the work, of goal, scope, regression risk and acceptance readiness; it is the review the quick lane's third condition needs.
