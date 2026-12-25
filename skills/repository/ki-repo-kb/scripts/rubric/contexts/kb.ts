@@ -839,14 +839,16 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
         memory ? 'Root memory index is present.' : 'Root memory index is missing.',
         `${admin}/MEMORY.md`
       )
-    // `admin/` always holds governance/, operations/ and templates/, lowercase, whether or not anything is in them.
+    // `admin/` always holds governance/ and operations/, lowercase, whether or not anything is in them; templates/ may be absent.
     const stands = new Map<string, string>()
     for (const subdivision of ADMIN_FOLDERS) {
       const entry = spelledChild(join(root, admin), subdivision)
       if (blocked(join(root, admin, entry ?? subdivision))) continue
-      if (!entry || !isDirectory(join(root, admin, entry)))
-        add('WARN', 'ADMIN-1', 'Admin subdivision is absent.', `${admin}/${subdivision}/`)
-      else {
+      if (!entry || !isDirectory(join(root, admin, entry))) {
+        // templates/ is shipped by ki-repo-kb, so its absence passes.
+        if (subdivision !== 'templates')
+          add('WARN', 'ADMIN-1', 'Admin subdivision is absent.', `${admin}/${subdivision}/`)
+      } else {
         stands.set(subdivision, entry)
         if (entry !== subdivision)
           add(

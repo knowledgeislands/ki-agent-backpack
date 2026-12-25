@@ -598,8 +598,7 @@ test('ADMIN-1 reads each subdivision page as _index.md and warns on its same-nam
       message:
         'admin/operations/Operations.md is the old form of the folder page admin/operations/_index.md; the one-time migration renames it.',
       subject: 'admin/operations/Operations.md'
-    },
-    { level: 'WARN', code: 'ADMIN-1', message: 'Admin subdivision is absent.', subject: 'admin/templates/' }
+    }
   ])
 })
 
@@ -1283,11 +1282,9 @@ test('ZONE-1 reads a zone symlinked from a shared repository as a zone, not a ro
   expect(warnings(repository, 'ZONE-1')).toEqual([])
 })
 
-test('ADMIN-1 wants templates/ beside governance/ and operations/, present even when empty', () => {
+test('ADMIN-1 passes without admin/templates/ and warns on an absent governance/ or any other folder', () => {
   const repository = settledLayout()
   rmSync(join(repository, 'admin', 'templates'), { recursive: true })
-  expect(warnings(repository, 'ADMIN-1')).toEqual(['admin/templates/'])
-  mkdirSync(join(repository, 'admin', 'templates'))
   expect(warnings(repository, 'ADMIN-1')).toEqual([])
   // Any other folder in admin/ moves into governance/ or operations/, or to a Pillar.
   write(repository, 'admin/Tools/_index.md')
