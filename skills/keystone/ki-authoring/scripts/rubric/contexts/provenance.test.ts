@@ -487,6 +487,37 @@ describe('PROV-tags no history in documents', () => {
       expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
   })
 
+  test('finds a label with its answer, a first-person decision, an option stated chosen', () => {
+    for (const line of [
+      'Agreed: use two seats.',
+      '- **Agreed:** keep the pool small.',
+      '**Decided**: drop the second queue.',
+      'We decided to open with two seats.',
+      'It was close, but we agreed on B.',
+      'Option B chosen.',
+      'Option B chosen, as it is cheaper.',
+      '- Option C selected - cheaper.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
+  test('spares a status word, a rule, a still-open or present-tense decision and a freshness stamp', () => {
+    for (const line of [
+      'Agreed: a status for an item agreed with the owner.',
+      'Agreed means the owner has signed up.',
+      '| Agreed | with the owner |',
+      'If we decided to ship, the pool would grow.',
+      'We decide to ship when the checks pass.',
+      'Once we agreed to the terms, the clock starts.',
+      'Option A chosen by the caller.',
+      'The option chosen by the caller wins.',
+      'The rule reads `We decided to ship` and "Agreed: use X" as examples.',
+      'Last updated: 3 December 2026',
+      'Last updated: 2026-12-03'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+  })
+
   test('spares a former name or state, and finds the document naming its own past', () => {
     for (const line of [
       'Requires Stoa 0.25.0 (formerly Portal Commons).',

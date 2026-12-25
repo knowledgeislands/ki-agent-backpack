@@ -58,6 +58,13 @@ const DATED_DECISION = new RegExp(
 /** A decision with its decider named: "decided by Robin". A question word ("Who decides:") names no one. */
 const DECIDED_BY =
   /\b(?!(?:Who|Whoever|Whom|Which|What)\b)[A-Z][a-z]+ (?:agrees|agreed|approves|approved|decides|decided|chooses|chose|answers|answered)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+|(?:^|[.!?]\s+)(?:[-*]\s+)?(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless)\b)[A-Z][a-z]+ (?:agreed|approved|decided|chose|answered)\s*(?:[.!]|$)/g
+/** A decision stated as a label and its answer: "Agreed: use X", "**Decided:** keep Y". The answer must open with a verb. */
+const DECISION_LABEL =
+  /(?:^|[.!?]\s+)(?:[-*]\s+)?\**(?:Agreed|Decided|Chosen)(?:\s*:\**|\*{1,2}\s*:)\s*(?:use|keep|go|adopt|drop|move|make|add|remove|stay|switch|ship|build|defer|skip|merge|split|rename|replace|set|pick|take|run|call|name|follow|hold|leave|put|start|stop|allow|ban)\b/g
+/** A first-person account of a decision: "We decided to ship", "we agreed on B". */
+const WE_DECIDED = /\b[Ww]e (?:decided|agreed|chose|resolved) (?:to|on|that)\b/g
+/** Inline code and double-quoted text. */
+const QUOTED = /`[^`]*`|"[^"]*"|“[^”]*”/g
 /** What makes a decision still ahead: "if approved by", "once agreed", "to be decided". */
 const FORWARD =
   /\b(?:if|when|once|until|unless|before|pending|awaits?|requires?|needs?|will|to be|must|should|shall|can|may|needs? to)\s+(?:\w+\s+){0,3}$/i
@@ -104,7 +111,7 @@ const HISTORY_WORDS =
   /\b(?:formerly (?:called|named|known|termed|titled)|was renamed|previously (?:called|named|known|was|were|had|used|stated|decided|agreed))\b/i
 /** A decision account, case-sensitive: "Option A was chosen", "Robin chose B". Current-state prose ("chosen by the caller") is not read. */
 const DECISION_ACCOUNT =
-  /\bOption [A-H]\b[^.\n]{0,20}\b(?:was|has been) (?:chosen|selected|picked|taken|agreed)\b|\b[A-Z][a-z]+ chose (?:option )?(?:[B-H]\b|A(?=\s*(?:$|[.,;:)—–-])))/
+  /\bOption [A-H] (?:chosen|selected|picked|agreed)\s*(?:$|[.,;:)—–]|-(?:\s|$))|\bOption [A-H]\b[^.\n]{0,20}\b(?:was|has been) (?:chosen|selected|picked|taken|agreed)\b|\b[A-Z][a-z]+ chose (?:option )?(?:[B-H]\b|A(?=\s*(?:$|[.,;:)—–-])))/
 /**
  * A sentence that opens by setting the document against an earlier state: "Previously the tool…", "This replaces the
  * old flow", "Formerly Foo", "Renamed from Foo", "Superseded by X", "Update 2026-12-03:", "Decision D-12:".
@@ -166,7 +173,10 @@ const DECISION_RECORD = /^[A-Z]DR-[A-Z0-9]+(?:-[A-Z0-9]+)*-(?:\d{3,}|XXX)-[^/]+\
 export const provenanceLine = (line: string, options: { decisionRecord?: boolean } = {}): boolean =>
   DECISION_TAG.test(line) ||
   DATED_NAME.test(line) ||
-  (!options.decisionRecord && [DATED_DECISION, DECIDED_BY].some((pattern) => pastDecision(line, pattern)))
+  (!options.decisionRecord &&
+    ([DATED_DECISION, DECIDED_BY].some((pattern) => pastDecision(line, pattern)) ||
+      // Quoted and inline-code text is a mention of the wording, not a use of it.
+      [DECISION_LABEL, WE_DECIDED].some((pattern) => pastDecision(line.replace(QUOTED, ''), pattern))))
 
 /** Whether a line holds a decision already made by this work: not one still ahead, nor an external body's. */
 const pastDecision = (line: string, pattern: RegExp): boolean => {
