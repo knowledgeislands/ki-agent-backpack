@@ -542,6 +542,7 @@ describe('PROV-tags no history in documents', () => {
       'If Robin decided to stay, the pool would grow.',
       'Users decided to leave is a metric name.',
       'Customers chose to stay after the change.',
+      'Suppliers decided to leave.',
       'Approved by the owner and applies from 1 January 2027.',
       'Agreed with the funder, effective 1 January 2027.',
       'Who decided to stay?',
@@ -744,6 +745,20 @@ describe('PROV-tags generic shapes that are not history', () => {
       'Keep it (Mary Ann Smith, 13 November 2026).'
     ])
       expect({ heading, lines: read(`# A\n\n${heading}\n`) }).toEqual({ heading, lines: [3] })
+  })
+
+  test('reads a decision-making body as a decider, and spares an outside group', () => {
+    read3([
+      'Directors decided to adopt B.',
+      'Trustees agreed on B.',
+      'The governors chose to stay.',
+      'Partners resolved that B stays.',
+      'Members decided.',
+      'Owners have agreed to adopt B.',
+      'The board decided to adopt B.',
+      'Our committee has decided that B stays.'
+    ])
+    spared(['Customers chose to stay.', 'Suppliers decided to leave.', 'Whether the board decided to adopt B is open.'])
   })
 
   test('spares sub-paragraph letters in statute, rule and form references, and reads an option letter beside one', () => {

@@ -85,6 +85,12 @@ const DECISION_LABEL =
  */
 const NAME_DECIDED_TO =
   /\b(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless|Not|Never|No|Users?|Authors?|Owners?|Agents?|Teams|Members|Groups|People|Staff)\b)[A-Z][a-z]+(?<!(?:er|or|ant|ent|ist)s) (?:(?:has|have|had|finally|then|also|now|just|later|eventually|ultimately) )*(?:decided|chose|agreed|resolved) (?:to|on|that)\b/g
+/**
+ * A decision-making body's account of a decision: "Directors decided to adopt B", "the board agreed". Collective
+ * decision-makers decide, so they are deciders, unlike the plural nouns the heuristic above spares.
+ */
+const BODY_DECIDED =
+  /\b(?:(?:[Tt]he|[Oo]ur) (?:[Bb]oard|[Cc]ommittee)(?: (?:has|have|had|finally|then|also|now|just|later|eventually|ultimately))* (?:decided|chose|agreed|resolved) (?:to|on|that)\b|(?:[Dd]irectors|[Tt]rustees|[Gg]overnors|[Pp]artners|[Mm]embers|[Oo]wners)(?: (?:has|have|had|finally|then|also|now|just|later|eventually|ultimately))* (?:decided|chose|agreed|resolved)(?: (?:to|on|that)\b|\s*(?:[.!]|$)))/g
 /** A first-person account of a decision: "We decided to ship", "we agreed on B". */
 const WE_DECIDED = /\b[Ww]e (?:decided|agreed|chose|resolved) (?:to|on|that)\b/g
 /** Inline code and double-quoted text. */
@@ -255,7 +261,7 @@ export const provenanceLine = (
     const layout = options.optionTable === true && !TABLE_CHOICE.test(text)
     const event = EVENT_LINE.test(text) && !DECISION_VERB.test(text)
     // A quotation of someone else, whose own "agreed" or "decided" is not this document's account.
-    const own = options.quote === true ? [] : [DECIDED_BY, NAME_DECIDED_TO, WE_DECIDED, DECISION_LABEL]
+    const own = options.quote === true ? [] : [DECIDED_BY, NAME_DECIDED_TO, BODY_DECIDED, WE_DECIDED, DECISION_LABEL]
     return (
       (!layout && DECISION_TAG.test(text)) ||
       (!event && DATED_NAME.test(text)) ||
@@ -270,7 +276,8 @@ export const provenanceLine = (
 
 /** Whether a line holds a decision already made by this work: not one still ahead, nor an external body's. */
 const pastDecision = (line: string, pattern: RegExp): boolean => {
-  const external = line.replace(EXTERNAL, ' ').replace(OUTSIDE_FACT, ' ')
+  // A decision-making body, "the board", decides: its own account is not an outside body's approval.
+  const external = (pattern === BODY_DECIDED ? line : line.replace(EXTERNAL, ' ')).replace(OUTSIDE_FACT, ' ')
   const own = withoutStandingRules(external)
   if (pattern === DATED_DECISION && CITATION.test(line)) return false
   return [...own.matchAll(pattern)].some((match) => {
