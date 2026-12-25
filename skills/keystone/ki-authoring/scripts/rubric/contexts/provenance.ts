@@ -23,8 +23,11 @@ const DATE = String.raw`(?:\d{1,2}(?:st|nd|rd|th)? (?:${MONTH})\b\.?,? 20\d\d|(?
  * punctuation, a dash, a slash, or a word that continues an answer. A letter that is no English word needs none.
  */
 const AFTER_WORD_LETTER = String.raw`(?=\s*(?:$|[),;:.?!*\]\`"”’/=–—]|\(|-(?:\s|$))|\s+(?:or|and|is|because|on|as|wins|chosen|stands|was|to|in|for|from|with|at|of|by|over|into)\b)`
-/** What may follow an option letter after a colon, an equals sign or an arrow: a label's own article ("HNR: a plan") is no answer. */
-const AFTER_SEPARATED_LETTER = String.raw`(?=\s*(?:$|[),;:.?!*\]\`"”’/=–—]|\(|-(?:\s|$))|\s+(?:or|and|because|wins|chosen|stands)\b)`
+/**
+ * What may follow an option letter after a colon, an equals sign or an arrow: a label's own article ("HNR: a plan", "HNR:
+ * a `folder`") is no answer, so a quote or a code mark counts only when it touches the letter.
+ */
+const AFTER_SEPARATED_LETTER = String.raw`(?=\s*$|\s*[),;:.?!\]/=–—]|[*\`"”’]|\s*\(|\s*-(?:\s|$)|\s+(?:or|and|because|wins|chosen|stands)\b)`
 /** An option letter, a to h, standing alone, not the start of a word or a contraction. */
 const letter = (after: string): string => String.raw`(?:[b-h](?![\w'’])|[aA](?![\w'’])${after})`
 /** What joins a tag to its answer: a space, or a colon, an equals sign or an arrow, after any closing mark. */
@@ -37,8 +40,16 @@ const SPACE = String.raw`[*\`_)\]]*\s+`
 export const DECISION_TAG = new RegExp(
   String.raw`\b(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-(?!\d+\b)[A-Z0-9]+|[A-Z]{3,}[0-9]*)(?:${SEPARATOR}${letter(AFTER_SEPARATED_LETTER)}|${SPACE}${letter(AFTER_WORD_LETTER)}|[*\`_]*\s+\([a-z]\))`
 )
-/** A name then a full date in brackets: `(Robin, 13 November 2026)`. */
-const DATED_NAME = new RegExp(String.raw`\([A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*, (?:on )?${DATE}`)
+/** Words that make a bracketed capitalised phrase an event, a place in a plan or a day, not a person. */
+const NOT_A_PERSON =
+  'Workshop|Conference|Meeting|Summit|Forum|Symposium|Webinar|Event|Congress|Expo|Festival|Day|Week|Show|Fair|Hearing|Session|Call|Launch|Deadline|Kickoff|Demo|Review|Milestone|Release|Phase|Sprint|Deliverable|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday'
+/**
+ * A person's name then a full date in brackets: `(Robin, 13 November 2026)`. An event or an organisation, `(ESA Open
+ * Industry Workshop, 6 October 2026)`, is content and not a decider: a phrase with an acronym or an event word is no name.
+ */
+const DATED_NAME = new RegExp(
+  String.raw`\((?![^,()]*\b(?:[A-Z]{2,}|${NOT_A_PERSON})\b)[A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*, (?:on )?${DATE}`
+)
 /** A decision verb with its full date: "agreed on 3 Dec 2026", "approved 2026-12-03", "signed off (23 Dec 2026". */
 const DATED_DECISION = new RegExp(
   String.raw`\b(?:agreed|approv(?:ed|es)|decid(?:ed|es)|chose|chosen|answered|signed off)\b[^.\n|]{0,40}?${DATE}`,
@@ -68,6 +79,26 @@ const EXTERNAL = new RegExp(
   ].join('|'),
   'gi'
 )
+/**
+ * Facts about an outside document or a route, removed from a line before it is read: a status with its issue date ("status
+ * Approved, issued 16 October 2026"), a byline ("prepared by X and approved by Y") and an approval route ("checked by X,
+ * pre-approved by Y, then to Z"). A decider named on its own, "approved by Y", is still read.
+ */
+const OUTSIDE_FACT = new RegExp(
+  [
+    String.raw`\bstatus:?\s+\*{0,2}(?:Approved|Agreed)\*{0,2}\s*,\s*(?:issued|dated|published|released)\s+${DATE}`,
+    String.raw`\b(?:prepared|written|authored|drafted|compiled) by\b(?:\[[^\]\n]*\]\([^)\n]*\)|\.(?=\w)|[^.;\n]){0,160}?,?\s+and approved by (?:[A-Z][\w'’-]*)(?: [A-Z][\w'’-]*)*`,
+    String.raw`\b(?:checked|reviewed|drafted) by [A-Z][\w'’-]*,\s*(?:pre-)?(?:approved|signed off) by [A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*,?\s+then (?:on )?(?:to|by|goes to|passes to)\b`
+  ].join('|'),
+  'gi'
+)
+/** A rule that holds for every case, "each approved by Kris", states how work is approved, not a decision made. */
+const STANDING_RULE = /\b(?:each|every)\b(?:\s+\w+){0,3}\s+(?:approved|agreed|signed off) by\b/gi
+/** A field label that makes everything to the end of its field a dependency still ahead: "**Depends on:** U1; X answered by Kris." */
+const DEPENDENCY_LABEL = /^(?:depends on|blocked (?:on|by)|waiting (?:on|for)|awaiting|until then|requires|needs)$/i
+/** A reference-list entry, `[B] The Bubo specification, ...`, which cites a source and its own status; a task box `[x]` is not one. */
+const CITATION = /^\s*(?:[-*]\s+)?\[(?![xX ]\])[A-Za-z0-9]{1,3}\](?!\()\s+\S/
+
 /** History wording; quoted and inline-code text is not read. */
 const HISTORY_WORDS =
   /\b(?:formerly (?:called|named|known|termed|titled)|was renamed|previously (?:called|named|known|was|were|had|used|stated|decided|agreed))\b/i
@@ -132,11 +163,15 @@ export const provenanceLine = (line: string): boolean =>
 
 /** Whether a line holds a decision already made by this work: not one still ahead, nor an external body's. */
 const pastDecision = (line: string, pattern: RegExp): boolean => {
-  const own = line.replace(EXTERNAL, ' ')
+  const own = line.replace(EXTERNAL, ' ').replace(OUTSIDE_FACT, ' ').replace(STANDING_RULE, ' ')
+  if (pattern === DATED_DECISION && CITATION.test(line)) return false
   return [...own.matchAll(pattern)].some((match) => {
     const before = own.slice(0, match.index)
     const clause = `${before.split(/[.;]/).pop() ?? ''}${own.slice(match.index).split(/[.;]/)[0] ?? ''}`
-    return !FORWARD.test(before) && !STILL_AHEAD.test(clause)
+    const label = [...before.matchAll(/\*\*([^*:]+):\*\*/g)].pop()?.[1]?.trim()
+    const field =
+      label !== undefined && DEPENDENCY_LABEL.test(label) && !/\.\s/.test(before.slice(before.lastIndexOf(label)))
+    return !FORWARD.test(before) && !STILL_AHEAD.test(clause) && !field
   })
 }
 

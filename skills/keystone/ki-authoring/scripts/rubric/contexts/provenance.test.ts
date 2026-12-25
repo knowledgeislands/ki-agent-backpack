@@ -415,6 +415,46 @@ describe('PROV-tags no history in documents', () => {
     expect(hits('docs/x.md', "# A\n\nThe supplier's contract approver: Robin approved: go.\n")).toEqual([3])
   })
 
+  test('spares a dependency field, a label before a code term, a standing rule, a route, a byline and a cited status', () => {
+    for (const line of [
+      '**Repository:** apps-sky. **Depends on:** U1, U4; SKY-PURPOSE answered by Kris. **Until then:** nothing.',
+      'A home for people outside HNR: a `Resources/External People/` folder with its index note.',
+      '**Migration runs one repository at a time, each approved by Kris.** Mechanical changes are applied.',
+      'CCN 12 was aimed for mid-November: checked by Elena, pre-approved by Rebecca, then to ESA.',
+      '- **Authors:** prepared by Darko Ratkaj of the [EBU](../../resources/EBU/_index.md) and Kris Brown of HNR with the WP1.2 participants, and approved by Bram Tullemans.',
+      '- **Version:** v3.0, the MS3 issue, status Approved, issued 16 October 2026.',
+      '[B] The Bubo specification, cs.example.be/bubo/ (apps-cs, from Linear CS-356, the spec approved on 19 October 2026).',
+      '- [B] The Bubo specification (the spec approved on 19 October 2026).'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+  })
+
+  test('still finds a decider, a dated decision and an answer letter beside those exemptions', () => {
+    for (const line of [
+      'Approved by Robin.',
+      'We were told: the spec approved on 19 October 2026.',
+      '[x] Decided on 3 December 2026.',
+      'The status is Approved, and Robin approved it on 3 December 2026.',
+      'Reviewed by Elena, approved by Rebecca.',
+      'HNR: a, b or c',
+      'SEATS-FIX: a`plan`',
+      'Prepared by Sam. Approved by Robin on 3 December 2026.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
+  test('reads a date beside an event or an organisation as content, and one beside a person as a decision date', () => {
+    for (const line of [
+      'Listed first: One platform, every pathway (ESA Open Industry Workshop, 6 October 2026), then the edge demo.',
+      'Shown at the IBC show (Annual Conference, 12 September 2026).',
+      'The next date (Launch Day, 3 December 2026) is fixed.',
+      'It runs on (Monday, 3 December 2026) only.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+    for (const line of ['Keep it (Robin, 13 November 2026): small.', 'Keep it (Mary Ann Smith, 13 November 2026).'])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
   test('spares a former name or state, and finds the document naming its own past', () => {
     for (const line of [
       'Requires Stoa 0.25.0 (formerly Portal Commons).',
