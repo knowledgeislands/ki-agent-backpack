@@ -58,12 +58,17 @@ const DATED_DECISION = new RegExp(
 /** A decision with its decider named: "decided by Robin". A question word ("Who decides:") names no one. */
 const DECIDED_BY =
   /\b(?!(?:Who|Whoever|Whom|Which|What)\b)[A-Z][a-z]+ (?:agrees|agreed|approves|approved|decides|decided|chooses|chose|answers|answered)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+|(?:^|[.!?]\s+)(?:[-*]\s+)?(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless)\b)[A-Z][a-z]+ (?:agreed|approved|decided|chose|answered)\s*(?:[.!]|$)/g
+/** Words that make a date the day something applies from, "applies from 1 January 2027", not the day it was decided. */
+const EFFECTIVE_CUE = /\b(?:applies|applying|apply|effective|takes? effect|in force|valid|starts?|starting|begins?)\b/i
 /** A decision stated as a label and its answer: "Agreed: use X", "**Decided:** keep Y". The answer must open with a verb. */
 const DECISION_LABEL =
   /(?:^|[.!?]\s+)(?:[-*]\s+)?\**(?:Agreed|Decided|Chosen)(?:\s*:\**|\*{1,2}\s*:)\s*(?:use|keep|go|adopt|drop|move|make|add|remove|stay|switch|ship|build|defer|skip|merge|split|rename|replace|set|pick|take|run|call|name|follow|hold|leave|put|start|stop|allow|ban)\b/g
-/** A named person's account of a decision: "Robin decided to use X". Pronouns and question words name no one. */
+/**
+ * A named person's account of a decision: "Robin decided to use X", "Robin has decided to", "Robin finally chose to".
+ * Pronouns, question words and plural common nouns ("Customers chose to stay") name no one.
+ */
 const NAME_DECIDED_TO =
-  /\b(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless|Users?|Authors?|Owners?|Agents?)\b)[A-Z][a-z]+ (?:decided|chose|agreed|resolved) (?:to|on|that)\b/g
+  /\b(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless|Users?|Authors?|Owners?|Agents?|Teams|Members|Groups|People|Staff)\b)[A-Z][a-z]+(?<!(?:er|or|ant|ent|ist)s) (?:(?:has|have|had|finally|then|also|now|just|later|eventually|ultimately) )*(?:decided|chose|agreed|resolved) (?:to|on|that)\b/g
 /** A first-person account of a decision: "We decided to ship", "we agreed on B". */
 const WE_DECIDED = /\b[Ww]e (?:decided|agreed|chose|resolved) (?:to|on|that)\b/g
 /** Inline code and double-quoted text. */
@@ -205,6 +210,7 @@ const pastDecision = (line: string, pattern: RegExp): boolean => {
   const own = withoutStandingRules(external)
   if (pattern === DATED_DECISION && CITATION.test(line)) return false
   return [...own.matchAll(pattern)].some((match) => {
+    if (pattern === DATED_DECISION && EFFECTIVE_CUE.test(match[0])) return false
     const before = own.slice(0, match.index)
     const clause = `${before.split(/[.;]/).pop() ?? ''}${own.slice(match.index).split(/[.;]/)[0] ?? ''}`
     const label = [...before.matchAll(/\*\*([^*:]+):\*\*/g)].pop()?.[1]?.trim()
