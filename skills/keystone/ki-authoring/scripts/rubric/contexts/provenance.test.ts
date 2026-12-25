@@ -468,6 +468,25 @@ describe('PROV-tags no history in documents', () => {
     expect(hits(record, '# GDR\n\nIt was formerly called X.\n')).toEqual([3])
   })
 
+  test('spares a line marked as subject history for naming wording only', () => {
+    for (const line of [
+      '- The community was previously called **Pura Fruta** (founded 2018). <!-- subject-history -->',
+      'Formerly the Glee Club, the choir is now the Town Singers. <!-- subject-history -->'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+    for (const line of [
+      'The community was previously called **Pura Fruta** (founded 2018).',
+      'The pool previously decided to stay small. <!-- subject-history -->',
+      'Option A was chosen for the pool. <!-- subject-history -->',
+      'Update 2026-12-03: the pool changed. <!-- subject-history -->',
+      'Superseded by the new pool. <!-- subject-history -->',
+      'This replaces the old pool. <!-- subject-history -->',
+      'Robin decided: keep the pool. <!-- subject-history -->',
+      'Agreed by Robin on 3 December 2026, formerly called X. <!-- subject-history -->'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
   test('spares a former name or state, and finds the document naming its own past', () => {
     for (const line of [
       'Requires Stoa 0.25.0 (formerly Portal Commons).',

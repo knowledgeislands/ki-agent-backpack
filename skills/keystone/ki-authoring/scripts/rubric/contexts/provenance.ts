@@ -182,11 +182,27 @@ const pastDecision = (line: string, pattern: RegExp): boolean => {
   })
 }
 
+/**
+ * A line marked `<!-- subject-history -->` is about its subject's own past, such as a community's founding or an old product
+ * name. The marker spares naming and earlier-state wording only: a decision account, "previously decided", a log opener
+ * ("Update 2026-12-03:", "Decision D-12:", "Superseded by") and "This replaces" stay read, so it cannot hide decision history.
+ */
+const SUBJECT_MARKER = /<!--\s*subject-history\s*-->/
+const DOCUMENT_LOG = new RegExp(
+  String.raw`\bpreviously (?:stated|decided|agreed)\b|(?:^|[.!?]\s+)(?:[-*]\s+)?(?:Superseded by\b|(?:Update|Updated)\s*[(\[]?\s*${DATE}|Decision\s+[A-Z0-9-]*\d[A-Z0-9-]*\s*[:—–-])|\bThis (?:replaces|supersedes)\b`,
+  'i'
+)
+
 /** Whether a line words how a document got to its state; text in backticks or double quotes is not read. */
-export const historyLine = (line: string): boolean =>
-  ((text) => HISTORY_WORDS.test(text) || DECISION_ACCOUNT.test(text) || EARLIER_STATE.test(text))(
-    line.replace(/`[^`]*`|"[^"]*"|“[^”]*”/g, '').replace(READER_IDIOM, '')
-  )
+export const historyLine = (line: string): boolean => {
+  const marked = SUBJECT_MARKER.test(line)
+  const text = line
+    .replace(SUBJECT_MARKER, '')
+    .replace(/`[^`]*`|"[^"]*"|“[^”]*”/g, '')
+    .replace(READER_IDIOM, '')
+  if (marked) return DECISION_ACCOUNT.test(text) || DOCUMENT_LOG.test(text)
+  return HISTORY_WORDS.test(text) || DECISION_ACCOUNT.test(text) || EARLIER_STATE.test(text)
+}
 
 /** Whether a commit subject carries a decision tag with its option letter. */
 export const commitSubjectCarriesTag = (subject: string): boolean => DECISION_TAG.test(subject)
