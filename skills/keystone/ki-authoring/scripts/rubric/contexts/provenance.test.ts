@@ -518,6 +518,38 @@ describe('PROV-tags no history in documents', () => {
       expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
   })
 
+  test('finds a past or dated "each approved by", a named person deciding to, and a tag behind an HTML comment', () => {
+    for (const line of [
+      'Each item was approved by Robin on 3 December 2026.',
+      'Each proposal was agreed by Robin last week.',
+      'Every plan was agreed by Robin on 3 December 2026.',
+      'Each repository approved by Robin yesterday.',
+      'Each item approved by Robin on 2026-12-03.',
+      'Robin decided to use bun.',
+      'Sam chose to drop the queue.',
+      'It was close, so Alex agreed on a smaller pool.',
+      'FASTER a <!-- x -->',
+      'Keep it (NAME-STAYS a) <!-- note -->',
+      '<!-- FASTER a -->',
+      'Agreed by Robin on 3 December 2026 <!-- subject-history -->'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+    for (const line of [
+      'Migration runs one repository at a time, each approved by Robin.',
+      'Each release is approved by Robin before it ships.',
+      'If Robin decided to stay, the pool would grow.',
+      'Users decided to leave is a metric name.',
+      'Who decided to stay?',
+      'It decided to retry.',
+      'Keep it small <!-- a note -->',
+      'The community was previously called Pura Fruta. <!-- subject-history -->'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+    expect(
+      hits('admin/governance/decisions/GDR-KI-PRINCIPAL-011-the-capital.md', '# A\n\nRobin decided to use bun.\n')
+    ).toEqual([])
+  })
+
   test('spares a former name or state, and finds the document naming its own past', () => {
     for (const line of [
       'Requires Stoa 0.25.0 (formerly Portal Commons).',

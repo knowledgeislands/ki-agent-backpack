@@ -61,6 +61,9 @@ const DECIDED_BY =
 /** A decision stated as a label and its answer: "Agreed: use X", "**Decided:** keep Y". The answer must open with a verb. */
 const DECISION_LABEL =
   /(?:^|[.!?]\s+)(?:[-*]\s+)?\**(?:Agreed|Decided|Chosen)(?:\s*:\**|\*{1,2}\s*:)\s*(?:use|keep|go|adopt|drop|move|make|add|remove|stay|switch|ship|build|defer|skip|merge|split|rename|replace|set|pick|take|run|call|name|follow|hold|leave|put|start|stop|allow|ban)\b/g
+/** A named person's account of a decision: "Robin decided to use X". Pronouns and question words name no one. */
+const NAME_DECIDED_TO =
+  /\b(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless|Users?|Authors?|Owners?|Agents?)\b)[A-Z][a-z]+ (?:decided|chose|agreed|resolved) (?:to|on|that)\b/g
 /** A first-person account of a decision: "We decided to ship", "we agreed on B". */
 const WE_DECIDED = /\b[Ww]e (?:decided|agreed|chose|resolved) (?:to|on|that)\b/g
 /** Inline code and double-quoted text. */
@@ -100,7 +103,17 @@ const OUTSIDE_FACT = new RegExp(
   'gi'
 )
 /** A rule that holds for every case, "each approved by Robin", states how work is approved, not a decision made. */
-const STANDING_RULE = /\b(?:each|every)\b(?:\s+\w+){0,3}\s+(?:approved|agreed|signed off) by\b/gi
+const STANDING_RULE = /\b(?:each|every)\b((?:\s+\w+){0,3})\s+(?:approved|agreed|signed off) by\b(?=([^.;\n]*))/gi
+/** Past tense, or a date or a relative time, makes a "each approved by" clause an account of what happened, not a rule. */
+const PAST_OR_DATED = new RegExp(
+  String.raw`\b(?:was|were|had|has|have|been|got)\b|${DATE}|\b(?:yesterday|today|tonight|recently|earlier|ago|last (?:week|month|year|night|time)|this (?:morning|week|month)|on (?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday))\b`,
+  'i'
+)
+/** The text of a line without its standing rules, which are present tense with no date or relative time. */
+const withoutStandingRules = (line: string): string =>
+  line.replace(STANDING_RULE, (whole, between: string, rest: string) =>
+    PAST_OR_DATED.test(`${between} ${rest}`) ? whole : ' '
+  )
 /** A field label that makes everything to the end of its field a dependency still ahead: "**Depends on:** U1; X answered by Robin." */
 const DEPENDENCY_LABEL = /^(?:depends on|blocked (?:on|by)|waiting (?:on|for)|awaiting|until then|requires|needs)$/i
 /** A reference-list entry, `[B] The Bubo specification, ...`, which cites a source and its own status; a task box `[x]` is not one. */
@@ -170,17 +183,26 @@ const DECISION_RECORD = /^[A-Z]DR-[A-Z0-9]+(?:-[A-Z0-9]+)*-(?:\d{3,}|XXX)-[^/]+\
  * Record the decision and its ratification, "On 2026-10-18 Robin decided", are the record's own content, so only the tag with
  * its letter and a dated name are read there.
  */
-export const provenanceLine = (line: string, options: { decisionRecord?: boolean } = {}): boolean =>
-  DECISION_TAG.test(line) ||
-  DATED_NAME.test(line) ||
-  (!options.decisionRecord &&
-    ([DATED_DECISION, DECIDED_BY].some((pattern) => pastDecision(line, pattern)) ||
-      // Quoted and inline-code text is a mention of the wording, not a use of it.
-      [DECISION_LABEL, WE_DECIDED].some((pattern) => pastDecision(line.replace(QUOTED, ''), pattern))))
+export const provenanceLine = (line: string, options: { decisionRecord?: boolean } = {}): boolean => {
+  // A trailing HTML comment hides nothing: the line is read without it and with its words left in.
+  const variants = /<!--/.test(line) ? [line.replace(/<!--.*?-->/g, ' '), line.replace(/<!--|-->/g, ' ')] : [line]
+  return variants.some(
+    (text) =>
+      DECISION_TAG.test(text) ||
+      DATED_NAME.test(text) ||
+      (!options.decisionRecord &&
+        ([DATED_DECISION, DECIDED_BY].some((pattern) => pastDecision(text, pattern)) ||
+          // Quoted and inline-code text is a mention of the wording, not a use of it.
+          [DECISION_LABEL, WE_DECIDED, NAME_DECIDED_TO].some((pattern) =>
+            pastDecision(text.replace(QUOTED, ''), pattern)
+          )))
+  )
+}
 
 /** Whether a line holds a decision already made by this work: not one still ahead, nor an external body's. */
 const pastDecision = (line: string, pattern: RegExp): boolean => {
-  const own = line.replace(EXTERNAL, ' ').replace(OUTSIDE_FACT, ' ').replace(STANDING_RULE, ' ')
+  const external = line.replace(EXTERNAL, ' ').replace(OUTSIDE_FACT, ' ')
+  const own = withoutStandingRules(external)
   if (pattern === DATED_DECISION && CITATION.test(line)) return false
   return [...own.matchAll(pattern)].some((match) => {
     const before = own.slice(0, match.index)
