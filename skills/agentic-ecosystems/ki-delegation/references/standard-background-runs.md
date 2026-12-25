@@ -267,7 +267,7 @@ Review comes after landing, so that the owner is never the blocker: work starts 
 - **Land, then review:** within that remit, work that is high-confidence, or reversible through more work, lands on `main` without waiting for the owner. A run commits by explicit path and pushes under the push footer and the [Pushing](#48-coordination) rule, and the owner reviews the work afterwards.
 - **Pull requests only when something major is at stake:** an experiment or a risky change goes on a branch with a pull request instead of landing on `main`, where the task names the branch and the pull request; otherwise the run commits locally and reports. Routine work opens no pull request.
 - **Destructive work waits:** anything more work cannot undo needs real care and the owner's word first, cited by the task. Force-pushing, `--no-verify` and rewriting history stay banned at every tier.
-- **The commit:** the session that did the work lands it in a commit whose subject says what landed, and the commit is the whole record of it: no theme record, batch record or `record/` entry is written, and a session spent deciding lands nothing. A run lands the batch in the commits its brief names; otherwise the session that started it lands it when it homes the report.
+- **The commit:** the session that did the work lands it in a commit whose subject says what landed, and the commit is the record of what landed; a theme record's news entry is the store's own rule, not this one. A session spent deciding lands nothing. A run lands the batch in the commits its brief names; otherwise the session that started it lands it when it homes the report.
 
 Landing is not acceptance: a roadmap record still closes only under `ki-work accept`, and no footer supplies that approval.
 
