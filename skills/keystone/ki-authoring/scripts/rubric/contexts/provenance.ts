@@ -78,7 +78,7 @@ const DECIDED_BY =
 const EFFECTIVE_CUE = /\b(?:applies|applying|apply|effective|takes? effect|in force|valid|starts?|starting|begins?)\b/i
 /** A decision stated as a label and its answer: "Agreed: use X", "**Decided:** keep Y". The answer must open with a verb. */
 const DECISION_LABEL =
-  /(?:^|[.!?]\s+)(?:[-*]\s+)?\**(?:Agreed|Decided|Chosen)(?:\s*:\**|\*{1,2}\s*:)\s*(?:use|keep|go|adopt|drop|move|make|add|remove|stay|switch|ship|build|defer|skip|merge|split|rename|replace|set|pick|take|run|call|name|follow|hold|leave|put|start|stop|allow|ban)\b/g
+  /(?:^|[.!?]\s+)(?:[-*]\s+)?\**(?:Agreed|Decided|Decision|Chosen)(?:\s*:\**|\*{1,2}\s*:)\s*(?:use|keep|go|adopt|drop|move|make|add|remove|stay|switch|ship|build|defer|skip|merge|split|rename|replace|set|pick|take|run|call|name|follow|hold|leave|put|start|stop|allow|ban)\b/g
 /**
  * A named person's account of a decision: "Robin decided to use X", "Robin has decided to", "Robin finally chose to".
  * Pronouns, question words and plural common nouns ("Customers chose to stay") name no one.
@@ -90,7 +90,7 @@ const NAME_DECIDED_TO =
  * decision-makers decide, so they are deciders, unlike the plural nouns the heuristic above spares.
  */
 const BODY_DECIDED =
-  /\b(?:(?:[Tt]he|[Oo]ur) (?:[Bb]oard|[Cc]ommittee)(?: (?:has|have|had|finally|then|also|now|just|later|eventually|ultimately))* (?:decided|chose|agreed|resolved) (?:to|on|that)\b|(?:[Dd]irectors|[Tt]rustees|[Gg]overnors|[Pp]artners|[Mm]embers|[Oo]wners)(?: (?:has|have|had|finally|then|also|now|just|later|eventually|ultimately))* (?:decided|chose|agreed|resolved)(?: (?:to|on|that)\b|\s*(?:[.!]|$)))/g
+  /\b(?:(?:[Tt]he|[Oo]ur) (?:[Bb]oard|[Cc]ommittee|[Mm]embers)(?: (?:has|have|had|finally|then|also|now|just|later|eventually|ultimately))* (?:decided|chose|agreed|resolved|voted) (?:to|on|that)\b|(?:[Dd]irectors|[Tt]rustees|[Gg]overnors|[Pp]artners|[Oo]wners)(?: (?:has|have|had|finally|then|also|now|just|later|eventually|ultimately))* (?:decided|chose|agreed|resolved)(?: (?:to|on|that)\b|\s*(?:[.!]|$)))/g
 /** A first-person account of a decision: "We decided to ship", "we agreed on B". */
 const WE_DECIDED = /\b[Ww]e (?:decided|agreed|chose|resolved) (?:to|on|that)\b/g
 /** Inline code and double-quoted text. */

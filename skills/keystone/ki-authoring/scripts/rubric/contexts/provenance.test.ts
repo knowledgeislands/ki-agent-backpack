@@ -663,6 +663,7 @@ describe('PROV-tags generic shapes that are not history', () => {
       '> We decided to use B.',
       '> Robin decided to use B.',
       '> **Decided:** use b',
+      '> **Decision:** use B',
       '> Agreed by Robin.',
       '> SEATS-FIX a',
       '> Option B chosen'
@@ -753,12 +754,17 @@ describe('PROV-tags generic shapes that are not history', () => {
       'Trustees agreed on B.',
       'The governors chose to stay.',
       'Partners resolved that B stays.',
-      'Members decided.',
+      'The members voted to adopt B.',
       'Owners have agreed to adopt B.',
       'The board decided to adopt B.',
       'Our committee has decided that B stays.'
     ])
-    spared(['Customers chose to stay.', 'Suppliers decided to leave.', 'Whether the board decided to adopt B is open.'])
+    spared([
+      'Members chose to opt in.',
+      'Customers chose to stay.',
+      'Suppliers decided to leave.',
+      'Whether the board decided to adopt B is open.'
+    ])
   })
 
   test('spares sub-paragraph letters in statute, rule and form references, and reads an option letter beside one', () => {
