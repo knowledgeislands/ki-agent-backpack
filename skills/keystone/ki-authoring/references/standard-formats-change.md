@@ -94,7 +94,7 @@ ki-outputs:
 | `agreed` | Accepted by its owner; nothing is acted on until rollout starts. |
 | `rolling out` | Its steps are being carried out. |
 | `done` | Its steps are carried out and its changes landed. |
-| `cancelled` | Closed without its work landing: no longer wanted, or overtaken by another change. A closing note under its Introduction names what replaced it, if anything, linked, and its open questions are withdrawn with it. `replaced`, the earlier spelling, is read as `cancelled` and warned on. |
+| `cancelled` | Closed without its work landing: no longer wanted, or overtaken by another change. A closing note under its Introduction links the change that took over its work, if any, and its open questions are withdrawn with it. `replaced` is read as `cancelled` and warned on. |
 
 A short status line may open the Introduction where it helps a reader, but the front matter is the record.
 
@@ -140,7 +140,7 @@ The items below run from the sections themselves, through the links and tables t
     - **Optional evidence clauses** sit on the step after its plain-language lead and before any trailing Defer, Blocked or Do clause. Each occurs at most once on an outcome, with the bold label and colon exactly as shown. The separator inside a clause is the middle dot, ` · `; it is not a new table or a second status store:
       - `**Outcome:** <id>`: a document-local lower-case kebab-case id, such as `theme-picker`. It is unique in that change and stays the same when the step is renumbered or its title changes. A reference names both the change document and this id; the step number alone is not the identity. Do not reuse a retired id for different work.
       - `**Who:** <holder>`: one accountable holder, using the store's actor id (`actor:<id>`), `work/<package-id>`, or `owner` for the human owner. Other contributors belong in the prose. Missing Who means unknown, not the last person mentioned.
-      - `**Check:** <name> · <result> · <evidence>`: a named check, result `running`, `passed` or `failed`, and a link to its evidence. Passed means only that check passed; it never means approved. An explicit approval remains a separate linked decision naming its decider and scope.
+      - `**Check:** <name> · <result> · <evidence>`: a named check, result `running`, `passed` or `failed`, and a link to its evidence. Passed means only that check passed; it never means approved. An approval is applied to the Scope or Steps it covers; the clause records only the check.
       - `**Landed:** <app-or-output> · <repository> · <full-commit>`: the exact source outcome and its repository commit, not an assertion of delivery. Match this identity against each host's own receipt to say installed or running, retaining the receipt time, outcome, mismatches and failures. Source acceptance never proves installation.
       - `**Released:** <app-or-output> · <version> · <evidence>`: the version actually released and a link to its release evidence. A delivery tag is optional metadata, never required proof; absence of this clause does not prove unreleased.
     - **Split only where holders or states differ.** Keep one step for one outcome until its outcomes have different accountable holders or states. Then replace it with separate, normally numbered steps, each with its own Outcome id, checkbox and applicable clauses. Record the old-to-new identity mapping in the change; keep an existing id for an unchanged outcome and give new outcomes new ids. Never split a step's sentences automatically, introduce lettered step numbers or maintain a parallel hand-written table.
@@ -186,7 +186,7 @@ Beyond the format format's checks, a validator checks:
 
 ### 4.7 Size and the template
 
-A change document is small, and the limits are hard: the audit of `ki-work-package` fails a change document over about 1,500 prose words or 30 KB, an `_index.md` over about 15 KB or a Now of more than three lines, and a change document with a Decided, Decisions or Decision log heading. A change that outgrows them is pruned, the part that is done going to Git, and its remaining work moves into a new change, named under [4.4](#44-naming). A change in progress is therefore never a place to keep what was done: its Outline says what the change is to do, its Steps what remains.
+A change document is small, and the limits are hard: the audit of `ki-work-package` fails a change document over 1,500 prose words or 30 KB, draft file included, an `_index.md` over 15 KB or a Now of more than three lines, and a change document with a Decided, Decisions or Decision log heading. A change that outgrows them is pruned, the part that is done going to Git, and its remaining work moves into a new change, named under [4.4](#44-naming). A change in progress is therefore never a place to keep what was done: its Outline says what the change is to do, its Steps what remains.
 
 The [template](../assets/templates/change-document.md) is the skeleton of every section, and the [worked example](../assets/templates/change-document-example.md) shows one small change with a question asked and a question answered, the answer standing in its Scope and Outline and nowhere else.
 

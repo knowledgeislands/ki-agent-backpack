@@ -37,7 +37,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The normative standard behind [the generated rubric](rubric.md). Grounded in Michael Nygard's original 2011 ADR format (see [the source list](sources.md)) with house additions: decision-specific metadata, type-specific prefixes, and `## References`. A DR is a concise, self-contained **living present-state record**: a short note saying what was decided, in the words of today, so that a reader needs nothing else to understand the decision as it now stands. When the decision changes, the record is edited in place, with no historical narrative, supersession chain or changelog (see [Writing guidance](#411-writing-guidance)). The complete template is in [5.1](#51-the-universal-template).
+The normative standard behind [the generated rubric](rubric.md). Grounded in Michael Nygard's original 2011 ADR format (see [the source list](sources.md)) with house additions: decision-specific metadata, type-specific prefixes, and `## References`. A DR is a concise, self-contained **living present-state record**: a short note saying what was decided, in the words of today, so that a reader needs nothing else to understand the decision as it now stands. When the decision changes, the record is edited in place, with no historical narrative, supersession chain or changelog (see [Writing guidance](#411-writing-guidance)). The complete template is in [5.1](#51-the-universal-template). A Decision Record is for a rare, high-level architecture or strategy decision only; a routine choice is acted on and recorded nowhere, under [no history in documents](../../../keystone/ki-authoring/references/standard-authoring.md#49-no-history-in-documents).
 
 [Back to contents](#contents)
 

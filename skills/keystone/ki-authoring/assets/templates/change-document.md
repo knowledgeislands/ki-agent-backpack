@@ -44,6 +44,10 @@ ki-outputs:
 
 <The design: most of what the change is to do. Write it as what is intended, in the present tense of the finished work. When a question is answered, rewrite the part of the Outline it touches; do not add a note about the answer.>
 
+> - **Change** <n> in [6. Changes](#6-changes): <what changes>.
+> - **Open** <n> in [7.1 Questions](#71-questions): <the question>.
+<A call-out like this closes each lowest-level section that changes, leaves open or causes something, and is left out of one that does none.>
+
 ## 5. Steps
 
 1. [ ] <What is done, where, and what it waits on, if anything.>
@@ -52,13 +56,13 @@ ki-outputs:
 
 | No. | Where | Before | After |
 | --- | --- | --- | --- |
-| 1 | <output file and section> | <what it says now> | <what it will say> |
+| 1 | <output file and section>, from <link to the section it comes from> | <what it says now> | <what it will say> |
 
 ## 7. Open
 
 ### 7.1 Questions
 
-<A question stays here only while it is open, under a bare tag, with its five parts: Context, Recommendation, Confidence, Reasoning and Confidence checks. When it is answered it leaves in the commit that applies the answer. Where none are open, write None.>
+<A question stays here only while it is open, numbered and under a bare tag, with its five parts: Context, Recommendation, Confidence, Reasoning and Confidence checks. One line after the Recommendation reads `Benefit: <high | medium | low> · Cascade: <contained | wide> · Confidence: <level> (<reason>) · Waits on: <none | what>`, and a **From:** link to the section it comes from ends the question. When it is answered it leaves in the commit that applies the answer. Where none are open, write None.>
 
 ### 7.2 Gaps
 

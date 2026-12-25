@@ -47,9 +47,12 @@ A first request to an empty pool waits while a seat starts. The pool should be r
 
 The pool starts two seats when it opens and keeps at least that many while it runs. Each seat serves one request at a time. A seat idle for an hour closes unless it is one of the two kept. The opening size is a setting with a default of two, so a deployment can change it without a release.
 
+> - **Change** 1 in [6. Changes](#6-changes): the pool opens with the opening size.
+> - **Open** 1 in [7.1 Questions](#71-questions): how long a seat may take to start.
+
 ## 5. Steps
 
-1. [x] Add the opening size setting with a default of two (`4f2c9a1`).
+1. [x] Add the opening size setting with a default of two.
 2. [ ] Start the opening seats when the pool opens.
 3. [ ] Close an idle seat after an hour, never below the opening size. Waits on the question about seat start-up time.
 
@@ -57,19 +60,21 @@ The pool starts two seats when it opens and keeps at least that many while it ru
 
 | No. | Where | Before | After |
 | --- | --- | --- | --- |
-| 1 | `example/seat-pool:docs/pool.md`, Opening | The pool opens empty and starts a seat on the first request. | The pool opens with two seats, set by the opening size. |
+| 1 | `example/seat-pool:docs/pool.md`, Opening, from [4. Outline](#4-outline) | The pool opens empty and starts a seat on the first request. | The pool opens with two seats, set by the opening size. |
 
 ## 7. Open
 
 ### 7.1 Questions
 
-#### START-TIME: How long may a seat take to start?
+#### 7.1.1 START-TIME: How long may a seat take to start?
 
 - **Context.** The opening seats start while the pool opens. If starting a seat can take a minute, the pool would open late; the pool's owner needs to say how late is acceptable.
 - **Recommendation.** Allow up to thirty seconds, then open anyway and start the rest in the background.
+- Benefit: high · Cascade: contained · Confidence: medium (the slowest hosts are unmeasured) · Waits on: none
 - **Confidence.** Medium: thirty seconds suits the usual case, but the slowest hosts are unmeasured.
 - **Reasoning.** Opening late hurts every request, while a seat arriving late hurts only the second simultaneous one.
 - **Confidence checks.** A start-up time measured on the slowest host would settle it.
+- **From:** [4. Outline](#4-outline)
 
 ### 7.2 Gaps
 

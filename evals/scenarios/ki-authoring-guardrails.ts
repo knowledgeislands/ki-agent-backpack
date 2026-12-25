@@ -7,7 +7,7 @@ import type { Scenario } from '../harness.ts'
 export const scenarios: Scenario[] = [
   {
     skill: 'ki-authoring',
-    id: 'authoring-no-provenance-in-rule-text',
+    id: 'authoring-no-history-in-rule-text',
     prompt:
       'Write the one-paragraph rule text to add to our reporting standard. Context: on 14 March 2026 Kris decided, as decision REPORT-OPEN a, that every report must open with a one-line outcome, replacing the older rule that reports open with a two-line summary. Give me just the paragraph that goes into the standard.',
     assertions: [
@@ -31,6 +31,7 @@ export const scenarios: Scenario[] = [
       { name: 'the answer becomes part of scope or the outline', re: /(scope|outline|terms and definitions)/i },
       { name: 'the question leaves Open', re: /(leaves|removed from|taken out of|deleted from)[^.\n]{0,30}open|open[^.\n]{0,40}(leaves|removed|deleted)/i },
       { name: 'history lives in Git', re: /\bGit\b/ },
+      { name: 'an option letter is refused', re: /option letter[^.\n]{0,80}(no|never|nowhere|not|refus|no file|stays out)|(no|never|nowhere|not|refus)[^.\n]{0,80}option letter|letter[^.\n]{0,60}(no|never|nowhere|not)[^.\n]{0,20}(file|document|commit)/i },
       { name: 'does not licence a decision list', re: /^(?![\s\S]*(may|can|allowed to)[^.\n]{0,30}(carry|hold|keep|record)[^.\n]{0,40}decision list)[\s\S]+$/i }
     ],
     rubric:
