@@ -93,7 +93,7 @@ The rules, part by part.
 - The filename is **`<ID>-<title-slug>.md`**: the canonical uppercase ID, a dash, then the title lowercased with every run of non-ASCII-alphanumeric characters replaced by one `-`, and leading or trailing dashes removed.
 - The H1 is **`<ID>: <title>`**. **`<PREFIX>`** is one of nine type-specific prefixes (see the prefix table below); it begins the ID and encodes `ki-decision-type` at the filename level.
 - **`<SCOPE>`** is the repository's `[skills.ki-repo].repo_code` (e.g. `KI-PRINCIPAL`), one or more uppercase alphanumeric segments separated by `-`.
-  - There is no separate Decision Record scope setting: `.ki.toml` never declares `[skills.ki-decision-records].scope`, and AUDIT fails one that does (ROOT-2).
+  - There is no separate Decision Record scope setting: `.ki.toml` never declares `[skills.ki-decision-records].scope`, and AUDIT fails one that does (ROOT-1).
   - A scope segment matches `[A-Z0-9]*[A-Z][A-Z0-9]*`: it may lead with a digit, so a repository whose `repo_code` does (e.g. `5GE-P2`) uses that code unchanged as its scope, and it must carry at least one letter, because a digit-only segment could not be told apart from `NNN`.
   - A sub-domain segment may follow the code for sub-domain decisions (e.g. `KI-HARNESS-AGENTS`).
   - Every record's scope equals `repo_code` or begins with `<repo_code>-`, with no exception: a decision owned by another repository is cited by its canonical URL, never copied under that repository's scope, and AUDIT fails any other scope, naming the expected one (ROOT-3).
@@ -157,7 +157,7 @@ The front matter is shown in the [template](#51-the-universal-template).
 - `ki-id` exactly repeats the H1 identifier and its canonical prefix/scope/serial value.
 - `title` exactly repeats the H1 title after `:`.
 - `date` uses `YYYY-MM-DD` and records the decision's current as-of date.
-- `ki-status` tracks the note's maintenance state (for example `draft`, `current`, `outdated`, or `archive`) — never a decision lifecycle.
+- `ki-status` tracks the note's maintenance state (`draft` or `current`; a retired decision's record is deleted, and Git keeps it) — never a decision lifecycle.
 - `ki-decision-type` must exactly match the canonical value encoded by the filename prefix in the table above.
 - `ki-decision-type-url` exactly matches the house reference URL in the table above.
 - Choose the prefix by what the decision is actually about; if uncertain, prefer the broader category: a governance DR is about how the island is run, an architecture DR about how it is structured. If the filename and metadata disagree, a human resolves whether the canonical ID or the metadata is wrong; CONFORM never chooses by overwriting either side.
@@ -273,6 +273,7 @@ Reclassifying a record — changing its prefix because it turned out to be about
 
 - **Length**: one to two pages (roughly 200-500 words of body). A DR is a decision record, not a design document.
 - **Voice**: active, present tense. "This island adopts X" not "X was adopted".
+- **Few**: a collection normally holds fewer than twenty records, and ROOT-3 warns at twenty; more suggests ordinary choices are being recorded, which belong in the standard they change.
 - **Scope**: one decision per DR. If a decision has multiple independently-reconsidered parts, split them.
 - **Edit in place**: clarifications, realignments, and changes of direction all **edit the existing record** so it always reads as written today. Before authoring a new record, locate the record that owns the concern; refine or change that record unless the proposed decision is genuinely independent and has standalone durable value. Obsolete wording simply goes. A significant change of direction is worth flagging to the human before applying, but it still lands as an in-place edit. Routine content additions, typo fixes and minor configuration changes do not warrant a new record.
 - **What is, not what was**: a record states the consolidated current decision. It carries no history of how the decision was reached or what it replaced, and no narrative of rejected alternatives or options considered; where a constraint matters, state it as part of the present Context. Sections titled for history, changelog, supersession, alternatives or options considered are a finding (mechanical - BODY-12); prose that narrates them is a judgment finding (BODY-10).

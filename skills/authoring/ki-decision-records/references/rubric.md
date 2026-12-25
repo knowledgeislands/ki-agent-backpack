@@ -51,12 +51,14 @@ Canonical decision-record filenames and serial namespaces.
 
 → [standard](standard-decision-records.md)
 
-Every record is scoped to the repository code.
+Every record is scoped to the repository code, and the collection stays small.
 
 - **ROOT-1 [M] — The scope is the repository code** — The `<SCOPE>` comes from the repository's `[skills.ki-repo].repo_code`, so `.ki.toml` declares no `[skills.ki-decision-records].scope`. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Remove `scope` from `[skills.ki-decision-records]` in `.ki.toml`. The scope is always `[skills.ki-repo].repo_code`; where existing records use another scope, rename them with a human review.
 - **ROOT-2 [M] — Every record scope belongs to the repository** — Every Decision Record identifier's `<SCOPE>` equals the repository's `[skills.ki-repo].repo_code` or begins with `<repo_code>-` for a sub-domain. There is no exception, including for a record mirrored from another repository. (standard-decision-records.md)
   - _Remediation:_ diagnostic — Rename the record under the repository code (`<PREFIX>-<repo_code>-NNN`, or `<PREFIX>-<repo_code>-<SUB>-NNN` for a sub-domain), renumber it into that series, and update its index entry and every citation. A record owned by another repository is cited by its canonical URL rather than copied.
+- **ROOT-3 [M] — The collection stays small** — A collection normally holds fewer than 20 records: Decision Records are for rare, high-level architecture and strategy decisions, so more suggests that ordinary choices are being recorded. (standard-decision-records.md)
+  - _Remediation:_ diagnostic — Delete each record that states an ordinary choice, which belongs in the standard it changes, and merge overlapping records; Git keeps what is deleted.
 
 ## FM — frontmatter checks
 

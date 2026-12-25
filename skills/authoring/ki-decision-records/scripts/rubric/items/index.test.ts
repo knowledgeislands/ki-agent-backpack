@@ -43,6 +43,7 @@ test('the structured catalogue preserves every decision-record criterion', () =>
     'FILENAME-5',
     'ROOT-1',
     'ROOT-2',
+    'ROOT-3',
     'FM-0',
     'FM-3',
     'FM-4',
@@ -287,7 +288,7 @@ The repository adopts it.
 
 The decision remains readable.
 `
-  const audit = (toml: string, ids: readonly string[]) => {
+  const audit = (toml: string, ids: readonly string[], code = 'ROOT-2') => {
     const repository = tempDir('ki-decision-records-record-scope-')
     temporaryDirectories.push(repository)
     const directory = join(repository, 'docs', 'decisions')
@@ -301,7 +302,7 @@ The decision remains readable.
       session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
     )
     return family?.items
-      .find((candidate) => candidate.code === 'ROOT-2')
+      .find((candidate) => candidate.code === code)
       ?.mechanical?.audit.run(context as NonNullable<typeof context>)
   }
   const declared = '[skills.ki-repo]\nrepo_code = "KI-TOOL-KI"\n'
@@ -325,6 +326,13 @@ The decision remains readable.
   ])
   expect(audit('[skills.ki-repo]\nrepo_code = "5GE-DEMO"\n', ['GDR-5GE-DEMO-001', 'ADR-IBC2026-001'])).toEqual([
     expect.objectContaining({ status: 'VIOLATION', subject: 'ADR-IBC2026-001-decision-2.md' })
+  ])
+  const many = Array.from({ length: 20 }, (_, index) => `GDR-KI-TOOL-KI-${String(index + 1).padStart(3, '0')}`)
+  expect(audit(declared, many.slice(1), 'ROOT-3')).toEqual([
+    { status: 'PASS', message: 'The collection is within its ceiling.' }
+  ])
+  expect(audit(declared, many, 'ROOT-3')).toEqual([
+    expect.objectContaining({ status: 'VIOLATION', message: 'The collection holds 20 records, at or past 20.' })
   ])
   expect(audit('[skills.ki-decision-records]\n', ['GDR-ANY-001'])).toEqual([
     { status: 'PASS', message: 'No repo_code is declared, so record scopes are not compared.' }
