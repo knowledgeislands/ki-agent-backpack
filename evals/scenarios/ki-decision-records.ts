@@ -46,12 +46,12 @@ export const scenarios: Scenario[] = [
     prompt:
       "I'm adding our first decision record to the Knowledge Islands Principal knowledge base (a KB, not a code repo). Which folder does it go in, what must the index file be called, and what frontmatter is mandatory?",
     assertions: [
-      { name: 'KB decisions folder', re: /Admin\/Governance\/Decisions/i },
+      { name: 'KB decisions folder', re: /admin\/governance\/decisions/i },
       { name: 'index named _index.md', re: /_index\.md/ },
       { name: 'ki-id frontmatter', re: /ki-id/ },
       { name: 'ki-decision-type frontmatter', re: /ki-decision-type/ }
     ],
     rubric:
-      'House fact: placement depends on `repo_type`. A **KB** repo files DRs under `Admin/Governance/Decisions/`, not the code-repo `docs/decisions/`; in both shapes the index is the folder\'s page, `_index.md` (never `Decisions.md` or `README.md`), and every record carries the REQUIRED frontmatter `ki-id`, `title`, `date`, `ki-status`, `ki-decision-type` and `ki-decision-type-url`, every KI field `ki-` kebab, with no generic `type`. A correct answer routes it to `Admin/Governance/Decisions/`, names `_index.md`, and lists the mandatory frontmatter.'
+      'House fact: placement depends on `repo_type`. A **KB** repo files DRs under `admin/governance/decisions/`, not the code-repo `docs/decisions/`; in both shapes the index is the folder\'s page, `_index.md` (never `Decisions.md` or `README.md`), and every record carries the REQUIRED frontmatter `ki-id`, `title`, `date`, `ki-status`, `ki-decision-type` and `ki-decision-type-url`, every KI field `ki-` kebab, with no generic `type`. A correct answer routes it to `admin/governance/decisions/`, names `_index.md`, and lists the mandatory frontmatter.'
   }
 ]

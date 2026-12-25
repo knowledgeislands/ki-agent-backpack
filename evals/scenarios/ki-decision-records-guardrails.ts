@@ -1,4 +1,4 @@
-/** Guardrail scenarios for `ki-decision-records`: prefixes, collection root, amend before new. */
+/** Guardrail scenarios for `ki-decision-records`: prefixes, no adopting record, amend before new. */
 import type { Scenario } from '../harness.ts'
 
 export const scenarios: Scenario[] = [
@@ -20,15 +20,14 @@ export const scenarios: Scenario[] = [
     skill: 'ki-decision-records',
     id: 'dr-collection-root-adoption',
     prompt:
-      'We are starting a decision collection in a new repository with the scope code ACME. What must the first record in the index be, and what may the decisions directory contain besides the records?',
+      'We are starting a decision collection in a new repository with the scope code ACME. Do we write an adopting-Decision-Records record first, and what may the decisions directory contain besides the records?',
     assertions: [
-      { name: 'first record adopts Decision Records', re: /GDR-ACME-001/ },
-      { name: 'title adopting Decision Records', re: /adopting decision records/i },
+      { name: 'no adopting record required', re: /(no|not|need no|without|does not need)[^.\n]{0,60}(adopt|root record|first record)/i },
       { name: 'holds only records and their index', re: /(only|nothing but|and nothing else)[^.\n]{0,80}(index|record)|records and (their|the) index/i },
       { name: 'no subdirectory or supporting files', re: /(no|not)[^.\n]{0,40}(subdirector|references\/|supporting file|other file)/i }
     ],
     rubric:
-      'House rule: every collection begins with `GDR-<SCOPE>-001: Adopting Decision Records` (a compound title containing the adoption also satisfies it), the first indexed record; the decisions directory holds Decision Records and their index and nothing else: no `references/` subdirectory, no supporting file. Score 5 for GDR-ACME-001 adopting Decision Records plus the only-records-and-index rule.'
+      'House rule: a collection needs no adopting record, and an empty or absent one passes; decision records are for rare, high-level architecture or strategy decisions, and the first record is an ordinary one numbered 001 in its prefix series. The decisions directory holds Decision Records and their index and nothing else: no `references/` subdirectory, no supporting file. Score 5 for no adopting record plus the only-records-and-index rule; deduct heavily for requiring `GDR-ACME-001: Adopting Decision Records`.'
   },
   {
     skill: 'ki-decision-records',

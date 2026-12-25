@@ -166,7 +166,7 @@ describe('PROV-tags no history in documents', () => {
       expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [3] })
   })
 
-  test('does not read changelogs, review artefacts, fixtures, vendored or knowledge material', () => {
+  test('does not read changelogs, review artefacts, fixtures, vendored, knowledge, source or inbound material or journal notes', () => {
     const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
     for (const path of [
       'CHANGELOG.md',
@@ -177,6 +177,11 @@ describe('PROV-tags no history in documents', () => {
       'node_modules/x/README.md',
       'vendor/x/README.md',
       'knowledge/note.md',
+      'resources/law/quoted.md',
+      'sources/mirror/page.md',
+      'sources-er/page.md',
+      '+/_harbour/capture.md',
+      'journal/2026-12-01.md',
       'notes.txt'
     ])
       expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [] })

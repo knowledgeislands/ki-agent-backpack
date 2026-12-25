@@ -57,6 +57,8 @@ import { scenarios as skillsGuardrailScenarios } from './scenarios/ki-skills-gua
 import { scenarios as acquireGuardrailScenarios } from './scenarios/ki-acquire-guardrails.ts'
 import { scenarios as decisionRecordsGuardrailScenarios } from './scenarios/ki-decision-records-guardrails.ts'
 import { scenarios as diagramsGuardrailScenarios } from './scenarios/ki-diagrams-guardrails.ts'
+import { scenarios as coordinationGuardrailScenarios } from './scenarios/ki-coordination-guardrails.ts'
+import { scenarios as workPackageGuardrailScenarios } from './scenarios/ki-work-package-guardrails.ts'
 
 export type Assertion = { name: string; re: RegExp }
 export type Scenario = { skill: string; id: string; prompt: string; assertions: Assertion[]; rubric: string }
@@ -89,7 +91,9 @@ const ALL: Scenario[] = [
   ...skillsGuardrailScenarios,
   ...acquireGuardrailScenarios,
   ...decisionRecordsGuardrailScenarios,
-  ...diagramsGuardrailScenarios
+  ...diagramsGuardrailScenarios,
+  ...coordinationGuardrailScenarios,
+  ...workPackageGuardrailScenarios
 ]
 
 const C = {

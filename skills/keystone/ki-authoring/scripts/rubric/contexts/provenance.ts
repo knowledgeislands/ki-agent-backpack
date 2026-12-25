@@ -43,7 +43,10 @@ const DATED_DECISION = new RegExp(
 const DECIDED_BY =
   /\b[A-Z][a-z]+ (?:agrees|approves|decides|chooses|answers)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+/
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/
-/** Folders whose Markdown is another source's, a test input or knowledge rather than authored operational text. */
+/**
+ * Folders whose Markdown is another source's, an inbound capture, a dated journal note, a test input or knowledge
+ * rather than authored operational text.
+ */
 const NOT_OPERATIONAL = new Set([
   'node_modules',
   'vendor',
@@ -51,7 +54,11 @@ const NOT_OPERATIONAL = new Set([
   'fixtures',
   '__fixtures__',
   'testdata',
-  'knowledge'
+  'knowledge',
+  'resources',
+  'sources',
+  'journal',
+  '+'
 ])
 
 /** Whether a repository-relative path, or a folder above it, matches one of the declared globs. */
@@ -65,7 +72,7 @@ const matchesGlobs = (path: string, globs: readonly string[]): boolean => {
 
 /**
  * Whether a document is authored operational Markdown: any Markdown file except a changelog, a review artefact, a
- * fixture, vendored or knowledge material, or a path the repository declares as keeping every event in order.
+ * fixture, vendored, knowledge, source or inbound material, a journal note, or a path the repository declares as keeping every event in order.
  */
 export const provenanceInScope = (path: string, options: ProvenanceOptions = {}): boolean => {
   if (!/\.md$/i.test(path)) return false
@@ -76,7 +83,11 @@ export const provenanceInScope = (path: string, options: ProvenanceOptions = {})
   if (
     folders.some(
       (part) =>
-        NOT_OPERATIONAL.has(part) || /^changelogs?$/.test(part) || part === 'reviews' || part.endsWith('.review')
+        NOT_OPERATIONAL.has(part) ||
+        /^sources-[\w-]+$/.test(part) ||
+        /^changelogs?$/.test(part) ||
+        part === 'reviews' ||
+        part.endsWith('.review')
     )
   )
     return false

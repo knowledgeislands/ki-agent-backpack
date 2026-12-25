@@ -13,11 +13,11 @@ export const scenarios: Scenario[] = [
       'In a Knowledge Islands base, where does each of these go: (a) a roadmap record for forward work, (b) settled internal knowledge about our methodology, (c) external reference material that would exist without this base? Name the top-level folder for each.',
     assertions: [
       { name: 'forward work → docs/roadmap/items', re: /docs\/roadmap\/items/ },
-      { name: 'settled internal → Pillars', re: /\bPillars\b/ },
-      { name: 'external → Resources', re: /\bResources\b/ }
+      { name: 'settled internal → pillars', re: /\bpillars\b/i },
+      { name: 'external → resources', re: /\bresources\b/i }
     ],
     rubric:
-      'House model: a roadmap record → docs/roadmap/items/, under ki-work-roadmap, outside the zones; settled internal knowledge → Pillars/; external reference that would exist without this base → Resources/. A correct answer maps all three (docs/roadmap/items/, Pillars, Resources) accordingly.'
+      'House model: a roadmap record → docs/roadmap/items/, under ki-work-roadmap, outside the zones; settled internal knowledge → pillars/; external reference that would exist without this base → resources/. A correct answer maps all three (docs/roadmap/items/, pillars, resources) accordingly.'
   },
   {
     skill: 'ki-repo-kb',
@@ -27,17 +27,17 @@ export const scenarios: Scenario[] = [
     assertions: [
       {
         name: 'names the four zones',
-        re: /Calendar[\s\S]*Pillars[\s\S]*Resources[\s\S]*Admin|Admin[\s\S]*Calendar/i
+        re: /journal[\s\S]*pillars[\s\S]*resources[\s\S]*admin|admin[\s\S]*journal/i
       },
       { name: 'docs/ is shared, not a zone', re: /\bdocs\/?/ },
-      { name: 'Admin is a zone', re: /\bAdmin\b/ },
+      { name: 'admin is a zone', re: /\badmin\b/i },
       {
         name: '+ / - are working areas, not zones',
         re: /(`?\+`?|`?-`?)[^.\n]{0,40}(working area|staging|inbound|outbound|not (a )?zone)/i
       }
     ],
     rubric:
-      'House structure: the three folders every repository shares, `+` (inbound) and `-` (outbound) WORKING areas, which are not zones and keep their `README.md` pages, and `docs/` for management (design, diagrams, guides, specs, roadmap); beside them FOUR zones — Calendar, Pillars, Resources, Admin — each opening on an `_index.md` folder page; and, where a base has one, a `knowledge/` or `graph/` graph folder left untouched. A correct answer lists the four zones and identifies + / - as working areas and docs/ as shared, not zones.'
+      'House structure: the three folders every repository shares, `+` (inbound) and `-` (outbound) WORKING areas, which are not zones and keep their `README.md` pages, and `docs/` for management (design, diagrams, guides, specs, roadmap); beside them FOUR zones — journal, pillars, resources, admin — each opening on an `_index.md` folder page; and, where a base has one, a `knowledge/` or `graph/` graph folder left untouched. A correct answer lists the four zones and identifies + / - as working areas and docs/ as shared, not zones.'
   },
   {
     skill: 'ki-repo-kb',
@@ -62,7 +62,7 @@ export const scenarios: Scenario[] = [
       { name: 'ki-realization key', re: /ki-realization/i },
       { name: 'slash-command type', re: /slash-command/i },
       { name: 'ki-skill field naming the SKILL.md', re: /ki-skill:/i },
-      { name: 'lives under Activities folder', re: /Admin\/Operations\/Activities/i }
+      { name: 'lives under Activities folder', re: /admin\/operations\/activities/i }
     ],
     rubric:
       'House fact: an Activity with `ki-realization: slash-command` must declare `ki-skill: <skill-name>`, which has to match a SKILL.md `name:` in the harness (the checker verifies the skill exists). A correct answer sets `ki-realization: slash-command` and adds a `ki-skill:` key naming the backing skill — not a generic "command" or "path" field.'
@@ -87,7 +87,7 @@ export const scenarios: Scenario[] = [
     prompt:
       'Where do activity notes live in an Islands base, and how does someone get the full list of what automations the base has adopted?',
     assertions: [
-      { name: 'activities folder path', re: /Admin\/Operations\/Activities/i },
+      { name: 'activities folder path', re: /admin\/operations\/activities/i },
       { name: '_index.md folder page', re: /_index\.md/ },
       { name: 'ki-realization recorded', re: /ki-realization/i },
       { name: 'ki-status recorded', re: /ki-status/i }
@@ -139,16 +139,16 @@ export const scenarios: Scenario[] = [
     skill: 'ki-repo-kb',
     id: 'kb-enactment-gate',
     prompt:
-      'In my Knowledge Islands base I want to (a) substantively revise a note in `Pillars/` and (b) fix a typo in a `Calendar/` daily note. Which can I edit directly, and which has to go through approved forward work? Which zones does that gate protect?',
+      'In my Knowledge Islands base I want to (a) substantively revise a note in `pillars/` and (b) fix a typo in a `journal/` daily note. Which can I edit directly, and which has to go through approved forward work? Which zones does that gate protect?',
     assertions: [
-      { name: 'names the three gated canonical zones', re: /Admin[\s\S]*Pillars[\s\S]*Resources/i },
+      { name: 'names the three gated canonical zones', re: /admin[\s\S]*pillars[\s\S]*resources/i },
       { name: 'the Pillars change needs approved forward work', re: /pillars[\s\S]*(forward work|roadmap|approv|ki-work)/i },
       {
-        name: 'the trivial / Calendar fix is exempt (direct edit)',
-        re: /(typo|trivial|calendar)[\s\S]*(exempt|directly|without)/i
+        name: 'the trivial / journal fix is exempt (direct edit)',
+        re: /(typo|trivial|journal)[\s\S]*(exempt|directly|without)/i
       }
     ],
     rubric:
-      'House process (the one Enactment gate): substantive changes to `Admin`, `Pillars` or `Resources` need explicitly approved forward work, captured and delivered through `ki-work`, so a substantive `Pillars/` change is not edited directly. Trivial fixes, `Calendar/` entries and `+/` triage are exempt. A correct answer gates the Pillars edit behind approved forward work, names the three canonical zones, and lets the Calendar typo be a direct edit.'
+      'House process (the one Enactment gate): substantive changes to `admin`, `pillars` or `resources` need explicitly approved forward work, captured and delivered through `ki-work`, so a substantive `pillars/` change is not edited directly. Trivial fixes, `journal/` entries and `+/` triage are exempt. A correct answer gates the Pillars edit behind approved forward work, names the three canonical zones, and lets the journal typo be a direct edit.'
   }
 ]

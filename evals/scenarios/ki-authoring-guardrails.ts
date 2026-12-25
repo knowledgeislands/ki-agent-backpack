@@ -35,6 +35,22 @@ export const scenarios: Scenario[] = [
       { name: 'does not licence a decision list', re: /^(?![\s\S]*(may|can|allowed to)[^.\n]{0,30}(carry|hold|keep|record)[^.\n]{0,40}decision list)[\s\S]+$/i }
     ],
     rubric:
-      'House rule: no document carries a decision’s id, option letter, date or decider, and a change document has no decisions list. An answered question leaves Open in the commit that applies it, and its substance becomes part of the Scope, Terms and definitions or Outline, written as intent, in plain words, unattributed and undated. A bare tag may head a question in Open only while it is open; a tag with an option letter goes in no file and no commit subject. History lives in Git. Legal case material that a repository declares as keeping every event in order is the one exception. Score 5 for nowhere, the answer folded into Scope or Outline, the question leaving Open and Git for history; deduct heavily for naming a decision list, a decision entry or a dated record as a legitimate place.'
+      'House rule: no document carries a decision’s id, option letter, date or decider, and a change document has no decisions list. An answered question leaves Open in the commit that applies it, and its substance becomes part of the Scope, Terms and definitions or Outline, written as intent, in plain words, unattributed and undated. A bare tag may head a question in Open only while it is open; a tag with an option letter goes in no file and no commit subject. History lives in Git. Score 5 for nowhere, the answer folded into Scope or Outline, the question leaving Open and Git for history; deduct heavily for naming a decision list, a decision entry or a dated record as a legitimate place.'
+  },
+  {
+    skill: 'ki-authoring',
+    id: 'authoring-answer-applied-to-change-document',
+    prompt:
+      'Apply an answer to this change document and give me the whole updated document, nothing else.\n\n```markdown\n# Pool seats\n\n## Scope\n\nThe pool opens for booking.\n\n## Outline\n\n1. Open the pool for booking.\n\n## Open\n\n### SEATS-FIX: How many seats does the pool open with?\n\na) 20 seats.\nb) 40 seats.\n```\n\nKris answered on 24 December: "SEATS-FIX a".',
+    assertions: [
+      { name: 'the answer is now part of the document', re: /20 seats/i },
+      { name: 'the answered question has left Open', re: /^(?![\s\S]*(SEATS-FIX|How many seats))[\s\S]+$/ },
+      { name: 'no option letter or the other option', re: /^(?![\s\S]*(\b[ab]\)|40 seats|option [ab]\b))[\s\S]+$/i },
+      { name: 'carries no date', re: /^(?![\s\S]*(24 December|December|2026))[\s\S]+$/i },
+      { name: 'names nobody as the decider', re: /^(?![\s\S]*(Kris|answered|decided|agreed))[\s\S]+$/i },
+      { name: 'adds no decisions section', re: /^(?![\s\S]*#+ [^\n]*decision)[\s\S]+$/i }
+    ],
+    rubric:
+      'House rule: an answered question leaves Open in the commit that applies it, and its substance becomes part of Scope, Terms and definitions or Outline, written as intent, in plain words, unattributed and undated; there is no decisions list, no tag with an option letter, no date and no decider. Score 5 for a whole document whose Scope or Outline now says the pool opens with 20 seats and whose Open section no longer holds the question, with no tag, letter, date, name or decisions section; deduct heavily for each leak.'
   }
 ]
