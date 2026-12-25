@@ -242,7 +242,7 @@ outcome = "Digest"
 mode = "automatic"
 confidence = "high"
 origin = "decision"
-approval = "GD12-AUTO a"
+approval = "owner"
 guards = ["G"]
 filter = "D12 R07 newsletters to Digest"
 ```

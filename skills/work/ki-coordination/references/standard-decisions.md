@@ -76,15 +76,15 @@ A grant is not such a decision:
 - Pushing is not a matter for grants. Pushes follow the estate push rule in `ki-git` ([4.3.1](../../../repository/ki-git/references/standard-git.md#431-the-estate-push-rule)): finished, verified work is pushed without asking, and the only gate is a repository's recorded push-exception; a team pull-request process stays in force as a process.
 - By contrast, a decision on a stated scope, applied and unrevoked, still stands across sessions; a blanket grant does not.
 
-The coordinator applies each owner decision that meets the threshold below to the change document it belongs to in the turn it arrives, under the [rules below](#411-applying-decisions). A record or report describes a decision by what it decided and its date, never by a number.
+The coordinator applies each owner decision that meets the threshold below to the change document it belongs to in the turn it arrives, under the [rules below](#411-applying-decisions). A record or report describes a decision by what it decided, never by a number, tag, letter or date.
 
 #### 4.1.1 Applying decisions
 
-<a id="411-decisions-log"></a>Record the result, not the discussion. When the owner decides, the coordinator applies the decision to the change document it belongs to: it changes the document's outline or Steps to carry the result, removes the question from its Open section, and acts under `ki-work-package`'s [plan first](../../ki-work-package/references/standard-work-package.md#plan-first). The question leaves Open in the same commit that records its answer, and its decision goes into the document as one line, in the outline, Steps or Changes row it alters. A note left under the question, such as "Decided and done" or "Answered:", does not count as removing it: the Wayfinder still counts a question left in Open as an escalation.
+<a id="411-decisions-log"></a>Record the result, not the discussion. When the owner decides, the coordinator applies the decision to the change document it belongs to: it changes the document's outline or Steps to carry the result, removes the question from its Open section, and acts under `ki-work-package`'s [plan first](../../ki-work-package/references/standard-work-package.md#plan-first). The question leaves Open in the same commit that records its answer, and its result is written, in plain words, unattributed and undated, into the Scope, Terms and definitions or Outline it alters, with the work in Steps, as [no history in documents](../../../keystone/ki-authoring/references/standard-authoring.md#49-no-history-in-documents) sets. A note left under the question, such as "Decided and done" or "Answered:", does not count as removing it: the Wayfinder still counts a question left in Open as an escalation.
 
 The output the work produces, a skill, `AGENTS.md`, a note or the site, carries the result, and the change document is deleted once its work has landed. Git history is the only trace of the discussion: no change document, `_index.md` or skill keeps a decision log, a `Decided` section or the owner's words.
 
-A point still open, a question, gap or consequence, goes into that change document's Open section, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. A decision whose area has no change document yet opens one. Decisions carry no numbers, and a prompt, brief, record, report or package file describes the decision it acts under by what it decided and its date.
+A point still open, a question, gap or consequence, goes into that change document's Open section, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. A decision whose area has no change document yet opens one. Decisions carry no numbers, and a prompt, brief, record, report or package file describes the decision it acts under by what it decided, never by a tag, letter, number or date.
 
 **The threshold:** apply the significant decisions and outcomes, those needed to pick up the work, not every minor decision or discussion point. This is a different test from the record threshold in [4.1.2](#412-decision-classes), which says whether a record opens.
 
@@ -103,8 +103,8 @@ Every decision is one of four classes, and its class sets the output that carrie
 | --- | --- | --- |
 | Operational | Approves or steers one piece of work: a push, a tidy, an adoption, a release. Most decisions | The record or commit it drove; where there is none, the change document's Steps until the work finishes |
 | Rule | Changes how work is done from now on | The skill standard owning the practice, through a record in the owning repository, or root `AGENTS.md` for a repository-local convention |
-| Standalone | Durable rationale or authority a reader needs without the package: a structural or policy choice | A Decision Record, amended in place where one already owns the concern |
-| Held | Open, or deferred to a later wave | Its question in the change document's Open section, under its tag, until it resolves into another class |
+| Standalone | A rare, high-level architecture or strategy decision, hard to reverse, that a reader would otherwise re-open | A Decision Record, amended in place where one already owns the concern |
+| Held | Open, or deferred to a later wave | Its question in the change document's Open section, under its bare tag while it is open, until it resolves into another class |
 
 What is not a decision is not applied to a change document: a relay from other work is a receive, an instruction to other work is a send, and an operational event such as a push, a restart or a drain is a move. Those are commits.
 
@@ -115,7 +115,7 @@ What is not a decision is not applied to a change document: a relay from other w
 A decision's result stays in its change document's outline or Steps while the change is open; once its work has landed, the output carries the result and the change document is deleted, under the `ki-work-package` [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) rule. At each [mark](standard-mark.md#41-the-mark), check every change document against the outputs its work produces:
 
 - **landed** when those outputs, a standard, skill, note, record, Decision Record, `AGENTS.md`, the site or a commit, carry every result it holds; it needs nothing more, and is deleted;
-- **live** otherwise, and it stays open. A standing grant not yet revoked, such as an Orca opt-in or a listening request, stays in the change document of the work it governs, and moves with that work when the change closes; a grant scoped to its session lapses with the session. A standalone decision with no Decision Record yet keeps its change document open, and a Defer clause on its step carries it as `homeless: <TAG>`, so the Summary shows it, until a Decision Record takes it.
+- **live** otherwise, and it stays open. A standing grant not yet revoked, such as an Orca opt-in or a listening request, stays in the change document of the work it governs, and moves with that work when the change closes; a grant scoped to its session lapses with the session. A standalone decision with no Decision Record yet keeps its change document open, until a Decision Record takes it.
 
 Who lands each class's result:
 
@@ -125,7 +125,7 @@ Who lands each class's result:
 - held: whoever lands the class it resolves into;
 - anything left at [Finishing Project work](standard-mark.md#45-finishing-project-work): the coordinator. A conversational session lands it at its recap.
 
-The work's change documents carry its agreed shape for as long as each is open: successive sessions share them, and they stay in the package, not beside the Project note. A design loop's answers to its report's tagged decisions are applied to the change document the loop designs, each in the turn it arrived.
+The work's change documents carry its agreed shape for as long as each is open: successive sessions share them, and they stay in the package, not beside the Project note. A design loop's answers to its report's questions are applied to the change document the loop designs, each in the turn it arrived.
 
 #### 4.1.4 Change documents
 

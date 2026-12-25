@@ -91,7 +91,7 @@ Start each artefact from its template in `assets/`. The stages run in this order
 
 - **Brief.** The orchestrator writes the problem, the owner's proposal verbatim, the facts already established with their sources, and its own numbered reflection.
   - Each numbered point is one claim a reviewer can agree with, differ from or extend.
-  - The brief states each earlier decision as a dated fact, what was decided, by whom and when, never as a premise.
+  - The brief states what stands now, each part open to challenge, never as a premise.
   - The brief keeps the template's **Independence** line, which `ki-coordination` generates from its [review-independence source](../../../work/ki-coordination/references/standard-coordination.md#47-generated-surfaces) so that it cannot be left out.
 - **Reviews.** At least two independent reviews, on different models or runtimes, each read-only.
   - A review started in a new agent session, rather than as a background run, is briefed with the thread line its session takes and told to rename itself to it as its first act, under `ki-coordination`'s [Opening work](../../../work/ki-coordination/references/standard-opening.md#43-opening-work).

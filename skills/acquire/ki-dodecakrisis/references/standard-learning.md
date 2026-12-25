@@ -98,7 +98,7 @@ The corrections log is a JSON Lines file in the declaring repository, at the con
 
 ### 4.4 Stated rules
 
-The owner may state a rule in plain words, such as "mail from the parish goes to Digest". The rule is logged as a `D12-RULE` decision line in the owner's words in the coordinating work's change document, given a rule id, dry-run against the live mailbox and its count shown back. The owner's statement is the approval: it goes into the rules file with `origin = "stated"` and that line as its `approval` once the count matches what the owner expects.
+The owner may state a rule in plain words, such as "mail from the parish goes to Digest". The rule goes into the rules file, given a rule id and no decision line, dry-run against the live mailbox and its count shown back. The owner's statement is the approval: it goes into the rules file with `origin = "stated"` and that line as its `approval` once the count matches what the owner expects.
 
 [Back to contents](#contents)
 

@@ -122,7 +122,7 @@ Present the exact canonical record, its six-part delivery review packet or exact
 
 When the owner must decide, ask as the [owner questions rule](../SKILL.md#asking-the-owner) sets. Include the canonical record link, the proposed disposition, material evidence or concern, and what approval would close. Recommend closure only when the evidence supports it, otherwise recommend retaining the current state.
 
-Require explicit human approval before writing `done` or `cancelled`. A standing human grant, the quick lane included, counts only when it is recorded by its scope, its date and where it was given, such as the reply id or message, and that scope covers the exact record.
+Require explicit human approval before writing `done` or `cancelled`. A standing human grant, the quick lane included, counts only when it is held as its current scope, with no date or decider, such as the reply id or message, and that scope covers the exact record.
 
 An acceptance bundle is such a grant. Accepting finished work is the first point of call at each mark: coordinating work brings its `awaiting-review` records as one `ACCEPT` query, oldest first, each line naming the record, its outcome and any concern, under the `ki-coordination` [acceptance bundles](../../../work/ki-coordination/references/standard-queries.md#48-acceptance-bundles) rule. The owner's one-word answer, `ACCEPT` or `ACCEPT` with exceptions named, recorded in the work's change document by its scope, its date and where it was given, with no quoted words, and the exact list of records it covers, approves delivery closure for each listed record that is not an exception. It never approves a cancellation, a record outside the list or a record whose review packet has changed since the list was written; those still need their own approval.
 
@@ -134,7 +134,7 @@ Everything outside an acceptance bundle, a recorded grant and the quick lane nee
 
 #### 4.2.1 The quick lane
 
-The owner may record a quick lane for a territory: a decision on a stated scope, recorded by its scope, its date and where it was given, letting the territory's governor accept a delivered record for the owner. The lane is in force only from the day its rule text is in place, never while it is paused, and only as the owner recorded it; it has no automatic expiry unless the owner set one, and stands until the owner changes it. A look-back the owner set, such as after a month's sign-off digests, is the governor's to bring, with those digests, and the boundary then stands, widens or narrows on the owner's word.
+The owner may record a quick lane for a territory: a decision on a stated scope, held as its current scope, with no date or decider, letting the territory's governor accept a delivered record for the owner. The lane is in force only from the day its rule text is in place, never while it is paused, and only as the owner recorded it; it has no automatic expiry unless the owner set one, and stands until the owner changes it. A look-back the owner set, such as after a month's sign-off digests, is the governor's to bring, with those digests, and the boundary then stands, widens or narrows on the owner's word.
 
 1. **What the governor may accept.** An `awaiting-review` record of the territory, only when every one of these holds, each checked afresh against the record as it will be committed:
    1. **Evidence:** its done-means is met, with the evidence in its six-part review packet, as [4.1](#41-resolve-the-record-and-closure-evidence) requires.

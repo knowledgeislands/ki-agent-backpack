@@ -112,6 +112,8 @@ The host's memory is a working aid on that host only: a dated pointer line to th
 
 A bot counts its work package whenever it reports what is outstanding, under `ki-coordination`'s [Outstanding counts the package](../../../work/ki-coordination/references/standard-reporting.md#42-owner-report).
 
+A bot's documents, its Now lines and minutes included, hold the current state only, with no decision tag, option letter, date or decider, under `ki-authoring`'s [no history in documents](../../../keystone/ki-authoring/references/standard-authoring.md#49-no-history-in-documents).
+
 [Back to contents](#contents)
 
 ### 4.8 Questions carded when due

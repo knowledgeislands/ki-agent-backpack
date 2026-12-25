@@ -289,6 +289,8 @@ Every session and every background agent runs its tools quietly and reports what
 
 Each outstanding query carries a short mnemonic tag, such as `BOT-1`, `CSWAP` or `PUSH`, never a bare number, so the owner can answer "BOT-1 do it". The tag heads the query in a report and labels the same item in the change documents' open tags and the reply block: it is the one vocabulary for open items, a handle the owner answers with and never the name of the matter: the plain words come first, and a tag alone never stands for it in what the owner reads. A tag is stable: it keeps its meaning across reports until the item is resolved and is never reused. Queries are never numbered.
 
+A tag is a handle for the conversation and for an open question's heading, and nothing more. When its answer is applied, the tag leaves the change document with the question and is written in no other file, record or commit subject, and a tag with an option letter is never written down at all, under [no history in documents](../../../keystone/ki-authoring/references/standard-authoring.md#49-no-history-in-documents).
+
 [Back to contents](#contents)
 
 ### 4.3 Links and wording

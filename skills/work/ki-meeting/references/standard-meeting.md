@@ -92,7 +92,7 @@ What a meeting is, how it is called, held and closed, and how its participants r
 | **Roll call** | Who is present at a sitting and who has confirmed it is listening, said at the sitting's start from each participant's check-in, its clock, its role and the sitting's goal in its own words, and kept current by announcing each join and leave as it happens. **Standard:** this one, [4.7](#47-sittings-and-the-roll-call) |
 | **Message** | One file in the meeting's `messages/`, opening with a front matter block of Orca mail's fields, never edited once written. **Standard:** this one, [4.8](#48-messages) |
 | **Open ask** | Something a message asks of a named participant, tracked in the entry file until answered. **Standard:** this one, [4.8](#48-messages) |
-| **Minutes** | A sitting's short record in the entry file: what was agreed and the outcomes, decisions, other business, actions with their owners and deadlines, choices left to the owner, points carried to the next agenda and one link to its messages. **Standard:** this one, [4.14](#414-minutes) |
+| **Minutes** | A sitting's short record in the entry file: what was agreed and the outcomes, other business, actions with their owners and deadlines, choices left to the owner, points carried to the next agenda and one link to its messages. **Standard:** this one, [4.14](#414-minutes) |
 | **Pruning** | Deleting from the working tree a room's messages whose outcomes have a home elsewhere; Git history keeps them. **Standard:** this one, [4.17](#417-pruning) |
 
 [Back to contents](#contents)
@@ -175,7 +175,7 @@ The caller makes the folder and writes `_index.md`. Setting a meeting up and bri
 
 After the block, the file holds, in order:
 
-1. **Summary,** kept current: where the meeting stands, the decisions it has led to, and what comes next.
+1. **Summary,** kept current: where the meeting stands, and what comes next.
 2. **Brief:** why the meeting exists, what it should produce, the change document that will hold its decisions, and what participants work from.
 3. **Agenda:** the sittings, each with its items and its end, stated when it opens ([4.7](#47-sittings-and-the-roll-call)), and each participant with its role, its session line ([4.7](#47-sittings-and-the-roll-call)), how it is reached, how it is woken, how it writes, where its outputs go, and who listens at what interval and until when.
 4. **Boundaries:** what the meeting may and may not do.
@@ -317,13 +317,15 @@ The old message queue's best parts come into meetings here:
 
 1. **Each sitting ends with short minutes** in the entry file, recording what was agreed and the outcomes, never who said what or the owner's words at length:
    - what was agreed and done;
-   - the decisions the owner took, each pointing to its change document;
-   - any other business;
-   - the actions, each with its owner and a deadline agreed in the room, which its owner carries into its own work;
-   - the choices left to the owner, each with its recommendation;
-   - each point left unresolved, carried to the next sitting's agenda;
-   - the resume note, after an adjournment;
-   - one link to the room's `messages/` folder at the commit that last held the sitting's messages, as `prune-room.ts` prints it, since they are then pruned ([4.17](#417-pruning)), never a line for each message or its sender.
+
+- the current actions and open questions only: minutes are never a decision archive, under [no history in documents](../../../keystone/ki-authoring/references/standard-authoring.md#49-no-history-in-documents);
+  - any other business;
+  - the actions, each with its owner and a deadline agreed in the room, which its owner carries into its own work;
+  - the choices left to the owner, each with its recommendation;
+  - each point left unresolved, carried to the next sitting's agenda;
+  - the resume note, after an adjournment;
+  - one link to the room's `messages/` folder at the commit that last held the sitting's messages, as `prune-room.ts` prints it, since they are then pruned ([4.17](#417-pruning)), never a line for each message or its sender.
+
 2. **Choices left to the owner.** Whoever did the work lists them, each with its recommendation, and the caller carries them into the change document's open questions, which feeds the owner's next report.
 3. **Choices go to the owner whole.** Each choice carries its context, its options and a recommendation with its confidence, in the message itself.
 4. **A short pointer at a pause.** When a sitting pauses, the room needs only a short pointer to the change it fed, since the change, not the room's messages, carries the decisions and outcomes.

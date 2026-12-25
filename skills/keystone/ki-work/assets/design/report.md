@@ -30,7 +30,7 @@
 
 <The records to capture, the pilot, and the waves that follow it.>
 
-## Decisions
+## Outcomes
 
 ### <TAG> - <Question>
 

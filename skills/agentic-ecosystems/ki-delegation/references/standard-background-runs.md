@@ -179,7 +179,7 @@ A Markdown file carries the mark in its front matter. A folder of non-Markdown o
 
 A run prompt is cold-agent ready. It contains, in order:
 
-1. the task, citing the owner decision that authorises it as applied in its change document, by what it decided and its date;
+1. the task, citing the owner decision that authorises it as applied in its change document, by what it decided;
 2. numbered steps;
 3. a verification step, sized to the change under **Check tiers** below;
 4. a landing step: how the work lands under its footer, its commit's subject saying what landed, under [Landing, then review](#462-landing-then-review);
