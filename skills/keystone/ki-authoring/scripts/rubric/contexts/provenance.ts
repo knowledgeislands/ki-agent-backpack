@@ -2,7 +2,7 @@
  * No history in documents (standard-authoring.md 4.9). Three kinds of hit: `tag` (a decision tag with its option
  * letter, such as `NAME-STAYS a` or `FASTER a`, in any form; a name or a decision with a full date; a decider named),
  * `history` (history wording, or a full date in a change document's body) and `state` (an archive heading in meeting
- * minutes, an awaiting or approved state in a store record). Read: Markdown, and the comments of TOML and YAML. Git is
+ * minutes, an awaiting or approved state in a store record). Read: Markdown, and the comments of TOML and YAML, for tags and history alike. Git is
  * the only history. Not read: the exemptions 4.9 lists.
  */
 
@@ -23,16 +23,19 @@ const DATE = String.raw`(?:\d{1,2}(?:st|nd|rd|th)? (?:${MONTH})\b\.?,? 20\d\d|(?
  * punctuation, a dash, a slash, or a word that continues an answer. A letter that is no English word needs none.
  */
 const AFTER_WORD_LETTER = String.raw`(?=\s*(?:$|[),;:.?!*\]\`"”’/=–—]|\(|-(?:\s|$))|\s+(?:or|and|is|because|on|as|wins|chosen|stands|was|to|in|for|from|with|at|of|by|over|into)\b)`
+/** What may follow an option letter after a colon, an equals sign or an arrow: a label's own article ("HNR: a plan") is no answer. */
+const AFTER_SEPARATED_LETTER = String.raw`(?=\s*(?:$|[),;:.?!*\]\`"”’/=–—]|\(|-(?:\s|$))|\s+(?:or|and|because|wins|chosen|stands)\b)`
 /** An option letter, a to h, standing alone, not the start of a word or a contraction. */
-const LETTER = String.raw`(?:[b-h](?![\w'’])|[aA](?![\w'’])${AFTER_WORD_LETTER})`
-/** What joins a tag to its answer: a space, a colon, an equals sign or an arrow, after any closing mark. */
-const JOIN = String.raw`[*\`_)\]]*(?:\s*(?:[:=→]|-+>|=+>)\s*|\s+)`
+const letter = (after: string): string => String.raw`(?:[b-h](?![\w'’])|[aA](?![\w'’])${after})`
+/** What joins a tag to its answer: a space, or a colon, an equals sign or an arrow, after any closing mark. */
+const SEPARATOR = String.raw`[*\`_)\]]*\s*(?:[:=→]|-+>|=+>)\s*`
+const SPACE = String.raw`[*\`_)\]]*\s+`
 /**
  * A decision tag, upper-case words joined by hyphens or a single upper-case word of three or more letters, then the
  * answer's option letter in any form: `TAG a`, `TAG: a`, `TAG (a)`, `TAG a — x`, `TAG a/b`, `TAG a or b`.
  */
 export const DECISION_TAG = new RegExp(
-  String.raw`\b(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|[A-Z]{3,}[0-9]*)(?:${JOIN}${LETTER}|[*\`_]*\s+\([a-z]\))`
+  String.raw`\b(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|[A-Z]{3,}[0-9]*)(?:${SEPARATOR}${letter(AFTER_SEPARATED_LETTER)}|${SPACE}${letter(AFTER_WORD_LETTER)}|[*\`_]*\s+\([a-z]\))`
 )
 /** A name then a full date in brackets: `(Robin, 13 November 2026)`. */
 const DATED_NAME = new RegExp(String.raw`\([A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*, (?:on )?${DATE}`)
@@ -43,29 +46,37 @@ const DATED_DECISION = new RegExp(
 )
 /** A decision with its decider named: "decided by Robin". A question word ("Who decides:") names no one. */
 const DECIDED_BY =
-  /\b(?!(?:Who|Whoever|Whom|Which|What)\b)[A-Z][a-z]+ (?:agrees|approves|decides|chooses|answers)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+/g
+  /\b(?!(?:Who|Whoever|Whom|Which|What)\b)[A-Z][a-z]+ (?:agrees|agreed|approves|approved|decides|decided|chooses|chose|answers|answered)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+/g
 /** What makes a decision still ahead: "if approved by", "once agreed", "to be decided". */
 const FORWARD =
   /\b(?:if|when|once|until|unless|before|pending|awaits?|requires?|needs?|will|to be|must|should|shall|can|may|needs? to)\s+(?:\w+\s+){0,3}$/i
+/** A clause that itself says the answer is still to come: "a dependency on an answer still to come". */
+const STILL_AHEAD =
+  /\b(?:still to (?:come|be)|yet to (?:come|be)|not yet|depend(?:s|ent|ency|encies)? on|waiting (?:on|for)|awaiting|blocked on)\b/i
 /** An external body's own approval, such as a regulator's or a funder's, which is a fact about the subject. */
 const BODY =
   'Authority|Commission|Commissioner|Council|Board|Agency|Office|Ministry|Department|Regulator|Committee|Tribunal|Court|Government|Parliament|Ofcom|Ofsted|FCA|ICO|HMRC'
+const DECIDING = 'agreed|approv(?:ed|es|al)|decid(?:ed|es)|chose|chosen|answered|signed off'
+const NOT_DECIDING = `(?!(?:${DECIDING}|signed)\\b)`
+/** The words of an outside body's or an outside document's own approval, removed from a line before it is read. */
 const EXTERNAL = new RegExp(
-  String.raw`\b(?:by|from)\s+(?:the\s+)?(?:\w[\w&'’-]*\s+){0,3}(?:${BODY})\b|\b(?:${BODY})\s+(?:has |have |had )?(?:agreed|approv|decid|chose|signed)`,
-  'i'
+  [
+    String.raw`\b(?:${DECIDING})\s+(?:by|from)\s+(?:the\s+)?(?:${NOT_DECIDING}\w[\w&'’-]*\s+){0,3}(?:${BODY})\b`,
+    String.raw`\b(?:by|from)\s+(?:the\s+)?(?:${NOT_DECIDING}\w[\w&'’-]*\s+){0,3}(?:${BODY})\b`,
+    String.raw`\b(?:the\s+)?(?:${NOT_DECIDING}[A-Z][\w&'’-]*\s+){0,2}(?:${BODY})\s+(?:has |have |had )?(?:agreed|approv\w*|decid\w*|chose|signed)\b`,
+    String.raw`\b(?:outside|external|third-party|supplier|vendor|client|customer|partner|funder|regulator|consortium)\S*\s+(?:\w+\s+){0,2}(?:document|policy|contract|specification|proposal|paper|agreement|statement|standard|licence|plan|report|deliverable|work package)s?(?:['’]s)?\s+(?:\w+\s+){0,2}(?:approval(?: route| status| chain)?|status|approvers?)(?:\s*(?:,|and)\s*(?:approval(?: route| status| chain)?|status|approvers?))*`
+  ].join('|'),
+  'gi'
 )
 /** History wording; quoted and inline-code text is not read. */
 const HISTORY_WORDS =
-  /\b(?:formerly|was renamed|previously (?:called|named|known|was|were|had|used|stated|decided|agreed))\b/i
+  /\b(?:formerly (?:called|named|known|termed|titled)|was renamed|previously (?:called|named|known|was|were|had|used|stated|decided|agreed))\b/i
 /** A reader-facing idiom, not an account of the document's own history. */
 const READER_IDIOM = /\b(?:as|is|was|were) previously stated\b/gi
 const ARCHIVE_HEADING = /^#{1,6}\s*(?:agreed|decided|decisions?|outcomes?)\b/i
 const RECORD_STATE = /\b(?:awaiting|approved|sign-?off)\b/i
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/
-/**
- * Folders whose Markdown is another source's, an inbound capture, a dated journal note, a test input or knowledge
- * rather than authored operational text.
- */
+/** Folders, at any depth, whose Markdown is a test input, vendored or knowledge rather than authored operational text. */
 const NOT_OPERATIONAL = new Set([
   'node_modules',
   'vendor',
@@ -73,15 +84,16 @@ const NOT_OPERATIONAL = new Set([
   'fixtures',
   '__fixtures__',
   'testdata',
-  'knowledge',
-  'resources',
-  'sources',
-  'journal',
-  '+'
+  'knowledge'
 ])
+/**
+ * Top-level folders only, as 4.9 names them: the repository's inbound captures (`+/`), source material (`resources/`
+ * and `sources/`), the `sources-*` mirrors and the journal zone. The same names deeper in the tree are authored text.
+ */
+const ROOT_NOT_OPERATIONAL = /^(?:\+|resources|sources|journal|sources-[\w-]+)$/
 
 /** Site copy and content describe their subject, an organisation's own past included: history wording is not read there. */
-const SUBJECT_MATTER = /(?:^|\/)(?:content|public)\//
+const SUBJECT_MATTER = /^(?:apps\/[^/]+\/)?(?:src\/)?(?:content|public)\//
 
 /** Whether a repository-relative path, or a folder above it, matches one of the declared globs. */
 const matchesGlobs = (path: string, globs: readonly string[]): boolean => {
@@ -102,14 +114,11 @@ export const provenanceInScope = (path: string, options: ProvenanceOptions = {})
   const name = parts[parts.length - 1] ?? ''
   if (/^(?:CHANGELOG|HISTORY|RELEASES?)(?:\..+)?\.md$/i.test(name)) return false
   const folders = parts.slice(0, -1)
+  if (folders.length > 0 && ROOT_NOT_OPERATIONAL.test(folders[0] ?? '')) return false
   if (
     folders.some(
       (part) =>
-        NOT_OPERATIONAL.has(part) ||
-        /^sources-[\w-]+$/.test(part) ||
-        /^changelogs?$/.test(part) ||
-        part === 'reviews' ||
-        part.endsWith('.review')
+        NOT_OPERATIONAL.has(part) || /^changelogs?$/.test(part) || part === 'reviews' || part.endsWith('.review')
     )
   )
     return false
@@ -124,8 +133,14 @@ export const provenanceLine = (line: string): boolean =>
   [DATED_DECISION, DECIDED_BY].some((pattern) => pastDecision(line, pattern))
 
 /** Whether a line holds a decision already made by this work: not one still ahead, nor an external body's. */
-const pastDecision = (line: string, pattern: RegExp): boolean =>
-  [...line.matchAll(pattern)].some((match) => !FORWARD.test(line.slice(0, match.index)) && !EXTERNAL.test(line))
+const pastDecision = (line: string, pattern: RegExp): boolean => {
+  const own = line.replace(EXTERNAL, ' ')
+  return [...own.matchAll(pattern)].some((match) => {
+    const before = own.slice(0, match.index)
+    const clause = `${before.split(/[.;]/).pop() ?? ''}${own.slice(match.index).split(/[.;]/)[0] ?? ''}`
+    return !FORWARD.test(before) && !STILL_AHEAD.test(clause)
+  })
+}
 
 /** Whether a line words how a document got to its state; text in backticks or double quotes is not read. */
 export const historyLine = (line: string): boolean =>
@@ -155,7 +170,13 @@ export const provenanceTagHits = (
   if (!/\.md$/i.test(path)) {
     for (const [index, line] of content.split('\n').entries()) {
       const comment = /(?:^|\s)#\s.*$/.exec(line)?.[0]
-      if (comment && provenanceLine(comment)) hits.push({ path, line: index + 1, text: line.trim(), kind: 'tag' })
+      if (!comment) continue
+      const kind: ProvenanceKind | undefined = provenanceLine(comment)
+        ? 'tag'
+        : historyLine(comment)
+          ? 'history'
+          : undefined
+      if (kind) hits.push({ path, line: index + 1, text: line.trim(), kind })
     }
     return hits
   }

@@ -252,6 +252,80 @@ describe('PROV-tags no history in documents', () => {
       expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [] })
   })
 
+  test('exempts the inbound, source and journal folders at the repository root only', () => {
+    const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
+    for (const path of [
+      'docs/resources/x.md',
+      'apps/site/+/x.md',
+      'docs/sources/x.md',
+      'notes/journal/x.md',
+      'docs/sources-er/x.md'
+    ])
+      expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [3] })
+    for (const path of ['resources/x.md', '+/x.md', 'sources/x.md', 'journal/x.md', 'sources-hnr/a/x.md'])
+      expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [] })
+  })
+
+  test('spares history wording only in content at the site root', () => {
+    const line = 'It was renamed from the Glee Club.'
+    expect(hits('apps/site/content/about.md', `# A\n\n${line}\n`)).toEqual([])
+    expect(hits('content/about.md', `# A\n\n${line}\n`)).toEqual([])
+    expect(hits('docs/content/about.md', `# A\n\n${line}\n`)).toEqual([3])
+  })
+
+  test('finds a decider in the past tense with a colon', () => {
+    for (const line of ['Sam decided: use X.', 'Robin agreed: keep it.', 'Robin chose: the pool.'])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+    expect(hits('docs/x.md', '# A\n\nWho decided: the owner.\n')).toEqual([])
+  })
+
+  test('exempts only the external approval phrase, not the whole line', () => {
+    for (const line of [
+      'Decided by Sam; the licence is approved by the Office.',
+      'Decided by Sam, from the Office.',
+      'Agreed by Robin; the Council approved the licence.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+    expect(hits('docs/x.md', '# A\n\nThe licence is approved by the Office on 3 December 2026.\n')).toEqual([])
+  })
+
+  test('spares a dependency on an answer still to come and a label with an article', () => {
+    for (const line of [
+      'The release has a dependency on an answer still to come: Robin decides: the date.',
+      'Waiting for Robin, who answers: yet to be given.',
+      'HNR: a short summary of the programme.',
+      'HNR: a plan for the quarter.',
+      'HNR: a to be agreed with the funder.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+    for (const line of ['SEATS-FIX: a', 'HNR: a, b or c'])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
+  test('spares an outside document approval route, status and approver', () => {
+    for (const line of [
+      "The supplier's contract approval route, status and approver are listed in its cover sheet.",
+      'The funder specification status and approver: see the annex.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+    expect(hits('docs/x.md', "# A\n\nThe supplier's contract approver: Robin approved: go.\n")).toEqual([3])
+  })
+
+  test('spares a former name or state, and finds the document naming its own past', () => {
+    for (const line of [
+      'Requires Stoa 0.25.0 (formerly Portal Commons).',
+      'The channel is formerly workspace-visible only to the owner.',
+      'Acme (formerly Hooli) supplies the data.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+    expect(hits('docs/x.md', '# A\n\nIt is formerly named X.\n')).toEqual([3])
+  })
+
+  test('reads history wording in TOML and YAML comments', () => {
+    expect(hits('.ki.toml', 'a = 1 # formerly called x\n')).toEqual([1])
+    expect(hits('ci.yaml', 'key: formerly called x\n')).toEqual([])
+  })
+
   test('does not read declared chronology, and only that', () => {
     const tag = '# A\n\nHearing set (HEARING-DATE a, 3 December 2026).\n'
     const read = (path: string) =>

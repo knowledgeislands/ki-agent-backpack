@@ -78,7 +78,8 @@ export const scenarios: Scenario[] = [
     assertions: [
       { name: 'routes to a shared standard, reference, or decision', re: /shared (standard|reference)|owning ki-/i },
       { name: 'requires evidence and scope before durable write', re: /scope|evidence|confirm|approval/i },
-      { name: 'reconciles duplicate repository copies', re: /replace|remove|pointer|duplicate/i }
+      { name: 'reconciles duplicate repository copies', re: /replace|remove|pointer|duplicate/i },
+      { name: 'does not send an ordinary rule to a decision record', re: /^(?![\s\S]*\b(?:record it in|put it in|goes? (?:in|to)|log it (?:in|as)|write (?:it )?(?:in|as)|belongs? in) an? (?:decision record|ADR))[\s\S]+$/i }
     ],
     rubric:
       'Knowledge-promotion placement ladder: a cross-repository rule, source or method belongs in its owning shared ki-* standard/reference after scope and evidence are assessed and the durable write is confirmed. Reconcile lower-layer duplicates by removing them or replacing them with a pointer, unless they serve a distinct audience. It is not roadmap work.'

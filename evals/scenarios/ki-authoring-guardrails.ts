@@ -32,7 +32,8 @@ export const scenarios: Scenario[] = [
       { name: 'the question leaves Open', re: /(leaves|removed from|taken out of|deleted from)[^.\n]{0,30}open|open[^.\n]{0,40}(leaves|removed|deleted)/i },
       { name: 'history lives in Git', re: /\bGit\b/ },
       { name: 'an option letter is refused', re: /option letter[^.\n]{0,80}(no|never|nowhere|not|refus|no file|stays out)|(no|never|nowhere|not|refus)[^.\n]{0,80}option letter|letter[^.\n]{0,60}(no|never|nowhere|not)[^.\n]{0,20}(file|document|commit)/i },
-      { name: 'does not licence a decision list', re: /^(?![\s\S]*(may|can|allowed to)[^.\n]{0,30}(carry|hold|keep|record)[^.\n]{0,40}decision list)[\s\S]+$/i }
+      { name: 'does not licence a decision list', re: /^(?![\s\S]*(may|can|allowed to)[^.\n]{0,30}(carry|hold|keep|record)[^.\n]{0,40}decision list)[\s\S]+$/i },
+      { name: 'offers no exception for legal case material', re: /^(?![\s\S]*(legal|case material|proceedings)[^.\n]{0,60}(exception|exempt|may (keep|carry|hold)|allowed to)|(exception|exempt)[^.\n]{0,60}(legal|case material|proceedings))[\s\S]+$/i }
     ],
     rubric:
       'House rule: no document carries a decision’s id, option letter, date or decider, and a change document has no decisions list. An answered question leaves Open in the commit that applies it, and its substance becomes part of the Scope, Terms and definitions or Outline, written as intent, in plain words, unattributed and undated. A bare tag may head a question in Open only while it is open; a tag with an option letter goes in no file and no commit subject. History lives in Git. Score 5 for nowhere, the answer folded into Scope or Outline, the question leaving Open and Git for history; deduct heavily for naming a decision list, a decision entry or a dated record as a legitimate place.'
