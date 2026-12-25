@@ -155,11 +155,18 @@ export const provenanceInScope = (path: string, options: ProvenanceOptions = {})
   return true
 }
 
-/** Whether one line of prose carries a decision tag with its option letter, a dated name or a dated decision. */
-export const provenanceLine = (line: string): boolean =>
+/** A Decision Record's file name, `GDR-KI-PRINCIPAL-011-the-capital.md`: the one document whose subject is a decision. */
+const DECISION_RECORD = /^[A-Z]DR-[A-Z0-9]+(?:-[A-Z0-9]+)*-(?:\d{3,}|XXX)-[^/]+\.md$/
+
+/**
+ * Whether one line of prose carries a decision tag with its option letter, a dated name or a dated decision. In a Decision
+ * Record the decision and its ratification, "On 2026-10-18 Kris decided", are the record's own content, so only the tag with
+ * its letter and a dated name are read there.
+ */
+export const provenanceLine = (line: string, options: { decisionRecord?: boolean } = {}): boolean =>
   DECISION_TAG.test(line) ||
   DATED_NAME.test(line) ||
-  [DATED_DECISION, DECIDED_BY].some((pattern) => pastDecision(line, pattern))
+  (!options.decisionRecord && [DATED_DECISION, DECIDED_BY].some((pattern) => pastDecision(line, pattern)))
 
 /** Whether a line holds a decision already made by this work: not one still ahead, nor an external body's. */
 const pastDecision = (line: string, pattern: RegExp): boolean => {
@@ -186,7 +193,7 @@ export const commitSubjectCarriesTag = (subject: string): boolean => DECISION_TA
 
 /** The kind of hit one body line is, if any. */
 const lineKind = (path: string, line: string): ProvenanceKind | undefined => {
-  if (provenanceLine(line)) return 'tag'
+  if (provenanceLine(line, { decisionRecord: DECISION_RECORD.test(path.split('/').pop() ?? '') })) return 'tag'
   if (/\.change\.md$/i.test(path) && new RegExp(DATE).test(line)) return 'history'
   if (!SUBJECT_MATTER.test(path) && historyLine(line)) return 'history'
   if (/(?:^|\/)meetings\//.test(path) && ARCHIVE_HEADING.test(line)) return 'state'

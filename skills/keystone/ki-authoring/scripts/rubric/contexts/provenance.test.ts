@@ -455,6 +455,19 @@ describe('PROV-tags no history in documents', () => {
       expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
   })
 
+  test('reads the decision and ratification lines of a Decision Record as its content, and only there', () => {
+    const decision =
+      '# GDR\n\nOn 2026-10-18 Kris decided: use the Capital. Migration is each approved by Kris, agreed on 3 December 2026.\n'
+    const record = 'admin/governance/decisions/GDR-KI-PRINCIPAL-011-the-capital.md'
+    expect(hits(record, decision)).toEqual([])
+    expect(hits('docs/GDR-notes.md', decision)).toEqual([3])
+    expect(hits('docs/x.md', decision)).toEqual([3])
+    // Tags with letters, dated names and history wording stay read inside a record.
+    expect(hits(record, '# GDR\n\nKept (NAME-STAYS a).\n')).toEqual([3])
+    expect(hits(record, '# GDR\n\nKeep it (Robin, 13 November 2026): small.\n')).toEqual([3])
+    expect(hits(record, '# GDR\n\nIt was formerly called X.\n')).toEqual([3])
+  })
+
   test('spares a former name or state, and finds the document naming its own past', () => {
     for (const line of [
       'Requires Stoa 0.25.0 (formerly Portal Commons).',
