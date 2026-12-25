@@ -64,10 +64,10 @@ const LIFECYCLE_3: RubricItem<LifecycleContext> = {
     audit: { phase: 'INSPECT', run: (context) => context.size }
   },
   judgment: {
-    scope: 'Every entry file the warning names.',
+    scope: 'Every entry file the check names.',
     prompt: 'Is the flagged content needed in the state, or does it belong in a link, the commit or a durable home?',
     outcomes: ['conforming', 'trim at next update', 'escalate to user'],
-    guidance: "Trim only at the work's own next update; another session names the warning in a message."
+    guidance: "Trim only at the work's own next update; another session names the finding in a message."
   }
 }
 

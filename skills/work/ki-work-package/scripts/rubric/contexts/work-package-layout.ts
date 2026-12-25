@@ -54,9 +54,9 @@ export const BARRED_DRAFT_WORDS = [
 export const DRAFT_FILE = new RegExp(`^(\\d{2}-${KEBAB})\\.(?!(?:${BARRED_DRAFT_WORDS.join('|')})\\.md$)[a-z]+\\.md$`)
 /** The retired `done/` folder: never a sub-package, and outside the closed list, so a package holding one fails it. */
 export const DONE_FOLDER = 'done'
-/** The size above which a change document fails, about 30 KB, in bytes. */
+/** The size above which a change document or its draft file fails, 30 KB, in bytes. */
 export const CHANGE_DOCUMENT_WARN_BYTES = 30 * 1024
-/** The size above which an `_index.md` fails, about 15 KB, in bytes. */
+/** The size above which an `_index.md` fails, 15 KB, in bytes. */
 export const INDEX_WARN_BYTES = 15 * 1024
 /** A territory folder's name, and a sub-package folder's slug. */
 export const SLUG = new RegExp(`^${KEBAB}$`)
@@ -346,6 +346,13 @@ export const changeDocuments = (folder: string): readonly string[] =>
   entries(folder)
     .filter((entry) => plainFile(entry) && CHANGE_DOCUMENT.test(entry.name))
     .map((entry) => entry.name)
+
+/** The change documents directly in a package folder and each one's admitted draft file, the files the size limits read. */
+export const changeFiles = (folder: string): readonly string[] => {
+  const listed = entries(folder)
+  const drafts = admittedDrafts(listed)
+  return [...changeDocuments(folder), ...listed.filter((entry) => drafts.has(entry.name)).map((entry) => entry.name)]
+}
 
 /** The sub-package folder names directly in a package folder. */
 export const subPackages = (folder: string): readonly string[] =>
@@ -818,11 +825,11 @@ const TIDY_GUIDANCE =
   'prune the done part, which Git keeps, apply each answered point to the scope, terms or outline and remove its section, and move the remaining work into a new change'
 
 const changeTidyOutcomes = (folder: PackageFolder): AuditOutcome[] =>
-  changeDocuments(folder.path).flatMap((name) => {
+  changeFiles(folder.path).flatMap((name) => {
     const { words, decided } = changeTidy(join(folder.path, name))
     const found = [
       ...(words > CHANGE_WORD_LIMIT
-        ? [`runs to ${words.toLocaleString('en-GB')} words, past about ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')}`]
+        ? [`runs to ${words.toLocaleString('en-GB')} words, past ${CHANGE_WORD_LIMIT.toLocaleString('en-GB')}`]
         : []),
       ...(decided.length > 0 ? [`holds a decisions section (${decided.map((text) => `"${text}"`).join(', ')})`] : [])
     ]
@@ -865,17 +872,17 @@ export const notCurrentFindings = (file: string): readonly string[] => {
 }
 
 /**
- * Change documents past about 30 KB and an `_index.md` past about 15 KB, each failed until what is no longer
+ * Change documents and their draft files past 30 KB and an `_index.md` past 15 KB, each failed until what is no longer
  * current is deleted, and each file showing a progress-log heading or a Superseded or Resolved marker, failed as a
  * heuristic.
  */
 const currentOutcomes = (folder: PackageFolder): AuditOutcome[] => {
   const files = [
     { name: ENTRY_FILE, limit: INDEX_WARN_BYTES, kind: 'entry file' },
-    ...changeDocuments(folder.path).map((name) => ({
+    ...changeFiles(folder.path).map((name) => ({
       name,
       limit: CHANGE_DOCUMENT_WARN_BYTES,
-      kind: 'change document'
+      kind: CHANGE_DOCUMENT.test(name) ? 'change document' : 'draft file'
     }))
   ]
   return files.flatMap(({ name, limit, kind }): AuditOutcome[] => {
@@ -883,7 +890,7 @@ const currentOutcomes = (folder: PackageFolder): AuditOutcome[] => {
     if (!physicalFile(file)) return []
     const bytes = lstatSync(file).size
     const found = [
-      ...(bytes > limit ? [`is ${kilobytes(bytes)}, past about ${kilobytes(limit)}`] : []),
+      ...(bytes > limit ? [`is ${kilobytes(bytes)}, past ${kilobytes(limit)}`] : []),
       ...notCurrentFindings(file)
     ]
     if (found.length === 0) return []
@@ -971,7 +978,7 @@ export const folderOutcomes = (
     ),
     current: one(
       current,
-      'Every change document keeps within about 30 KB and every entry file within about 15 KB, and none shows a progress log or superseded or resolved text.',
+      'Every change document keeps within 30 KB, draft files included, and every entry file within 15 KB, and none shows a progress log or superseded or resolved text.',
       absent
     ),
     clauses: one(

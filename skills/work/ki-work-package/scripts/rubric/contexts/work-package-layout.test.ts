@@ -287,7 +287,7 @@ describe('FOLDER-15 current-only warnings', () => {
   }
   const change = (root: string, text: string): string => write(root, join(PACKAGE, '10-pilot.change.md'), text)
 
-  test('constants are about 30 KB and 15 KB', () => {
+  test('constants are 30 KB and 15 KB', () => {
     expect(CHANGE_DOCUMENT_WARN_BYTES).toBe(30 * 1024)
     expect(INDEX_WARN_BYTES).toBe(15 * 1024)
   })
@@ -447,16 +447,28 @@ describe('FOLDER-9 change documents due a tidy', () => {
     const outcomes = folderOutcomes(root).tidy
     expect(statuses(outcomes)).toEqual(['VIOLATION'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/10-pilot.change.md')
-    expect(outcomes[0]?.message).toContain('runs to 1,501 words, past about 1,500')
+    expect(outcomes[0]?.message).toContain('runs to 1,501 words, past 1,500')
     expect(outcomes[0]?.message).toContain('prune the done part, which Git keeps')
     expect(outcomes[0]?.message).toContain('move the remaining work into a new change')
   })
 
-  test('a draft file past the limit is not warned', () => {
+  test('a draft file past the limit is failed like its change document', () => {
     const root = fixture()
     pkg(root)
+    write(root, join(PACKAGE, '10-pilot.change.md'), '# Pilot\n')
     write(root, join(PACKAGE, '10-pilot.draft.md'), `# Pilot draft\n\n${words(CHANGE_WORD_LIMIT * 2)}\n\n## Decided\n`)
-    expect(statuses(folderOutcomes(root).tidy)).toEqual(['PASS'])
+    const found = folderOutcomes(root)
+    expect(statuses(found.tidy)).toEqual(['VIOLATION'])
+    expect(found.tidy[0]?.subject).toContain('10-pilot.draft.md')
+  })
+
+  test('a draft file past 30 KB fails the size limit', () => {
+    const root = fixture()
+    pkg(root)
+    write(root, join(PACKAGE, '10-pilot.change.md'), '# Pilot\n')
+    write(root, join(PACKAGE, '10-pilot.draft.md'), `# Pilot draft\n\n${'x'.repeat(31 * 1024)}\n`)
+    const found = folderOutcomes(root).current
+    expect(found.map((outcome) => outcome.subject)).toEqual([expect.stringContaining('10-pilot.draft.md')])
   })
 
   test('front matter, fenced code, comments, link targets and table rules are not counted', () => {
