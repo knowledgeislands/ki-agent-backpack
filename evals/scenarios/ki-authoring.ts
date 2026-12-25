@@ -76,11 +76,11 @@ export const scenarios: Scenario[] = [
     prompt:
       'We learned a stable rule that applies across several Knowledge Islands repositories, but it is not an unfinished task. Where should it live, and what should happen to duplicate repository copies?',
     assertions: [
-      { name: 'routes to a shared standard, reference, or decision', re: /shared (standard|reference)|decision record|owning ki-/i },
+      { name: 'routes to a shared standard, reference, or decision', re: /shared (standard|reference)|owning ki-/i },
       { name: 'requires evidence and scope before durable write', re: /scope|evidence|confirm|approval/i },
       { name: 'reconciles duplicate repository copies', re: /replace|remove|pointer|duplicate/i }
     ],
     rubric:
-      'Knowledge-promotion placement ladder: a cross-repository rule, source, decision, or method belongs in its owning shared ki-* standard/reference or decision record after scope and evidence are assessed and the durable write is confirmed. Reconcile lower-layer duplicates by removing them or replacing them with a pointer, unless they serve a distinct audience. It is not roadmap work.'
+      'Knowledge-promotion placement ladder: a cross-repository rule, source or method belongs in its owning shared ki-* standard/reference after scope and evidence are assessed and the durable write is confirmed. Reconcile lower-layer duplicates by removing them or replacing them with a pointer, unless they serve a distinct audience. It is not roadmap work.'
   }
 ]
