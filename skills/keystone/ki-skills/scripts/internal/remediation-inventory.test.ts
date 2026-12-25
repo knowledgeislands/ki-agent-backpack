@@ -10,12 +10,12 @@ test('source-loaded remediation inventory covers every structured criterion exac
   expect(inventory.issues).toEqual([])
   expect(inventory.counts).toEqual({
     catalogues: 52,
-    criteria: 987,
-    mechanical: 645,
+    criteria: 990,
+    mechanical: 648,
     judgment: 420,
     hybrid: 78,
     automatic: 121,
-    diagnostic: 503,
+    diagnostic: 506,
     guarded: 21
   })
   expect(inventory.counts.mechanical).toBe(
