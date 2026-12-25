@@ -735,6 +735,11 @@ describe('PROV-tags generic shapes that are not history', () => {
       '## Hearing (Robin, 3 Feb 2026), approved by Kim',
       'Hearing (Robin, 3 Feb 2026) Robin agreed.',
       'Costs approved (12 March 2026)',
+      '## Decision (3 Dec 2026): we chose b',
+      '## Decided [3 December 2026]',
+      '## Agreed (2026-12-03)',
+      '## Chosen (Dec 2026)',
+      '## Decision (Robin): we chose b (3 Dec 2026)',
       'Robin agreed on [3 February 2026]',
       'Keep it (Mary Ann Smith, 13 November 2026).'
     ])

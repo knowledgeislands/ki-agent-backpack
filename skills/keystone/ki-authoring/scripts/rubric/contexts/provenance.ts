@@ -60,6 +60,11 @@ const EVENT_LINE = new RegExp(
   String.raw`^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)?(?:\*\*|__)?(?:[\w'’-]+\s+){0,3}?(?:${EVENT_OPENER})\b[^()\[\]|]{0,40}[(\[]`,
   'i'
 )
+/** A heading that opens with a decision word and carries a bracketed date, whatever the date: "## Decision (3 Dec 2026): we chose b". */
+const DECISION_HEADING = new RegExp(
+  String.raw`^\s*#{1,6}\s+(?:Decision|Decided|Agreed|Chosen)\b[^\n]*?[(\[][^()\[\]\n]*(?:20\d\d|\b(?:${MONTH})\b)[^()\[\]\n]*[)\]]`,
+  'i'
+)
 const DECISION_VERB = /\b(?:agree\w*|approv\w*|decid\w*|chose|chosen|answer\w*|signed off)\b/i
 /** A decision verb with its full date: "agreed on 3 Dec 2026", "approved 2026-12-03", "signed off (23 Dec 2026". */
 const DATED_DECISION = new RegExp(
@@ -254,6 +259,7 @@ export const provenanceLine = (
     return (
       (!layout && DECISION_TAG.test(text)) ||
       (!event && DATED_NAME.test(text)) ||
+      (!options.decisionRecord && DECISION_HEADING.test(text)) ||
       (!options.decisionRecord &&
         (pastDecision(text, DATED_DECISION) ||
           // Quoted and inline-code text is a mention of the wording, not a use of it.
