@@ -35,7 +35,7 @@ const SPACE = String.raw`[*\`_)\]]*\s+`
  * answer's option letter in any form: `TAG a`, `TAG: a`, `TAG (a)`, `TAG a — x`, `TAG a/b`, `TAG a or b`.
  */
 export const DECISION_TAG = new RegExp(
-  String.raw`\b(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+|[A-Z]{3,}[0-9]*)(?:${SEPARATOR}${letter(AFTER_SEPARATED_LETTER)}|${SPACE}${letter(AFTER_WORD_LETTER)}|[*\`_]*\s+\([a-z]\))`
+  String.raw`\b(?:[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-(?!\d+\b)[A-Z0-9]+|[A-Z]{3,}[0-9]*)(?:${SEPARATOR}${letter(AFTER_SEPARATED_LETTER)}|${SPACE}${letter(AFTER_WORD_LETTER)}|[*\`_]*\s+\([a-z]\))`
 )
 /** A name then a full date in brackets: `(Robin, 13 November 2026)`. */
 const DATED_NAME = new RegExp(String.raw`\([A-Z][\w'’-]*(?: [A-Z][\w'’-]*)*, (?:on )?${DATE}`)
@@ -46,7 +46,7 @@ const DATED_DECISION = new RegExp(
 )
 /** A decision with its decider named: "decided by Robin". A question word ("Who decides:") names no one. */
 const DECIDED_BY =
-  /\b(?!(?:Who|Whoever|Whom|Which|What)\b)[A-Z][a-z]+ (?:agrees|agreed|approves|approved|decides|decided|chooses|chose|answers|answered)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+/g
+  /\b(?!(?:Who|Whoever|Whom|Which|What)\b)[A-Z][a-z]+ (?:agrees|agreed|approves|approved|decides|decided|chooses|chose|answers|answered)\s*:|\b(?:[Aa]greed|[Aa]pproved|[Dd]ecided|[Cc]hosen|[Aa]nswered|[Ss]igned off) by [A-Z][a-z]+|(?:^|[.!?]\s+)(?:[-*]\s+)?(?!(?:Who|Whoever|Whom|Which|What|It|This|That|These|Those|They|We|He|She|You|I|Both|All|Each|Everyone|Everybody|Nobody|Someone|Anyone|Some|Many|Most|Few|Several|There|Here|Then|If|When|Once|Until|Unless)\b)[A-Z][a-z]+ (?:agreed|approved|decided|chose|answered)\s*(?:[.!]|$)/g
 /** What makes a decision still ahead: "if approved by", "once agreed", "to be decided". */
 const FORWARD =
   /\b(?:if|when|once|until|unless|before|pending|awaits?|requires?|needs?|will|to be|must|should|shall|can|may|needs? to)\s+(?:\w+\s+){0,3}$/i
@@ -74,9 +74,13 @@ const HISTORY_WORDS =
 /** A decision account, case-sensitive: "Option A was chosen", "Robin chose B". Current-state prose ("chosen by the caller") is not read. */
 const DECISION_ACCOUNT =
   /\bOption [A-H]\b[^.\n]{0,20}\b(?:was|has been) (?:chosen|selected|picked|taken|agreed)\b|\b[A-Z][a-z]+ chose (?:option )?(?:[B-H]\b|A(?=\s*(?:$|[.,;:)—–-])))/
-/** A sentence that opens by setting the document against an earlier state: "Previously the tool…", "This replaces the old flow". */
-const EARLIER_STATE =
-  /(?:^|[.!?]\s+)(?:[-*]\s+)?(?:Previously,?\s+(?:the|this|these|it|we|a|an|our|all)\b|This (?:replaces|supersedes)\s*(?:$|[.:;,—–-])|This (?:replaces|supersedes) (?:the |our |an? )?(?:old|earlier|previous|prior|former|original|legacy|existing)\b)/
+/**
+ * A sentence that opens by setting the document against an earlier state: "Previously the tool…", "This replaces the
+ * old flow", "Formerly Foo", "Renamed from Foo", "Superseded by X", "Update 2026-12-03:", "Decision D-12:".
+ */
+const EARLIER_STATE = new RegExp(
+  String.raw`(?:^|[.!?]\s+)(?:[-*]\s+)?(?:Formerly\b|Renamed from\b|Superseded by\b|(?:Update|Updated)\s*[(\[]?\s*${DATE}\s*[)\]]?\s*[:—–-]|Decision\s+[A-Z0-9-]*\d[A-Z0-9-]*\s*[:—–-]|Previously,?\s+(?:the|this|these|it|we|a|an|our|all)\b|This (?:replaces|supersedes)\s*(?:$|[.:;,—–-])|This (?:replaces|supersedes) (?:the |our |an? )?(?:old|earlier|previous|prior|former|original|legacy|existing)\b)`
+)
 /** A reader-facing idiom, not an account of the document's own history. */
 const READER_IDIOM = /\b(?:as|is|was|were) previously stated\b/gi
 const ARCHIVE_HEADING = /^#{1,6}\s*(?:agreed|decided|decisions?|outcomes?)\b/i

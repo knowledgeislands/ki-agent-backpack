@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import { PROVENANCE } from '../items/provenance.ts'
 import { createAuthoringSession } from './authoring.ts'
-import { commitSubjectCarriesTag, provenanceTagHits } from './provenance.ts'
+import { commitSubjectCarriesTag, DECISION_TAG, provenanceTagHits } from './provenance.ts'
 
 const hits = (path: string, content: string) => provenanceTagHits(path, content).map((hit) => hit.line)
 
@@ -292,6 +292,50 @@ describe('PROV-tags no history in documents', () => {
       'The tool previously written to disk is read.'
     ])
       expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+  })
+
+  test('finds a named agreement, a former name, a dated update, a numbered decision and a superseding note', () => {
+    for (const line of [
+      'Sam agreed.',
+      '- Robin approved.',
+      'It works. Sam decided.',
+      'Formerly Foo',
+      'Renamed from Foo to Bar',
+      'It is live. Renamed from Foo.',
+      'Update 2026-12-03: changed the pool.',
+      'Updated 3 December 2026 - changed the pool.',
+      'Decision D-12: use the pool.',
+      'Decision 12 - use the pool.',
+      'Superseded by the new standard.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
+  test('does not flag current-state prose near those openers', () => {
+    for (const line of [
+      'The command renames the tool to X in the API sense.',
+      'Renamed to X in the API sense, the field keeps its type.',
+      'Update the file before you run it.',
+      'Updates 2026 are listed in the changelog.',
+      'Decision records live in docs/decisions.',
+      'The decision 4.9 sets the rule.',
+      'The glossary says "Formerly known as Foo" for the old term.',
+      'Who agreed.',
+      'Both agreed.',
+      'Everyone agreed.',
+      'The board agreed.',
+      'The tool supersedes nothing.',
+      'It is superseded by nothing.',
+      'The check fails on HTTP-404 b, a status.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+  })
+
+  test('does not read a status code with an option-like letter as a decision tag', () => {
+    for (const line of ['HTTP-404 b is a status.', 'See ERR-500 c for it.', 'It returns HTTP-404 a'])
+      expect(DECISION_TAG.test(line)).toBe(false)
+    expect(DECISION_TAG.test('NAME-STAYS a')).toBe(true)
+    expect(DECISION_TAG.test('ADR-001-STAYS b')).toBe(true)
   })
 
   test('reads an unclosed fence as prose and closes a fence only with a matching marker', () => {
