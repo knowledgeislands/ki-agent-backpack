@@ -6,7 +6,8 @@
  * at once, and a new breach never lands.
  *
  *   bun provenance-added-lines.ts                  the staged changes (the default, for a pre-commit step)
- *   bun provenance-added-lines.ts --range A..B     the changes between two revisions
+ *   bun provenance-added-lines.ts --range A..B     the changes between two revisions; A...B from their merge base,
+ *                                                   and a single revision A for A..HEAD
  *   bun provenance-added-lines.ts --message FILE   a commit message file's subject (for a commit-msg step)
  *
  * Paths after the options narrow the check, as lint-staged passes them. A repository adopts it by adding the command
@@ -17,9 +18,9 @@
  * changes no repository state.
  *
  * Usage:
- *   bun scripts/provenance-added-lines.ts [--staged | --range A..B | --message FILE] [-h | --help] [paths...]
+ *   bun scripts/provenance-added-lines.ts [--staged | --range A..B | A...B | A | --message FILE] [-h | --help] [paths...]
  *
- * Exit status: 0 when no added line breaches, 1 on a breach, 2 on a usage error.
+ * Exit status: 0 when no added line breaches, 1 on a breach, 2 on a usage error or when a changed file cannot be read.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -32,7 +33,7 @@ export const addedLines = (diff: string): ReadonlyMap<string, ReadonlySet<number
   let path: string | undefined
   for (const line of diff.split('\n')) {
     if (line.startsWith('+++ ')) {
-      path = line === '+++ /dev/null' ? undefined : line.replace(/^\+\+\+ (?:b\/)?/, '')
+      path = line === '+++ /dev/null' ? undefined : line.replace(/^\+\+\+ (?:b\/)?/, '').replace(/\t.*$/, '')
       if (path !== undefined && !added.has(path)) added.set(path, new Set())
       continue
     }
@@ -56,7 +57,7 @@ export const addedBreaches = (
   [...addedLines(diff)].flatMap(([path, lines]) => {
     if (only.length > 0 && !only.includes(path)) return []
     const content = contentOf(path)
-    if (content === undefined) return []
+    if (content === undefined) throw new Error(`cannot read ${path} at the revision under check`)
     return provenanceTagHits(path, content, { chronology }).filter((hit) => lines.has(hit.line))
   })
 
@@ -76,8 +77,62 @@ const declaredChronology = (root: string): readonly string[] => {
   return Array.isArray(declared) ? declared.filter((entry): entry is string => typeof entry === 'string') : []
 }
 
+/**
+ * The diff arguments and the revision that holds the new content for a range: `A..B` and `A...B` as Git reads them
+ * (a side left empty is `HEAD`), and a single revision `A` as `A..HEAD`. No range means the staged changes.
+ */
+export const revisionSpec = (range: string | undefined): { diffArgs: string[]; newRev: string } => {
+  if (range === undefined) return { diffArgs: ['--cached'], newRev: '' }
+  const triple = range.includes('...')
+  const [from = '', to = ''] = range.split(triple ? '...' : '..')
+  if (!range.includes('..')) return { diffArgs: [range, 'HEAD'], newRev: 'HEAD' }
+  return {
+    diffArgs: [triple ? `${from || 'HEAD'}...${to || 'HEAD'}` : `${from || 'HEAD'}..${to || 'HEAD'}`],
+    newRev: to || 'HEAD'
+  }
+}
+
+/** The breaches on the lines a range or the staged changes add, reading each changed Markdown path on its own. */
+export const checkRepository = (
+  root: string,
+  range: string | undefined,
+  only: readonly string[] = []
+): readonly ProvenanceTagHit[] => {
+  const { diffArgs, newRev } = revisionSpec(range)
+  const base = ['-C', root, '-c', 'core.quotepath=false']
+  const paths = git(
+    ...base,
+    'diff',
+    ...diffArgs,
+    '--name-only',
+    '-z',
+    '--no-ext-diff',
+    '--diff-filter=ACMR',
+    '--',
+    '*.md'
+  )
+    .split('\0')
+    .filter((path) => path !== '' && (only.length === 0 || only.includes(path)))
+  const chronology = declaredChronology(root)
+  return paths.flatMap((path) => {
+    const diff = git(...base, 'diff', ...diffArgs, '-U0', '--no-color', '--no-ext-diff', '--', `:(literal)${path}`)
+    const lines = new Set<number>()
+    for (const hunk of diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
+      const count = hunk[2] === undefined ? 1 : Number(hunk[2])
+      for (let offset = 0; offset < count; offset += 1) lines.add(Number(hunk[1]) + offset)
+    }
+    let content: string
+    try {
+      content = git(...base, 'show', `${newRev}:${path}`)
+    } catch {
+      throw new Error(`cannot read ${path} at ${newRev === '' ? 'the index' : newRev}`)
+    }
+    return provenanceTagHits(path, content, { chronology }).filter((hit) => lines.has(hit.line))
+  })
+}
+
 const USAGE =
-  'Usage: bun scripts/provenance-added-lines.ts [--staged | --range A..B | --message FILE] [-h | --help] [paths...]\n'
+  'Usage: bun scripts/provenance-added-lines.ts [--staged | --range A..B | A...B | A | --message FILE] [-h | --help] [paths...]\n'
 
 const main = (argv: readonly string[]): number => {
   if (argv.includes('-h') || argv.includes('--help')) {
@@ -95,37 +150,18 @@ const main = (argv: readonly string[]): number => {
     return 1
   }
   const range = argv.indexOf('--range')
-  const revisions = range >= 0 ? (argv[range + 1] ?? '') : undefined
   const root = git('rev-parse', '--show-toplevel').trim()
   const skip = new Set(range >= 0 ? [range, range + 1] : [])
   const only = argv
     .filter((value, index) => !value.startsWith('--') && !skip.has(index))
     .map((value) => value.replace(`${root}/`, ''))
-  const diff = git(
-    '-C',
-    root,
-    'diff',
-    ...(revisions === undefined ? ['--cached'] : [revisions]),
-    '-U0',
-    '--no-color',
-    '--no-ext-diff',
-    '--diff-filter=ACMR',
-    '--',
-    '*.md'
-  )
-  const rev = revisions === undefined ? '' : (revisions.split('..').pop() ?? 'HEAD')
-  const hits = addedBreaches(
-    diff,
-    (path) => {
-      try {
-        return git('-C', root, 'show', `${rev}:${path}`)
-      } catch {
-        return undefined
-      }
-    },
-    declaredChronology(root),
-    only
-  )
+  let hits: readonly ProvenanceTagHit[]
+  try {
+    hits = checkRepository(root, range >= 0 ? (argv[range + 1] ?? '') : undefined, only)
+  } catch (error) {
+    console.error(`provenance check could not run: ${error instanceof Error ? error.message : String(error)}`)
+    return 2
+  }
   for (const hit of hits) console.error(`${hit.path}:${hit.line}: decision history on an added line: ${hit.text}`)
   if (hits.length > 0)
     console.error(
