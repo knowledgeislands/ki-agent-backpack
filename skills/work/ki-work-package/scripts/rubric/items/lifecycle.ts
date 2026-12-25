@@ -52,7 +52,7 @@ const LIFECYCLE_3: RubricItem<LifecycleContext> = {
   code: 'LIFECYCLE-3',
   title: 'the state stays short and carries no history',
   description:
-    'A description runs to at most 500 characters, and Now to at most three lines, and Now carries no bulk history: no dated log lines, runs of commit identifiers or test counts, a single link being fine. These fail: the limits are hard.',
+    'A description runs to at most 500 characters, and Now stays within the change format limits and carries no bulk history: no dated log lines, runs of commit identifiers or test counts, a single link being fine.',
   sources: [`${SOURCE}#45-the-state`],
   mechanical: {
     level: 'FAIL',
