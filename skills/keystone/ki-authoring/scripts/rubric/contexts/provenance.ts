@@ -2,11 +2,7 @@
  * No history in documents (standard-authoring.md 4.9): a decision tag with its option letter, such as `NAME-STAYS a`
  * or the single word `FASTER a`, a name with a full date in brackets, and a decision with its full date, in any
  * authored operational Markdown document, in any form (`TAG a`, `TAG: a`, `TAG (a)`, `TAG a — x`, `a/b`, `a or b`) and
- * with abbreviated months, ISO dates and a named decider. Git is the only history. Not read: fenced blocks (protocol
- * examples), changelogs, active review artefacts (a `<name>.review/` folder or a `reviews/` folder), test fixtures,
- * vendored and knowledge material, and the paths a repository declares as keeping every event
- * in order, such as legal case records, under `chronology_paths` in `[skills.ki-authoring]` of its `.ki.toml`. A bare
- * tag heading an open question is not a breach.
+ * with abbreviated months, ISO dates and a named decider. Git is the only history. Not read: the exemptions 4.9 lists.
  */
 
 export type ProvenanceTagHit = { path: string; line: number; text: string }
