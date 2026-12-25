@@ -105,7 +105,7 @@ const FOLDER_11: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-11',
   title: 'a change is only ever open, done or cancelled',
   description:
-    "Nothing is set aside: a change document's `ki-status` is open (`draft`, `review`, `agreed` or `rolling out`), `done` or `cancelled`, so `on hold` and any other value fails, and `replaced`, the retired spelling of `cancelled`, is warned on. A change removed from its package is simply gone and Git keeps it, so the audit reads no removals.",
+    "Nothing is set aside: a change document's `ki-status` is open (`draft`, `review`, `agreed` or `rolling out`), `done` or `cancelled`, so `on hold` and any other value fails, and `replaced`, the retired spelling of `cancelled`, is warned on. A change removed from its package fails where the store's Git history shows its last version held a question in its Open Questions, `None.` aside, unless it was moved or renamed or a change of its title stands in the work tree; a removal before 5 December 2026 is not read.",
   sources: [`${SOURCE}#no-setting-aside`, `${SOURCE}#46-change-documents`],
   mechanical: {
     level: 'FAIL',
@@ -113,7 +113,7 @@ const FOLDER_11: RubricItem<FolderOutcomes> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Close the change in place: `ki-status: done` where its work landed, or `cancelled` with a closing note naming what replaced it, its open questions withdrawn with it; a change no longer wanted may simply be removed, its open questions answered, withdrawn or moved to a follow-up item first. Write `cancelled` for `replaced`. Fix only your own work's package; tell other work by a message."
+        "Close the change in place: `ki-status: done` where its work landed, or `cancelled` with a closing note naming what replaced it, its open questions withdrawn with it; a change no longer wanted may simply be removed, its open questions answered, withdrawn or moved to a follow-up item first; bring a removed change with a question back from Git to do so. Write `cancelled` for `replaced`. Fix only your own work's package; tell other work by a message."
     },
     audit: { phase: 'INSPECT', run: ({ aside }) => aside }
   }

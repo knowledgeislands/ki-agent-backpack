@@ -13,7 +13,13 @@ import { basename, join, relative } from 'node:path'
 import { isHeld } from '../../shared/held-paths.ts'
 import type { AuditOutcome } from '../../shared/rubric.ts'
 import { heldWhole, holdsBelow } from './held.ts'
-import { CLOSED_STATUSES, changeIdentity, changeStatusOutcomes, parkedQuestionOutcomes } from './set-aside.ts'
+import {
+  CLOSED_STATUSES,
+  changeIdentity,
+  changeStatusOutcomes,
+  parkedQuestionOutcomes,
+  removedOpenOutcomes
+} from './set-aside.ts'
 
 /** The store's folder of packages, `work/<territory>/<work id>/`. */
 export const WORK_DIRECTORY = 'work'
@@ -92,7 +98,7 @@ export type FolderOutcomes = {
   /** Change documents and entry files past their size, and text that is not current: progress logs, superseded or resolved text. */
   readonly current: readonly AuditOutcome[]
   readonly clauses: readonly AuditOutcome[]
-  /** Change documents set aside by their status. */
+  /** Change documents set aside by their status, or removed with a question left. */
   readonly aside: readonly AuditOutcome[]
   /** Questions parked or set aside, or moved to a Parked or Set-aside section. */
   readonly parked: readonly AuditOutcome[]
@@ -910,7 +916,7 @@ export const folderOutcomes = (
   const tidy: AuditOutcome[] = []
   const current: AuditOutcome[] = []
   const clauses: AuditOutcome[] = []
-  const aside: AuditOutcome[] = []
+  const aside: AuditOutcome[] = layout ? [...removedOpenOutcomes(root, held)] : []
   const parked: AuditOutcome[] = []
   const dated: AuditOutcome[] = []
   const supervisor: AuditOutcome[] = []
@@ -980,7 +986,11 @@ export const folderOutcomes = (
       'Every Defer and Blocked clause is in its machine form, one at most to an item, and every link in one reaches a change document.',
       absent
     ),
-    aside: one(aside, 'Every change document is open, done or cancelled.', absent),
+    aside: one(
+      aside,
+      'Every change document is open, done or cancelled, and none was removed with a question left.',
+      absent
+    ),
     parked: one(parked, "No question is parked or set aside: each stays in its change's Open section.", absent),
     dated: one(dated, 'No open change waits on a date: dated work stands as a roadmap checkpoint.', absent),
     supervisor: one(supervisor, 'Every package in a supervisor state has something for the owner to do now.', absent)

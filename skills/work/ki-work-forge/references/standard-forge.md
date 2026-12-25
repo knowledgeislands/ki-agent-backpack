@@ -174,7 +174,7 @@ As each leader or manager comes back, it first clears its stand-down mark, then,
 Each returning leader or manager brings every package it is responsible for into order: its own, and each beneath it with no actor of its own. The guardian goes first, with its own package. It reconciles each package with the roadmaps of the repositories that package names, under `ki-work-package`'s [WIP reset](../../ki-work-package/references/standard-work-package.md#4101-wip-reset), deciding each piece of what was in flight, carry on or close, with the owner where a call is the owner's:
 
 - **Carry on:** still wanted and still right; it stays in its package as an open change in hand, a wait said in a Defer or Blocked clause.
-- **Close:** finished, overtaken or no longer wanted; the change closes in its `ki-status`, `done` where its work landed, or `cancelled` with a closing note naming what replaced it, if anything, and its open questions are withdrawn with it. It may simply be removed, and Git keeps it.
+- **Close:** finished, overtaken or no longer wanted; the change closes in its `ki-status`, `done` where its work landed, or `cancelled` with a closing note naming what replaced it, if anything, and its open questions are withdrawn with it. It may simply be removed, and Git keeps it, once no question is left in its Open Questions.
 
 There is no third choice: nothing is set aside, as `ki-work-package`'s [no setting aside](../../ki-work-package/references/standard-work-package.md#no-setting-aside) sets. A change is only ever open, done or cancelled, and nothing moves work or questions out of a package while it is open.
 
