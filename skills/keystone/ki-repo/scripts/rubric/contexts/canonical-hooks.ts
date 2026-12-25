@@ -173,8 +173,8 @@ const PLACEMENT_FUNCTIONS = [
 // biome-ignore-end lint/suspicious/noTemplateCurlyInString: these are the hook's shell parameter expansions.
 
 // `ki-authoring` PROV-tags at commit time: the script has no dependencies beyond `bun`, so it runs from the repository's own
-// copy or the installed backpack and refuses a breach. Where the script or `bun` is genuinely absent the hook warns,
-// naming it, since the audit is the gate there; it never skips without a word.
+// copy or the installed backpack and refuses a breach. Like every other tool here it refuses when it cannot run: `bun` is in the
+// refusal frame, and a missing script refuses with the step that installs it.
 const PROVENANCE_RESOLVE = [
   'provenance="$(git rev-parse --show-toplevel)/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"',
   // biome-ignore lint/suspicious/noTemplateCurlyInString: the hook's shell parameter expansion.
@@ -184,12 +184,12 @@ const provenanceStep = (hook: HookName, argument: string): string[] => [
   `# No history in documents (ki-authoring 4.9): refuse ${hook === 'pre-commit' ? 'a decision tag with its option letter or a dated decision on an added line of a document' : 'a decision tag with its option letter in the subject'}.`,
   ...PROVENANCE_RESOLVE,
   'if [ ! -f "$provenance" ]; then',
-  `  echo "${hook}: warning: the no-history check did not run; provenance-added-lines.ts is in neither the repository nor the installed backpack, so the audit is the gate" >&2`,
-  'elif ! command -v bun >/dev/null 2>&1; then',
-  `  echo "${hook}: warning: the no-history check did not run; bun is missing, so the audit is the gate" >&2`,
-  'else',
-  `  bun "$provenance"${argument} || exit 1`,
-  'fi'
+  `  echo "${hook}: the no-history check cannot run; provenance-added-lines.ts is in neither the repository nor the installed backpack" >&2`,
+  `  echo "${hook}: install the knowledgeislands/ki-agent-backpack backpack, then commit again." >&2`,
+  `  echo "${hook}: do not bypass with --no-verify; a gate that cannot run is unknown, not a pass." >&2`,
+  '  exit 1',
+  'fi',
+  `bun "$provenance"${argument} || exit 1`
 ]
 
 const PRE_COMMIT_PLACEMENT = [...PLACEMENT_FUNCTIONS, 'placement_check pre-commit : diff --cached || exit 1']
@@ -246,8 +246,8 @@ const preCommit = (shape: RepositoryShape, variant: HookVariant, block: ShapeBlo
   lines.push('git diff --cached --quiet && exit 0')
   if (packaged) {
     lines.push(...refusal('pre-commit', PACKAGE_TOOLS, true))
-    lines.push(...refusal('pre-commit', block.tools, false), ...PATH_LINES)
-  } else lines.push(...refusal('pre-commit', ['rumdl', ...block.tools], false))
+    lines.push(...refusal('pre-commit', ['bun', ...block.tools], false), ...PATH_LINES)
+  } else lines.push(...refusal('pre-commit', ['rumdl', 'bun', ...block.tools], false))
   lines.push(
     ...(packaged ? PACKAGE_LINES : MARKDOWN_LINES),
     ...block.lines,
@@ -268,8 +268,14 @@ const commitMsg = (shape: RepositoryShape, variant: HookVariant): string => {
   const lines = [
     ...header('commit-msg', shape, variant),
     ...(packaged
-      ? [ROOT, ...refusal('commit-msg', ['commitlint'], true), ...PATH_LINES, 'commitlint --edit "$1" || exit 1']
-      : [...refusal('commit-msg', ['ki'], false), 'ki git check-message "$1" || exit 1']),
+      ? [
+          ROOT,
+          ...refusal('commit-msg', ['commitlint'], true),
+          ...refusal('commit-msg', ['bun'], false),
+          ...PATH_LINES,
+          'commitlint --edit "$1" || exit 1'
+        ]
+      : [...refusal('commit-msg', ['ki', 'bun'], false), 'ki git check-message "$1" || exit 1']),
     ...provenanceStep('commit-msg', ' --message "$1"')
   ]
   return `${lines.join('\n')}\n`

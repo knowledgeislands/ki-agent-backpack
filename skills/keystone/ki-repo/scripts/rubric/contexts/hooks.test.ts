@@ -192,7 +192,7 @@ test('HOOK-4 requires a refusal test for every external tool, conditional branch
   )
   expect(hookEvidence(root, undefined, local).hook4[0]?.message).toContain('calls `tsc` without testing for it')
 
-  // A tool guarded by `command -v` alone is still untested; only `bun`, with a warning naming it, is excused.
+  // A tool guarded by `command -v` alone is still untested, `bun` included: it is tested in the refusal frame like the rest.
   addHook(root, 0o755, 'pre-commit', `${FRAMED}if command -v tsc >/dev/null 2>&1; then tsc --noEmit || exit 1; fi\n`)
   expect(hookEvidence(root, undefined, local).hook4[0]?.message).toContain('calls `tsc` without testing for it')
   addHook(root, 0o755, 'pre-commit', `${FRAMED}bun run x.ts || exit 1\n`)
@@ -201,9 +201,9 @@ test('HOOK-4 requires a refusal test for every external tool, conditional branch
     root,
     0o755,
     'pre-commit',
-    `${FRAMED}if ! command -v bun >/dev/null 2>&1; then\n  echo "pre-commit: warning: the check did not run; bun is missing" >&2\nelse\n  bun run x.ts || exit 1\nfi\n`
+    `${FRAMED}if ! command -v bun >/dev/null 2>&1; then\n  echo "pre-commit: warning: bun is missing" >&2\nelse\n  bun run x.ts || exit 1\nfi\n`
   )
-  expect(hookEvidence(root, undefined, local).hook4[0]?.status).toBe('PASS')
+  expect(hookEvidence(root, undefined, local).hook4[0]?.message).toContain('calls `bun` without testing for it')
 
   const listed = FRAMED.replace(
     'if ! command -v ki >/dev/null 2>&1; then',

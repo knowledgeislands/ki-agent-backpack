@@ -1,9 +1,13 @@
 #!/bin/sh
 # Canonical commit-msg for a ki-repo-mcp repository without a package.json, composed by ki-repo.
 # Copied byte-exact from ki-repo-mcp's assets/githooks/no-package/commit-msg; HOOK-4 compares it, so do not edit it here.
-if ! command -v ki >/dev/null 2>&1; then
-  echo "commit-msg: the commit gate cannot run; not on PATH: ki" >&2
-  echo "commit-msg: install it, then commit again." >&2
+missing=''
+for tool in ki bun; do
+  if ! command -v "$tool" >/dev/null 2>&1; then missing="$missing $tool"; fi
+done
+if [ -n "$missing" ]; then
+  echo "commit-msg: the commit gate cannot run; not on PATH:$missing" >&2
+  echo "commit-msg: install them, then commit again." >&2
   echo "commit-msg: do not bypass with --no-verify; a gate that cannot run is unknown, not a pass." >&2
   exit 1
 fi
@@ -12,9 +16,9 @@ ki git check-message "$1" || exit 1
 provenance="$(git rev-parse --show-toplevel)/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
 [ -f "$provenance" ] || provenance="${XDG_DATA_HOME:-${HOME:-}/.local/share}/ki/backpacks/knowledgeislands/ki-agent-backpack/skills/keystone/ki-authoring/scripts/provenance-added-lines.ts"
 if [ ! -f "$provenance" ]; then
-  echo "commit-msg: warning: the no-history check did not run; provenance-added-lines.ts is in neither the repository nor the installed backpack, so the audit is the gate" >&2
-elif ! command -v bun >/dev/null 2>&1; then
-  echo "commit-msg: warning: the no-history check did not run; bun is missing, so the audit is the gate" >&2
-else
-  bun "$provenance" --message "$1" || exit 1
+  echo "commit-msg: the no-history check cannot run; provenance-added-lines.ts is in neither the repository nor the installed backpack" >&2
+  echo "commit-msg: install the knowledgeislands/ki-agent-backpack backpack, then commit again." >&2
+  echo "commit-msg: do not bypass with --no-verify; a gate that cannot run is unknown, not a pass." >&2
+  exit 1
 fi
+bun "$provenance" --message "$1" || exit 1

@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { tempDir } from '#temp-dir'
 import { canonicalHooks } from './canonical-hooks.ts'
 
@@ -9,6 +9,7 @@ import { canonicalHooks } from './canonical-hooks.ts'
 // only where `.ki.toml` declares `visibility = "public"`, and reads other territories' private names only from the
 // Cairn store that Cairn's own `config.toml` names, never from the repository.
 
+const BACKPACK = resolve(import.meta.dir, '../../../../../..')
 const directories: string[] = []
 
 afterEach(() => {
@@ -30,9 +31,6 @@ const hooks = canonicalHooks('ki-repo-project', 'no-package')
 if (!hooks) throw new Error('the general Project declares canonical hooks')
 
 const CAPITAL = 'https://github.com/example/example-principal'
-// A host without the no-history script warns, naming it, and this test repository has none.
-const NO_HISTORY_WARNING =
-  'pre-commit: warning: the no-history check did not run; provenance-added-lines.ts is in neither the repository nor the installed backpack, so the audit is the gate\n'
 const NAME = 'Zephyrcorp'
 
 const fixture = (visibility: 'public' | 'private') => {
@@ -41,10 +39,14 @@ const fixture = (visibility: 'public' | 'private') => {
   const bin = join(home, 'bin')
   write(home, 'bin/rumdl', '#!/bin/sh\nexit 0\n')
   chmodSync(join(bin, 'rumdl'), 0o755)
+  // The no-history check runs from the installed backpack, which is this one.
+  mkdirSync(join(home, 'data/ki/backpacks/knowledgeislands'), { recursive: true })
+  symlinkSync(BACKPACK, join(home, 'data/ki/backpacks/knowledgeislands/ki-agent-backpack'))
   for (const name of ['pre-commit', 'pre-push'] as const) write(home, `hooks/${name}`, hooks[name])
   const env = {
-    PATH: `${bin}:/usr/bin:/bin`,
+    PATH: `${bin}:${dirname(process.execPath)}:/usr/bin:/bin`,
     HOME: home,
+    XDG_DATA_HOME: join(home, 'data'),
     XDG_CONFIG_HOME: join(home, 'config'),
     GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_CONFIG_NOSYSTEM: '1',
@@ -106,7 +108,7 @@ test('a private repository commits the same material untouched', () => {
   stage('+/_WORK/ki.summit/_index.md')
   const result = preCommit()
   expect(result.status).toBe(0)
-  expect(result.stderr).toBe(NO_HISTORY_WARNING)
+  expect(result.stderr).toBe('')
 })
 
 test('a public repository passes ordinary staged work quietly', () => {
@@ -114,7 +116,7 @@ test('a public repository passes ordinary staged work quietly', () => {
   stage('docs/guide.md', 'An ordinary guide.\n')
   const result = preCommit()
   expect(result.status).toBe(0)
-  expect(result.stderr).toBe(NO_HISTORY_WARNING)
+  expect(result.stderr).toBe('')
 })
 
 test('the name list is read only from the Cairn store, never from the repository', () => {

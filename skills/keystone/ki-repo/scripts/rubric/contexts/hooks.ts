@@ -150,8 +150,7 @@ export const inspectFrame = (hook: string, source: string): AuditOutcome => {
       subject: hook
     }
   const tested = testedTools(frame)
-  const guarded = warnedTools(lines)
-  const untested = calledTools(lines).filter((tool) => !tested.has(tool) && !guarded.has(tool))
+  const untested = calledTools(lines).filter((tool) => !tested.has(tool))
   if (untested.length)
     return {
       status: 'VIOLATION',
@@ -236,14 +235,6 @@ const testedTools = (frame: readonly string[]): Set<string> => {
   }
   return tools
 }
-
-// Only the no-history check's `bun` may be called outside the refusal frame, and only where the hook tests for it and prints a warning
-// naming it: the check's script may be absent and the audit is the gate there, so the hook warns rather than refuses.
-const warnedTools = (lines: readonly string[]): Set<string> =>
-  lines.some((line) => /\bcommand\s+-v\s+bun\b/.test(line)) &&
-  lines.some((line) => /^echo\b.*warning.*\bbun\b/.test(line))
-    ? new Set(['bun'])
-    : new Set()
 
 // Every command a hook calls, conditional branches and function bodies included. A path is
 // the repository's own script, and a name the hook defines as a function is its own.

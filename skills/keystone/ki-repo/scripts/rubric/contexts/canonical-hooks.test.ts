@@ -76,12 +76,12 @@ test('no pre-commit calls ki, so the gate needs no ki on PATH and the full audit
   expect(project).not.toContain('root=')
 })
 
-// The no-history step of the canonical pre-commit: it runs where the check is available and warns, naming what is missing, where it is not.
+// The no-history step of the canonical pre-commit: it runs the check and refuses a breach, and refuses where the script is missing.
 const provenanceStepOf = (): string => {
   const lines = (canonicalHooks('ki-repo-project', 'package')?.['pre-commit'] ?? '').split('\n')
   const start = lines.findIndex((line) => line.startsWith('# No history in documents'))
   const end = lines.indexOf('fi', start)
-  return lines.slice(start, end + 1).join('\n')
+  return lines.slice(start, end + 2).join('\n')
 }
 
 const runProvenanceStep = (options: { script: boolean; path: string; breach: boolean }) => {
@@ -107,13 +107,22 @@ test('the no-history step refuses a breach where the check is available', () => 
   expect(runProvenanceStep({ script: true, path, breach: false }).status).toBe(0)
 })
 
-test('the no-history step warns, naming what is missing, and never skips silently', () => {
-  const noScript = runProvenanceStep({ script: false, path: `${BUN_DIR}:/usr/bin:/bin`, breach: true })
-  expect(noScript.status).toBe(0)
-  expect(noScript.stderr).toContain('warning: the no-history check did not run; provenance-added-lines.ts')
-  const hasBun = spawnSync('/bin/sh', ['-c', 'command -v bun'], { env: { PATH: '/usr/bin:/bin' } }).status === 0
-  if (hasBun) return
-  const noBun = runProvenanceStep({ script: true, path: '/usr/bin:/bin', breach: true })
-  expect(noBun.status).toBe(0)
-  expect(noBun.stderr).toContain('warning: the no-history check did not run; bun is missing')
+test('the no-history step refuses, naming the fix, where its script is missing', () => {
+  const missing = runProvenanceStep({ script: false, path: `${BUN_DIR}:/usr/bin:/bin`, breach: false })
+  expect(missing.status).toBe(1)
+  expect(missing.stderr).toContain('provenance-added-lines.ts is in neither the repository nor the installed backpack')
+  expect(missing.stderr).toContain('install the knowledgeislands/ki-agent-backpack backpack')
+})
+
+test('each canonical hook refuses before its first command when bun is missing', () => {
+  for (const shape of SHAPES)
+    for (const variant of HOOK_VARIANTS) {
+      const hooks = canonicalHooks(shape, variant)
+      if (!hooks) continue
+      for (const name of ['pre-commit', 'commit-msg'] as const) {
+        const text = hooks[name]
+        expect(text, `${shape} ${variant} ${name}`).toMatch(/command -v bun|for tool in [^;]*\bbun\b/)
+        expect(text.indexOf('bun'), `${shape} ${variant} ${name}`).toBeLessThan(text.indexOf('provenance-added-lines'))
+      }
+    }
 })

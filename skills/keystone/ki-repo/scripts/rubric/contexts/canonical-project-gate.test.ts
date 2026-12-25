@@ -1,10 +1,11 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { tempDir } from '#temp-dir'
 import { canonicalHooks, type HookVariant } from './canonical-hooks.ts'
 
+const BACKPACK = resolve(import.meta.dir, '../../../../../..')
 const roots: string[] = []
 afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
@@ -23,7 +24,16 @@ const fixture = (stage: boolean, variant: HookVariant = 'no-package', lintExit =
   writeFileSync(join(bin, 'rumdl'), `#!/bin/sh\nprintf "rumdl %s\\n" "$*" >> "$CALL_LOG"\nexit ${lintExit}\n`, {
     mode: 0o755
   })
-  const env = { ...process.env, PATH: `${bin}:/usr/bin:/bin`, CALL_LOG: log }
+  // The no-history check runs with bun from the installed backpack, which is this one.
+  const data = join(root, 'data')
+  mkdirSync(join(data, 'ki/backpacks/knowledgeislands'), { recursive: true })
+  symlinkSync(BACKPACK, join(data, 'ki/backpacks/knowledgeislands/ki-agent-backpack'))
+  const env = {
+    ...process.env,
+    PATH: `${bin}:${dirname(process.execPath)}:/usr/bin:/bin`,
+    CALL_LOG: log,
+    XDG_DATA_HOME: data
+  }
   expect(spawnSync('git', ['init', '-q'], { cwd: root, env }).status).toBe(0)
   writeFileSync(join(root, 'README.md'), '# Project\n')
   if (stage) expect(spawnSync('git', ['add', '--', 'README.md'], { cwd: root, env }).status).toBe(0)
