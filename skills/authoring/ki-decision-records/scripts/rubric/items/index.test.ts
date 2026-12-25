@@ -43,7 +43,6 @@ test('the structured catalogue preserves every decision-record criterion', () =>
     'FILENAME-5',
     'ROOT-1',
     'ROOT-2',
-    'ROOT-3',
     'FM-0',
     'FM-3',
     'FM-4',
@@ -235,7 +234,7 @@ One identifier serves the roadmap and the records.
   ).toEqual([expect.objectContaining({ status: 'PASS' })])
   expect(
     root?.items
-      .find((item) => item.code === 'ROOT-1')
+      .find((item) => item.code === 'ROOT-2')
       ?.mechanical?.audit.run(root.selectContext(rootContext))
       .some((outcome) => outcome.status === 'VIOLATION')
   ).toBe(false)
@@ -245,7 +244,7 @@ test('a declared Decision Record scope is a finding, because the scope is always
   const repository = tempDir('ki-decision-records-scope-')
   temporaryDirectories.push(repository)
   const family = families.find((candidate) => candidate.code === 'ROOT')
-  const item = family?.items.find((candidate) => candidate.code === 'ROOT-2')
+  const item = family?.items.find((candidate) => candidate.code === 'ROOT-1')
   const audit = (configuration: Record<string, unknown>) => {
     const session = catalogue.createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration })
     const context = family?.selectContext(
@@ -302,7 +301,7 @@ The decision remains readable.
       session.subjects[1]?.context() as NonNullable<ReturnType<(typeof session.subjects)[1]['context']>>
     )
     return family?.items
-      .find((candidate) => candidate.code === 'ROOT-3')
+      .find((candidate) => candidate.code === 'ROOT-2')
       ?.mechanical?.audit.run(context as NonNullable<typeof context>)
   }
   const declared = '[skills.ki-repo]\nrepo_code = "KI-TOOL-KI"\n'
@@ -364,7 +363,6 @@ test('the decision index is _index.md in both shapes, an old-position page warni
       context: rootContext,
       index: run('INDEX', 'INDEX-1'),
       stale: run('INDEX', 'INDEX-3'),
-      root: run('ROOT', 'ROOT-1'),
       records: run('FILENAME', 'FILENAME-0')
     }
   }
@@ -382,10 +380,9 @@ test('the decision index is _index.md in both shapes, an old-position page warni
   ] as const) {
     const old = index1(pages, kb)
     expect(old.index).toEqual([expect.objectContaining({ status: 'VIOLATION', level: 'WARN', subject: page })])
-    // The old page is not read: its entries are not checked, and the root item waits on the index.
+    // The old page is not read: its entries are not checked.
     expect(old.context.index.indexIds).toEqual([])
     expect(old.stale).toEqual([expect.objectContaining({ status: 'NOT_APPLICABLE' })])
-    expect(old.root).toEqual([expect.objectContaining({ status: 'NOT_APPLICABLE', subject: page })])
   }
   const both = index1(['_index.md', 'README.md'])
   expect(both.index).toEqual([expect.objectContaining({ status: 'VIOLATION', level: 'WARN', subject: 'README.md' })])

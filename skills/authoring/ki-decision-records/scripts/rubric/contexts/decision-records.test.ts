@@ -315,52 +315,6 @@ ki-decision-type_url: https://knowledgeislands.info/specifications/decision-reco
   })
 })
 
-describe('new collection adoption root', () => {
-  const adoption = {
-    file: 'GDR-EXAMPLE-001-adopting-decision-records.md',
-    id: 'GDR-EXAMPLE-001',
-    title: 'Adopting Decision Records'
-  }
-  const unrelated = {
-    file: 'ADR-EXAMPLE-001-unrelated-decision.md',
-    id: 'ADR-EXAMPLE-001',
-    title: 'Unrelated decision'
-  }
-
-  test('accepts a collection whose first record adopts Decision Records', () => {
-    const context = rootFixture({ files: [adoption], indexIds: [adoption.id] })
-
-    expect(audit('ROOT-1', context as DecisionRecordsRubricContext)?.[0]?.status).toBe('PASS')
-  })
-
-  test('accepts a compound adoption title that contains the adoption', () => {
-    const compound = {
-      file: 'GDR-EXAMPLE-001-adopt-decision-records-and-documentation-instruments.md',
-      id: 'GDR-EXAMPLE-001',
-      title: 'Adopt decision records and documentation instruments'
-    }
-    const context = rootFixture({ files: [compound], indexIds: [compound.id] })
-
-    expect(audit('ROOT-1', context as DecisionRecordsRubricContext)?.[0]?.status).toBe('PASS')
-  })
-
-  test('rejects a collection whose first record has an unrelated classification, title, or serial', () => {
-    const wrongTitle = { ...adoption, file: 'GDR-EXAMPLE-001-governance-baseline.md', title: 'Governance baseline' }
-    const wrongSerial = { ...adoption, file: 'GDR-EXAMPLE-002-adopting-decision-records.md', id: 'GDR-EXAMPLE-002' }
-
-    for (const record of [unrelated, wrongTitle, wrongSerial]) {
-      const context = rootFixture({ files: [record], indexIds: [record.id] })
-      expect(audit('ROOT-1', context as DecisionRecordsRubricContext)?.[0]?.status).toBe('VIOLATION')
-    }
-  })
-
-  test('rejects a collection when the adoption root is not first in the index', () => {
-    const context = rootFixture({ files: [adoption, unrelated], indexIds: [unrelated.id, adoption.id] })
-
-    expect(audit('ROOT-1', context as DecisionRecordsRubricContext)?.[0]?.status).toBe('VIOLATION')
-  })
-})
-
 describe('contiguous serial series', () => {
   const first = { file: 'ADR-EXAMPLE-001-first-decision.md', id: 'ADR-EXAMPLE-001', title: 'First decision' }
   const second = { file: 'ADR-EXAMPLE-002-second-decision.md', id: 'ADR-EXAMPLE-002', title: 'Second decision' }

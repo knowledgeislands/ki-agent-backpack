@@ -227,13 +227,7 @@ The universal template, a complete record with its front matter and every sectio
 
 ### 4.8 Collection root
 
-Every collection begins by adopting the instrument itself: **`GDR-<SCOPE>-001: Adopting Decision Records`** is the first indexed record. A compound title that contains the adoption — e.g. "Adopt decision records and documentation instruments" — satisfies the rule, for a collection whose founding decision covers more than the instrument:
-
-```markdown
-1. [GDR-<SCOPE>-001](GDR-<SCOPE>-001-adopting-decision-records.md) — adopting Decision Records.
-```
-
-The rule is unconditional: an established collection whose first record does not adopt the instrument is non-compliant, and is brought into line by retitling (or writing) its root record — not by renumbering or repositioning the rest.
+A collection needs no adopting record: an empty or absent one passes, and decision records are for rare, high-level architecture or strategy decisions. The first record is an ordinary one, numbered `001` in its prefix series.
 
 [Back to contents](#contents)
 

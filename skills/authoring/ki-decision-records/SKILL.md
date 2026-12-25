@@ -24,7 +24,7 @@ Read the standard before writing, renaming or auditing a record. Its parts:
 - **The nine prefixes** and their `ki-decision-type`: [4.2](references/standard-decision-records.md#42-prefix-table).
 - **Placement,** `docs/decisions/` or, in a KB, `admin/governance/decisions/`: [4.3](references/standard-decision-records.md#43-placement); the collection holds only records and their index: [4.4](references/standard-decision-records.md#44-self-contained-collection).
 - **Front matter, sections and template:** [4.5](references/standard-decision-records.md#45-frontmatter) to [4.7](references/standard-decision-records.md#47-templates).
-- **The collection root,** `GDR-<SCOPE>-001: Adopting Decision Records`, **the index** and **the dependency graph:** [4.8](references/standard-decision-records.md#48-collection-root) to [4.10](references/standard-decision-records.md#410-dependency-graph).
+- **The collection root,** **the index** and **the dependency graph:** [4.8](references/standard-decision-records.md#48-collection-root) to [4.10](references/standard-decision-records.md#410-dependency-graph).
 - **Writing and keeping a record,** amend before NEW, edit in place, no history or roadmap inside, and the Enactment Process link: [4.11](references/standard-decision-records.md#411-writing-guidance).
 
 The `ki` host runs the structured rubric under `scripts/rubric/`, which checks filenames, sections, front matter, serials, the index and reveal order. Whether a prefix fits the decision stays a judgment.

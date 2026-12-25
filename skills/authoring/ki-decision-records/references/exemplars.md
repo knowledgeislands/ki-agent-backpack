@@ -14,7 +14,7 @@ Illustrations of well-formed Decision Records, drawn from the `ki-principal` bas
 
 ### Well-formed KB-repo GDR (Governance Decision Record)
 
-`GDR-KI-PRINCIPAL-001-adopting-decision-records.md` is the reference implementation of the KB-repo shape and the root of a newly created collection. Note: frontmatter `ki-id` and title compose the H1; `ki-decision-type` and `ki-decision-type-url` match the `GDR-` prefix; `ki-status` tracks maintenance state (freshness), not a decision lifecycle — DRs have none; `ki-decision-depends-on` is a YAML list of full DR codes; the body sections appear in canonical order; voice is active present tense; the References section uses relative Markdown links only.
+`GDR-KI-PRINCIPAL-001-adopting-decision-records.md` is the reference implementation of the KB-repo shape. Note: frontmatter `ki-id` and title compose the H1; `ki-decision-type` and `ki-decision-type-url` match the `GDR-` prefix; `ki-status` tracks maintenance state (freshness), not a decision lifecycle — DRs have none; `ki-decision-depends-on` is a YAML list of full DR codes; the body sections appear in canonical order; voice is active present tense; the References section uses relative Markdown links only.
 
 ```markdown
 ---
