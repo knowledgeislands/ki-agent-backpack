@@ -145,7 +145,7 @@ A coordinator that starts Orca supervised workers, or whose runs start them, clo
 
 Project work moves to Finished once only, on the owner's `finish`, after the close-out:
 
-1. every decision's result has landed under the [decisions life cycle](standard-decisions.md#413-decisions-life-cycle), none left homeless or held;
+1. every decision's result has landed under the [decisions life cycle](standard-decisions.md#413-decisions-life-cycle);
 2. its change documents, in the package and its sub-packages, are resolved: every one landed and deleted;
 3. `_index.md`'s state is set to `ki-state: finished`, its durable information routed, and the commit `docs(work): <id> finish` made;
 4. the package is deleted at the mark that closes it, under the `ki-work-package` [close-out](../../ki-work-package/references/standard-work-package.md#410-the-tidy), Git keeping it. Where the package outlives the finishing session, the State of play closes it at an owner-authorised mark of its own whose report names the package, rather than by steer into the finished work's package, which no coordinator reads.
