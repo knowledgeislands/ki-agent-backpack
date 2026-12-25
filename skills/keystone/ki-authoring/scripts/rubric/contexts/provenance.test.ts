@@ -235,10 +235,10 @@ describe('PROV-tags no history in documents', () => {
     const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
     for (const path of [
       'CHANGELOG.md',
-      'docs/changelog/2026.md',
-      'docs/guide.review/index.md',
-      'docs/reviews/REV-001-x.md',
-      'tests/fixtures/doc.md',
+      'changelog/2026.md',
+      'guide.review/index.md',
+      'reviews/REV-001-x.md',
+      'fixtures/doc.md',
       'node_modules/x/README.md',
       'vendor/x/README.md',
       'knowledge/note.md',
@@ -264,6 +264,66 @@ describe('PROV-tags no history in documents', () => {
       expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [3] })
     for (const path of ['resources/x.md', '+/x.md', 'sources/x.md', 'journal/x.md', 'sources-hnr/a/x.md'])
       expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [] })
+  })
+
+  test('finds an account of a choice or of an earlier state', () => {
+    for (const line of [
+      'Option A was chosen.',
+      '- Option B has been selected for the pool.',
+      'Robin chose B.',
+      '- Robin chose option C for it.',
+      'Previously the tool wrote a file.',
+      'It works. Previously, the pool opened empty.',
+      'This replaces the old flow.',
+      'This supersedes the earlier layout.',
+      'This replaces.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [3] })
+  })
+
+  test('does not flag current-state prose that shares those words', () => {
+    for (const line of [
+      'The command replaces the token with its value.',
+      'This replaces the token with its value.',
+      'The option is chosen by the caller.',
+      'Option A is chosen by the caller.',
+      'A previously created file is kept.',
+      'Robin chose a plan from the list.',
+      'The tool previously written to disk is read.'
+    ])
+      expect({ line, lines: hits('docs/x.md', `# A\n\n${line}\n`) }).toEqual({ line, lines: [] })
+  })
+
+  test('reads an unclosed fence as prose and closes a fence only with a matching marker', () => {
+    const tag = 'Keep it (NAME-STAYS a).'
+    expect(hits('docs/x.md', `# A\n\n\`\`\`text\nsome code\n\n${tag}\n`)).toEqual([6])
+    expect(hits('docs/x.md', `# A\n\n\`\`\`\`text\n\`\`\`\n${tag}\n\`\`\`\`\n\n${tag}\n`)).toEqual([8])
+    expect(hits('docs/x.md', `# A\n\n~~~\n\`\`\`\n${tag}\n~~~\n${tag}\n`)).toEqual([7])
+  })
+
+  test('exempts changelog, review, fixture, vendored and knowledge folders at the repository root only', () => {
+    const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
+    for (const path of [
+      'docs/changelog/2026.md',
+      'docs/reviews/REV-001-x.md',
+      'docs/guide.review/index.md',
+      'skills/x/tests/fixtures/doc.md',
+      'docs/vendor/x.md',
+      'docs/vendored/x.md',
+      'docs/knowledge/note.md',
+      'skills/x/reviews/a.md'
+    ])
+      expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [3] })
+    for (const path of [
+      'changelog/a.md',
+      'reviews/a.md',
+      'guide.review/a.md',
+      'fixtures/a.md',
+      'vendor/a.md',
+      'knowledge/a.md'
+    ])
+      expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [] })
+    expect(hits('docs/node_modules/x/README.md', tag)).toEqual([])
   })
 
   test('spares history wording only in content at the site root', () => {

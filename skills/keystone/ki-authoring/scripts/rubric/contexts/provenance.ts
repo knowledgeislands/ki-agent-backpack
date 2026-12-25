@@ -71,26 +71,26 @@ const EXTERNAL = new RegExp(
 /** History wording; quoted and inline-code text is not read. */
 const HISTORY_WORDS =
   /\b(?:formerly (?:called|named|known|termed|titled)|was renamed|previously (?:called|named|known|was|were|had|used|stated|decided|agreed))\b/i
+/** A decision account, case-sensitive: "Option A was chosen", "Robin chose B". Current-state prose ("chosen by the caller") is not read. */
+const DECISION_ACCOUNT =
+  /\bOption [A-H]\b[^.\n]{0,20}\b(?:was|has been) (?:chosen|selected|picked|taken|agreed)\b|\b[A-Z][a-z]+ chose (?:option )?(?:[B-H]\b|A(?=\s*(?:$|[.,;:)—–-])))/
+/** A sentence that opens by setting the document against an earlier state: "Previously the tool…", "This replaces the old flow". */
+const EARLIER_STATE =
+  /(?:^|[.!?]\s+)(?:[-*]\s+)?(?:Previously,?\s+(?:the|this|these|it|we|a|an|our|all)\b|This (?:replaces|supersedes)\s*(?:$|[.:;,—–-])|This (?:replaces|supersedes) (?:the |our |an? )?(?:old|earlier|previous|prior|former|original|legacy|existing)\b)/
 /** A reader-facing idiom, not an account of the document's own history. */
 const READER_IDIOM = /\b(?:as|is|was|were) previously stated\b/gi
 const ARCHIVE_HEADING = /^#{1,6}\s*(?:agreed|decided|decisions?|outcomes?)\b/i
 const RECORD_STATE = /\b(?:awaiting|approved|sign-?off)\b/i
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/
-/** Folders, at any depth, whose Markdown is a test input, vendored or knowledge rather than authored operational text. */
-const NOT_OPERATIONAL = new Set([
-  'node_modules',
-  'vendor',
-  'vendored',
-  'fixtures',
-  '__fixtures__',
-  'testdata',
-  'knowledge'
-])
+/** Folders, at any depth, whose Markdown is installed rather than authored. */
+const NOT_OPERATIONAL = new Set(['node_modules'])
 /**
  * Top-level folders only, as 4.9 names them: the repository's inbound captures (`+/`), source material (`resources/`
- * and `sources/`), the `sources-*` mirrors and the journal zone. The same names deeper in the tree are authored text.
+ * and `sources/`), the `sources-*` mirrors, the journal zone, and the changelog, review, fixture, vendored and knowledge
+ * folders. The same names deeper in the tree are authored text.
  */
-const ROOT_NOT_OPERATIONAL = /^(?:\+|resources|sources|journal|sources-[\w-]+)$/
+const ROOT_NOT_OPERATIONAL =
+  /^(?:\+|resources|sources|journal|sources-[\w-]+|vendor|vendored|fixtures|__fixtures__|testdata|knowledge|reviews|changelogs?|[^/]+\.review)$/
 
 /** Site copy and content describe their subject, an organisation's own past included: history wording is not read there. */
 const SUBJECT_MATTER = /^(?:apps\/[^/]+\/)?(?:src\/)?(?:content|public)\//
@@ -115,13 +115,7 @@ export const provenanceInScope = (path: string, options: ProvenanceOptions = {})
   if (/^(?:CHANGELOG|HISTORY|RELEASES?)(?:\..+)?\.md$/i.test(name)) return false
   const folders = parts.slice(0, -1)
   if (folders.length > 0 && ROOT_NOT_OPERATIONAL.test(folders[0] ?? '')) return false
-  if (
-    folders.some(
-      (part) =>
-        NOT_OPERATIONAL.has(part) || /^changelogs?$/.test(part) || part === 'reviews' || part.endsWith('.review')
-    )
-  )
-    return false
+  if (folders.some((part) => NOT_OPERATIONAL.has(part))) return false
   if (options.chronology && matchesGlobs(path, options.chronology)) return false
   return true
 }
@@ -144,7 +138,9 @@ const pastDecision = (line: string, pattern: RegExp): boolean => {
 
 /** Whether a line words how a document got to its state; text in backticks or double quotes is not read. */
 export const historyLine = (line: string): boolean =>
-  HISTORY_WORDS.test(line.replace(/`[^`]*`|"[^"]*"|“[^”]*”/g, '').replace(READER_IDIOM, ''))
+  ((text) => HISTORY_WORDS.test(text) || DECISION_ACCOUNT.test(text) || EARLIER_STATE.test(text))(
+    line.replace(/`[^`]*`|"[^"]*"|“[^”]*”/g, '').replace(READER_IDIOM, '')
+  )
 
 /** Whether a commit subject carries a decision tag with its option letter. */
 export const commitSubjectCarriesTag = (subject: string): boolean => DECISION_TAG.test(subject)
@@ -183,20 +179,35 @@ export const provenanceTagHits = (
   const frontmatter = FRONTMATTER.exec(content)
   const skip = frontmatter ? frontmatter[0].split('\n').length - 1 : 0
   let fence = ''
-  for (const [index, line] of content.split('\n').entries()) {
+  let fenceFrom = 0
+  const lines = content.split('\n')
+  const read = (index: number, line: string): void => {
+    const kind = lineKind(path, line)
+    if (kind) hits.push({ path, line: index + 1, text: line.trim(), kind })
+  }
+  for (const [index, line] of lines.entries()) {
     if (index < skip) {
       if (DECISION_TAG.test(line)) hits.push({ path, line: index + 1, text: line.trim(), kind: 'tag' })
       continue
     }
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
+    const marker = /^\s*(`{3,}|~{3,})(.*)$/.exec(line)
     if (marker) {
-      if (!fence) fence = marker[0]
-      else if (marker[0] === fence) fence = ''
-      continue
+      const run = marker[1] ?? ''
+      if (!fence) {
+        fence = run
+        fenceFrom = index + 1
+        continue
+      }
+      // A closing fence uses the opener's character, at least as many times, and carries no info string.
+      if (run[0] === fence[0] && run.length >= fence.length && (marker[2] ?? '').trim() === '') {
+        fence = ''
+        continue
+      }
     }
     if (fence) continue
-    const kind = lineKind(path, line)
-    if (kind) hits.push({ path, line: index + 1, text: line.trim(), kind })
+    read(index, line)
   }
+  // An unclosed fence hides nothing: its lines are read as prose.
+  if (fence) for (let index = fenceFrom; index < lines.length; index++) read(index, lines[index] ?? '')
   return hits
 }
