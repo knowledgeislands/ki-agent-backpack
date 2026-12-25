@@ -29,7 +29,7 @@ Every governance skill also exposes a required universal non-acting entry point,
 - **HELP** — explain the skill and stop. It surfaces the skill's name, one-line purpose, invocation, mode list, and off-ramps, and takes no action of its own.
   - **Derived from the skill, not a second guide.** HELP uses the skill's own frontmatter and Operating modes section: `name`, purpose and selection cues from `description`, invocation from `argument-hint`, named modes, and off-ramps. Each `SKILL.md` carries enough concise prose to answer those questions in-session. There is no separate HELP renderer, package alias, or CLI index. Cross-skill discovery instead uses the Harness's generated capability catalogue and authored skills-by-outcome guide.
   - **`help` / `-h` / `?` is pure explain** — never prompts, never acts. This is the headless-safe form (a subagent or CI run gets the explanation and stops).
-  - **No mode given resolves to HELP, then routes** — it emits the same explanation, then, only in an interactive session, offers the mode choice via `AskUserQuestion`. This replaces the earlier "bare invocation → `AskUserQuestion`" behaviour: the caller now learns what the skill _is_ before being asked which mode to run.
+  - **No mode given resolves to HELP, then routes** — it emits the same explanation, then, only in an interactive session, offers the mode choice via `AskUserQuestion`. A bare invocation never goes straight to `AskUserQuestion`: the caller learns what the skill _is_ before being asked which mode to run.
 
 Beyond the four universal modes and the HELP entry point, two **core-optional** modes have fixed meanings wherever they appear, and router skills carry their own operational verbs:
 
