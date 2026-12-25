@@ -105,7 +105,7 @@ const FOLDER_11: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-11',
   title: 'a change is only ever open, done or cancelled',
   description:
-    "Nothing is set aside: a change document's `ki-status` is open (`draft`, `review`, `agreed` or `rolling out`), `done` or `cancelled`, so `on hold` and any other value fails, and `replaced`, the retired spelling of `cancelled`, is warned on. A change removed from its package fails where the store's Git history shows its last version held a question in its Open Questions, `None.` aside, unless it was moved or renamed or a change of its title stands in the work tree; a removal before 5 December 2026 is not read.",
+    "Nothing is set aside: a change document's `ki-status` is open (`draft`, `review`, `agreed` or `rolling out`), `done` or `cancelled`, so `on hold` and any other value fails, and `replaced`, the retired spelling of `cancelled`, is warned on. A change removed from its package fails while the removal is not yet pushed, staged, uncommitted or in a commit ahead of the upstream branch (HEAD alone with no upstream), and its last version held a question in its Open Questions, `None` aside, unless it was moved or renamed or a change of its title stands in the work tree; a pushed removal is never read.",
   sources: [`${SOURCE}#no-setting-aside`, `${SOURCE}#46-change-documents`],
   mechanical: {
     level: 'FAIL',

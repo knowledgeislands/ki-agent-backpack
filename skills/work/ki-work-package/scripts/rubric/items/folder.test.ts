@@ -400,7 +400,7 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     expect(found[2]?.message).toContain('write `cancelled`')
   })
 
-  test('fails a change removed with a question in its Open Questions, and passes one removed with None or moved', () => {
+  test('fails a staged removal with a question in its Open Questions, and passes one removed with None, empty or moved', () => {
     const root = setup()
     gitIn(root, 'init', '-q')
     const question = '1. Which option?\n   - **Context:** two.'
@@ -421,7 +421,6 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
       '-q',
       ...['10-asks', '11-none', '12-empty', '13-closed', '14-moves'].map((n) => join(PACKAGE, `${n}.change.md`))
     )
-    gitIn(root, 'commit', '-q', '-m', 'remove')
     write(root, join('work', 'ki', 'ki.apex', '25-moves.change.md'), change('draft', 'Moves', 'None.'))
     const found = failing(asideOf(root))
     expect(found.map((outcome) => [outcome.level, outcome.subject])).toEqual([
@@ -430,36 +429,29 @@ describe('FOLDER-11 a change is only ever open, done or cancelled', () => {
     expect(found[0]?.message).toContain('Open Questions')
   })
 
-  test('gives no finding for a removal before 5 December 2026, and says nothing without Git history', () => {
+  test('reads an uncommitted removal and an unpushed one, and never a committed removal with no upstream or a pushed one', () => {
+    const remote = tempDir('ki-folder-remote-')
+    roots.push(remote)
+    execFileSync('git', ['init', '-q', '--bare', remote], { stdio: 'ignore' })
     const root = setup()
-    write(root, join(PACKAGE, '10-open.change.md'), change('draft', 'Open', '1. Which?'))
-    expect(failing(asideOf(root))).toEqual([])
-    gitIn(root, 'init', '-q')
+    gitIn(root, 'init', '-q', '-b', 'main')
+    write(root, join(PACKAGE, '10-asks.change.md'), change('draft', 'Asks', '1. Which?'))
+    write(root, join(PACKAGE, '11-asks.change.md'), change('draft', 'Second', '1. Which?'))
     gitIn(root, 'add', '-A')
     gitIn(root, 'commit', '-q', '-m', 'add')
-    gitIn(root, 'rm', '-q', join(PACKAGE, '10-open.change.md'))
-    const date = '2026-12-04T23:59:59Z'
-    execFileSync(
-      'git',
-      [
-        '-C',
-        root,
-        '-c',
-        'user.name=t',
-        '-c',
-        'user.email=t@example.com',
-        '-c',
-        'commit.gpgsign=false',
-        'commit',
-        '-q',
-        '-m',
-        'remove'
-      ],
-      {
-        stdio: 'ignore',
-        env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date }
-      }
-    )
+    // No upstream: a committed removal is compared against HEAD only, so it is not read.
+    gitIn(root, 'rm', '-q', join(PACKAGE, '10-asks.change.md'))
+    gitIn(root, 'commit', '-q', '-m', 'remove first')
+    expect(failing(asideOf(root))).toEqual([])
+    gitIn(root, 'remote', 'add', 'origin', remote)
+    gitIn(root, 'push', '-q', '-u', 'origin', 'main')
+    // Pushed: no longer counts.
+    expect(failing(asideOf(root))).toEqual([])
+    // Ahead of the upstream: counts.
+    gitIn(root, 'rm', '-q', join(PACKAGE, '11-asks.change.md'))
+    gitIn(root, 'commit', '-q', '-m', 'remove second')
+    expect(failing(asideOf(root)).map((outcome) => outcome.subject)).toEqual([join(PACKAGE, '11-asks.change.md')])
+    gitIn(root, 'push', '-q')
     expect(failing(asideOf(root))).toEqual([])
   })
 })

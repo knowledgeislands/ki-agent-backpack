@@ -3,8 +3,7 @@
  * change is only ever open, done or cancelled, and that a question stays in its change's Open section until it is
  * answered, withdrawn, or cancelled with its change. Three things break it, each read here without writing anything:
  * a change document whose `ki-status` is neither open (`draft`, `review`, `agreed`, `rolling out`) nor closed (`done`,
- * `cancelled`), such as `on hold`; a change removed while its Open Questions held a question, read from the store's Git
- * history; and a question marked parked or set aside in a change's Open section, or moved to a Parked or Set-aside section. `replaced` is the retired spelling of `cancelled`, warned on.
+ * `cancelled`), such as `on hold`; a change removed, not yet pushed, while its Open Questions held a question; and a question marked parked or set aside in a change's Open section, or moved to a Parked or Set-aside section. `replaced` is the retired spelling of `cancelled`, warned on.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -59,7 +58,7 @@ export const changeStatusOutcomes = (folder: PackageFolder): AuditOutcome[] =>
     ]
   })
 
-/** The longest the history walk may take, in milliseconds, before FOLDER-11 reads no removals rather than stall. */
+/** The longest a Git read may take, in milliseconds, before FOLDER-11 reads no removals rather than stall. */
 const HISTORY_TIMEOUT = 30_000
 
 const git = (root: string, args: readonly string[], input?: string): string | undefined => {
@@ -76,65 +75,54 @@ const git = (root: string, args: readonly string[], input?: string): string | un
   }
 }
 
-/**
- * When the rule takes effect, 5 December 2026 at 00:00 UTC, in Unix seconds.
- * A change removed before it is not reported; one removed on or after it is read.
- */
-export const RULE_TAKES_EFFECT = Date.UTC(2026, 11, 5) / 1000
-
-/** A change removed in one commit, at that commit's time in Unix seconds. */
+/** A change removed and not yet pushed: the object holding its last version, and its path. */
 interface Removal {
-  readonly commit: string
-  readonly time: number
+  readonly blob: string
+  readonly commit?: string
   readonly path: string
 }
 
 /**
- * The change documents removed from their package, newest removal first and each path once; undefined when `root` is not a Git work tree with a history to read. Git's rename
- * detection runs, so a change moved or renumbered with most of its text kept is never read as removed.
+ * The change documents removed from their package and not yet on the remote: staged or uncommitted removals, whose last
+ * version is HEAD's, and removals in commits ahead of the upstream branch, whose last version is their parent's. With
+ * no upstream only the first kind is read. A removal already pushed is never read. Undefined when `root` is not a Git
+ * work tree. Git's rename detection runs, so a moved change is never read as removed.
  */
 const removedChanges = (root: string, held: readonly string[]): readonly Removal[] | undefined => {
-  // A held `work/`, or a wholly held repository, never reaches Git: not even the history is asked for.
+  // A held `work/`, or a wholly held repository, never reaches Git.
   if (isHeld(held, WORK_DIRECTORY)) return undefined
   if (!existsSync(join(root, '.git'))) return undefined
-  // Held entries inside `work/` are excluded from the walk itself, so Git is never asked for their history or blobs,
-  // and the output is filtered again below, since a pathspec is the first line of defence, not the only one.
-  const excludes = held
-    .filter((entry) => entry.startsWith(`${WORK_DIRECTORY}/`))
-    .map((entry) => `:(exclude,icase,literal)${entry}`)
+  // Held entries inside `work/` are excluded from Git itself, and filtered again below.
+  const spec = [
+    '--',
+    `:(glob)${WORK_DIRECTORY}/**/*.change.md`,
+    ...held.filter((entry) => entry.startsWith(`${WORK_DIRECTORY}/`)).map((entry) => `:(exclude,icase,literal)${entry}`)
+  ]
+  const found: Removal[] = []
+  const seen = new Set<string>()
+  const add = (path: string | undefined, blob: string, commit?: string): void => {
+    if (path === undefined || path === '' || seen.has(path) || isHeld(held, path)) return
+    seen.add(path)
+    found.push({ blob, commit, path })
+  }
+  const pending = git(root, ['diff', 'HEAD', '-M', '-l1000', '--diff-filter=D', '--name-only', ...spec])
+  if (pending === undefined) return undefined
+  for (const path of pending.split('\n')) add(path, `HEAD:${path}`)
   const log = git(root, [
     'log',
+    '@{u}..HEAD',
     '-M',
     '-l1000',
     '--diff-filter=D',
     '--name-status',
-    '--format=@@%H %ct',
-    '--',
-    `:(glob)${WORK_DIRECTORY}/**/*.change.md`,
-    ...excludes
+    '--format=@@%H',
+    ...spec
   ])
-  if (log === undefined) return undefined
-  const commits: { commit: string; time: number; removed: string[] }[] = []
-  for (const line of log.split('\n')) {
-    if (line.startsWith('@@')) {
-      const [commit = '', time = ''] = line.slice(2).split(' ')
-      commits.push({ commit, time: Number(time), removed: [] })
-    } else {
-      const [kind, path] = line.split('\t')
-      const current = commits.at(-1)
-      if (!current || path === undefined) continue
-      if (isHeld(held, path)) continue
-      if (kind === 'D') current.removed.push(path)
-    }
+  let commit = ''
+  for (const line of (log ?? '').split('\n')) {
+    if (line.startsWith('@@')) commit = line.slice(2)
+    else if (line.startsWith('D\t')) add(line.slice(2), `${commit}^:${line.slice(2)}`, commit)
   }
-  const seen = new Set<string>()
-  const found: Removal[] = []
-  for (const { commit, time, removed } of commits)
-    for (const path of removed) {
-      if (seen.has(path)) continue
-      seen.add(path)
-      found.push({ commit, time, path })
-    }
   return found
 }
 
@@ -227,20 +215,17 @@ export const openQuestionsText = (text: string): string => {
 const heldQuestion = (text: string): boolean => !/^(?:none\b[\s\S]*)?$/i.test(openQuestionsText(text))
 
 /**
- * Each change removed, on or after the date the rule took effect, whose last version's Open Questions held a question:
+ * Each change removed and not yet pushed whose last version's Open Questions held a question:
  * a question for the owner must be answered, withdrawn or moved to a follow-up item before its change goes. A change
  * moved or renamed, or whose title stands in the work tree now, is not removed. Without a readable history, nothing is
  * read as removed.
  */
 export const removedOpenOutcomes = (root: string, held: readonly string[] = []): AuditOutcome[] => {
-  const removed = removedChanges(root, held)?.filter(
-    ({ path, time }) =>
-      !isHeld(held, path) && !existsSync(join(root, path)) && !(Number.isFinite(time) && time < RULE_TAKES_EFFECT)
-  )
+  const removed = removedChanges(root, held)?.filter(({ path }) => !isHeld(held, path) && !existsSync(join(root, path)))
   if (!removed || removed.length === 0) return []
   const lasts = showAll(
     root,
-    removed.map(({ commit, path }) => `${commit}^:${path}`)
+    removed.map(({ blob }) => blob)
   )
   if (!lasts) return []
   const titles = new Set(
@@ -255,7 +240,7 @@ export const removedOpenOutcomes = (root: string, held: readonly string[] = []):
       {
         status: 'VIOLATION',
         level: 'FAIL',
-        message: `this change was removed in ${commit.slice(0, 9)} with a question left in its Open Questions: answer it, withdraw it or move it to a follow-up item before the change goes`,
+        message: `this change was removed${commit ? ` in ${commit.slice(0, 9)}` : ''}, not yet pushed, with a question left in its Open Questions: answer it, withdraw it or move it to a follow-up item before the change goes`,
         subject: path
       }
     ]
