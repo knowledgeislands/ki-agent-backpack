@@ -196,7 +196,7 @@ const FOLDER_15: RubricItem<FolderOutcomes> = {
   code: 'FOLDER-15',
   title: 'a package says only what is current, and holds no history',
   description:
-    'A package holds current understanding only: finished and cancelled change documents are deleted outright and Git keeps them, and an `_index.md` and its change documents say only what is true now and what is next, with no progress log, no record of who said what, and no superseded or resolved text. There is no `done/` folder. The audit fails, as a heuristic, on a size past the change format limits, on a heading that opens with a date or is named a log or history, and on a line that opens with Superseded or Resolved; it can miss history in other wording and cannot tell whether prose is current, so that part is judged on review.',
+    'A package holds current understanding only: finished and cancelled change documents are deleted outright and Git keeps them, and an `_index.md` and its change documents say only what is true now and what is next, with no progress log, no record of who said what, and no superseded or resolved text. There is no `done/` folder. The audit fails, as a heuristic, on a size past the change format limits, on a heading that opens with a date or is named a log or history, and on a line that opens with Superseded or Resolved; it can miss history in other wording and cannot tell whether prose is current, so that part is judged on review. Lines the owner named must-not-lose stay.',
   sources: [`${SOURCE}#current-only`, `${SOURCE}#410-the-tidy`],
   mechanical: {
     level: 'FAIL',
@@ -204,7 +204,7 @@ const FOLDER_15: RubricItem<FolderOutcomes> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Delete what is no longer current in one commit, since Git keeps it: progress-log entries, who-said-what, superseded or resolved text and finished or cancelled change documents, leaving what is true now and what is next. Fix only your own work's package; tell other work by a message."
+        "Delete what is no longer current in one commit, since Git keeps it: progress-log entries, who-said-what, superseded or resolved text and finished or cancelled change documents, leaving what is true now and what is next. Lines the owner named must-not-lose stay. Fix only your own work's package; tell other work by a message."
     },
     audit: { phase: 'INSPECT', run: ({ current }) => current }
   },
@@ -215,7 +215,7 @@ const FOLDER_15: RubricItem<FolderOutcomes> = {
       'Does any `_index.md` or change document keep a progress log, a record of who said what, or superseded or resolved text, is any finished or cancelled change document still standing, or is any file over its size with text that is no longer current?',
     outcomes: ['conforming', 'delete what is no longer current', 'escalate to owner'],
     guidance:
-      'Delete what is no longer current in one commit and let Git keep it, leaving only what is true now and what is next'
+      'Delete what is no longer current in one commit and let Git keep it, leaving only what is true now and what is next; keep owner-named must-not-lose lines'
   }
 }
 

@@ -307,6 +307,7 @@ describe('FOLDER-15 current-only warnings', () => {
     expect(statuses(outcomes)).toEqual(['VIOLATION'])
     expect(outcomes[0]?.subject).toBe('work/ki/ki.pilot/10-pilot.change.md')
     expect(outcomes[0]?.message).toContain('delete what is no longer current')
+    expect(outcomes[0]?.message).toContain('must-not-lose')
     expect(outcomes[0]?.message).not.toContain('done/')
     expect(statuses(folderOutcomes(root).closed)).toEqual(['PASS'])
   })

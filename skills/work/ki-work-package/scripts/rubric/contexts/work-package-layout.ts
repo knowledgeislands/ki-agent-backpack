@@ -846,7 +846,7 @@ const changeTidyOutcomes = (folder: PackageFolder): AuditOutcome[] =>
 const kilobytes = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`
 
 const DELETE_GUIDANCE =
-  'delete what is no longer current, in one commit, since Git keeps it; a package holds only what is true now and what is next'
+  'delete what is no longer current, in one commit, since Git keeps it; a package holds only what is true now and what is next, and lines the owner named must-not-lose stay'
 
 /** A heading that opens with a date, the shape of a dated progress-log entry, or that is named as a log or history. */
 const LOG_HEADING = new RegExp(
