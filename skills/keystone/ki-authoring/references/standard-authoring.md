@@ -136,7 +136,7 @@ An exception declaration has these effects:
 - Unknown names, entries without a reason comment, a table form, and a stale declaration against a canonical file are warnings to correct.
 - A declaration never suppresses scaffolding of a missing file or the safety refusal for an unsafe path.
 
-`.prettierrc.json`, `.prettierignore`, and `.markdownlint-cli2.jsonc` are retired. AUDIT warns while any of them survives and CONFORM removes it, because a leftover configuration is not inert: an editor extension reads it and reformats Markdown against a standard this repository no longer holds.
+`.prettierrc.json`, `.prettierignore`, and `.markdownlint-cli2.jsonc` are not used. AUDIT warns while any of them survives and CONFORM removes it, because a leftover configuration is not inert: an editor extension reads it and reformats Markdown against a standard this repository does not hold.
 
 A path that exists but is not a regular non-symlink file is a violation and is not proposed for replacement. This makes the ownership rule explicit without following a link or replacing a directory, device, or other unsafe target.
 

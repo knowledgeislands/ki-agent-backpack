@@ -101,9 +101,9 @@ const OWN_1: RubricItem<OwnedRubricContext> = {
 
 const OWN_2: RubricItem<OwnedRubricContext> = {
   code: 'OWN-2',
-  title: 'retired Markdown configuration is absent',
+  title: 'unused Markdown configuration is absent',
   description:
-    'rumdl owns Markdown formatting and linting together, so `.prettierrc.json`, `.prettierignore`, and `.markdownlint-cli2.jsonc` are retired: AUDIT warns while any of them survives and CONFORM removes them. A leftover file is not inert — an editor extension reads it and reformats Markdown against a standard the repository no longer holds, producing drift that the gate then reports without explaining.',
+    'rumdl owns Markdown formatting and linting together, so `.prettierrc.json`, `.prettierignore`, and `.markdownlint-cli2.jsonc` are not used: AUDIT warns while any of them survives and CONFORM removes them. A leftover file is not inert — an editor extension reads it and reformats Markdown against a standard the repository does not hold, producing drift that the gate then reports without explaining.',
   sources: ['standard-authoring.md#41-owned-configuration'],
   mechanical: {
     level: 'WARN',
@@ -122,7 +122,7 @@ const OWN_2: RubricItem<OwnedRubricContext> = {
             : file.present
               ? {
                   status: 'VIOLATION',
-                  message: `${file.name} is retired — run "ki repo conform --skill ki-authoring" to remove it`,
+                  message: `${file.name} is not used — run "ki repo conform --skill ki-authoring" to remove it`,
                   subject: file.name
                 }
               : { status: 'PASS', message: `${file.name} is absent`, subject: file.name }
