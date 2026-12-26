@@ -40,7 +40,7 @@ HNR's material comes through Moss, HNR's lead, and only its general rule moves: 
 
 ## Pull
 
-Taken up after the held skill merges land, since some target skills change in them. Each absorption is a rule change and goes to Kris before it lands.
+Taken up after the held skill merges land, since some target skills change in them. Each absorption is a rule change and goes to Kris before it lands. When a rule from HNR's Capital lands in its skill, Moss is told by mail, so the local note can be marked ready to remove; removing it is Kris's decision.
 
 ## Discussion
 
