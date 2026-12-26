@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-269
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:58:00Z
-ki-updated-at: 2026-12-04T08:58:00Z
+ki-updated-at: 2026-12-26T20:20:00Z
 ---
 
 # Builds API preview setup
@@ -32,6 +34,10 @@ The opt-in rule itself has landed: previews are off by default and set up only w
 ## Boundary
 
 `ki-repo-website-cloudflare`'s hosting standard 4.9 and the calls it makes, its exemplars and its EDUCATE output, with the skill's sources. Each site's own Workers Builds connection is held by ki.summit; checking the two sites' dashboard preview setups against the opt-in rule, stays with ki.summit and goes onto the sites' roadmaps when this record is taken up.
+
+## Cancelled
+
+Merged into [Cloudflare hosting gaps (`KI-HARNESS-GOV-269`)](KI-HARNESS-GOV-269-cloudflare-zone-and-access-gaps.md), which carries this record's goal, context and open questions. No outstanding changes are left here.
 
 ## Discussion
 

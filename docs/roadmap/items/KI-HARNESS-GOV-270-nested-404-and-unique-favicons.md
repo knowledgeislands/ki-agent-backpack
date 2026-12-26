@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-271
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-26T20:20:00Z
 ---
 
 # Nested 404s, unique favicons
@@ -33,6 +35,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 The `explicit-index-links` exemplar, the head and icon rules and their checks in `ki-repo-website-content`, with `ki-repo-website` where it owns the head. Each site's own icons are owner work.
+
+## Cancelled
+
+Merged into [Website content patterns (`KI-HARNESS-GOV-271`)](KI-HARNESS-GOV-271-website-content-patterns.md), which carries this record's goal, context and open questions. No outstanding changes are left here.
 
 ## Discussion
 

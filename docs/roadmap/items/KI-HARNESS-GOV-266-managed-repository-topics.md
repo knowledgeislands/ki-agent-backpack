@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-266
 ki-area: GOV
-title: Managed repository topics
+title: Managed topics and keywords
 ki-theme: foundations
 ki-component: keystone
 ki-priority: low
@@ -12,29 +12,36 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-26T20:20:00Z
 ---
 
-# Managed repository topics
+# Managed topics and keywords
 
 ## Goal
 
-`ki-repo` carries the managed topic taxonomy Kris settled on 24 October 2026, so that every Knowledge Islands repository, public or private, says on GitHub which ecosystem, territory, shape and role it belongs to.
+`ki-repo` carries the managed topic taxonomy Kris settled, so that every Knowledge Islands repository, public or private, says on GitHub which ecosystem, territory, shape and role it belongs to, and the order of a repository's keywords follows one house rule that the syncpack check and HNR's site taxonomy agree on.
 
 ## Context
 
-The repository-metadata proposal, pioneered in Valle Armonia, made `.ki.toml` the master for a repository's description, homepage, keywords and topics. Its homepage and keywords halves have landed (`skills/keystone/ki-repo/references/standard-repository.md`, **Homepage** and **Keywords**, lines 341 and 343). Its managed topics have not: TOPICS-1 still applies only to public repositories and checks discovery topics against `package.json`, and no `ki-territory`, `ki-shape` or `ki-role` topic appears in `ki-repo`. The proposal mandates `knowledge-islands`, exactly one `ki-territory-<prefix>`, exactly one `ki-shape-<shape>`, and `ki-role-capital` on the Capital alone, each matching `^ki-(territory|shape|role)-[a-z0-9]+(-[a-z0-9]+)*$`, with `ki-` reserved for managed topics, and lets a Capital declare territory types. Kris settled TAG-FORM (hyphens only), HOMEPAGE-SOURCE and KI-CODE on 24 October and held the standard and checker changes until Sol; adoption comes before any repository is tagged. The "No checker compares the two lists yet" note on keywords is the same gap's discovery half.
+The repository-metadata proposal, pioneered in Valle Armonia, made `.ki.toml` the master for a repository's description, homepage, keywords and topics. Its homepage and keywords halves have landed (`skills/keystone/ki-repo/references/standard-repository.md`, **Homepage** and **Keywords**).
 
-Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 Loreward settled that one read-only run checks the legacy's harvest items, feedback lines and parked queries against the backpack, drops what has landed and files the rest as triage records, each keeping its parked recommendation (GUILD-HARVEST). Kris released ki.guilds on 2 December 2026, and that day's run found this still open on backpack `main` at `927c5cc0c`. The proposal is `+/_WORK/ki.prj.ways-of-working/_emerging/repository-metadata.md` at ki-principal `d8ab8112`; the ask is the REPO-METADATA line in the [baseline rollout's messages](https://github.com/krisb/ki-cairn-store/blob/52f61601eaa0cb3cadc635c31207050579c5ef65/work-legacy/batch-01-initial/ki/ki.sop.main/folded/ki.prj.baseline-rollout/messages.md), and the harvest entry the "Repository metadata practice" item in the [legacy harvest list](https://github.com/krisb/ki-cairn-store/blob/52f61601eaa0cb3cadc635c31207050579c5ef65/work-legacy/batch-01-initial/ki/ki.reg.guilds/skills/harvest.md).
+**Managed topics.** TOPICS-1 applies only to public repositories and checks discovery topics against `package.json`, and no `ki-territory`, `ki-shape` or `ki-role` topic appears in `ki-repo`. The proposal mandates `knowledge-islands`, exactly one `ki-territory-<prefix>`, exactly one `ki-shape-<shape>`, and `ki-role-capital` on the Capital alone, each matching `^ki-(territory|shape|role)-[a-z0-9]+(-[a-z0-9]+)*$`, with `ki-` reserved for managed topics, and lets a Capital declare territory types. Kris settled TAG-FORM (hyphens only), HOMEPAGE-SOURCE and KI-CODE, and held the standard and checker changes until Sol; adoption comes before any repository is tagged. The "No checker compares the two lists yet" note on keywords is the same gap's discovery half.
+
+**Keyword order.** hnr.sop.sites, for hnr.sop.5ge, reported that apps-io.5g-emerge, the testbed and the demos exposed syncpack's A-to-Z keyword sorting against HNR's site keyword and topic taxonomy, which orders keywords by meaning. The committed hooks run `syncpack format --check` (`skills/repository/ki-repo-website/assets/githooks/package/pre-commit`), and no backpack configuration changes syncpack's default `sortAz`, which includes `keywords`. As `.ki.toml` is the master for keywords, the order starts there. The same report's other half, shared `.rumdl.toml` drift under OWN-1, is each site's own conform work.
 
 ## Boundary
 
-The managed topic facets, their derivation from `.ki.toml`, the territory-type declaration and their checks and CONFORM in `ki-repo`, and the keywords comparison. Tagging each repository is owner work after adoption.
+The managed topic facets, their derivation from `.ki.toml`, the territory-type declaration and their checks and CONFORM in `ki-repo`, the keywords comparison, and the keyword-order rule across `ki-repo`, `ki-engineering`'s syncpack configuration and the site standards. Tagging each repository is owner work after adoption, and HNR's taxonomy is HNR's.
 
 ## Discussion
 
-### TOPICS-MANAGED: Should `ki-repo` adopt the managed topic taxonomy now?
+### TOPICS-MANAGED: Should `ki-repo` adopt the managed topic taxonomy?
 
 - a) Adopt it as proposed, private repositories included, with the `ki-` prefix reserved and CONFORM setting the derived topics; roll out by each territory's summit. Recommended, medium confidence: Kris settled its form and source, the halves around it have landed, and only the taxonomy is left; the proposal itself was never blind reviewed.
-- b) Adopt the facets for public repositories only, matching TOPICS-1's scope today.
+- b) Adopt the facets for public repositories only, matching TOPICS-1's scope.
 - c) Leave topics to each repository's judgement under TOPICS-2.
+
+### KEYWORD-ORDER: Which order wins for keywords?
+
+- a) A-to-Z wins: keywords are discovery terms GitHub shows as an unordered set, so HNR's taxonomy keeps its order in its own document and the sites follow syncpack. Recommended, medium confidence: no ordering survives into GitHub topics anyway, and it keeps one house rule.
+- b) Exempt `keywords` from syncpack's sorting in the house configuration, so `.ki.toml`'s order carries through.

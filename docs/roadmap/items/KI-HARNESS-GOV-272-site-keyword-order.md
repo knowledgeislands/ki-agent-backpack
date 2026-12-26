@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-266
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-26T20:20:00Z
 ---
 
 # Site keyword order
@@ -30,6 +32,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 The keyword-order rule across `ki-repo`, `ki-engineering`'s syncpack configuration and the site standards. HNR's taxonomy is HNR's.
+
+## Cancelled
+
+Merged into [Managed topics and keywords (`KI-HARNESS-GOV-266`)](KI-HARNESS-GOV-266-managed-repository-topics.md), which carries this record's goal, context and open questions. No outstanding changes are left here.
 
 ## Discussion
 

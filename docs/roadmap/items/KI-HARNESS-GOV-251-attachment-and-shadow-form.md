@@ -7,12 +7,14 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-300
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-26T20:20:00Z
 ---
 
 # Attachment and shadow form
@@ -30,6 +32,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 The two forms in `ki-knowledge-graph`'s standard and any check that follows. It does not migrate existing graphs beyond what the chosen form needs.
+
+## Cancelled
+
+Merged into [Knowledge graph design review (`KI-HARNESS-GOV-300`)](KI-HARNESS-GOV-300-knowledge-graph-design-review.md), which carries this record's goal, context and open questions. No outstanding changes are left here.
 
 ## Discussion
 

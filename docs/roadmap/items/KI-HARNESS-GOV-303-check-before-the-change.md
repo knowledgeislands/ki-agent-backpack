@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-302
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-25T20:56:17Z
-ki-updated-at: 2026-12-25T20:56:17Z
+ki-updated-at: 2026-12-26T20:20:00Z
 ---
 
 # Check before the change
@@ -37,6 +39,10 @@ For several steps, it states a short plan with the check that proves each one.
 
 - **In:** one principle in `ki-engineering` 4.2.5: state or write the check first, and for a bug, reproduce it in a failing test before fixing it, where a test can reach it.
 - **Out:** a test-first mandate for every change; the planning lifecycle, which `ki-work plan` owns.
+
+## Cancelled
+
+Merged into [Surgical, check-first changes (`KI-HARNESS-GOV-302`)](KI-HARNESS-GOV-302-surgical-changes.md), which carries this record's goal, context and open questions. No outstanding changes are left here.
 
 ## Discussion
 
