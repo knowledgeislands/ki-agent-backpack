@@ -45,6 +45,8 @@ Explain this portable boundary and stop without changing anything.
 
 ## Runtime bindings and renderer composition
 
+Each runtime's surfaces belong in a runtime reference in this skill, its text under a Runtime binding heading, as `ki-skills`' [guilds standard](../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. The current runtime members and the chezmoi renderer:
+
 - [`ki-env-binding-claude`](../ki-env-binding-claude/SKILL.md) owns Claude Code, Desktop, and the web convention.
 - [`ki-env-binding-chatgpt`](../ki-env-binding-chatgpt/SKILL.md) owns Codex TOML comparison and the merge-safe native renderer.
 - [`ki-env-binding-chezmoi`](../ki-env-binding-chezmoi/SKILL.md) composes this root with [`ki-repo-dotfiles-chezmoi`](../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) for a renderer-specific source-repository path.

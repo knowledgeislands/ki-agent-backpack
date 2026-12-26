@@ -10,7 +10,7 @@ const PORT_1: RubricItem<PortabilityRubricContext> = {
   code: 'PORT-1',
   title: 'portable contracts make runtime assumptions explicit',
   description:
-    'Portable guidance has no unqualified vendor, runtime, or runtime-home reference. Declare a dedicated runtime-binding skill, use a `Runtime binding` section, attribute source material, as `sources.md` and the graph cards of a knowledge skill do, or compare multiple runtimes explicitly.',
+    'Portable guidance has no unqualified vendor, runtime, or runtime-home reference. Put runtime text under a `Runtime binding` heading, as a runtime reference in a family lead does, declare a dedicated runtime-binding skill, attribute source material, as `sources.md` and the graph cards of a knowledge skill do, or compare multiple runtimes explicitly.',
   sources: ['KI'],
   mechanical: {
     level: 'FAIL',

@@ -339,7 +339,7 @@ Lead the Design guild: how any design, technical or visual, is shaped before it 
 
 #### `ki-env`
 
-Lead the Environment guild: where agents run, the tools and access bound to them, the limits on their context, and the state agent hosts leave on a machine. Use to find the environment skill for MCP binding, context budgets or local housekeeping; each family's lead owns its portable rules and its runtime skills each agent host's delta.
+Lead the Environment guild: where agents run, the tools and access bound to them, the limits on their context, and the state agent hosts leave on a machine. Use to find the environment skill for MCP binding, context budgets or local housekeeping; each family's lead owns its portable rules and, in runtime references, each agent host's delta.
 
 - **Kind:** Governance
 - **Leads:** Environment

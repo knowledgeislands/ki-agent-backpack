@@ -51,6 +51,13 @@ import { isRepositoryCode } from '../../shared/work-identifiers.ts'
 import { inspectConfigurationLayout, inspectConfigurationPresentation } from './configuration-presentation.ts'
 import { inspectGitignore, managedGitignoreBlocks } from './gitignore.ts'
 import { parseHousekeepingJobs } from './housekeeping.ts'
+import {
+  type LeftoverRetiredSkill,
+  leftoverRetiredSkills,
+  providedSkills,
+  RETIRED_SKILLS,
+  type RetiredSkills
+} from './retired-skills.ts'
 import { type RepositoryShape, resolveRepositoryShape } from './shapes.ts'
 import { parseWorkingAreaKeep } from './working-areas.ts'
 
@@ -1008,6 +1015,17 @@ const RETIRED_KB_TABLES = [
   skillTable('ki-repo-kb-principal'),
   skillTable('ki-repo-kb-streams')
 ]
+// The skills the backpack running this audit provides, read once and only while the retired list names any.
+let backpackSkillNames: ReadonlySet<string> | null | undefined
+/** A retired list and provided skills that replace the real ones for one collection, as a test injects. */
+export type RetiredSkillCheck = { readonly retired: RetiredSkills; readonly provided: ReadonlySet<string> | null }
+let retiredSkillCheck: RetiredSkillCheck | undefined
+const leftoverRetiredTables = (declared: readonly string[]): readonly LeftoverRetiredSkill[] => {
+  if (retiredSkillCheck) return leftoverRetiredSkills(declared, retiredSkillCheck.provided, retiredSkillCheck.retired)
+  if (Object.keys(RETIRED_SKILLS).length === 0) return []
+  if (backpackSkillNames === undefined) backpackSkillNames = providedSkills()
+  return leftoverRetiredSkills(declared, backpackSkillNames)
+}
 const WEBSITE_IMPLEMENTATION_TABLES = [skillTable('ki-repo-website-content'), skillTable('ki-repo-website-interactive')]
 type MultilineDelimiter = '"""' | "'''"
 function tripleClose(line: string, delimiter: MultilineDelimiter, from: number): number {
@@ -1492,6 +1510,13 @@ async function auditRepo(
         'STRUCT-2',
         `declares the retired [skills.${RETIRED_TRADES_TABLE}] — remove it and its child tables; no repository keeps a trades area`
       )
+    // A table for a retired skill the running backpack does not provide is stale.
+    if (enforced('structure'))
+      for (const { skill, successor } of leftoverRetiredTables(declaredTables(text).map(({ root }) => root)))
+        warn(
+          'STRUCT-2',
+          `declares the retired [skills.${skill}], whose settings belong to ${successor} — remove it, moving any setting it needs under [skills.${successor}]`
+        )
 
     // ── website implementation cardinality ── STRUCT-3/4
     // A website selects one purpose-specific implementation. Hosting adapters compose
@@ -2200,13 +2225,16 @@ const auditLocalContent = async (nwo: string, content: ContentEvidence): Promise
 // ── evidence collection ───────────────────────────────────────────────────
 export const collectAuditFindings = async (
   argv: readonly string[],
-  emit?: RubricEmitter
+  emit?: RubricEmitter,
+  retired?: RetiredSkillCheck
 ): Promise<RepoAuditCollection> => {
   ghEmit = emit
+  retiredSkillCheck = retired
   try {
     return await collect(argv)
   } finally {
     ghEmit = undefined
+    retiredSkillCheck = undefined
   }
 }
 

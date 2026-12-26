@@ -28,15 +28,15 @@ The tracked readable rubric is the exact publication of the structured catalogue
 
 → [standard](standard-environment.md)
 
-Each environment concern reaches its family's lead, and each runtime skill adds only its agent host's delta.
+Each environment concern reaches its family's lead, and each runtime reference adds only its agent host's delta.
 
-- **ENV-1 [J] — each environment concern reaches its family's lead** — Tools and access, limits, and the state agent hosts leave are each governed through their family's portable lead, never through a runtime skill alone. (standard-environment.md#41-what-the-guild-covers)
+- **ENV-1 [J] — each environment concern reaches its family's lead** — Tools and access, limits, and the state agent hosts leave are each governed through their family's portable lead, never through a runtime reference or runtime skill alone. (standard-environment.md#41-what-the-guild-covers)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does each environment concern the repository governs reach its family's lead?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **ENV-2 [J] — each runtime skill adds only its host's delta** — A rule that holds for every runtime sits with the family's lead, and a runtime skill holds only what is true of its own agent host. (standard-environment.md#42-families)
+- **ENV-2 [J] — each runtime reference adds only its host's delta** — A rule that holds for every runtime sits in the family lead's portable text, and each runtime reference, under its Runtime binding heading, holds only what is true of its own agent host; a new agent host gains a runtime reference, never a separate skill. (standard-environment.md#42-families)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does any runtime skill restate a rule its family's lead holds, or does the lead hold a rule true of only one runtime?
+  - _Review prompt:_ Does any runtime reference or runtime skill restate a rule its family lead's portable text holds, or does that portable text hold a rule true of only one runtime?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.

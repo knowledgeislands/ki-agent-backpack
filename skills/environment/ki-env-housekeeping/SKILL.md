@@ -16,7 +16,7 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 # Housekeeping
 
-Agent hosts leave state on a machine: native memory, sessions, caches, plugins and storage. This skill leads the housekeeping family. It holds the rules every agent host shares, and each runtime skill depends on it and adds only its own host's surfaces and controls. [The housekeeping standard](references/standard-housekeeping.md) holds the shared rules.
+Agent hosts leave state on a machine: native memory, sessions, caches, plugins and storage. This skill leads the housekeeping family. It holds the rules every agent host shares; each host's surfaces and controls belong in a runtime reference in this skill, its text under a Runtime binding heading, as `ki-skills`' [guilds standard](../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. Its current runtime members are listed below. [The housekeeping standard](references/standard-housekeeping.md) holds the shared rules.
 
 ## Runtime skills
 

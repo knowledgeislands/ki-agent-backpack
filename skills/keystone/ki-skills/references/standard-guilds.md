@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-05T09:01:30Z
+ki-revised: 2026-12-26T20:44:47Z
 ki-status: in force
 ---
 
@@ -58,7 +58,7 @@ What a guild is, how one is led, named and joined, and how a session finds its w
 | **Lead skill** | The skill that leads a guild: it says what the guild is for and discloses its other skills as they are needed. Named after its guild. **Standard:** this one, [4.1](#41-what-a-guild-is), [4.5](#45-how-a-lead-discloses-its-guild) |
 | **Member** | A skill that declares a guild in its `ki-guild` key. **Standard:** this one, [4.4](#44-membership) |
 | **Keystone** | The guild of guilds: what every other guild rests on, and each guild's lead skill. Led by `ki-keystone`. **Standard:** this one, [4.2](#42-keystone) |
-| **Family lead** | A member that holds the rules a family of runtime skills shares, as [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) does for its Claude and ChatGPT skills; it leads its family, not a guild. **Standard:** this one, [4.5](#45-how-a-lead-discloses-its-guild) |
+| **Family lead** | A member that holds the rules several runtimes share and keeps each runtime's delta as a reference inside itself, its runtime text under a Runtime binding heading; [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) and [`ki-subagents`](../../../agentic-ecosystems/ki-subagents/SKILL.md) are two. It leads its family, not a guild. **Standard:** this one, [4.5](#45-how-a-lead-discloses-its-guild) |
 | **Subcommand** | A process that runs as a mode of its guild's lead, as `ki-work plan` does, rather than as a skill of its own. **Standard:** this one, [4.5](#45-how-a-lead-discloses-its-guild) |
 | **Guild map** | Each guild in a line, with its purpose and its lead, generated from the skills' frontmatter and held by `ki-keystone`. **Standard:** this one, [4.6](#46-the-guild-map) |
 
@@ -86,7 +86,7 @@ Keystone stays minimal. It holds only what every other guild rests on, and never
 
 ### 4.3 Names and prefixes
 
-A guild's lead is named after it, and the guild's prefix is the lead's name: `ki-repo` and `ki-repo-*`, [`ki-work`](../../ki-work/SKILL.md) and `ki-work-*`. A new member of a guild takes the guild's prefix. A member's own family extends the prefix, as `ki-env-binding` and [`ki-env-binding-claude`](../../../environment/ki-env-binding-claude/SKILL.md) do.
+A guild's lead is named after it, and the guild's prefix is the lead's name: `ki-repo` and `ki-repo-*`, [`ki-work`](../../ki-work/SKILL.md) and `ki-work-*`. A new member of a guild takes the guild's prefix. A member's own family extends the prefix, as `ki-env-binding`'s current member [`ki-env-binding-claude`](../../../environment/ki-env-binding-claude/SKILL.md) does.
 
 The guilds' names and prefixes are settled:
 
@@ -122,8 +122,10 @@ The Knowledge Islands skill standard's [skill shape](standard-knowledge-islands.
 A lead discloses its guild the way a skill discloses its references: a little at a time, and only as needed.
 
 1. **One line of purpose.** The lead's description and opening say what the guild is for, so a session knows whether it is in the right place.
-2. **Its members, each with when to use it.** The lead names each member once, with the request or repository shape that calls for it, and leaves the member's own rules to the member. Where a member is a family's lead, the guild's lead names the family lead, not each runtime skill.
-3. **Family leads.** Where runtime skills share rules, a family lead holds them and each runtime skill adds only its runtime's delta, as `ki-env-binding`, [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md) and [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) do for their Claude and ChatGPT skills.
+2. **Its members, each with when to use it.** The lead names each member once, with the request or repository shape that calls for it, and leaves the member's own rules to the member. Where a member is a family's lead, the guild's lead names the family lead alone.
+3. **Family leads.** Where runtimes, Claude and Codex (the `claude` and `chatgpt` suffixes), share rules, a family lead holds them, and each runtime's delta is a reference file inside the lead skill, loaded only for that runtime, never a separate skill. `ki-env-binding`, [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md), [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) and `ki-subagents` are family leads, and a runtime skill beside its lead folds into it as such a reference.
+   - Each runtime reference puts its runtime text under a heading named Runtime binding: a `##` to `######` heading whose text begins with those words after any section number, as `## Runtime binding` or `### 4.2 Runtime binding`.
+   - Rubric **PORT-1** passes the text under that heading, up to the next heading at the same or a higher level, so the lead declares no `ki-runtime-binding` and PORT-1 checks its portable text.
 4. **Process skills as subcommands.** Process skills that form one lifecycle become subcommands of their guild's lead, as governance skills already have modes: `ki-work next | plan | implement | accept | recap | design`, and `ki-acquire pulse`.
    - Each subcommand's detail is a reference, `references/mode-<verb>.md`, loaded only when the subcommand is called.
    - A boundary the separate skill kept survives as a rule of its subcommand: `implement` never accepts its own work, and `accept` needs the owner's approval.

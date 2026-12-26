@@ -10,18 +10,18 @@ ki-shared-dependencies: [ki-skills:rubric]
 description: >
   Lead the Environment guild: where agents run, the tools and access bound to them, the limits on their context,
   and the state agent hosts leave on a machine. Use to find the environment skill for MCP binding, context
-  budgets or local housekeeping; each family's lead owns its portable rules and its runtime skills each agent
-  host's delta.
+  budgets or local housekeeping; each family's lead owns its portable rules and, in runtime references, each
+  agent host's delta.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 ---
 
 # Environment
 
-The Environment guild keeps what Knowledge Islands sets up where an agent's work runs, as [`ki-agentic-ecosystems`](../ki-agentic-ecosystems/SKILL.md)' environment card defines it. Each concern is a family: a portable lead with the rules every runtime shares, and a runtime skill for each agent host adding only its own delta. [The environment standard](references/standard-environment.md) holds the rules.
+The Environment guild keeps what Knowledge Islands sets up where an agent's work runs, as [`ki-agentic-ecosystems`](../ki-agentic-ecosystems/SKILL.md)' environment card defines it. Each concern is a family: a portable lead holds the rules every runtime shares, and each agent host's delta is a runtime reference inside the lead, its text under a Runtime binding heading; a runtime skill beside its lead folds into it as such a reference. [The environment standard](references/standard-environment.md) holds the rules.
 
 ## Members
 
-Start from a family's lead; it names its runtime skills.
+Start from a family's lead; it names its runtime references and the runtime skills beside it.
 
 - **[`ki-env-binding`](../../environment/ki-env-binding/SKILL.md)** for tools and access: the portable MCP inventory and its drift, with [`ki-env-binding-claude`](../../environment/ki-env-binding-claude/SKILL.md), [`ki-env-binding-chatgpt`](../../environment/ki-env-binding-chatgpt/SKILL.md) and [`ki-env-binding-chezmoi`](../../environment/ki-env-binding-chezmoi/SKILL.md) for each surface.
 - **[`ki-env-tokenomics`](../../environment/ki-env-tokenomics/SKILL.md)** for limits: context budgets, standing-surface attribution and model-purpose policy, with [`ki-env-tokenomics-claude`](../../environment/ki-env-tokenomics-claude/SKILL.md) and [`ki-env-tokenomics-chatgpt`](../../environment/ki-env-tokenomics-chatgpt/SKILL.md).
@@ -39,7 +39,7 @@ For `help`, `-h`, `?` or no recognised mode, explain the guild, its families and
 
 ### Mode AUDIT
 
-Run `ki repo audit --skill ki-env --repo <repo>`; the host checks the rubric publication. Then review the repository's environment declarations against [the standard](references/standard-environment.md): each concern reaches its family's lead, and each runtime skill adds only its runtime's delta.
+Run `ki repo audit --skill ki-env --repo <repo>`; the host checks the rubric publication. Then review the repository's environment declarations against [the standard](references/standard-environment.md): each concern reaches its family's lead, and each runtime reference adds only its runtime's delta.
 
 ### Mode CONFORM
 
@@ -47,7 +47,7 @@ Run AUDIT, then `ki repo conform --skill ki-env --repo <repo> --dry-run`. The ho
 
 ### Mode EDUCATE
 
-Name the family for the concern in hand and its runtime skill for the agent host in use, and route anything outside the environment to its owner.
+Name the family for the concern in hand and its runtime reference or runtime skill for the agent host in use, and route anything outside the environment to its owner.
 
 ### Mode REFRESH
 

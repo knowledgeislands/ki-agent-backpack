@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:29:34Z
+ki-revised: 2026-12-26T20:44:47Z
 ki-status: in force
 ---
 
@@ -201,6 +201,8 @@ A bare name binds to exactly one provider, resolved against the declared `backpa
 - Exactly one declared backpack provides the skill → it binds, and its qualified identity is derived rather than written.
 - No declared backpack provides it → an error naming the skill and the declared list.
 - More than one provides it → an error requiring explicit qualification.
+
+A table for a skill merged away or retired is stale. Where the backpack running the audit does not provide the name, `ki-repo` WARNs on it (`STRUCT-2`), naming the skill that takes in its settings; the retired-skill list is in [the repository standard](standard-repository.md#412-coverage-cascade). The `ki` command resolves every declared skill table first and stops on a name no declared backpack provides unless that name is on its own retired list. Together, the audit's retired-skill list and the shape, Knowledge Base and trades tables `STRUCT-2` names mirror that list, and a skill merged away or retired joins the audit's list and the `ki` command's list in the same change, the latter released by tools-ki's owner.
 
 Declaring a skill is separate from configuring it. `[skills.ki-guides]` with no keys is a marker; a skill is never declared as a side effect of one of its sub-tables. State the root table explicitly even where TOML would create it implicitly, so a declaration never depends on whether the skill happens to carry configuration.
 

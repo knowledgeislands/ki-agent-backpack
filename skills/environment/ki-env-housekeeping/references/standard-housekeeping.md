@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-26T20:44:47Z
 ki-status: in force
 ---
 
@@ -21,7 +21,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The housekeeping rules every agent host shares, held by the family's lead so each runtime skill adds only its own host's surfaces and controls. The sources behind them are in [the sources file](sources.md).
+The housekeeping rules every agent host shares, held by the family's lead, with each host's surfaces and controls in a runtime reference in the lead. The sources behind them are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -40,7 +40,7 @@ The state an agent host leaves on a machine, wherever the rule is the same for e
 
 ### 2.2 Out of scope
 
-- Each host's surfaces, stores, settings and procedures: its runtime skill.
+- Each host's surfaces, stores, settings and procedures: its runtime reference, or the current runtime skill for that host.
 - Capturing a session's knowledge: [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md).
 - Context budgets: [`ki-env-tokenomics`](../../ki-env-tokenomics/SKILL.md).
 
@@ -62,7 +62,7 @@ The rules, part by part.
 
 ### 4.1 Native memory policy
 
-Every repository that declares a runtime housekeeping skill sets its native-memory policy explicitly, `auto_memory = "disabled" | "transition" | "enabled"`, in that skill's table, recording a reviewed decision rather than relying on a host's default. An unset or invalid policy fails. `disabled` is the ordinary state; `transition` is temporary and warns until the repository's existing notes are reviewed and routed, then becomes `disabled`; and `enabled` is an exception, never a remediation inferred from existing notes, and needs the owner's express approval and a project-scoped opt-in in the host. The policy is Knowledge Islands' own value, separate from any setting the host keeps. Each runtime skill states only its host's delta: where the host keeps memory, how the policy is applied there and what it checks. Rubric **HOUSE-1** reviews it.
+Every repository that declares a runtime housekeeping skill sets its native-memory policy explicitly, `auto_memory = "disabled" | "transition" | "enabled"`, in that skill's table, recording a reviewed decision rather than relying on a host's default. An unset or invalid policy fails. `disabled` is the ordinary state; `transition` is temporary and warns until the repository's existing notes are reviewed and routed, then becomes `disabled`; and `enabled` is an exception, never a remediation inferred from existing notes, and needs the owner's express approval and a project-scoped opt-in in the host. The policy is Knowledge Islands' own value, separate from any setting the host keeps. Each runtime reference, and each current runtime skill, states only its host's delta: where the host keeps memory, how the policy is applied there and what it checks. Rubric **HOUSE-1** reviews it.
 
 [Back to contents](#contents)
 

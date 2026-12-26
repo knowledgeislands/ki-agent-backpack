@@ -16,7 +16,7 @@ argument-hint: 'audit | conform | educate | snapshot | refresh | help'
 
 # Knowledge Islands tokenomics
 
-`ki-env-tokenomics` owns the portable policy for the context a runtime carries on every turn. The policy is deliberately separate from inspecting a vendor's files: [`ki-env-tokenomics-claude`](../ki-env-tokenomics-claude/SKILL.md) and [`ki-env-tokenomics-chatgpt`](../ki-env-tokenomics-chatgpt/SKILL.md) compose this skill and supply their documented, bounded runtime evidence.
+`ki-env-tokenomics` owns the portable policy for the context a runtime carries on every turn. The portable policy names no vendor's files; each runtime's evidence belongs in a runtime reference in this skill, its text under a Runtime binding heading, as `ki-skills`' [guilds standard](../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. The current runtime members, [`ki-env-tokenomics-claude`](../ki-env-tokenomics-claude/SKILL.md) and [`ki-env-tokenomics-chatgpt`](../ki-env-tokenomics-chatgpt/SKILL.md), compose this skill and supply their documented, bounded runtime evidence.
 
 The [standard](references/standard-tokenomics.md) holds the standing surfaces, the budget guide-rails (an overage is a **WARN**, never a FAIL; FAIL is reserved for a malformed `[skills.ki-env-tokenomics]` table or a missing, explicitly required runtime integration; estimates are labelled `~` and are never billing counts) and where each finding is routed: [`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md) for an MCP server, [`ki-skills`](../../keystone/ki-skills/SKILL.md) for a skill description, the runtime adapter for runtime configuration.
 

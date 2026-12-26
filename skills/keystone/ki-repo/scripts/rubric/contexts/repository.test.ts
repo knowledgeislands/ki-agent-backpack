@@ -1107,6 +1107,44 @@ describe('repository kind and Knowledge Base stores', () => {
     )
   })
 
+  test('warns on a retired skill table the backpack does not provide, naming the skill that takes its settings', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)
+    const retired = { retired: { 'ki-old-widget': 'ki-widget' }, provided: new Set(['ki-repo', 'ki-widget']) }
+    expect(
+      (await collectAuditFindings([root], undefined, retired)).findings.filter((finding) => finding.code === 'STRUCT-2')
+    ).toContainEqual(
+      expect.objectContaining({
+        level: 'WARN',
+        message: expect.stringContaining(
+          'declares the retired [skills.ki-old-widget], whose settings belong to ki-widget'
+        )
+      })
+    )
+  })
+
+  test('draws no retired-skill warning for an injected retired skill the backpack provides', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)
+    const retired = { retired: { 'ki-old-widget': 'ki-widget' }, provided: new Set(['ki-repo', 'ki-old-widget']) }
+    expect(
+      (await collectAuditFindings([root], undefined, retired)).findings.filter(
+        (finding) => finding.code === 'STRUCT-2' && finding.message.includes('ki-old-widget')
+      )
+    ).toEqual([])
+  })
+
+  test('draws no retired-skill warning for an injected retired skill when the provided skills are unknown', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)
+    const retired = { retired: { 'ki-old-widget': 'ki-widget' }, provided: null }
+    expect(
+      (await collectAuditFindings([root], undefined, retired)).findings.filter(
+        (finding) => finding.code === 'STRUCT-2' && finding.message.includes('ki-old-widget')
+      )
+    ).toEqual([])
+  })
+
   test('rejects declarations outside the owning table', () => {
     for (const field of ['repo_type = "kb"', 'primary_shape = "ki-repo-tools"'])
       expect(parseRepositoryConfiguration(`${project}[skills.ki-decision-records]\n${field}\n`).issue).toContain(

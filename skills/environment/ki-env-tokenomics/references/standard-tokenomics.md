@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:34:46Z
+ki-revised: 2026-12-26T20:55:00Z
 ki-status: in force
 ---
 
@@ -110,7 +110,7 @@ Prefer bounded snippets and targeted line-range reads before whole-file reads, w
 
 ### 4.6 Ownership
 
-The tokenomics report names cost and attribution; it does not silently edit another owner’s artifact. Route MCP-server design to `ki-repo-mcp`, installed-skill description quality to `ki-skills`, and runtime instruction, settings, memory, compaction, or tool evidence to the matching runtime adapter. Runtime adapters are separate capabilities, not compatibility fallbacks.
+The tokenomics report names cost and attribution; it does not silently edit another owner’s artifact. Route MCP-server design to `ki-repo-mcp`, installed-skill description quality to `ki-skills`, and runtime instruction, settings, memory, compaction, or tool evidence to the matching runtime reference. Runtime references sit in this lead, each under a Runtime binding heading, and are not compatibility fallbacks.
 
 [Back to contents](#contents)
 
