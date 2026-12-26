@@ -194,7 +194,7 @@ const requiredDev = [
   'typescript'
 ]
 const versions: Record<string, string> = {
-  '@biomejs/biome': '^2.6.6',
+  '@biomejs/biome': '^2.6.10',
   '@commitlint/cli': '^21.2.4',
   '@commitlint/config-conventional': '^21.2.4',
   knip: '^6.44.2',
@@ -233,7 +233,7 @@ const defaults = {
 }
 `,
   'biome.json': `{
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",

@@ -39,6 +39,11 @@ test('a newly scaffolded Knip configuration reads both committed hooks immediate
       encoding: 'utf8'
     })
     expect(result.status, result.stdout + result.stderr).toBe(0)
+    const formatted = spawnSync(join(dependencies, '.bin/biome'), ['format', '--stdin-file-path=knip.json'], {
+      input: write.content,
+      encoding: 'utf8'
+    })
+    expect(formatted.stdout, 'the scaffold is written as Biome formats it, so BIO-1 passes').toBe(write.content)
   } finally {
     rmSync(repository, { recursive: true, force: true })
   }

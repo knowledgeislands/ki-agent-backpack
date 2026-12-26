@@ -68,6 +68,44 @@ const hasSourceFiles = (directory: string): boolean => {
   return false
 }
 
+/** Biome's JSON line width, which the scaffold is written to so a fresh conform passes BIO-1. */
+const LINE_WIDTH = 120
+const SCALAR_LINE = /^(?:"(?:[^"\\]|\\.)*"|-?\d[\d.eE+-]*|true|false|null),?$/
+
+/** JSON as Biome formats it: two-space objects, and an array of scalars on one line when it fits. */
+const formatJson = (value: unknown): string => {
+  const lines = JSON.stringify(value, null, 2).split('\n')
+  const out: string[] = []
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index] as string
+    if (line.endsWith('[')) {
+      const indent = line.length - line.trimStart().length
+      const items: string[] = []
+      let end = index + 1
+      while (end < lines.length && SCALAR_LINE.test((lines[end] as string).trim())) {
+        items.push((lines[end] as string).trim().replace(/,$/, ''))
+        end++
+      }
+      const close = lines[end]
+      if (
+        items.length &&
+        close !== undefined &&
+        /^\s*\],?$/.test(close) &&
+        close.length - close.trimStart().length === indent
+      ) {
+        const joined = `${line}${items.join(', ')}${close.trim()}`
+        if (joined.length <= LINE_WIDTH) {
+          out.push(joined)
+          index = end
+          continue
+        }
+      }
+    }
+    out.push(line)
+  }
+  return `${out.join('\n')}\n`
+}
+
 /**
  * The `knip.json` scaffold for a repository that has none: entry and project globs only for source
  * roots that exist (per workspace when `package.json` declares them), the managed discovery trees
@@ -89,5 +127,5 @@ export const knipScaffold = (repository: string): string => {
   configuration.ignore = [...MANAGED_IGNORES]
   configuration.ignoreExportsUsedInFile = true
   configuration.husky = HUSKY
-  return `${JSON.stringify(configuration, null, 2)}\n`
+  return formatJson(configuration)
 }

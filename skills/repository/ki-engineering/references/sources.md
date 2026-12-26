@@ -41,7 +41,7 @@ The pins the standard hard-codes. The standard pins versions in `packageManager`
 | --- | --- | --- |
 | BUN — [Bun releases][bun] | `packageManager` and `mise` runtime line; Bun-install / Node-run split. Pinned at: harness declared and resolved `1.4.5`, adopted 2026-12-03; CONFORM scaffold `1.4.5` from 2026-12-03; graded by `DEPS-1` | 2026-11-23 |
 | NODE — [Node release schedule][node] | `engines.node >= 22` for `dist/`. Pinned at: declared floor `>=22` | 2026-11-23 |
-| BIOME — [Biome releases][biome] | `biome.json` schema + formatter/linter config. Pinned at: harness declared and resolved `2.6.6`; CONFORM scaffold and exemplar `$schema` `2.6.6` | 2026-11-23 |
+| BIOME — [Biome releases][biome] | `biome.json` schema + formatter/linter config. Pinned at: harness declared and resolved `2.6.10`; CONFORM scaffold and exemplar `$schema` `2.6.10` | 2026-11-23 |
 | TS — [TypeScript releases][ts] | `tsconfig` / `tsconfig.build` compiler options. Pinned at: declared range and resolved `7.0.2` | 2026-11-23 |
 | VITEST — [Vitest guide][vitest] | config-gated test profile + 100% coverage (`vitest run`, v8). Pinned at: capability-selected; upstream `5.1.1` | 2026-11-23 |
 | SYNCPACK — [syncpack releases][syncpack] | package ordering inside engineering audit/conform. Pinned at: declared range and resolved `15.3.3` | 2026-11-23 |
