@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T20:44:47Z
+ki-revised: 2026-12-26T20:56:44Z
 ki-status: in force
 ---
 
@@ -333,7 +333,7 @@ During the tools-ki v0.4.0 release bridge, `WORK-1` audit also accepts the exact
 
 Every KI repository, Knowledge Bases included, may also use a top-level `tmp/` working area for disposable local output: build previews, scratch renders, and anything else safe to delete and rebuildable from committed sources. The managed `ki-repo` ignore block reserves it, so nothing under it is ever tracked. It is not scaffolded and carries no README; create it when needed and delete it freely. Unlike `+/` and `-/`, it holds nothing awaiting further work or delivery: material that must survive, or be handed on, belongs in a directional working area or its owning collection.
 
-No repository keeps a trades area: information passes between territories through the leadership structure and Cairn's meeting rooms, not between repositories. `WORK-2` warns on a `_TRADES/` or `trades/` folder directly in `+/` or `-/`; the one-time migration parks its material with the trades idea in the estate Harbour, `ki-cairn-harbour`, at `knowledge/maturation/ideas/knowledge-islands/ki-agent-backpack/trades.md`.
+No repository keeps a trades area: information passes between territories through the leadership structure and Cairn's meeting rooms, not between repositories. `WORK-2` warns on a `_TRADES/` or `trades/` folder directly in `+/` or `-/`; the one-time migration parks its material with the trades idea, a future concept in Knowledge Islands Principal, `ki-principal`, at `pillars/philosophy/knowledge/knowledge-trades.md`.
 
 Working areas stay tidy. A top-level entry in `+/` older than 14 days, and one in `-/` older than 7, is warned on by `WORK-3` and `WORK-4`; `README.md`, `+/_harbour/` and `-/_digests/` are never counted. An entry's age is the date it was first committed, or, while untracked or ignored, its newest modification time within it.
 

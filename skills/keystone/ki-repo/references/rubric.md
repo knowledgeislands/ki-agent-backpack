@@ -351,8 +351,8 @@ Required generic inbound and outbound working-area scaffold and direction, with 
 
 - **WORK-1 [M] — Working-area scaffold** — Every KI repository has the canonical generic inbound and outbound working areas and README orientation. (standard-repository.md)
   - _Remediation:_ automatic
-- **WORK-2 [M] — No trades area** — No repository keeps a trades area: a `_TRADES/` or `trades/` folder directly in `+/` or `-/` warns, its material parked in the estate Harbour. (standard-repository.md)
-  - _Remediation:_ diagnostic — Leave the folder to the one-time migration, which parks its material with the trades idea in ki-cairn-harbour, at knowledge/maturation/ideas/knowledge-islands/ki-agent-backpack/trades.md.
+- **WORK-2 [M] — No trades area** — No repository keeps a trades area: a `_TRADES/` or `trades/` folder directly in `+/` or `-/` warns, its material parked with the trades idea in `ki-principal`. (standard-repository.md)
+  - _Remediation:_ diagnostic — Leave the folder to the one-time migration, which parks its material with the trades idea, a future concept in ki-principal, at pillars/philosophy/knowledge/knowledge-trades.md.
 - **WORK-3 [M] — Inbound is current** — No top-level entry in `+/` is older than 14 days unless the repository keeps it; `README.md` and `+/_harbour/` are never counted, and a keep naming nothing is reported. (standard-repository.md)
   - _Remediation:_ diagnostic — Finish the entry, move it to its canonical home, or list it as `"+/name"` under `keep` in `[skills.ki-repo.working-areas]` with a reason in a comment; clear a keep that names nothing.
 - **WORK-4 [M] — Outbound is awaiting delivery** — No top-level entry in `-/` is older than 7 days unless the repository keeps it: finished work goes straight to the source store, so `-/` is near empty; `README.md` and `-/_digests/` are never counted. (standard-repository.md)

@@ -43,14 +43,14 @@ const WORK_2: RubricItem<WorkingAreasRubricContext> = {
   code: 'WORK-2',
   title: 'No trades area',
   description:
-    'No repository keeps a trades area: a `_TRADES/` or `trades/` folder directly in `+/` or `-/` warns, its material parked in the estate Harbour.',
+    'No repository keeps a trades area: a `_TRADES/` or `trades/` folder directly in `+/` or `-/` warns, its material parked with the trades idea in `ki-principal`.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Leave the folder to the one-time migration, which parks its material with the trades idea in ki-cairn-harbour, at knowledge/maturation/ideas/knowledge-islands/ki-agent-backpack/trades.md.'
+        'Leave the folder to the one-time migration, which parks its material with the trades idea, a future concept in ki-principal, at pillars/philosophy/knowledge/knowledge-trades.md.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.workingAreas2 }
   }
