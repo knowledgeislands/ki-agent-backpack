@@ -47,7 +47,7 @@ The outside specifications, then the in-house sources; a tag the review cites op
 | KR — [`ki-repo`](../../../keystone/ki-repo/SKILL.md) skill | The `.ki.toml` contract and what makes a KI-governed repository | 2026-11-23 |
 | KS — [`ki-skills`](../../../keystone/ki-skills/SKILL.md) skill | The governed-rubric family, session, and host boundary ‡ | 2026-11-23 |
 | KE — [`ki-engineering`](../../ki-engineering/SKILL.md) skill | Development toolchain ownership outside compatible-backpack installation semantics | 2026-11-23 |
-| BD — the Cairn summit's change 12 | This skill's name, `ki-repo-backpack`; the harness wording in its standards follows when the backpack words are rolled out | 2026-11-23 |
+| BD — the Cairn summit's naming work | This skill's name, `ki-repo-backpack`; the harness wording in its standards follows when the backpack words are rolled out | 2026-11-23 |
 
 § Source layout and shelf practice are inferred from this repository; installed-payload policy comes from [CH].
 

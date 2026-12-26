@@ -23,7 +23,7 @@ A territory that wants to group its repositories into districts can declare them
 
 ## Context
 
-ki.summit's change Skills learning (23), step 1, "Land the answered builds", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. HEX-DISTRICTS a lands when a territory first wants a district. Its outline, section 4.1, sets it: "when a territory first wants a district, it is declared in a `[lands]` table in the territory principal's `.ki.toml`, naming each district and its repositories, and specified in `ki-repo`; the Wayfinder keeps the Common district until then." Its change row reads: before, "No way to declare a district"; after, "A `[lands]` table in the principal's `.ki.toml`, when a territory first wants one".
+It lands when a territory first wants a district. The rule: "when a territory first wants a district, it is declared in a `[lands]` table in the territory principal's `.ki.toml`, naming each district and its repositories, and specified in `ki-repo`; the Wayfinder keeps the Common district until then." Its change row reads: before, "No way to declare a district"; after, "A `[lands]` table in the principal's `.ki.toml`, when a territory first wants one".
 
 ## Boundary
 
@@ -37,8 +37,8 @@ Nothing is built until a territory first asks for a district.
 
 ### Review
 
-Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as KI-HARNESS-GOV-290 sets out for the change's builds.
+Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as KI-HARNESS-GOV-290 sets out for these builds.
 
 ### Questions
 
-None: the change's questions are settled.
+None.

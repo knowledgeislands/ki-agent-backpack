@@ -23,7 +23,7 @@ Nothing in the backpack or the estate still describes trades, which were dropped
 
 ## Context
 
-ki.summit's change Skills learning (23), step 1, "Land the answered builds", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. TRADES-REMNANTS a lands after the Repository guild's runs. Its outline, section 4.1, sets it: "one landing removes what TRADES-DROP left: `ki-authoring`'s `[skills.ki-trades]` exemplar, `ki-repo-kb`'s footnotes saying ki-trades owns `+/_TRADES/` and `-/_TRADES/`, the estate's remaining `+/_TRADES/README.md` and `-/_TRADES/README.md` files, and the empty `_BATCHES` scaffolds; a folder holding content [...] is reported, not deleted. ki-principal's go once its notes stop describing `-/_TRADES/`." The example the change names, a private repository's folder, is left out here. Its change row reads: before, "Trade references and empty `_BATCHES` scaffolds left by TRADES-DROP"; after, "Removed; folders holding content reported".
+It lands after the Repository guild's runs. The rule: "one landing removes what TRADES-DROP left: `ki-authoring`'s `[skills.ki-trades]` exemplar, `ki-repo-kb`'s footnotes saying ki-trades owns `+/_TRADES/` and `-/_TRADES/`, the estate's remaining `+/_TRADES/README.md` and `-/_TRADES/README.md` files, and the empty `_BATCHES` scaffolds; a folder holding content [...] is reported, not deleted. ki-principal's go once its notes stop describing `-/_TRADES/`." A private repository's folder, also an example, is left out here.
 
 ## Boundary
 
@@ -33,7 +33,7 @@ The trades references in `ki-authoring` and `ki-repo-kb`, and one landing across
 
 ### Release
 
-The change sets this after the Repository guild's runs, so it is taken up once they are done.
+It is taken up once the Repository guild's runs are done.
 
 ### What is left
 
@@ -41,8 +41,8 @@ Some of the backpack's part may already be gone: the landing first checks which 
 
 ### Review
 
-Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as KI-HARNESS-GOV-290 sets out for the change's builds.
+Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as KI-HARNESS-GOV-290 sets out for these builds.
 
 ### Questions
 
-None: the change's questions are settled.
+None.

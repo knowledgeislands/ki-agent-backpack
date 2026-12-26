@@ -23,7 +23,7 @@ Review the front-matter fields `ki-note-type`, `ki-updated`, `ki-reviewed`, `ki-
 
 ## Context
 
-The two front-matter field vocabularies do not merge. Knowledge Base notes take `ki-note-type`, `ki-updated` and `ki-reviewed`, renamed one to one from `note_type`, `updated` and `reviewed`; skill documents keep `ki-document-type` and `ki-revised`. The decision is in the Cairn summit's change [Repository shapes (11), 4.3 Front matter](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.summit/11-repository-shapes.change.md#43-front-matter), which this record follows.
+The two front-matter field vocabularies do not merge. Knowledge Base notes take `ki-note-type`, `ki-updated` and `ki-reviewed`, renamed one to one from `note_type`, `updated` and `reviewed`; skill documents keep `ki-document-type` and `ki-revised`.
 
 With the two vocabularies kept apart, each field needs a clear account of its purpose and values, and of where the skills read it: `ki-authoring`'s format standard owns `ki-document-type` and `ki-revised`, and `ki-repo-kb`'s front-matter standard owns the Knowledge Base's fields. Captured on Kris's decision, handed over by the Cairn summit's keeper to ki.summit on 2 December 2026.
 

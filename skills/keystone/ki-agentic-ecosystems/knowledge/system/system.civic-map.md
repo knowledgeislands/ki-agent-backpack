@@ -5,7 +5,7 @@ type: analogy
 status: agreed
 territory: knowledge-islands
 island: ki-agent-backpack
-origin: Cairn summit change 22 (11 November 2026), and change 12 (17 November 2026), one analogy card after the system cards; prytany and synedrion withdrawn; written as a proposal (19 November 2026)
+origin: Cairn summit (11 November 2026; 17 November 2026), one analogy card after the system cards; prytany and synedrion withdrawn; written as a proposal (19 November 2026)
 links:
   system.work-package:
     predicate: skos:related

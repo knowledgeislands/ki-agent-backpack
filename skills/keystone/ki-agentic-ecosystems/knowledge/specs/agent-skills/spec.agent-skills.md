@@ -5,7 +5,7 @@ type: specification
 status: agreed
 territory: knowledge-islands
 island: ki-agent-backpack
-origin: Cairn summit change 22 (12 November 2026)
+origin: Cairn summit (12 November 2026)
 links:
   spec.agent-skills.progressive-disclosure:
     predicate: dcterms:hasPart

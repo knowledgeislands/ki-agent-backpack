@@ -26,7 +26,7 @@ export const WORK_DIRECTORY = 'work'
 /** The package's entry file, its leading underscore sorting it first. */
 export const ENTRY_FILE = '_index.md'
 const KEBAB = '[a-z0-9]+(?:-[a-z0-9]+)*'
-/** A change document, `NN-<slug>.change.md`, numbered in tens by group. */
+/** A change document, `NN-<slug>.change.md`, two digits, carrying only order. */
 export const CHANGE_DOCUMENT = new RegExp(`^\\d{2}-${KEBAB}\\.change\\.md$`)
 /**
  * A work document, `NN-<slug>.work.md`, left from an earlier version of the standard: warned on, never admitted, until

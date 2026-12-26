@@ -23,7 +23,7 @@ The ecosystem map's vocabulary reads the way the house speaks about agentic prod
 
 ## Context
 
-ki.summit's change Ecosystem map (21), step 1, "Complete labels and crosswalk terms", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. The step was ready for a run, as one backpack unit under LAND-THEN-REVIEW. Its outline, section 4.2, sets the parts:
+The step was ready for a run, as one backpack unit under LAND-THEN-REVIEW. The parts:
 
 - **Complete labels (TERM-LABELS):** the harness and session cards, `industry.agent-harness` and `industry.session`, are retitled "Agentic harness" and "Agentic session", keeping their ids and the old words, "Agent harness" and "Session", as alternative labels.
 - **Crosswalk terms:** new cards for session actor and product role. "Product role" keeps the owner's five roles, models, harnesses, applications, hosts and bots, one product playing several. Orchestration is a dimension compared across hosts, not a role, so Paperclip and Gas City are not lost from the map.

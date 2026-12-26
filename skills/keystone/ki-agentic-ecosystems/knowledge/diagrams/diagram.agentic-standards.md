@@ -5,7 +5,7 @@ type: resource
 status: agreed
 territory: knowledge-islands
 island: ki-agent-backpack
-origin: Cairn summit change 22 (12 November 2026), and change 12, step 5, its redraw after the specification cards (19 November 2026)
+origin: Cairn summit (12 November 2026), its redraw after the specification cards (19 November 2026)
 links:
   industry.agent-host:
     predicate: dcterms:subject

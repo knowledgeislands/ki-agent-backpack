@@ -19,7 +19,7 @@ links:
 
 # KIV — local viewer (retired)
 
-**Retired.** The KIV and the Observatory were deleted from `apps-cairn.local` main on 13 December 2026 (ki.cairn change 35); the `legacy-final` tag holds them. What follows describes the prototype as it was.
+**Retired.** The KIV and the Observatory were deleted from `apps-cairn.local` main on 13 December 2026; the `legacy-final` tag holds them. What follows describes the prototype as it was.
 
 KIV was the working name for a local viewer of the [knowledge graph][graph], a member of the [KI tool family][family]; its final name is the owner's to choose. Its first prototype, in the assistant repository's `packages/kiv/`, was read-only: it let the owner inspect and navigate the captured, context and curated cards on the owner's own machine and changed nothing.
 

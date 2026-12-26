@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-23T09:02:50Z
+ki-revised: 2026-12-26T18:55:38Z
 ki-version: 0.x.x
 ki-status: in force
 ---
@@ -150,7 +150,7 @@ The items below run from the sections themselves, through the links and tables t
 
 ### 4.4 Naming
 
-A change document uses the suffix pattern, `[<name>.]change.md`. Where several are taken in order, their names are prefixed `NN-`, numbered in tens by group with gaps for new ones; a change split in two keeps its name, the second phase adding `-2`.
+A change document uses the suffix pattern, `[<name>.]change.md`. Where several are taken in order, their names are prefixed `NN-`, two digits that carry nothing but the order; a change split in two keeps its name, the second phase adding `-2`. How the numbers are given and renumbered, and why nothing refers to a change document for the long term, by number or by link, are set once in `ki-work-package`'s [naming and numbering](../../../work/ki-work-package/references/standard-work-package.md#change-numbers) and [no lasting reference](../../../work/ki-work-package/references/standard-work-package.md#no-lasting-reference) rules. Rubric item CHG-cite warns on a Markdown file outside the Cairn store's `work/` and `meetings/` folders and outside test fixtures that links to a numbered change document or names one by its number.
 
 [Back to contents](#contents)
 

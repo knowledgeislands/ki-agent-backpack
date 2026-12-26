@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import { createAuthoringSession, EDITORCONFIG_DEFAULT, RUMDL_DEFAULT, renderRumdl } from '../contexts/authoring.ts'
+import * as changeCitationsModule from './change-citations.ts'
 import * as deliveredModule from './delivered.ts'
 import * as formatsModule from './formats.ts'
 import catalogue, * as indexModule from './index.ts'
@@ -37,6 +38,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
   expect(Object.keys(ownedModule)).toEqual(['OWNED'])
   expect(Object.keys(pagesModule)).toEqual(['FOLDER_PAGES'])
   expect(Object.keys(provenanceModule)).toEqual(['PROVENANCE'])
+  expect(Object.keys(changeCitationsModule)).toEqual(['CHANGE_CITATIONS'])
   expect(Object.keys(readingModule)).toEqual(['READING'])
   expect(Object.keys(tomlModule)).toEqual(['TOML'])
   expect(Object.keys(whitepapersModule)).toEqual(['WHITEPAPERS'])
@@ -47,6 +49,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'FMT',
     'PAGE',
     'PROV',
+    'CHG',
     'MD',
     'READ',
     'OWN',
@@ -71,6 +74,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'PROV-tags',
     'PROV-history',
     'PROV-state',
+    'CHG-cite',
     'MD-mech',
     'MD-frontmatter',
     'MD-table',
@@ -1200,4 +1204,35 @@ test('FMT-reference warns on machine detail in a standard before its reference p
   expect(item?.mechanical?.audit.run({ documents: [], standards: [] }).map(({ status }) => status)).toEqual(['PASS'])
   const plain = formatsModule.FORMATS.items.find((candidate) => candidate.code === 'FMT-plain')
   expect(plain?.judgment?.outcomes).toContain('reads plainly')
+})
+
+test('CHG-cite warns on a durable file that links to or names a numbered change document, outside work packages and fixtures', () => {
+  const repository = temporaryRepository()
+  const files: Record<string, string> = {
+    'docs/guide.md':
+      '# Guide\n\nAs [Page chrome (82)](https://github.com/o/ki-cairn-store/blob/main/work/cairn/cairn.apex/82-page-chrome.change.md) sets.\n',
+    'skills/a/SKILL.md': '---\norigin: Cairn summit change 22\n---\n\n# A\n',
+    'skills/a/references/standard.md':
+      '# S\n\nA draft sits beside `20-site-layout.change.md`.\n\n```markdown\n[Learnings](20-learnings.change.md)\n```\n',
+    'work/ki/ki.apex/_index.md': '# ki.apex\n\n- [Case website](10-case-website.change.md)\n',
+    'tests/fixtures/sample.md': '# F\n\n[x](10-x.change.md)\n'
+  }
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(join(repository, path, '..'), { recursive: true })
+    writeFileSync(join(repository, path), content)
+  }
+  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} }, () => ({
+    clean: true
+  }))
+  const context = session.subjects[1]?.context()
+  const item = changeCitationsModule.CHANGE_CITATIONS.items[0]
+  expect(item?.mechanical?.level).toBe('WARN')
+  expect(
+    item?.mechanical?.audit
+      .run(changeCitationsModule.CHANGE_CITATIONS.selectContext(context as NonNullable<typeof context>))
+      .map(({ status, subject }) => [status, subject])
+  ).toEqual([
+    ['VIOLATION', 'docs/guide.md'],
+    ['VIOLATION', 'skills/a/SKILL.md']
+  ])
 })

@@ -363,6 +363,6 @@ The fixed folder names a base uses, the old forms that draw a warning and the ch
 | The entry points in `governance/` and `processes/` | `charter.md`, `conformance.md`, `known-lands.md`, `enactment-process.md` | `Charter.md`, `Conformance.md`, `Known Lands.md`, `Enactment Process.md`, which count while names migrate and on which `ki-repo`'s FOLDER-2 fails; both names at once is ambiguous | ADMIN-2, ADMIN-3, PRINCIPAL-1, FOLDER-2 |
 | Managed working-area folders | `+/_harbour/`, `-/_digests/` | every other underscore folder, `_acquired`, `_acquire`, `_context`, `_batches`, `_migration`, `_trades`, `_logs` and `_work` among them | PRINCIPAL-5, PRINCIPAL-6 |
 
-The tolerance window for an old name that counts while names migrate is the one [Lowercase file names](https://github.com/krisb/ki-cairn-store/blob/88c94785d/work/ki/ki.apex/70-lowercase-file-names.change.md) sets: it has no date, and it closes when FOLDER-2 passes in every territory, when a later change stops accepting the old form. Each name counts only in its exact case, read from the folder's listing.
+An old name that counts while names migrate does so within a tolerance window that has no date: it closes when FOLDER-2 passes in every territory, when a later change stops accepting the old form. Each name counts only in its exact case, read from the folder's listing.
 
 [Back to contents](#contents)

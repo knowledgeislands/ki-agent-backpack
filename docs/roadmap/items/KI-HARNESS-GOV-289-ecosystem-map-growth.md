@@ -23,9 +23,9 @@ The ecosystem map covers the agentic products that matter to the house beyond th
 
 ## Context
 
-ki.summit's change Ecosystem map (21), step 5, "Growing it", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026: further cards under the upkeep record, such as LM Studio Bionic and AutoClaw. Both of those already have proposal cards, `product.lm-studio-bionic` and `product.autoclaw`, reviewed on 22 November 2026, so the growth is products not yet carded. The step waited on step 2, the standing upkeep record, which now stands as KI-HARNESS-GOV-287, under whose rule new cards take their own record.
+The ecosystem map grows by further cards under the upkeep record, such as LM Studio Bionic and AutoClaw. Both of those already have proposal cards, `product.lm-studio-bionic` and `product.autoclaw`, reviewed on 22 November 2026, so the growth is products not yet carded. The standing upkeep record is KI-HARNESS-GOV-287, under whose rule new cards take their own record.
 
-The change's two gaps were left for this step's research, and go with it:
+Two gaps go with it, for its research:
 
 1. **Gas City's "rig"** (a project, from Gas Town) may clash with KI's rig. The research checks it.
 2. **A bare `cloud` in `ki-rig`** cannot say which vendor's cloud if one agent host runs in several.

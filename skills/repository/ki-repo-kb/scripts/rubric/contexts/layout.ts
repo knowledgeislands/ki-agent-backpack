@@ -72,7 +72,7 @@ export const exactFile = (root: string, path: string, blocked: HeldGuard = NEVER
 
 /**
  * The fixed entry points whose names moved to lowercase kebab-case (repository standard 4.1.4, `ki-repo`'s FOLDER-2),
- * each with its old Title Case name. Both count while names migrate: ki.apex change 70's tolerance window has no date
+ * each with its old Title Case name. Both count while names migrate: the tolerance window has no date
  * and closes when every territory's FOLDER-2 passes, when a later change drops the old names here.
  */
 export const OLD_ENTRY_POINT_NAMES: Readonly<Record<string, string>> = {

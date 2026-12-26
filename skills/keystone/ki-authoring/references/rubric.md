@@ -16,6 +16,7 @@ Line-by-line criteria for auditing ki-authoring. Classifications are derived fro
 - [FMT — Document formats](#fmt--document-formats)
 - [PAGE — Folder pages](#page--folder-pages)
 - [PROV — No history in documents](#prov--no-history-in-documents)
+- [CHG — Change-document references](#chg--change-document-references)
 - [MD — Markdown authoring](#md--markdown-authoring)
 - [READ — Reading and review](#read--reading-and-review)
 - [OWN — Owned authoring configuration](#own--owned-authoring-configuration)
@@ -84,6 +85,15 @@ Documents hold the current state, with no decision tag, option letter, date, dec
   - _Remediation:_ diagnostic — Say what is true now and delete the account of how it got there; a date in a change document belongs in Git. History stays in Git. Never edit declared chronology material.
 - **PROV-state [M] — no minutes archive and no record sign-off state** — Meeting minutes have no Agreed, Decided or Outcomes heading, and a store record carries no awaiting, approved or sign-off state. Read: the documents and comments 4.9 names, except the exemptions it lists. The check fails, never warns, and `provenance-added-lines.ts` runs it on the lines a commit adds. (standard-authoring.md#49-no-history-in-documents)
   - _Remediation:_ diagnostic — Keep only current actions and open questions in minutes, and only brief news in a record. History stays in Git. Never edit declared chronology material.
+
+## CHG — Change-document references
+
+→ [standard](standard-formats-change.md#44-naming)
+
+Nothing outside a work package refers to a numbered change document for the long term.
+
+- **CHG-cite [M] — no durable file refers to a numbered change document** — A change document, `NN-<slug>.change.md`, is a working piece of a Cairn-store work package until it is done, and its number carries nothing but its order, so no durable file links to one or names one by its number: no skill, reference, standard, repository document or record. Read: authored Markdown, front matter included and fenced blocks excepted, outside the store's own work packages and meetings, the top-level `work/` and `meetings/` folders, and outside test-fixture folders. Flagged: a link or link definition whose target is a numbered change document, a Cairn-store address of one, and a change named by its number with the package it belongs to, or by its title and number. A file name or address shown as inline code, such as `20-site-layout.change.md`, is an illustration and is not read. (standard-formats-change.md#44-naming)
+  - _Remediation:_ diagnostic — Move any rule or fact that must outlast the change into its owning standard or record, in plain words, then drop the link or the numbered name; Git keeps the change document.
 
 ## MD — Markdown authoring
 

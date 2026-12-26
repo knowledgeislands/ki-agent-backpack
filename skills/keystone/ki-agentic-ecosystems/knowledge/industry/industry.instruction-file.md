@@ -5,7 +5,7 @@ type: term
 status: agreed
 territory: knowledge-islands
 island: ki-agent-backpack
-origin: Cairn summit change 12, 4.5, drafted (17 November 2026); read after the tool
+origin: Cairn summit, drafted (17 November 2026); read after the tool
 links:
   industry.agent-harness:
     predicate: skos:related

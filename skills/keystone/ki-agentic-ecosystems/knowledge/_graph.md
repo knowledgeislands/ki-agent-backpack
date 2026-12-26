@@ -5,7 +5,7 @@ type: graph
 status: agreed
 territory: knowledge-islands
 island: ki-agent-backpack
-origin: Cairn summit change 06 and change 22 (12 November 2026)
+origin: Cairn summit (12 November 2026)
 ---
 
 # The vocabulary of agentic systems

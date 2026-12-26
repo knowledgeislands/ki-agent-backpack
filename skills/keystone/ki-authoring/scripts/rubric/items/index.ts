@@ -1,5 +1,6 @@
 import type { SkillRubricDefinition } from '../../shared/rubric.ts'
 import { type AuthoringRubricContext, createAuthoringSession } from '../contexts/authoring.ts'
+import { CHANGE_CITATIONS } from './change-citations.ts'
 import { DELIVERED } from './delivered.ts'
 import { FORMATS } from './formats.ts'
 import { guardFamily, guardMarkdownFamily, withHeldRepository, withHeldScope } from './held.ts'
@@ -23,6 +24,7 @@ export default {
     guardFamily(FORMATS, (context) => context.held, withHeldScope),
     guardFamily(FOLDER_PAGES, (context) => context.held, withHeldScope),
     guardFamily(PROVENANCE, (context) => context.held, withHeldScope),
+    guardFamily(CHANGE_CITATIONS, (context) => context.held, withHeldScope),
     guardMarkdownFamily(MARKDOWN),
     READING,
     guardFamily(OWNED, (context) => context.held, withHeldRepository),

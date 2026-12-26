@@ -23,7 +23,7 @@ Work done in any one agentic ecosystem can be carried on in another: each ecosys
 
 ## Context
 
-ki.summit's change Ecosystem map (21), step 3, ECOSYSTEM-PORTABLE, handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. The step was ready for a run, under LAND-THEN-REVIEW. The change's scope states the principle: "each ecosystem may keep its own sessions and state, but anything shared or durable comes back in a form that moves between ecosystems. The map records, for each ecosystem, what it keeps to itself and how its shared state comes back."
+The step was ready for a run, under LAND-THEN-REVIEW. The principle: "each ecosystem may keep its own sessions and state, but anything shared or durable comes back in a form that moves between ecosystems. The map records, for each ecosystem, what it keeps to itself and how its shared state comes back."
 
 ## Boundary
 

@@ -12,6 +12,7 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { type ChangeCitationHit, changeCitationHits } from './change-citations.ts'
 import { MARKDOWN_FILE, pathIssue, verifierIssue } from './exclusions.ts'
 import { type ProvenanceTagHit, provenanceTagHits } from './provenance.ts'
 
@@ -260,9 +261,16 @@ export type ProvenanceRubricContext = {
   /** Held folders the check did not read: held, not evaluated. */
   held: readonly string[]
 }
+export type ChangeCitationRubricContext = {
+  /** Each line of a durable Markdown file that links to or names a numbered change document. */
+  hits: readonly ChangeCitationHit[]
+  /** Held folders the check did not read: held, not evaluated. */
+  held: readonly string[]
+}
 export type AuthoringRubricContext = {
   rubric: RubricPublicationContext
   provenance: ProvenanceRubricContext
+  changeCitations: ChangeCitationRubricContext
   formats: FormatsRubricContext
   folderPages: FolderPagesRubricContext
   markdown: MarkdownRubricContext
@@ -1208,6 +1216,12 @@ export const createAuthoringSession = (
               chronology: declaredChronology(configuration)
             })
           )
+        : [],
+      held
+    },
+    changeCitations: {
+      hits: targetExists
+        ? typedPaths.flatMap((path) => changeCitationHits(path, readFileSync(join(target, path), 'utf8')))
         : [],
       held
     },

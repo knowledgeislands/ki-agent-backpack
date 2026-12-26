@@ -23,7 +23,7 @@ Diagrams draw the same icons and symbols as the rest of the house's design, beca
 
 ## Context
 
-ki.summit's change Skills learning (23), step 1, "Land the answered builds", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. GLYPHS-TESSERA a lands once Tessera's icon and symbol packages are released. Its outline, section 4.1, sets it: "`ki-diagrams`' glyphs are vendored from Tessera's icon and symbol packages." Its change row reads: before, "Glyphs drawn in the skill"; after, "Glyphs vendored from Tessera's icon and symbol packages". The skill draws them today in `skills/authoring/ki-diagrams/scripts/internal/ki-design-glyphs.ts`.
+It lands once Tessera's icon and symbol packages are released. The rule: "`ki-diagrams`' glyphs are vendored from Tessera's icon and symbol packages." Its change row reads: before, "Glyphs drawn in the skill"; after, "Glyphs vendored from Tessera's icon and symbol packages". The skill draws them today in `skills/authoring/ki-diagrams/scripts/internal/ki-design-glyphs.ts`.
 
 ## Boundary
 
@@ -37,8 +37,8 @@ packages-tessera must first release its icon and symbol packages: the skill cann
 
 ### Review
 
-Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as KI-HARNESS-GOV-290 sets out for the change's builds.
+Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as KI-HARNESS-GOV-290 sets out for these builds.
 
 ### Questions
 
-None: the change's questions are settled.
+None.

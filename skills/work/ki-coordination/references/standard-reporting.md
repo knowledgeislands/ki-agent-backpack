@@ -235,7 +235,7 @@ The label is written `Outstanding - no action requested now` and the query headi
 - **Queries:** one `###` heading per actionable query, `<tag> - <plain-language title>`, linked to its record where one exists, the tag from the [tag](#needs-tags) vocabulary. A routine open matter is not a query; it belongs in In Progress. Nor is a push of stacked commits: routine push state is left out of the report. A query's body is three bold labels, with a fourth, **Confidence checks:**, below `high` confidence, and nothing else, in the template at [5.1](#51-a-query-and-its-options):
 
   - **Parts:** **Context** gives enough to decide without reading anything else, including the matter's significance and current state; where the matter has several parts, it may take the bold lead-ins of the interactive pass's [Where things stand](standard-queries.md#where-things-stand), such as why it comes to the owner and what an answer unblocks. **Query** is the question in one sentence. **Options** is the lettered list, `a)`, `b)` and so on, with no bullet before a letter. **Confidence checks** follow the options and say what check, fact, document or answer would move the confidence up a level; they are required for `medium` and `low`, and for `high` wherever anything would raise it.
-  - **Concrete:** the Context and the Query name the thing itself, as the owner knows it, never an internal label or position that stands for it: on 22 November 2026 a query named a slot in a list when it meant one specific item left short by an earlier decision, and the owner withdrew the answer once he saw which (the `personal.tower` package's change 20).
+  - **Concrete:** the Context and the Query name the thing itself, as the owner knows it, never an internal label or position that stands for it: a query that names a slot in a list when it means one specific item cannot be answered safely.
   - **Paragraphs:** the parts are separate paragraphs with a blank line between them, and each option is its own paragraph with a blank line between options, so the query passes `rumdl check` under the house `.rumdl.toml`, whose MD013 reflow would otherwise join lazily continued lines.
   - **Recommendation:** option a) is always the recommendation, since every query carries exactly one, and carries `(recommended, confidence <level> - <reason>)` before its text, the level `high`, `medium` or `low` and the reason one line, as in `a) (recommended, confidence high - the patch is already on main) push it`. Only option a) carries a confidence.
   - **Justification:** every option carries its justification, why someone would choose it, beside what it changes: option a)'s is the reason in its brackets, and each alternative's opens it in brackets, as in `b) (nothing changes until you have read it) leave it as it is`; the recommended option carries its confidence as well.
@@ -296,7 +296,7 @@ A tag is a handle for the conversation and for an open question's heading, and n
 ### 4.3 Links and wording
 
 - **Links:** every record a report names is named by its title in plain words with its full code in brackets after it, and linked on those words under [Linking records](#44-linking-records), and every link opens where the owner reads, under [Where the owner reads](#441-where-the-owner-reads).
-- **Change documents:** a change document is named in plain words, its slug in sentence case, as "Case website" or "Site ia", and its number is only a link target, never shown alone and never "change 70": the number is only its priority. A link to one sits on those plain words. `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) set the same for files.
+- **Change documents:** a change document is named in plain words, its slug in sentence case, as "Case website" or "Site ia", and its number is only a link target, never shown alone and never "change 70": the number carries nothing but its order and changes when the package is renumbered. A link to one sits on those plain words. `ki-work-package`'s [change documents](../../ki-work-package/references/standard-work-package.md#46-change-documents) set the same for files.
 - **Full names:** in any package or project list, give the full name, such as `ki.tools+stoa`, never only the part after the plus.
 - **Wording:** plain language; "background agents" for the worker processes and "runs" for their groups, never "helpers". When the owner must paste a message into another session, give it in a code block ready to copy.
 
@@ -451,10 +451,10 @@ The route forms and examples [4.4.1](#441-where-the-owner-reads) points to.
 - **More than one link,** for a change document read on a Mac:
 
 ```markdown
-[cairn.apex change 20](http://localhost:1677/open/package/cairn.apex/changes/20-learnings.change.md) · [file](/Users/<user>/kis/cairn/ki-cairn-store/work/cairn/cairn.apex/20-learnings.change.md) · [GitHub](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/20-learnings.change.md)
+[Learnings](http://localhost:1677/open/package/cairn.apex/changes/20-learnings.change.md) · [file](/Users/<user>/kis/cairn/ki-cairn-store/work/cairn/cairn.apex/20-learnings.change.md) · [GitHub](https://github.com/<owner>/<store>/blob/main/work/cairn/cairn.apex/20-learnings.change.md)
 ```
 
-The same read on the phone gives only `[cairn.apex change 20](https://github.com/krisb/ki-cairn-store/blob/main/work/cairn/cairn.apex/20-learnings.change.md)`.
+The same read on the phone gives only `[Learnings](https://github.com/<owner>/<store>/blob/main/work/cairn/cairn.apex/20-learnings.change.md)`.
 
 ### 5.4 Run-report and footer-report sources
 

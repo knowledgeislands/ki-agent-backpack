@@ -5,7 +5,7 @@ type: system-term
 status: agreed
 territory: knowledge-islands
 island: ki-agent-backpack
-origin: Cairn summit change 20 (16 November 2026), and change 12, the seat card taken by the summit's guardian on 17 November 2026
+origin: Cairn summit (16 November 2026), the seat card taken by the summit's guardian on 17 November 2026
 links:
   system.work-package:
     predicate: dcterms:isPartOf

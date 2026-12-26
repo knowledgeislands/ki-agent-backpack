@@ -108,7 +108,7 @@ const digestFolderName = (outbound: string, blocked: HeldGuard): string => {
 const DIGEST_NAME = /^\d{8}T\d{6}Z-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u
 /**
  * The old form, an extended-date timestamp and a space before a Title Case topic, which counts while names migrate
- * under ki.apex change 70's tolerance window: it has no date, and closes when `ki-repo`'s FOLDER-2, which fails on
+ * under the tolerance window of the knowledge-base standard's naming table: it has no date, and closes when `ki-repo`'s FOLDER-2, which fails on
  * this form, passes in every territory, when a later change drops it here.
  */
 const OLD_DIGEST_NAME = /^\d{4}-\d{2}-\d{2}T\d{6}Z [A-Z0-9][^/]*\.md$/u

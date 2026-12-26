@@ -5,7 +5,7 @@ type: system-term
 status: agreed
 territory: knowledge-islands
 island: ki-agent-backpack
-origin: Cairn summit change 12 (17 November 2026), answered by change 20
+origin: Cairn summit (17 November 2026)
 links:
   system.actor:
     predicate: skos:related

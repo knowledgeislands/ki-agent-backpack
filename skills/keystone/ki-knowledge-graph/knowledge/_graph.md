@@ -5,7 +5,7 @@ type: graph
 status: agreed
 territory: knowledge-islands
 island: ki-agent-backpack
-origin: Cairn summit change 06
+origin: Cairn summit
 ---
 
 # The knowledge-graph method's own graph

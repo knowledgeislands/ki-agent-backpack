@@ -25,13 +25,11 @@ A repository that vendors a skill keeps its copy in Git without hand-written ign
 
 ## Context
 
-The copy details, in the Cairn summit's change Runtimes and skill copies (13), had three parts. The first two are in `ki-repo`'s [vendored skills rule](../../../skills/keystone/ki-repo/references/standard-configuration.md#434-vendored-skills): a copy the audit cannot check stays information, and the audit notes, as information, when the backpack has moved on past a copy's `commit`. The third went to the Repository guild's review, which finished on 18 November 2026 without taking it:
+A vendored skill copy's details have three parts. The first two are in `ki-repo`'s [vendored skills rule](../../../skills/keystone/ki-repo/references/standard-configuration.md#434-vendored-skills): a copy the audit cannot check stays information, and the audit notes, as information, when the backpack has moved on past a copy's `commit`. The third went to the Repository guild's review, which finished on 18 November 2026 without taking it:
 
 - **The managed `.gitignore` block re-includes vendored copies.** Today the rule says a vendored copy and its Claude link are committed, "so the repository's own ignore rules re-include them": each repository writes its own `!.agents/skills/<name>/` lines, as the Cairn store does for `ki-meeting`, while the managed block already re-includes `ki-self` the same way ([runtime skill ignore contract](../../../skills/keystone/ki-repo/references/standard-repository.md)).
 - **`RUNTIMES-6` checks the copy is tracked.** It checks the copy's shape and its `mode` and `commit` keys, not whether Git tracks the files; `ki` already warns when Git ignores a copy.
 - **Git computes the hashes** the drift check compares, so the comparison is the one Git would make.
-
-The change closed on 19 November 2026 with this carried here; its text at its last revision is [Runtimes and skill copies (13), gap 3](https://github.com/krisb/ki-cairn-store/blob/3fd8cee865304baf91d30708ac8c58df5b18270b/work/cairn/cairn.summit/13-runtimes-and-skill-copies.change.md#72-gaps).
 
 ## Boundary
 
@@ -67,7 +65,7 @@ A new package under `work/ki.guilds`, kept by the Repository guild.
 
 ### Project
 
-Decided in ki.summit's change Territory tidy (32): names `baseline-rollout`, as a finite fix to `ki-repo`'s audit so a repository's vendored copies meet the baseline, not open-ended skills upkeep.
+No active Project serves it, so it sits under the `foundations` theme.
 
 Moved on 3 December 2026: Kris closed `baseline-rollout` as completed that day, and no other active Project serves a `ki-repo` audit and standards fix, so the record names the `foundations` theme as standards upkeep.
 

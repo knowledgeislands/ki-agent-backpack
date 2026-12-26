@@ -23,7 +23,7 @@ A changed format rule reaches every live work package on the day it lands, where
 
 ## Context
 
-ki.summit's change Skills learning (23), step 1, "Land the answered builds", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. The change's builds are each a backpack unit; this one, the format sweep on landing, was to go next, ready for a run. Its outline, section 4.1, sets the rule: "when a changed format rule has a scripted check, the landing session runs it over every live package the same day, fixing what is mechanical and messaging each package owner otherwise; it goes into `ki-authoring`'s format landing." Its change row reads: before, "A changed format rule reaches live packages when each is next worked on"; after, "Where the rule has a scripted check, the landing session runs it over every live package the same day".
+This build, the format sweep on landing, is one backpack unit, ready for a run. The rule: "when a changed format rule has a scripted check, the landing session runs it over every live package the same day, fixing what is mechanical and messaging each package owner otherwise; it goes into `ki-authoring`'s format landing." Until it lands, a changed format rule reaches live packages only when each is next worked on.
 
 ## Boundary
 
@@ -33,7 +33,7 @@ The rule in `ki-authoring`'s format landing, where the change format and its sib
 
 ### Review of what landed
 
-The change's step 2, the owner's review of what landed under LAND-THEN-REVIEW, rides on this record and on the change's other build records, KI-HARNESS-GOV-265 and KI-HARNESS-GOV-291 to -294, as each build's review once it lands. The change's section 4.2 lists what already waits on that review on the backpack's `main`:
+The owner's review of what landed under LAND-THEN-REVIEW rides on this record and on the other build records, KI-HARNESS-GOV-265 and KI-HARNESS-GOV-291 to -294, as each build's review once it lands. What already waits on that review on the backpack's `main`:
 
 - batch 1, `10757056d` to `8bd0aca8a`, and batch 2, `e5abbcf97` to `9be4b4d2e`;
 - `ki-repo-website-cloudflare`'s BUILDS-ONLY and SIGNIN-PRIVATE, `be21da5c2`;
@@ -41,8 +41,8 @@ The change's step 2, the owner's review of what landed under LAND-THEN-REVIEW, r
 - the presentation format, `c07a418fe`;
 - the Agentic ecosystems guild's rename, `469bab6a4` and `f52d0ea5c`.
 
-The step waits on the owner, so it carries no clause.
+It waits on the owner.
 
 ### Questions
 
-None: the change's questions are settled.
+None.

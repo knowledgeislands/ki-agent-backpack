@@ -24,7 +24,7 @@ The ecosystem map stays current as products change: each product card's state of
 
 ## Context
 
-ki.summit's change Ecosystem map (21), step 2, "Capture the standing upkeep record", handed down to ki.guilds by ki.summit's Regroup for delivery (35), step 2, on 3 December 2026. Its outline, section 4.2, sets the rule, ECOSYSTEM-UPKEEP:
+The rule, ECOSYSTEM-UPKEEP:
 
 - one standing upkeep record covers dated state-of-play edits to existing cards and resyncs of the site;
 - new cards and structural changes take their own record;

@@ -33,7 +33,7 @@ The designs and skills the standards draw on.
 | `ki-recap` | User-facing recap and durable learning boundary | 2026-08-06 |
 | [`ki-repo`](../../../keystone/ki-repo/SKILL.md) | Optional capability declaration and generic working-area ownership | 2026-08-06 |
 | [Role-catalogue brief](https://github.com/krisb/dotfiles/blob/2fe13be/+/_WORK/personal.reg.household-terra/housekeeping/role-catalogue.brief.md), the `ki.reg.guilds` roles design and decisions log | The role standard: catalogue, tiers, glyphs, `role` and `workers` fields, thread line and the role migration file | 2026-11-07 |
-| The work package format change, phase 1, `01-work-package-format.change.md` in the Agora store's `agora.sop.main` package | The store location, the package shape, the state in `_index.md`, change documents, `repositories:`, messages through the store and the tidy | 2026-11-09 |
+| The work package format design, phase 1, in the Agora store's `agora.sop.main` package | The store location, the package shape, the state in `_index.md`, change documents, `repositories:`, messages through the store and the tidy | 2026-11-09 |
 
 [Back to contents](#contents)
 

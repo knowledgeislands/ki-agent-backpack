@@ -25,7 +25,7 @@ ki-updated-at: 2026-12-03T02:58:24Z
 
 The fact fix (`331dadf51`) taught the checker Claude Code's slug: every character other than an ASCII letter or digit becomes `-` (`projectSlug` in `scripts/rubric/contexts/housekeeping.ts` line 172). The skill's own sources say what it still misses: "A project path whose slug exceeds 200 characters: Claude Code shortens it and adds a hash the checker does not reproduce" (`references/sources.md`, Watching). The hash is not documented, and a plain search of the installed 2.1.331 program did not find it. For such a repository the checker looks in a directory that does not exist and reports no memory, or misses obsolete sessions.
 
-A follow-up from the REFRESH fact fixes that landed on backpack `main` at `927c5cc0c` on 2 December 2026 ([Skills-refresh proposals (20), 5.1](https://github.com/krisb/ki-cairn-store/blob/62a6efdec801257bccbd5b4546edd6847cfb59b9/work/ki/ki.guilds/20-skills-refresh-proposals.change.md#51-refresh-fact-fixes)), checked against the skill text that day.
+A follow-up from the REFRESH fact fixes that landed on backpack `main` at `927c5cc0c` on 2 December 2026, checked against the skill text that day.
 
 ## Boundary
 
