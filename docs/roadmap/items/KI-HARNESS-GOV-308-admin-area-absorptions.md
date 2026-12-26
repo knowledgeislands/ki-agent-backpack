@@ -29,7 +29,7 @@ An audit of the Capitals' admin areas found these candidates:
 - **Decision-record and design note formats:** HNR's Capital's ADR and design note-format rules into `ki-decision-records`.
 - **Cowork configuration layers:** HNR's Capital's account of them into `ki-env-binding-claude`.
 - **Design improvement process:** HNR's Capital's process into `ki-design`.
-- **Paperclip working convention:** HNR's Capital's convention into `ki-work-roadmap`.
+- **Paperclip working convention:** HNR's Capital's convention into `ki-work-roadmap`, but only if Paperclip is in use: Moss judges it retired, at medium confidence, so this one is not absorbed unless Kris says Paperclip is back.
 
 HNR's material comes through Moss, HNR's lead, and only its general rule moves: nothing that names HNR's work, clients or people enters the backpack.
 
