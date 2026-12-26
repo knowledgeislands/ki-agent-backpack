@@ -129,7 +129,7 @@ A record's front matter holds the fields that say where it stands and what it de
 
 **Baseline.** `ki-baseline-ref` is `null` until the record is pulled into a work package, then the immutable full lowercase commit ID.
 
-**Retired fields.** `ki-candidate` is retired and must be absent. `ki-intake-disposition`, `ki-intake-disposition-target`, and `ki-waiting-on-trades` are retired. The [migration window](standard-repository-roadmaps.md#47-migration-tolerance) has closed, so the checker fails them. The former free-text `ki-theme` grouping is retired with them; `ki-theme` now names a territory theme under [Classification](#46-classification).
+**Retired fields.** `ki-candidate`, `ki-intake-disposition`, `ki-intake-disposition-target` and `ki-waiting-on-trades` must be absent, and the checker fails them. `ki-theme` is not a free-text grouping: it names a territory theme under [Classification](#46-classification).
 
 **Transfer.** An optional non-empty `ki-transferred-from` records a durable handoff origin.
 
@@ -180,7 +180,7 @@ Once a record is `in-progress`, which `ki-work implement` or a pull into a packa
 
 ### 4.5 Retired fields and values
 
-Some shapes have been withdrawn. A record still carrying one is tolerated with a warning during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes; new records never use them:
+Some shapes are withdrawn. A record still carrying one is tolerated with a warning during the [migration window](standard-repository-roadmaps.md#47-migration-tolerance) and fails once it closes; new records never use them:
 
 - `ki-initiative`, the thread-model name for `ki-theme`: name the theme in `ki-theme`, read meanwhile as the record's theme under the [Project registry tolerance window](../../../keystone/ki-work/references/standard-project-registry.md#413-old-positions-and-forms);
 - `ki-purpose: adoption`, which no record has used: use `capability` or `upkeep`.

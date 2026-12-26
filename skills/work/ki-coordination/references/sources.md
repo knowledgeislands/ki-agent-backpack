@@ -53,12 +53,12 @@ Supporting evidence, not normative rules: an advisory source informs a rule here
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, checked every listed source. The in-house sources still carry what the standards take from them: the Work Process note's links into this skill all resolve, and the `ki-delegation` and `ki-work-package` rows were reworded, since `ki-delegation` now adopts this skill's owner report and Needs tags and a package's checkpoint is its `_index.md`. The Agent Host Protocol had reached v1.1.0, adding experimental windowed, flow-controlled subscriptions and per-chat providers, but its subscribe-and-push channels are unchanged and it still says nothing of replacing polling, so the standards' use of it stands.
+The latest review, on 23 November 2026, checked every listed source. The in-house sources still carry what the standards take from them: the Work Process note's links into this skill all resolve, and the `ki-delegation` and `ki-work-package` rows match those skills: `ki-delegation` adopts this skill's owner report and Needs tags, and a package's checkpoint is its `_index.md`. The Agent Host Protocol had reached v1.1.0, adding experimental windowed, flow-controlled subscriptions and per-chat providers, but its subscribe-and-push channels are unchanged and it still says nothing of replacing polling, so the standards' use of it stands.
 
 **Watching:**
 
 - The provisional glyphs and bracketed state words used in reports since the last refresh, still to be listed and put to the owner at the next full refresh.
-- Top-aligned table cells in Orca's chat: an HTML table with `valign="top"` rendered broken there, and padding the shorter cell with blank lines was tried and dropped, since it counts lines as written rather than as wrapped; Orca's chat view is asked for them.
+- Top-aligned table cells in Orca's chat: an HTML table with `valign="top"` rendered broken there, and padding the shorter cell with blank lines does not work, since it counts lines as written rather than as wrapped; Orca's chat view is asked for them.
 - The Agent Host Protocol's experimental windowed subscriptions, and whether any agent host in `ki-radar` ships support that could replace the Cairn Beacon's polling.
 - Host moves, which stay open and grant no implementation authority until they are settled with the owner:
   - how queued runs move to the new host: whether the work package carries the briefs themselves or only links to tracked brief files, and how a re-queue avoids a duplicate run if the old queue was not cleared;

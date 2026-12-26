@@ -90,7 +90,7 @@ The official remote MCP is the source, and its read tools are the only reads.
 
 - Acquisition allowlists its read tools: account, folders, owned-note date-window browsing through `search_meetings`, meeting details in batches of at most ten, paged transcripts, and screenshots in batches of at most five.
 - Enumeration calls `search_meetings` without `query` or `keywords`, so it browses newest first rather than ranking by relevance; a natural-language query or keyword search is exploratory, never an acquisition record.
-- `list_meetings`, which Granola is withdrawing, is no longer an acquisition read.
+- `list_meetings`, which Granola is withdrawing, is not an acquisition read.
 - Stop when a required read changes shape.
 - Import never changes provider state; unrelated advertised mutation tools grant no authority.
 - Credentials stay in the client credential store.

@@ -102,7 +102,7 @@ Every piece of work above a work item has an **id**, a **slug** and a **title**;
 | A node carrying Project work | `<territory>.<project>` | `<territory>-<project>` | `<Territory> > <Theme title> > <Project title>`, or `<Territory> > <Project title>` with no theme |
 | Sub-package | `<parent id>+<slug>` | `<parent slug>-<slug>` | `<parent title> > <strand in words>` |
 
-Canonical stored names are `<territory>.apex`, which replaced `<territory>.sop.main`, and `<territory>.<slug>` for every node beneath it, as `ki.cairn` and `ki.tools`, with a further dot segment for a node beneath a node, as `personal.rig.alpha` beneath `personal.rig.apex`. An id names no kind: the earlier forms, listed in [5.3](#53-worked-examples-of-names), are read only under [the migration file](migration-coordination.md). A Project's node takes the Project's slug, `<project>`.
+Canonical stored names are `<territory>.apex` and `<territory>.<slug>` for every node beneath it, as `ki.cairn` and `ki.tools`, with a further dot segment for a node beneath a node, as `personal.rig.alpha` beneath `personal.rig.apex`. An id names no kind: the earlier forms, listed in [5.3](#53-worked-examples-of-names), are read only under [the migration file](migration-coordination.md). A Project's node takes the Project's slug, `<project>`.
 
 A member-repository Project session is a seat for its Capital package, not authority to move that package. Deliberate member-homed regular exceptions stay valid. A package's existence never selects coordination.
 

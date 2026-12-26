@@ -504,7 +504,7 @@ The code toolchain is implementation detail inside the registered native `ki-eng
 - For a flat repo, engineering invokes `tsc --noEmit` at the root. For a monorepo, it derives one `tsc --noEmit -p <workspace>/tsconfig.json` invocation for every declared workspace.
 - A root `knip.json` (§4.9) supplies entry points and intentional ignores; knip covers both dependency and dead-code hygiene.
 
-The former per-tool families and unified verify key are explicitly **retired**. `ki:deps:update` is the one exception: it performs the explicit dependency-maintenance action `bun update --latest --recursive`, honouring `dependency_holds`. Any other `ki:lint:*`, `ki:deps:*`, `ki:knip`, `ki:verify`, `ki:audit`, `ki:conform`, or derived scoped key is drift: those operations belong in native rubrics resolved by `ki repo audit`/`conform`.
+There are no per-tool script families and no unified verify key. `ki:deps:update` is the one exception: it performs the explicit dependency-maintenance action `bun update --latest --recursive`, honouring `dependency_holds`. Any other `ki:lint:*`, `ki:deps:*`, `ki:knip`, `ki:verify`, `ki:audit`, `ki:conform`, or derived scoped key is drift: those operations belong in native rubrics resolved by `ki repo audit`/`conform`.
 
 **Monorepo type-checking (shape-driven).** A monorepo (§4.4) — e.g. a website with `apps/site` plus a Cloudflare Worker at `apps/ingress`, and reusable libraries under `packages/*` — has per-workspace `tsconfig.json`s whose `types`/`lib` may be mutually incompatible, so one root `tsc --noEmit` cannot type-check them all. Such a repo declares its packages with the applicable ownership globs in the standard Bun `workspaces` array:
 

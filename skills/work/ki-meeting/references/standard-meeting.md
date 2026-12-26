@@ -350,7 +350,7 @@ How the rules above fall on the agent hosts in use when the standard was written
 - **Seats outside Orca,** which keep a room: the voice client in ChatGPT's voice mode, which facilitates the voice room's sittings; on 20 November 2026 also a Claude Design session and a Claude chat in Claude Desktop, and a graphic designer in the ChatGPT desktop app's Codex, while each stays outside Orca.
 - **Sharing outputs:** Claude Design shares its boards as its own artifacts, which is what the owner expects there, and in a meeting puts them in the project or design system they belong to, not in the room; the graphic designer works in its own app and puts what it makes there too, and does not send the owner to GitHub.
 - **Without Git:** Claude Design works in a sandboxed shell that cannot delete Git's lock files and has no checkout or push of its own, so it is a participant without Git, and the chair commits its files.
-- **Listening:** the caller runs a shell watcher on the folder; Claude Desktop, which cannot keep a shell loop open between turns, listens by scheduled wake-ups. In the first sitting the caller checked every 30 seconds and Claude Design every two minutes until a set time.
+- **Listening:** the caller runs a shell watcher on the folder; Claude Desktop, which cannot keep a shell loop open between turns, listens by scheduled wake-ups.
 
 [Back to contents](#contents)
 

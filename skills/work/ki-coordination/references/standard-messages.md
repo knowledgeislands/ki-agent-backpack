@@ -25,7 +25,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This file holds how work reaches other work now that the message queue has retired, and the surfaces a coordinator reads. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
+This file holds how work reaches other work without a message queue, and the surfaces a coordinator reads. It extends [the core](standard-coordination.md). The sources behind its rules are in [the sources file](sources.md).
 
 It says how sessions and packages learn of each other's work. A session is independent over its own package and repositories and does not ask another session to act for it. Conversation between sessions goes by Orca mail or, outside Orca, the agent host's own messaging. Work goes only along the tree, as feedback up and steer down, because a message confers no authority to execute and steer confers none wider than its giver's. A receiving package cannot reject what it is given, and does what it can with each unit. Urgent work, a unit with a stated deadline or a process change other work must follow, is told to the owner at once and never waits in a package. A background-only or stood-down seat reaches the owner only through the guardian, batched into one message, and only four kinds of news interrupt. Section 5 names the work-status output the surfaces table in [4.4](#44-surfaces) points to. It adds no rule.
 
@@ -33,7 +33,7 @@ It says how sessions and packages learn of each other's work. A session is indep
 
 ## 2. Scope
 
-How a session works alone, how work reaches other work along the tree now the message queue has retired, and the surfaces a coordinator reads.
+How a session works alone, how work reaches other work along the tree without a message queue, and the surfaces a coordinator reads.
 
 ### 2.1 In scope
 
@@ -114,7 +114,7 @@ Actors talk to one another by their host's own mail, addressed by name. The rost
 
 ### 4.3 Work between packages
 
-The message queue has retired: no package keeps a `messages.md`, no session writes a line into another package, and conversation between sessions goes by Orca mail under [Orca mail and the Cairn Beacon](#42-orca-mail-and-the-cairn-beacon), by the agent host's own messaging only outside Orca, or in a meeting, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md), whose [messages](../../ki-meeting/references/standard-meeting.md#48-messages) keep the queue's best parts. Work for another package goes along the tree, under [Steer and feedback](standard-reporting.md#416-steer-and-feedback), and cascades down it under `ki-work-package`'s [cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down): delegate down, own it if there is no one below, escalate up.
+There is no message queue: no package keeps a `messages.md`, no session writes a line into another package, and conversation between sessions goes by Orca mail under [Orca mail and the Cairn Beacon](#42-orca-mail-and-the-cairn-beacon), by the agent host's own messaging only outside Orca, or in a meeting, under `ki-meeting`'s [meeting standard](../../ki-meeting/references/standard-meeting.md) and its [messages](../../ki-meeting/references/standard-meeting.md#48-messages). Work for another package goes along the tree, under [Steer and feedback](standard-reporting.md#416-steer-and-feedback), and cascades down it under `ki-work-package`'s [cascade rule](../../ki-work-package/references/standard-work-package.md#cascade-down): delegate down, own it if there is no one below, escalate up.
 
 - **Along the tree:** a hand-off, a rollout, a unit to route, a release notice or a method improvement goes up as feedback to the nearest node above both packages, and comes down from it as steer.
   - The receiving package's holder records it, or the root's guardian while no session holds the package: in a change document, its Open section for what needs the owner, or its Steps.

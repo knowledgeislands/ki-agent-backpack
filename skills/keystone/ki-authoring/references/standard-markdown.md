@@ -81,7 +81,7 @@ The writer settles them before committing: every session and run runs `rumdl fmt
 
 A host's shared store, a partial knowledge base under `ki-repo`'s [kind and stores](../../ki-repo/references/standard-repository.md#421-kind-and-stores), keeps its own formatter, such as Prettier at its own width: no `rumdl fmt` or CONFORM runs there, since normalising would rewrap colleagues' files, and the FMT rules do not reach it. The owner's own notes there follow these conventions by judgement, within that formatter.
 
-The one place column width _is_ your job is **tables**, and it is now wholly your job. The former formatter padded table columns only when the padded result fit within its print width, leaving wider tables compact; rumdl's `MD060` styles are unconditional, so the house configuration leaves the opt-in `MD060` off and enforces neither shape. Nothing mechanical will align a table for you — that makes the width conventions below load-bearing rather than advisory.
+The one place column width _is_ your job is **tables**, and it is wholly your job. rumdl's `MD060` styles are unconditional, so the house configuration leaves the opt-in `MD060` off and enforces neither shape. Nothing mechanical will align a table for you — that makes the width conventions below load-bearing rather than advisory.
 
 [Back to contents](#contents)
 

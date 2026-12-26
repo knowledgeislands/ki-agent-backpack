@@ -408,7 +408,7 @@ Sections that moved out of this file keep an anchor here, so an old link lands o
 | <a id="messages-between-work"></a>[Work between packages](standard-messages.md#messages-between-work) | [standard-messages.md](standard-messages.md) |
 | <a id="surfaces"></a>[Surfaces](standard-messages.md#44-surfaces) | [standard-messages.md](standard-messages.md) |
 | <a id="decisions-and-design"></a>[Decisions and design](standard-decisions.md#41-decisions-and-design) | [standard-decisions.md](standard-decisions.md) |
-| <a id="decisions-log"></a>[Applying decisions](standard-decisions.md#411-applying-decisions) | [standard-decisions.md](standard-decisions.md) |
+| <a id="applying-decisions"></a>[Applying decisions](standard-decisions.md#411-applying-decisions) | [standard-decisions.md](standard-decisions.md) |
 | <a id="decision-classes"></a>[Decision classes](standard-decisions.md#412-decision-classes) | [standard-decisions.md](standard-decisions.md) |
 | <a id="decisions-life-cycle"></a>[Decisions life cycle](standard-decisions.md#413-decisions-life-cycle) | [standard-decisions.md](standard-decisions.md) |
 | <a id="design-notes"></a>[Change documents](standard-decisions.md#414-change-documents) | [standard-decisions.md](standard-decisions.md) |

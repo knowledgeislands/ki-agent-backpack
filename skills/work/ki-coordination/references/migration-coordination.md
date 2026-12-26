@@ -114,7 +114,7 @@ Adjusts [Work naming](standard-opening.md#42-work-naming). An old-shape checkpoi
 
 Adjusts [Levels and forms](standard-opening.md#41-levels-and-forms) and [Work naming](standard-opening.md#42-work-naming). An id whose second segment names a kind, `sop`, `prj`, `reg` or its legacy form `regular`, is read as the node its package's `ki-level` gives, since ids carry no kind (KIND-DROP, NODE-ID): `<territory>.sop.<name>`, `<territory>.prj.<project>`, `<territory>.reg.main`, `<territory>.reg.<topic>`, and legacy `<territory>`, `<territory>.regular`, `<territory>.regular.main` and `<territory>.regular.<topic>` remain readable indefinitely, including existing HNR inputs and the legacy packages in the Cairn store's Git history; a package placed in `work/` takes its `<territory>.<slug>` id. This naming transition changes no work level, state, mark, immutable native/run identity or history. Derive old/new resolution from actual valid definitions; two physical definitions for one work are ambiguous, never two independently opened packages. The text sets no deletion condition: the legacy ids are readable indefinitely.
 
-The store's `work-legacy/` folder is retired, every batch folded or carried on 2026-11-21; its history is in the store's Git.
+The store keeps no `work-legacy/` folder; Git holds what it held.
 
 ## Labels without ids
 
@@ -149,4 +149,4 @@ An opener whose first step says to give "the full re-bootstrap report", as the o
 
 ## Retired message queues
 
-A package that still holds a `messages.md`, or a legacy record a `## Messages` section, from before the queue retired (MSG-RETIRE) keeps it until its holder, or the root's guardian while none holds it, takes each line still in it along the tree under [Work between packages](standard-messages.md#messages-between-work), records each disposition where it lands and deletes the file in the same commit; nobody adds a line meanwhile. Delete this adjustment once no package or legacy record holds one. It adjusts [Work between packages](standard-messages.md#messages-between-work).
+A package that still holds a `messages.md`, or a legacy record a `## Messages` section, from before the queue retired keeps it until its holder, or the root's guardian while none holds it, takes each line still in it along the tree under [Work between packages](standard-messages.md#messages-between-work), records each disposition where it lands and deletes the file in the same commit; nobody adds a line meanwhile. Delete this adjustment once no package or legacy record holds one. It adjusts [Work between packages](standard-messages.md#messages-between-work).

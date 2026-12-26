@@ -135,7 +135,7 @@ A Project template is a Markdown file whose front matter carries its schedule an
 - `active-run` is `null` or the linked run identity.
 - `spawn-policy` is `manual`, `when-due` or `when-overdue`.
 - `spawn-horizon` is one of `now`, `next`, `soon` or `future`.
-- The former `waiting-for` and `parked` values warn during the roadmap [migration tolerance window](../../ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance).
+- The `waiting-for` and `parked` values warn during the roadmap [migration tolerance window](../../ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance).
 
 **Classification.** Recurring work is classified like any other record, under the [work-item classification](../../ki-work-roadmap/references/standard-work-item-format.md#46-classification):
 

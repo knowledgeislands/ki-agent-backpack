@@ -369,7 +369,7 @@ The [machine grant](../assets/grant-machine.md) carries both rules, and RUN-1 ch
 
 ### 4.7 Applying decisions
 
-<a id="47-decisions-log"></a>Each owner decision about the work is applied to the outline or Steps of the change document it belongs to, in the package in the Cairn store, and each open point goes into that change document's Open section. No change document keeps log entries or the owner's words. How a decision is applied, in the turn it arrives, and what becomes of its change document at each mark are `ki-coordination`'s [applying decisions](../../../work/ki-coordination/references/standard-decisions.md#411-applying-decisions) and [decisions life cycle](../../../work/ki-coordination/references/standard-decisions.md#413-decisions-life-cycle). A prompt, brief or report states what stands now, never a decision's number, date or decider.
+Each owner decision about the work is applied to the outline or Steps of the change document it belongs to, in the package in the Cairn store, and each open point goes into that change document's Open section. No change document keeps log entries or the owner's words. How a decision is applied, in the turn it arrives, and what becomes of its change document at each mark are `ki-coordination`'s [applying decisions](../../../work/ki-coordination/references/standard-decisions.md#411-applying-decisions) and [decisions life cycle](../../../work/ki-coordination/references/standard-decisions.md#413-decisions-life-cycle). A prompt, brief or report states what stands now, never a decision's number, date or decider.
 
 The run side is this standard's. The session that starts the runs applies the owner's decisions to the change documents; a run applies the decisions it is given to its work and keeps no log entries. Whatever the agent host keeps of a run is runtime, is not backed up or synced, and is never a Decision Record. Nothing durable may exist only in runtime: the test is that losing the agent host's state loses no knowledge.
 
@@ -470,7 +470,7 @@ Each outstanding query carries a stable mnemonic Needs tag, never a number, defi
 
 ### 4.12 Agent hosts
 
-A session delegates to its own agent host's subagents: Claude Code's and Claude Desktop's agents, Orca workers under Orca's own `orchestration` skill when the owner asks for them, and ChatGPT Desktop's agents. Each agent host keeps its own runtime mechanics, and neither this skill nor personal setup restates them. The `ki agent` launcher in `tools-ki`, earlier the reference launcher with its state folder, run queue, dispatcher and run inbox, was removed in v0.15.0.
+A session delegates to its own agent host's subagents: Claude Code's and Claude Desktop's agents, Orca workers under Orca's own `orchestration` skill when the owner asks for them, and ChatGPT Desktop's agents. Each agent host keeps its own runtime mechanics, and neither this skill nor personal setup restates them. `tools-ki` has no `ki agent` launcher, and so no launcher state folder, run queue, dispatcher or run inbox.
 
 **Where Orca runs.** Orca starts runs only on attended Macs, and only for work packages that opt in by an applied owner decision. An always-on Orca server that launches or hosts background runs comes only through Knowledge Islands Principal's Enactment Process, not by a run or a grant. A reach-only server, which gives remote reach into attended sessions and launches no runs, sits outside that Enactment Process on the owner's direction, as Rig's `service:orca-serve` does for the host that profile names.
 
