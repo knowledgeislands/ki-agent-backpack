@@ -37,7 +37,7 @@ How a Specifications corpus is laid out and how each accepted requirement is wri
 - The Specifications concern within the repository's documentation, and its two reader-facing forms.
 - The corpus layout, its `_index.md` landing page and its areas table.
 - The requirement's heading, statement and lifecycle fields.
-- Append-only IDs, retired IDs and Gaps.
+- Append-only IDs, reserved IDs and Gaps.
 - Judging what to require.
 
 [Back to contents](#contents)
@@ -145,9 +145,7 @@ A numbered requirement remains part of the accepted contract whether conforming,
 
 ### 4.5 Append-only IDs
 
-IDs are append-only, sequential per registered prefix, and never reused. A retired requirement keeps its number, with its title struck through and a `(deprecated)` note; deprecated entries are exempt from statement and lifecycle checks. Never renumber merely to tidy an established corpus.
-
-When behaviour moves wholesale into an upstream tool or library, an area file may retire IDs under `## Retired tool` using `- <ID>[, <ID>…] — <where the contract now lives>`. IDs on the left remain claimed.
+IDs are append-only, sequential per registered prefix, and never reused. A retired requirement is deleted from its area file, and its number is listed under a `## Reserved` section of that file, as a plain list of IDs, `- <ID>[, <ID>…]`, with no title, note or pointer beside them. A reserved number stays claimed: it is not a gap, and it is never redefined. Git holds the requirement it named. Never renumber merely to tidy an established corpus.
 
 [Back to contents](#contents)
 

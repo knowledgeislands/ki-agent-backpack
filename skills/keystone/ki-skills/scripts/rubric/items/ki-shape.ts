@@ -5,7 +5,9 @@ import { findDependencyCycle } from '../contexts/dependencies.ts'
 
 const KINDS: ReadonlySet<string> = new Set(['governance', 'process', 'knowledge'])
 const CLOSED_REFERENCE =
-  /^(?:exemplars|rubric|sources|standard-[a-z0-9]+(?:-[a-z0-9]+)*|mode-[a-z0-9]+|migration-[a-z0-9]+(?:-[a-z0-9]+)*|report-[0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+)*|[a-z0-9]+(?:-[a-z0-9]+)*-proposal)\.md$/
+  /^(?:exemplars|rubric|sources|standard-[a-z0-9]+(?:-[a-z0-9]+)*|mode-[a-z0-9]+|migration-[a-z0-9]+(?:-[a-z0-9]+)*|[a-z0-9]+(?:-[a-z0-9]+)*-proposal)\.md$/
+/** A dated report is not a reference kind: its conclusions belong in the standard it supports, as current state. */
+const DATED_REPORT = /^report-[0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/
 const GRAPH_ROOT = '_graph.md'
 const CARD_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*\.md$/
 
@@ -120,14 +122,14 @@ const KI_SHAPE_6: RubricItem<KiShapeRubricContext> = {
   code: 'KI-SHAPE-6',
   title: 'Knowledge Islands skills use the closed reference vocabulary',
   description:
-    "_Closed reference vocabulary — Knowledge Islands skills only._ Every top-level Markdown reference is `standard-<topic>.md`, generated `rubric.md`, `sources.md`, optional `exemplars.md`, one-mode-only `mode-<verb>.md`, a `migration-<topic>.md` overlay holding the transition a standard leaves out, a `report-<YYYYMMDD>-<topic>.md` dated finding a standard rests on, or a `<topic>-proposal.md` awaiting decision; a skill includes only the classes it needs. Normative formats, process doctrine, and shared mode contracts are standards, following the `ki-authoring` standard format; `sources.md` follows its sources format. A skill that holds a knowledge graph keeps it in `knowledge/` at the skill's top level, never in `references/`: the graph's root definition `knowledge/_graph.md` and its cards, each named `<id>.md` with its front-matter `id` equal to that name, in a folder for each subgraph or flat where the graph has none, under the `ki-knowledge-graph` standard; `knowledge/` holds nothing else, and a knowledge skill always holds a graph. Combined mode names, the plural `standards-<topic>.md`, bare `standards.md`, `<topic>-standards.md`, nested references, and ad hoc guide, format, or contract filenames are retired. Templates and reusable output material live in `assets/`. A skill tracking a moving external spec keeps a current-state `## Last review` block in `sources.md`. Skills outside the Knowledge Islands set are exempt.",
+    "_Closed reference vocabulary — Knowledge Islands skills only._ Every top-level Markdown reference is `standard-<topic>.md`, generated `rubric.md`, `sources.md`, optional `exemplars.md`, one-mode-only `mode-<verb>.md`, a `migration-<topic>.md` overlay holding the transition a standard leaves out, or a `<topic>-proposal.md` awaiting decision; a skill includes only the classes it needs. Normative formats, process doctrine, and shared mode contracts are standards, following the `ki-authoring` standard format; `sources.md` follows its sources format. A skill that holds a knowledge graph keeps it in `knowledge/` at the skill's top level, never in `references/`: the graph's root definition `knowledge/_graph.md` and its cards, each named `<id>.md` with its front-matter `id` equal to that name, in a folder for each subgraph or flat where the graph has none, under the `ki-knowledge-graph` standard; `knowledge/` holds nothing else, and a knowledge skill always holds a graph. A dated `report-<YYYYMMDD>-<topic>.md` is not a reference kind and is warned on: its conclusions go into the standard it supports, as current state, and the file is deleted. Combined mode names, the plural `standards-<topic>.md`, bare `standards.md`, `<topic>-standards.md`, nested references, and ad hoc guide, format, or contract filenames are retired. Templates and reusable output material live in `assets/`. A skill tracking a moving external spec keeps a current-state `## Last review` block in `sources.md`. Skills outside the Knowledge Islands set are exempt.",
   sources: ['ki-agent-backpack README'],
   mechanical: {
     level: 'FAIL',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Classify each nonstandard reference by reader need, rename or relocate it into the closed vocabulary or assets/, move each graph card into knowledge/ named from its front-matter id, and repair every affected link.'
+        'Classify each nonstandard reference by reader need, rename or relocate it into the closed vocabulary or assets/, fold a dated report into the standard it supports and delete it, move each graph card into knowledge/ named from its front-matter id, and repair every affected link.'
     },
     audit: {
       phase: 'INSPECT',
@@ -137,14 +139,25 @@ const KI_SHAPE_6: RubricItem<KiShapeRubricContext> = {
         const graph = skill.knowledgePaths.includes(GRAPH_ROOT)
         const violations: AuditOutcome[] = skill.referencePaths
           .filter((path) => path.endsWith('.md') && !CLOSED_REFERENCE.test(path))
-          .map((path) => ({
-            status: 'VIOLATION' as const,
-            message:
-              path === GRAPH_ROOT || CARD_FILE.test(path)
-                ? 'reference is outside the closed Knowledge Islands filename vocabulary; a graph card or `_graph.md` belongs in `knowledge/`'
-                : 'reference is outside the closed Knowledge Islands filename vocabulary',
-            subject: `references/${path}`
-          }))
+          .map(
+            (path): AuditOutcome =>
+              DATED_REPORT.test(path)
+                ? {
+                    status: 'VIOLATION',
+                    level: 'WARN',
+                    message:
+                      'a dated report is not a reference kind: fold its conclusions into the standard it supports, as current state, and delete it',
+                    subject: `references/${path}`
+                  }
+                : {
+                    status: 'VIOLATION',
+                    message:
+                      path === GRAPH_ROOT || CARD_FILE.test(path)
+                        ? 'reference is outside the closed Knowledge Islands filename vocabulary; a graph card or `_graph.md` belongs in `knowledge/`'
+                        : 'reference is outside the closed Knowledge Islands filename vocabulary',
+                    subject: `references/${path}`
+                  }
+          )
         for (const path of skill.knowledgePaths) {
           if (path === GRAPH_ROOT || !path.endsWith('.md') || isGraphCard(path, skill.knowledgeIds)) continue
           violations.push({

@@ -177,7 +177,7 @@ const NOT_OPERATIONAL = new Set(['node_modules'])
 /**
  * Top-level folders only, as 4.9 names them: the repository's inbound captures (`+/`), source material (`resources/`
  * and `sources/`), the `sources-*` mirrors, the journal zone, and the changelog, review, fixture, vendored and knowledge
- * folders. The same names deeper in the tree are authored text.
+ * folders. The same names deeper in the tree are authored text, except the review records under `docs/reviews/`.
  */
 const ROOT_NOT_OPERATIONAL =
   /^(?:\+|resources|sources|journal|sources-[\w-]+|vendor|vendored|fixtures|__fixtures__|testdata|knowledge|reviews|changelogs?|[^/]+\.review)$/
@@ -205,6 +205,7 @@ export const provenanceInScope = (path: string, options: ProvenanceOptions = {})
   if (/^(?:CHANGELOG|HISTORY|RELEASES?)(?:\..+)?\.md$/i.test(name)) return false
   const folders = parts.slice(0, -1)
   if (folders.length > 0 && ROOT_NOT_OPERATIONAL.test(folders[0] ?? '')) return false
+  if (folders[0] === 'docs' && folders[1] === 'reviews') return false
   if (folders.some((part) => NOT_OPERATIONAL.has(part))) return false
   if (options.chronology && matchesGlobs(path, options.chronology)) return false
   return true

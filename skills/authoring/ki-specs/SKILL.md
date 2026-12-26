@@ -21,7 +21,7 @@ Read [Specifications standard](references/standard-specs.md) completely before a
 
 ## What this skill owns
 
-[`ki-repo`](../../keystone/ki-repo/SKILL.md) owns the repository-wide documentation topology; this skill owns the `docs/specs/` concern within it: the flat layout and `_index.md` areas table, the `### <PREFIX>-NNN — <title>` requirement shape with its `_Conformance:_`, `_Verify:_` and `_Evidence:_` fields, append-only IDs, the Gaps backlog, the decision link, and the mechanical checker. `ki repo audit --skill ki-specs` validates registry shape, IDs, prefixes, serial continuity, normative keywords, conformance states, verification plans and evidence for conforming requirements; Gaps and deprecated entries are exempt.
+[`ki-repo`](../../keystone/ki-repo/SKILL.md) owns the repository-wide documentation topology; this skill owns the `docs/specs/` concern within it: the flat layout and `_index.md` areas table, the `### <PREFIX>-NNN — <title>` requirement shape with its `_Conformance:_`, `_Verify:_` and `_Evidence:_` fields, append-only IDs, the Gaps backlog, the decision link, and the mechanical checker. `ki repo audit --skill ki-specs` validates registry shape, IDs, prefixes, serial continuity, normative keywords, conformance states, verification plans and evidence for conforming requirements; Gaps and the `## Reserved` list of retired IDs are exempt.
 
 Applicability is declaration-led. Once a repository declares `ki-specs`, missing, malformed, or unsafe corpus evidence fails closed.
 

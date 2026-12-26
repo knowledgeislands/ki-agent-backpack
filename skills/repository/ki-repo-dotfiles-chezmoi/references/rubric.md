@@ -68,13 +68,13 @@ Stray lock files that block Git operations, and what the commit gate runs.
 
 The plain-English header comment each script opens with.
 
-- **HEADER-1 [M] — Script header present** — Every script in scope opens, after its shebang, with a header comment carrying a `<name> - <purpose>` first line, a description, and `Runs:` and `Created:` lines. (standard-chezmoi-dotfiles.md#44-script-headers)
-  - _Remediation:_ diagnostic — Add the missing header parts in plain English, taking the Created line from the commit that first added the file; change nothing but comments.
-- **HEADER-J1 [J] — Script header in plain English** — Each header explains in plain English what the script is for, why it matters and what it touches; Runs names what actually runs it and Created matches the Git history. (standard-chezmoi-dotfiles.md#44-script-headers)
-  - _Evidence scope:_ Every script header in scope, with the callers and the first-adding commit of each script.
-  - _Review prompt:_ Could a non-technical reader learn from each header the goal, why it matters and what it changes; does Runs name the real caller, and does Created match the commit that first added the file without a guessed work or decision?
-  - _Outcomes:_ conforming; header revision required; history evidence required
-  - _Conforming guidance:_ Rewrite the first line and description in plain English, keeping a good existing explanation below as notes; trace callers before writing `by hand`; take Created from Git history.
+- **HEADER-1 [M] — Script header present** — Every script in scope opens, after its shebang, with a header comment carrying a `<name> - <purpose>` first line, a description and a `Runs:` line, and no `Created:` line. (standard-chezmoi-dotfiles.md#44-script-headers)
+  - _Remediation:_ diagnostic — Add the missing header parts in plain English and delete any `Created:` line; change nothing but comments.
+- **HEADER-J1 [J] — Script header in plain English** — Each header explains in plain English what the script is for, why it matters and what it touches; Runs names what actually runs it, and no line records when or in which work the script was made. (standard-chezmoi-dotfiles.md#44-script-headers)
+  - _Evidence scope:_ Every script header in scope, with the callers of each script.
+  - _Review prompt:_ Could a non-technical reader learn from each header the goal, why it matters and what it changes; does Runs name the real caller, and is the header free of a `Created:` line or a work or decision tag, which Git history holds?
+  - _Outcomes:_ conforming; header revision required
+  - _Conforming guidance:_ Rewrite the first line and description in plain English, keeping a good existing explanation below as notes; trace callers before writing `by hand`; delete a `Created:` line or a work or decision tag.
 
 ## PATTERN — App-mutated configuration
 

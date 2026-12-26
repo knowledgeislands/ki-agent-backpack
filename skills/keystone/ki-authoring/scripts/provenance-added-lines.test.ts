@@ -51,6 +51,17 @@ describe('the commit-time provenance check', () => {
     expect(addedBreaches(diff, contentOf).map((hit) => hit.path)).toEqual(['docs/a.md', 'work/tn/case.md'])
   })
 
+  test('does not read a review record under docs/reviews/', () => {
+    const review = [
+      'diff --git a/docs/reviews/REV-001-x.md b/docs/reviews/REV-001-x.md',
+      '--- a/docs/reviews/REV-001-x.md',
+      '+++ b/docs/reviews/REV-001-x.md',
+      '@@ -1,0 +2 @@',
+      '+Two seats (SEATS-FIX a).'
+    ].join('\n')
+    expect(addedBreaches(review, () => '# Review\nTwo seats (SEATS-FIX a).\n')).toEqual([])
+  })
+
   test('narrows to the named paths', () => {
     expect(addedBreaches(diff, contentOf, [], ['work/tn/case.md']).map((hit) => hit.path)).toEqual(['work/tn/case.md'])
   })

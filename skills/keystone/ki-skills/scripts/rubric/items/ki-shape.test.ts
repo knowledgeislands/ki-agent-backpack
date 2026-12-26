@@ -18,7 +18,6 @@ describe('KI-SHAPE-6', () => {
             'standard-model-radar.md',
             'standard-formats-change.md',
             'migration-roles.md',
-            'report-20260924-mcp-shared-code-inventory.md',
             'notes.md'
           ]
         }
@@ -29,6 +28,24 @@ describe('KI-SHAPE-6', () => {
     expect(findings[0]).toMatchObject({
       status: 'VIOLATION',
       subject: 'references/notes.md'
+    })
+  })
+
+  test('warns on a dated report, which is not a reference kind', () => {
+    const findings = referenceVocabulary.mechanical?.audit.run(
+      createKiShapeContext({
+        skill: {
+          knowledgeIslandsSkill: true,
+          referencePaths: ['standard-mcp-shared-code.md', 'report-20260924-mcp-shared-code-inventory.md']
+        }
+      })
+    )
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]).toMatchObject({
+      status: 'VIOLATION',
+      level: 'WARN',
+      subject: 'references/report-20260924-mcp-shared-code-inventory.md'
     })
   })
 

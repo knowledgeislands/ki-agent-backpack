@@ -301,7 +301,7 @@ const DESIGN_8: RubricItem<DesignContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each `pillars/` path and each path inside a graph folder (one carrying `_graph.md`) from the sidecar; a file set aside keeps its entry with its standing rather than being deleted.'
+        'Add an entry, or a path on an existing entry, for each unlisted design file, correct or remove each listed path that does not exist, and drop each `pillars/` path and each path inside a graph folder (one carrying `_graph.md`) from the sidecar; a file set aside is deleted, with its entry, and Git holds it, while current, proposed and live alternative work keeps its entry with its standing.'
     },
     audit: { phase: 'INSPECT', run: graded(listing) }
   }

@@ -124,6 +124,6 @@ _Verify:_ focused `ki-repo` tests compare `ki-detects` with executable coverage 
 
 _Evidence:_ `ki-repo` frontmatter, its coverage catalogue, and the canonical skill collection agree bidirectionally.
 
-### GOV-012 — ~~Fail-closed shared Decision Record projection~~ (deprecated)
+## Reserved
 
-Retired by KI-HARNESS-GOV-166. Every Decision Record is now a local record whose scope equals its repository's `repo_code`, so no record is mirrored between collections.
+- GOV-012

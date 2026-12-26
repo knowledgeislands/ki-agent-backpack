@@ -464,7 +464,7 @@ The rule applies uniformly to existing site repositories too, every Personal and
 2. **Checkouts on every machine.** Move each local checkout to the new directory name and set its `origin` URL. On each other machine, an idempotent script makes the same move, skipping a dirty checkout, and is run by the owner there.
 3. **mgit configuration.** Update the territory's mgit configuration, together with any generated workspace or trusted-folder entry naming the checkout, in its chezmoi source, then apply only the affected targets after reviewing `chezmoi diff`.
 4. **KI registry.** Remove the old registry key and register the new checkout with `ki registry`.
-5. **Repository contents and references.** Update `.ki.toml`, `package.json` repository URLs, README, AGENTS and guides in the renamed repository, and current references in other repositories. A package `name` that is not the repository name is left alone, and dated history such as decisions, reports and verification evidence keeps the name it used.
+5. **Repository contents and references.** Update `.ki.toml`, `package.json` repository URLs, README, AGENTS and guides in the renamed repository, and current references in other repositories. A package `name` that is not the repository name is left alone. Only a Decision Record or a dated report keeps the name it used; every other document takes the new name.
 6. **Drift-check paths.** Repoint every vendored-copy drift check that names the renamed repository as its canonical source, and run each one.
 7. **Workers Builds check.** Confirm that each Worker's Workers Builds connection, under Settings → Build, shows the new repository name, then push or retry a build. The GitHub App connection is normally bound to the repository identifier and survives the rename, but a stale connection fails silently.
 
@@ -586,7 +586,7 @@ The cascade's companion is a **primary-structure** rule: Project and Knowledge B
 
 `primary_shape` alone selects the structure: a table left from a retired shape skill, `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]`, WARNs (`STRUCT-2`, check `structure`) until it is removed.
 
-So does a `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` or `[skills.ki-repo-kb-streams]` table, whose skills folded into `ki-repo-kb`, their keys moving under `[skills.ki-repo-kb]`, and a `[skills.ki-trades]` table with its child tables, since no repository keeps a trades area.
+So does a `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` or `[skills.ki-repo-kb-streams]` table, whose keys belong under `[skills.ki-repo-kb]`, and a `[skills.ki-trades]` table with its child tables, since no repository keeps a trades area.
 
 Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation: [`[skills.ki-repo-website-content]`](../../../repository/ki-repo-website-content/SKILL.md) or [`[skills.ki-repo-website-interactive]`](../../../repository/ki-repo-website-interactive/SKILL.md). Declaring both FAILs; declaring the core without either WARNs, unless it declares `stack = "static"` for a plain static site (no Eleventy, no Tailwind), which selects neither and WARNs if an implementation is declared beside it. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
 

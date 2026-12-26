@@ -54,9 +54,11 @@ export type ScriptHeader = {
   path: string
   /** Header parts the opening comment block lacks, in header order. */
   missing: readonly HeaderPart[]
+  /** Whether the opening comment block carries a `Created:` line, which Git history holds instead. */
+  created: boolean
 }
 
-export type HeaderPart = 'first line' | 'description' | 'Runs' | 'Created'
+export type HeaderPart = 'first line' | 'description' | 'Runs'
 
 export type HeaderContext = {
   repository: string
@@ -224,8 +226,8 @@ const inHeaderScope = (path: string): boolean => {
   return SCRIPT_EXTENSIONS.some((extension) => target.endsWith(extension))
 }
 
-/** Which header parts the opening comment block lacks, after any shebang and template directives. */
-export const missingHeaderParts = (text: string): readonly HeaderPart[] => {
+/** The opening comment block's lines, after any shebang and template directives, without comment markers. */
+const headerBlock = (text: string): string[] => {
   const lines = text.split(/\r?\n/)
   const directive = /^\s*(?:\{\{.*\}\}\s*)?$/
   let index = 0
@@ -239,15 +241,25 @@ export const missingHeaderParts = (text: string): readonly HeaderPart[] => {
     if (!match) break
     block.push((match[1] ?? '').trim())
   }
-  const [first = '', ...rest] = block
+  return block
+}
+
+/** Which header parts the opening comment block lacks, after any shebang and template directives. */
+export const missingHeaderParts = (text: string): readonly HeaderPart[] => {
+  const [first = '', ...rest] = headerBlock(text)
   const labels = new Set(rest.flatMap((line) => HEADER_LABEL.exec(line)?.[1] ?? []))
   const missing: HeaderPart[] = []
   if (!/^\S.* - \S/.test(first)) missing.push('first line')
   if (!rest.some((line) => line && !HEADER_LABEL.test(line))) missing.push('description')
   if (!labels.has('Runs')) missing.push('Runs')
-  if (!labels.has('Created')) missing.push('Created')
   return missing
 }
+
+/** Whether the opening comment block carries a `Created:` line. */
+export const headerCarriesCreated = (text: string): boolean =>
+  headerBlock(text)
+    .slice(1)
+    .some((line) => /^Created:/.test(line))
 
 const inspectHeaders = (repository: string, state: RepositoryState): readonly ScriptHeader[] => {
   if (state !== 'physical') return []
@@ -257,7 +269,8 @@ const inspectHeaders = (repository: string, state: RepositoryState): readonly Sc
     (path) => {
       const source = relative(repository, path)
       if (!inHeaderScope(source)) return
-      scripts.push({ path: source, missing: missingHeaderParts(readFileSync(path, 'utf8')) })
+      const text = readFileSync(path, 'utf8')
+      scripts.push({ path: source, missing: missingHeaderParts(text), created: headerCarriesCreated(text) })
     },
     (name) => SKIP_DIRECTORIES.has(name)
   )

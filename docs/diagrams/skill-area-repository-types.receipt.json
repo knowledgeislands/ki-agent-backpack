@@ -4,12 +4,12 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-repository-types.architecture.json",
-    "sha256": "c0e387e51fce0e93eac2688a1ef9826b722863af187b25cae6f12d2ccc999af8",
+    "sha256": "1c5641e4b9d0880bdc3449e13799912d1bcc73d873bf45874c75ea1af9b27e9c",
     "bytes": 11935
   },
   "html": {
     "file": "skill-area-repository-types.html",
-    "sha256": "0f4b812532eb72738bc28645f25fc98eda25a2ecd6edece5623eec6aa8c71283",
+    "sha256": "9376f3eec82455a30a6eda2b0baaac8c6452602d2cfbd27a35397bba42d860d3",
     "bytes": 1242949
   },
   "renderer": {

@@ -238,6 +238,7 @@ describe('PROV-tags no history in documents', () => {
       'changelog/2026.md',
       'guide.review/index.md',
       'reviews/REV-001-x.md',
+      'docs/reviews/REV-001-x.md',
       'fixtures/doc.md',
       'node_modules/x/README.md',
       'vendor/x/README.md',
@@ -345,22 +346,23 @@ describe('PROV-tags no history in documents', () => {
     expect(hits('docs/x.md', `# A\n\n~~~\n\`\`\`\n${tag}\n~~~\n${tag}\n`)).toEqual([7])
   })
 
-  test('exempts changelog, review, fixture, vendored and knowledge folders at the repository root only', () => {
+  test('exempts changelog, review, fixture, vendored and knowledge folders at the repository root only, and docs/reviews/', () => {
     const tag = '# A\n\nKeep it (NAME-STAYS a).\n'
     for (const path of [
       'docs/changelog/2026.md',
-      'docs/reviews/REV-001-x.md',
       'docs/guide.review/index.md',
       'skills/x/tests/fixtures/doc.md',
       'docs/vendor/x.md',
       'docs/vendored/x.md',
       'docs/knowledge/note.md',
-      'skills/x/reviews/a.md'
+      'skills/x/reviews/a.md',
+      'apps/site/docs/reviews/a.md'
     ])
       expect({ path, lines: hits(path, tag) }).toEqual({ path, lines: [3] })
     for (const path of [
       'changelog/a.md',
       'reviews/a.md',
+      'docs/reviews/a.md',
       'guide.review/a.md',
       'fixtures/a.md',
       'vendor/a.md',

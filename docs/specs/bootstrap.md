@@ -4,16 +4,6 @@ The behaviour of user bootstrap, backpack selection, skill activation, and nativ
 
 > **Status:** accepted contract; conformance is declared per requirement.
 
-## Retired repository-vendored bootstrap
-
-### BOOT-001 — ~~Self-governing after EDUCATE~~ (deprecated)
-
-Replaced by BOOT-015. Repositories now execute their declared governance through the installed `ki` CLI and compatible backpacks.
-
-### BOOT-002 — ~~Vendored checker copies~~ (deprecated)
-
-Replaced by BOOT-013 and BOOT-015. Repository-local checker copies are not an execution source.
-
 ## Declarative repository coverage
 
 ### BOOT-003 — Explicit declared skill coverage
@@ -26,28 +16,6 @@ _Verify:_ run `ki repo audit` against a fixture with one valid declared catalogu
 
 _Evidence:_ run `ki repo audit` against a fixture with one valid declared catalogue, then remove a required dependency declaration and confirm resolution fails before the catalogue executes.
 
-## Retired repository-local execution
-
-### BOOT-004 — ~~Repository-local aggregate runners~~ (deprecated)
-
-Replaced by BOOT-015. The CLI host owns operation ordering and reporting.
-
-### BOOT-005 — ~~Repository-local command wrappers~~ (deprecated)
-
-Replaced by BOOT-015. Package-free repositories use the installed `ki` executable.
-
-### BOOT-006 — ~~Per-skill EDUCATE delegators~~ (deprecated)
-
-Replaced by BOOT-014 and BOOT-015. Activation and operation dispatch belong to the CLI.
-
-### BOOT-007 — ~~Vendored-set alignment checks~~ (deprecated)
-
-Replaced by BOOT-003. The native resolver checks declared compatible capabilities.
-
-### BOOT-008 — ~~Remote EDUCATE transport~~ (deprecated)
-
-Replaced by BOOT-011. First-time setup uses the installed CLI and verified backpack acquisition.
-
 ## Repository activation
 
 ### BOOT-009 — Runtime publication follows repository scope
@@ -59,10 +27,6 @@ _Conformance:_ conforming
 _Verify:_ add and remove a declared skill in a two-runtime fixture, then inspect `.ki.toml` and both runtime discovery locations while confirming the user configuration is unchanged.
 
 _Evidence:_ add and remove a declared skill in a two-runtime fixture, then inspect `.ki.toml` and both runtime discovery locations while confirming the user configuration is unchanged.
-
-### BOOT-010 — ~~Generated-state CLEAN entrypoint~~ (deprecated)
-
-Replaced by BOOT-016. Native repository operations preserve unowned state rather than becoming a cleanup command.
 
 ## User bootstrap
 
@@ -129,3 +93,7 @@ _Conformance:_ conforming
 _Verify:_ add an unowned executable-looking repository directory to a declared fixture and confirm that native operations neither read nor remove it.
 
 _Evidence:_ add an unowned executable-looking repository directory to a declared fixture and confirm that native operations neither read nor remove it.
+
+## Reserved
+
+- BOOT-001, BOOT-002, BOOT-004, BOOT-005, BOOT-006, BOOT-007, BOOT-008, BOOT-010

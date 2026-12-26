@@ -9,6 +9,7 @@ import {
   type ChezmoiRubricContext,
   type ChezmoiShapeContext,
   createChezmoiSession,
+  headerCarriesCreated,
   missingHeaderParts
 } from '../contexts/chezmoi.ts'
 import catalogue from './index.ts'
@@ -203,14 +204,13 @@ const HEADER_TEXT = `#!/usr/bin/env bash
 #
 # Usage:   tidy_leftovers [-f]
 # Runs:    by hand
-# Created: 2026-10-30, 02b01eb
 set -eu
 `
 
 test('a complete header passes and each missing part is named', () => {
   expect(missingHeaderParts(HEADER_TEXT)).toEqual([])
-  expect(missingHeaderParts('#!/bin/sh\nset -eu\n')).toEqual(['first line', 'description', 'Runs', 'Created'])
-  expect(missingHeaderParts('#!/bin/sh\n# tidy - tidy up.\n# Runs: by hand\n')).toEqual(['description', 'Created'])
+  expect(missingHeaderParts('#!/bin/sh\nset -eu\n')).toEqual(['first line', 'description', 'Runs'])
+  expect(missingHeaderParts('#!/bin/sh\n# tidy - tidy up.\n# Runs: by hand\n')).toEqual(['description'])
   expect(
     missingHeaderParts(
       `#!/usr/bin/env node\n${HEADER_TEXT.split('\n').slice(1).join('\n').replaceAll('# ', '// ').replaceAll('#\n', '//\n')}`
@@ -254,4 +254,56 @@ test('HEADER-1 covers executables, run and modify scripts and script files but n
     'dot_claude/modify_private_settings.json.tmpl'
   ])
   expect(outcomes.every((outcome) => outcome.status === 'VIOLATION')).toBe(true)
+})
+
+test('a Created line is never counted as the description, and is detected', () => {
+  const created = '#!/bin/sh\n# tidy - tidy up.\n# Runs:    by hand\n# Created: 2026-10-30, 02b01eb\n'
+  expect(missingHeaderParts(created)).toEqual(['description'])
+  expect(headerCarriesCreated(created)).toBe(true)
+  expect(headerCarriesCreated(HEADER_TEXT)).toBe(false)
+})
+
+const headerOutcomes = (repository: string) => {
+  const family = catalogue.families.find((entry) => entry.code === 'HEADER') as RubricFamily<
+    ChezmoiRubricContext,
+    unknown
+  >
+  const item = family.items.find((entry) => entry.code === 'HEADER-1')?.mechanical
+  if (!item) throw new Error('HEADER-1 mechanical item is missing')
+  const session = createChezmoiSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
+  const subject = session.subjects.find((entry) => entry.families.includes('HEADER'))
+  if (!subject) throw new Error('chezmoi session has no HEADER subject')
+  return { level: item.level, outcomes: item.audit.run(family.selectContext(subject.context())) }
+}
+
+test('HEADER-1 warns on a header that carries a Created line', () => {
+  const repository = fixture()
+  writeFileSync(
+    join(repository, 'bin', 'executable_setup'),
+    HEADER_TEXT.replace('tidy_leftovers - find', 'setup - find')
+  )
+  writeFileSync(
+    join(repository, 'bin', 'executable_tidy_leftovers'),
+    HEADER_TEXT.replace('# Runs:    by hand\n', '# Runs:    by hand\n# Created: 2026-10-30, 02b01eb\n')
+  )
+  const { level, outcomes } = headerOutcomes(repository)
+  expect(level).toBe('WARN')
+  expect(outcomes).toEqual([
+    {
+      status: 'VIOLATION',
+      message: 'The header carries a `Created:` line, which Git history holds; delete it.',
+      subject: 'bin/executable_tidy_leftovers'
+    }
+  ])
+})
+
+test('HEADER-1 passes complete headers with no Created line', () => {
+  const repository = fixture()
+  writeFileSync(
+    join(repository, 'bin', 'executable_setup'),
+    HEADER_TEXT.replace('tidy_leftovers - find', 'setup - find')
+  )
+  writeFileSync(join(repository, 'bin', 'executable_tidy_leftovers'), HEADER_TEXT)
+  const { outcomes } = headerOutcomes(repository)
+  expect(outcomes.map((outcome) => outcome.status)).toEqual(['PASS'])
 })

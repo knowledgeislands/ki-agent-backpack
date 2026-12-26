@@ -293,15 +293,14 @@ export const createSpecsSession = ({
       if (h2) {
         const section = (h2[1] ?? '').trim()
         inGaps = /^gaps\b/i.test(section)
-        inRetired = /^retired to the tool\b/i.test(section)
+        inRetired = /^reserved\s*$/i.test(section)
         continue
       }
       if (inRetired) {
         const bullet = line.match(/^-\s+(.*)$/)
         if (!bullet) continue
-        // Only the claim left of the em-dash separator names retired ids; ids to the right cite where the behaviour went.
-        const claim = (bullet[1] ?? '').split('—')[0] ?? ''
-        for (const match of claim.matchAll(RETIRED_ID)) {
+        // A `## Reserved` bullet is a plain list of retired ids, each still claimed.
+        for (const match of (bullet[1] ?? '').matchAll(RETIRED_ID)) {
           const [, prefix, serial] = match
           if (prefix && serial)
             retired.push({
@@ -363,7 +362,7 @@ export const createSpecsSession = ({
         serial: requirement.serial,
         ...(requirement.owner ? { owner: requirement.owner } : {}),
         ...(requirement.duplicateOf ? { duplicateOf: requirement.duplicateOf } : {}),
-        deprecated: /deprecated/i.test(requirement.title) || /^~~/.test(requirement.title.trim()),
+        deprecated: /\(deprecated\)\s*$/i.test(requirement.title) || /^~~/.test(requirement.title.trim()),
         hasNormativeKeyword: BCP14_KEYWORD.test(statement),
         hasVerify: /_Verify:_/.test(block),
         ...(conformance ? { conformance } : {}),

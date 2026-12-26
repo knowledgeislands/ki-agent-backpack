@@ -310,7 +310,7 @@ test('a serial gap within a prefix is reported', () => {
   expect(outcomes[0]).toMatchObject({ status: 'VIOLATION', message: expect.stringContaining('AUTH-001') })
 })
 
-test('serials retired to the tool stay claimed and are not gaps', () => {
+test('serials listed under Reserved stay claimed and are not gaps', () => {
   const { repository, area } = fixture()
   writeFileSync(
     area,
@@ -323,9 +323,9 @@ test('serials retired to the tool stay claimed and are not gaps', () => {
       '',
       '_Verify:_ session test.',
       '',
-      '## Retired to the tool',
+      '## Reserved',
       '',
-      '- AUTH-001, AUTH-002 — token issue and expiry: DOMAIN-003 in the tool specifies them.',
+      '- AUTH-001, AUTH-002',
       ''
     ].join('\n')
   )
@@ -335,7 +335,7 @@ test('serials retired to the tool stay claimed and are not gaps', () => {
   expect(outcomes[0]?.status).toBe('PASS')
 })
 
-test('a retired serial that is still defined as a requirement is reported', () => {
+test('a reserved serial that is still defined as a requirement is reported', () => {
   const { repository, area } = fixture()
   writeFileSync(
     area,
@@ -348,16 +348,87 @@ test('a retired serial that is still defined as a requirement is reported', () =
       '',
       '_Verify:_ session test.',
       '',
-      '## Retired to the tool',
+      '## Reserved',
       '',
-      '- AUTH-001 — session lifetime: the tool owns it now.',
+      '- AUTH-001',
       ''
     ].join('\n')
   )
   const session = createSpecsSession(options(repository, 'audit'))
   const outcomes = mechanicalItem(ID, 'ID-3').audit.run(identityContext(session))
 
-  expect(outcomes[0]).toMatchObject({ status: 'VIOLATION', message: expect.stringContaining('retired') })
+  expect(outcomes[0]).toMatchObject({ status: 'VIOLATION', message: expect.stringContaining('reserved') })
+})
+
+test('a struck-through or deprecated requirement is warned on', () => {
+  const { repository, area } = fixture()
+  writeFileSync(
+    area,
+    [
+      '# Authentication',
+      '',
+      '### AUTH-001 — ~~Token issue~~ (deprecated)',
+      '',
+      '### AUTH-002 — Session lifetime',
+      '',
+      'A session MUST expire.',
+      '',
+      '_Verify:_ session test.',
+      ''
+    ].join('\n')
+  )
+  const session = createSpecsSession(options(repository, 'audit'))
+  const outcomes = mechanicalItem(ID, 'ID-3').audit.run(identityContext(session))
+
+  expect(outcomes).toHaveLength(1)
+  expect(outcomes[0]).toMatchObject({ status: 'VIOLATION', message: expect.stringContaining('AUTH-001') })
+})
+
+test('a section only named like Reserved is not the reserved list', () => {
+  const { repository, area } = fixture()
+  writeFileSync(
+    area,
+    [
+      '# Authentication',
+      '',
+      '### AUTH-002 — Session lifetime',
+      '',
+      'A session MUST expire.',
+      '',
+      '_Verify:_ session test.',
+      '',
+      '## Reserved names',
+      '',
+      '- AUTH-001',
+      ''
+    ].join('\n')
+  )
+  const session = createSpecsSession(options(repository, 'audit'))
+  const outcomes = mechanicalItem(ID, 'ID-3').audit.run(identityContext(session))
+
+  expect(outcomes[0]).toMatchObject({ status: 'VIOLATION', message: expect.stringContaining('AUTH-001') })
+})
+
+test('a live title that only mentions deprecation draws no warning', () => {
+  const { repository, area } = fixture()
+  writeFileSync(
+    area,
+    [
+      '# Authentication',
+      '',
+      '### AUTH-001 — Deprecated keys are rejected',
+      '',
+      'A deprecated key MUST be rejected.',
+      '',
+      '_Verify:_ key test.',
+      ''
+    ].join('\n')
+  )
+  const session = createSpecsSession(options(repository, 'audit'))
+  const outcomes = mechanicalItem(ID, 'ID-3').audit.run(identityContext(session))
+
+  expect(outcomes).toHaveLength(1)
+  expect(outcomes[0]?.status).toBe('PASS')
 })
 
 test('a requirement cannot borrow a keyword or Verify hook from a later H2 or Gaps section', () => {

@@ -39,17 +39,17 @@ The Knowledge Islands card that owns the concept, and the in-house work and tool
 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
-| The Inbox's second work package, merged into `personal.reg.inbox` on 8 November 2026 and kept in the Cairn store's `work-legacy/batch-01-initial/personal/personal.reg.inbox/` | The sorting-engine draft and the Gmail D12 design that the mailbox and learning standards graduate, with the owner's Gmail decisions of 6 November 2026 | 2026-11-23 |
-| The harness work package `ki.reg.guilds`, now the Cairn store's `work-legacy/batch-01-initial/ki/ki.reg.guilds/`, its live points taken up by `ki.guilds` | The guild work that shaped the skill | 2026-11-23 |
+| The Inbox's second work package, [`personal.reg.inbox`](https://github.com/krisb/ki-cairn-store/blob/fd94bd8e0/work-legacy/batch-01-initial/personal/personal.reg.inbox/_index.md) in the Cairn store | The sorting-engine draft and the Gmail D12 design that the mailbox and learning standards graduate | 2026-11-23 |
+| The harness work package [`ki.reg.guilds`](https://github.com/krisb/ki-cairn-store/blob/70d6eb757/work-legacy/batch-01-initial/ki/ki.reg.guilds/_index.md) in the Cairn store, its live points taken up by `ki.guilds` | The guild work that shaped the skill | 2026-11-23 |
 | `mcp-gsuite` and `mcp-m365` | The mail tools D12 calls and the protected-label enforcement: the protected lists, `mcp-gsuite` `4560520` and `mcp-m365` `b9a3c15`, and `mcp-m365`'s rule, category and change tools, `7ebff50` and `4a839ec`, and `mcp-gsuite`'s metadata-only message search, `84edac8`, all of 22 November 2026 | 2026-11-23 |
-| Step 9 of the Cairn store's `work/cairn/cairn.harbour/70-d12-hnr-mailbox.change.md` | Outcomes and topics shown in each mail system's own form, folders in Microsoft 365 and labels in Gmail; topic subfolders and the `D12/<box>` status category in Microsoft 365 | 2026-12-03 |
+| Step 9 of the Cairn store's [`70-d12-hnr-mailbox.change.md`](https://github.com/krisb/ki-cairn-store/blob/53d6ac6af/work/cairn/cairn.harbour/70-d12-hnr-mailbox.change.md) | Outcomes and topics shown in each mail system's own form, folders in Microsoft 365 and labels in Gmail; topic subfolders and the `D12/<box>` status category in Microsoft 365 | 2026-12-03 |
 | Harbour's `ki-muninn` (krisb/ki-cairn-harbour, `packages/ki-muninn/`) | D12's execution and the mail import that reads each Deposit route; `d12 survey`, `sweep` and `learn` as guarded dry runs since Harbour `f0511740` | 2026-12-02 |
 
 [Back to contents](#contents)
 
 ## 3. Last review
 
-The review on 23 November 2026 confirmed the D12 card still agrees with the ten rules and outcomes, and that the two legacy work packages sit in the Cairn store's `work-legacy/`. A check on 2 December 2026 found Harbour's mail `capture_root` and its Deposit route both at `knowledge/intake/captured`, as the D12 standard's example route names it. On 3 December 2026 the mailbox standard moved to outcomes and topics shown in each mail system's own form; "nothing archived inside the mailbox" stays while HNR-D12-KEEP is open.
+The review on 23 November 2026 confirmed the D12 card still agrees with the ten rules and outcomes, and that the two legacy work packages are at the pinned links in the table above. A check on 2 December 2026 found Harbour's mail `capture_root` and its Deposit route both at `knowledge/intake/captured`, as the D12 standard's example route names it. On 3 December 2026 the mailbox standard moved to outcomes and topics shown in each mail system's own form; "nothing archived inside the mailbox" stays while HNR-D12-KEEP is open.
 
 **Watching**
 

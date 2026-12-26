@@ -73,14 +73,14 @@ const ID_3: RubricItem<SpecIdentityContext> = {
   code: 'ID-3',
   title: 'requirement IDs are sequential per prefix and unique across the corpus',
   description:
-    'Requirement IDs are append-only, sequential within each registered prefix, never reused, and unique across the corpus. A serial listed under a "Retired to the tool" section stays claimed: it is not a gap, and it is never redefined.',
+    'Requirement IDs are append-only, sequential within each registered prefix, never reused, and unique across the corpus. A retired requirement is deleted and its serial listed under a `## Reserved` section as a plain list of IDs; a reserved serial stays claimed: it is not a gap, and it is never redefined. A requirement kept with a struck-through title or a deprecated note is warned on.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Allocate the next unused serial for the requirement prefix and update the duplicate or gap, then rerun the audit.'
+        'Allocate the next unused serial for the requirement prefix and update the duplicate or gap; delete a struck-through or deprecated requirement and list its ID under `## Reserved`; then rerun the audit.'
     },
     audit: {
       phase: 'INSPECT',
@@ -100,8 +100,15 @@ const ID_3: RubricItem<SpecIdentityContext> = {
                   .filter((entry) => context.requirements.some((requirement) => requirement.id === entry.id))
                   .map((entry) => ({
                     status: 'VIOLATION' as const,
-                    message: `${entry.id} is retired to the tool but still defined as a requirement; a retired serial stays claimed and is never redefined.`,
+                    message: `${entry.id} is reserved but still defined as a requirement; a reserved serial stays claimed and is never redefined.`,
                     subject: entry.file
+                  })),
+                ...context.requirements
+                  .filter((requirement) => requirement.deprecated)
+                  .map((requirement) => ({
+                    status: 'VIOLATION' as const,
+                    message: `${requirement.id} is kept as a struck-through or deprecated requirement; delete it and list its ID under \`## Reserved\`.`,
+                    subject: requirement.file
                   })),
                 ...[...new Set([...context.requirements, ...context.retired].map((entry) => entry.prefix))].flatMap(
                   (prefix) => {

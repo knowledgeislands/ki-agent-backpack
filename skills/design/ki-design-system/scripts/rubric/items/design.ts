@@ -224,16 +224,16 @@ const DSYS_8: RubricItem<DesignRubricContext> = {
   code: 'DSYS-8',
   title: 'working material is retired and projections follow the source',
   description:
-    'Briefs, rounds, canvases and screenshots from finished design work are consolidated and not kept as durable documents, while the final boards of the chosen design move into its design book, and every option not chosen goes into it with its standing and stays listed; every design tool outside the repository is refreshed from the token source and the guide, and the annotated board from the running interface.',
+    'Briefs, rounds, canvases and screenshots from finished design work are consolidated and not kept as durable documents, while the final boards of the chosen design move into its design book; the book keeps only current, proposed and alternative work, each listed with its standing, and deletes a replaced, shelved or set-aside design and any option not chosen and not kept as a live alternative; every design tool outside the repository is refreshed from the token source and the guide, and the annotated board from the running interface.',
   sources: [WORK, PROJECTIONS],
   judgment: {
     scope:
       'Documentation folders and assets that hold design working material, closed design work records, the projections the guide lists, and the annotated board with its refresh stamp.',
     prompt:
-      'Is any brief, round or canvas kept as a document after its outcome reached the guide, a Specification or a Decision Record? Did the final boards of each agreed design move into its design book, named by level, and each unchosen option go into it with its standing, still listed? Does any projection, such as a design-system artifact or a design library, disagree with the token source? Was the annotated board refreshed from the current interface, and are the mock-ups of built designs gone from it?',
+      'Is any brief, round or canvas kept as a document after its outcome reached the guide, a Specification or a Decision Record? Did the final boards of each agreed design move into its design book, named by level? Does the book or the catalogue still hold a replaced, shelved or set-aside design, or an option not chosen and not kept as a live alternative, and is each design it keeps current, proposed or alternative and listed with its standing? Does any projection, such as a design-system artifact or a design library, disagree with the token source? Was the annotated board refreshed from the current interface, and are the mock-ups of built designs gone from it?',
     outcomes: ['conforming', 'retire', 'refresh'],
     guidance:
-      'Confirm the outcome is consolidated and every unchosen option is in the design book with its standing, then remove the rest of the working material; Git history keeps it. Refresh a stale projection from its source and record the date and revision on it; the annotated board stays as a projection rather than being retired.'
+      'Confirm the outcome is consolidated, then remove the rest of the working material, and delete from the design book and the catalogue any replaced, shelved or set-aside design and any option not chosen and not kept as a live alternative; Git history keeps them. Refresh a stale projection from its source and record the date and revision on it; the annotated board stays as a projection rather than being retired.'
   },
   verdict: 'judgment'
 }

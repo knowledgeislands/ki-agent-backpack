@@ -134,9 +134,9 @@ Generate a tracked CLI completion from that CLI's supported completion command, 
 
 ### 4.4 Script headers
 
-Every script in the source opens with a header comment that tells a reader what the script is for, why it matters, how it is called, what runs it and when it was made, so that anyone can learn all about it from the file alone. The descriptions are non-technical and in plain English, and explain the script's goal and why it is important.
+Every script in the source opens with a header comment that tells a reader what the script is for, why it matters, how it is called and what runs it, so that anyone can learn all about it from the file alone. The descriptions are non-technical and in plain English, and explain the script's goal and why it is important.
 
-The header sits directly after the shebang line, or at the top of a file with none, in the file's own comment syntax: `#` for shell and Python, `//` for JavaScript and TypeScript. It has five parts:
+The header sits directly after the shebang line, or at the top of a file with none, in the file's own comment syntax: `#` for shell and Python, `//` for JavaScript and TypeScript. It has four parts:
 
 ```bash
 #!/usr/bin/env bash
@@ -148,14 +148,14 @@ The header sits directly after the shebang line, or at the top of a file with no
 #
 # Usage:   tidy_leftovers [-f|--apply] [--check-hooks]   (see -h)
 # Runs:    by hand; --check-hooks daily from the workstation health check
-# Created: 2026-10-30, 02b01eb (TIDY-AND-RESET)
 ```
 
 - **First line:** `<target name> - <what it is for>`, one plain sentence. The name is the installed target's name, without chezmoi's source prefixes.
 - **Description:** a short paragraph in plain English that a non-technical reader can follow: the goal, why it matters and what would go wrong without it, and what it touches or changes. Technical detail appears only where someone needs it to use the script safely.
 - **Usage:** the call synopsis, pointing to `-h` where the script has one. A script that takes no arguments leaves this line out.
 - **Runs:** what runs it: by hand, a named LaunchAgent or scheduled job and when, a `chezmoi apply` hook, or another script. `by hand` is written only when nothing else in the repository calls it.
-- **Created:** `YYYY-MM-DD, <short commit>` of the commit that first added the file, from `git log --diff-filter=A --follow --format='%h %as' -- <path> | tail -1`, followed by `(<work or decision>)` only where that commit or its linked record names one. Where history starts with a bulk import, write `before <date of that commit> (imported)`.
+
+The header says nothing of when or in which work the script was made: it carries no `Created:` line and no work or decision tag, and Git holds that history.
 
 A good existing explanation is kept, never shortened: where it opens technically, the plain-English first line and description go first and the existing explanation follows as notes. In a `.tmpl` source the header must survive rendering, so it sits after the shebang and outside every template directive.
 
