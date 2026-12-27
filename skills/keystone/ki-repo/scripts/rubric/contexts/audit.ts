@@ -1971,14 +1971,9 @@ const localRuntimeOrientationFindings = (dir: string, runtimes: readonly string[
 // name must be a runtime the linkers recognise; the support surface is never inferred.
 export const requiredRuntimeSkills = (runtimes: readonly string[]): readonly string[] => {
   const required = new Set(['ki-env-binding', 'ki-env-tokenomics'])
-  if (runtimes.includes('claude-code')) {
-    required.add('ki-env-housekeeping-claude')
-    required.add('ki-env-tokenomics-claude')
-  }
-  if (runtimes.includes('chatgpt-codex')) {
-    required.add('ki-env-housekeeping-chatgpt')
-    required.add('ki-env-tokenomics-chatgpt')
-  }
+  if (runtimes.includes('claude-code') || runtimes.includes('chatgpt-codex')) required.add('ki-env-housekeeping')
+  if (runtimes.includes('claude-code')) required.add('ki-env-tokenomics-claude')
+  if (runtimes.includes('chatgpt-codex')) required.add('ki-env-tokenomics-chatgpt')
   return [...required].sort()
 }
 

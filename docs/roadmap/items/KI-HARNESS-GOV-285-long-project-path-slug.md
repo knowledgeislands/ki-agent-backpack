@@ -19,7 +19,7 @@ ki-updated-at: 2026-12-03T02:58:24Z
 
 ## Goal
 
-`ki-env-housekeeping-claude` finds the right project directory for a repository whose path gives a slug longer than 200 characters.
+`ki-env-housekeeping`'s `claude` runtime reference finds the right project directory for a repository whose path gives a slug longer than 200 characters.
 
 ## Context
 
@@ -29,7 +29,7 @@ A follow-up from the REFRESH fact fixes that landed on backpack `main` at `927c5
 
 ## Boundary
 
-How `ki-env-housekeeping-claude` resolves a repository's project directory and memory directory, with its tests. The `CLAUDE_CODE_PROJECT_DIR_NAME` and `autoMemoryDirectory` overrides stay as they are.
+How `ki-env-housekeeping`'s [`claude` native-memory reference](../../../skills/environment/ki-env-housekeeping/references/standard-runtime-claude-memory.md) resolves a repository's project directory and memory directory, with its tests. The `CLAUDE_CODE_PROJECT_DIR_NAME` and `autoMemoryDirectory` overrides stay as they are.
 
 ## Discussion
 

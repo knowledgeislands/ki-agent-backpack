@@ -40,7 +40,7 @@ Full-session capture of agent sessions.
 ### 2.2 Out of scope
 
 - Scope, fidelity, verification, dispatch and receiver-local triage in general: [the common acquisition standard](standard-acquisition.md).
-- Local memory and storage hygiene, content-minimised inventory and cleanup: [`ki-env-housekeeping-claude`](../../../environment/ki-env-housekeeping-claude/SKILL.md) and [`ki-env-housekeeping-chatgpt`](../../../environment/ki-env-housekeeping-chatgpt/SKILL.md).
+- Local memory and storage hygiene, content-minimised inventory and cleanup: [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md).
 - Readable chat conversations, as against agent sessions: [`ki-acquire-chatgpt`](../../../acquire/ki-acquire-chatgpt/SKILL.md).
 - Executable importers and the adapters' own code: their owning repositories.
 

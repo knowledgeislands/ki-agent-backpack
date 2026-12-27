@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T20:44:47Z
+ki-revised: 2026-12-27T09:30:00Z
 ki-status: in force
 ---
 
@@ -40,7 +40,7 @@ The state an agent host leaves on a machine, wherever the rule is the same for e
 
 ### 2.2 Out of scope
 
-- Each host's surfaces, stores, settings and procedures: its runtime reference, or the current runtime skill for that host.
+- Each host's surfaces, stores, settings and procedures: its runtime reference, loaded only for that host: [`claude`](standard-runtime-claude.md) with its [native memory](standard-runtime-claude-memory.md), and [`chatgpt`](standard-runtime-chatgpt.md) with its [native memory](standard-runtime-chatgpt-memory.md).
 - Capturing a session's knowledge: [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md).
 - Context budgets: [`ki-env-tokenomics`](../../ki-env-tokenomics/SKILL.md).
 
@@ -62,7 +62,7 @@ The rules, part by part.
 
 ### 4.1 Native memory policy
 
-Every repository that declares a runtime housekeeping skill sets its native-memory policy explicitly, `auto_memory = "disabled" | "transition" | "enabled"`, in that skill's table, recording a reviewed decision rather than relying on a host's default. An unset or invalid policy fails. `disabled` is the ordinary state; `transition` is temporary and warns until the repository's existing notes are reviewed and routed, then becomes `disabled`; and `enabled` is an exception, never a remediation inferred from existing notes, and needs the owner's express approval and a project-scoped opt-in in the host. The policy is Knowledge Islands' own value, separate from any setting the host keeps. Each runtime reference, and each current runtime skill, states only its host's delta: where the host keeps memory, how the policy is applied there and what it checks. Rubric **HOUSE-1** reviews it.
+Every repository that declares this skill sets its native-memory policy explicitly, `auto_memory = "disabled" | "transition" | "enabled"`, in the skill's table, for each runtime it supports that has a runtime reference here, recording a reviewed decision rather than relying on a host's default. One `auto_memory` key covers every such runtime; a runtime family's own key on the same table, `claude_auto_memory` or `chatgpt_auto_memory`, sets the policy for that family alone and overrides the shared key there. A runtime whose policy is unset or invalid fails. A runtime reference's checks run where the repository's `supported_runtimes`, which [`ki-repo`](../../../keystone/ki-repo/SKILL.md) owns, names one of its family's runtimes or the table sets its family's own key; where `supported_runtimes` cannot be read they run for every family, so a missing policy still fails. `disabled` is the ordinary state; `transition` is temporary and warns until the repository's existing notes are reviewed and routed, then becomes `disabled`; and `enabled` is an exception, never a remediation inferred from existing notes, and needs the owner's express approval and a project-scoped opt-in in the host. The policy is Knowledge Islands' own value, separate from any setting the host keeps. Each runtime reference states only its host's delta: where the host keeps memory, how the policy is applied there and what it checks. Rubric **HOUSE-1** reviews it.
 
 [Back to contents](#contents)
 
@@ -80,6 +80,6 @@ A session source stays read-only to housekeeping. Housekeeping keeps a content-m
 
 ### 4.4 Bounded evidence and authority
 
-The state housekeeping governs lives outside the repository's tree. A runtime skill reads it only from the exact location its rules select; missing, unreadable or unsafe evidence is reported as unavailable, never replaced by another path. A server's source or inventory declaration proves neither registration nor access. Repairs change only what an already selected, bounded location holds; settings managed elsewhere, such as by chezmoi, are never changed as a repair; and deleting a session or other state needs separate, explicit authority each time. Rubric **HOUSE-4** reviews it.
+The state housekeeping governs lives outside the repository's tree. A runtime reference's checks read it only from the exact location that reference's rules select; missing, unreadable or unsafe evidence is reported as unavailable, never replaced by another path. A server's source or inventory declaration proves neither registration nor access. Repairs change only what an already selected, bounded location holds; settings managed elsewhere, such as by chezmoi, are never changed as a repair; and deleting a session or other state needs separate, explicit authority each time. Rubric **HOUSE-4** reviews it.
 
 [Back to contents](#contents)

@@ -1,37 +1,234 @@
-import { expect, test } from 'bun:test'
-import { tmpdir } from 'node:os'
+import { describe, expect, test } from 'bun:test'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { tempDir } from '#temp-dir'
+import type { AuditOutcome, RubricContextOptions } from '../../shared/rubric.ts'
+import { familyApplies, familyConfiguration } from '../contexts/runtimes.ts'
 import definition from './index.ts'
 
-test('the catalogue exposes the ordered Housekeeping criteria', () => {
-  expect(definition.contract).toBe(1)
-  expect(definition.name).toBe('ki-env-housekeeping')
-  expect(definition.families.map((family) => family.code)).toEqual(['RUBRIC', 'HOUSE'])
-  expect(definition.families.flatMap((family) => family.items.map((item) => item.code))).toEqual([
-    'RUBRIC-1',
-    'HOUSE-1',
-    'HOUSE-2',
-    'HOUSE-3',
-    'HOUSE-4'
-  ])
-})
-
-test('the catalogue and family modules keep their public surfaces narrow', async () => {
-  expect(Object.keys(await import('./index.ts'))).toEqual(['default'])
-  expect(Object.keys(await import('./housekeeping.ts'))).toEqual(['HOUSE'])
-})
-
-test('every Housekeeping criterion is judgment, reviewed by a reader rather than a script', async () => {
-  const session = await definition.createSession({
+const fixture = (runtimes: readonly string[] | null, configuration: Record<string, unknown> = {}) => {
+  const root = tempDir('ki-env-housekeeping-session-')
+  const repository = join(root, 'repository')
+  const userHome = join(root, 'home')
+  mkdirSync(repository)
+  mkdirSync(join(userHome, '.claude'), { recursive: true })
+  writeFileSync(join(userHome, '.claude', 'settings.json'), '{"autoMemoryEnabled": false}\n')
+  if (runtimes)
+    writeFileSync(
+      join(repository, '.ki.toml'),
+      `[skills.ki-repo]\nsupported_runtimes = [${runtimes.map((runtime) => `"${runtime}"`).join(', ')}]\n`
+    )
+  const options: RubricContextOptions = {
     mode: 'audit',
-    repository: tmpdir(),
-    userHome: tmpdir(),
-    configuration: {},
+    repository,
+    userHome,
+    configuration,
     packageScriptClaims: []
-  })
-  expect(session.subjects.map((subject) => subject.families)).toEqual([['RUBRIC'], ['HOUSE']])
-  const family = definition.families.find((candidate) => candidate.code === 'HOUSE')
-  for (const item of family?.items ?? []) {
-    expect(item.judgment).toBeDefined()
-    expect('mechanical' in item).toBe(false)
   }
+  return { root, options }
+}
+
+const statuses = (outcomes: readonly AuditOutcome[]): readonly string[] => outcomes.map(({ status }) => status)
+
+describe('ki-env-housekeeping rubric catalogue', () => {
+  test('exports one complete ordered user-home definition', () => {
+    expect(definition.contract).toBe(1)
+    expect(definition.name).toBe('ki-env-housekeeping')
+    expect(definition.scope).toEqual({ kind: 'user-home', paths: ['.claude/projects'] })
+    expect(definition.families.map((family) => family.code)).toEqual([
+      'RUBRIC',
+      'HOUSE',
+      'SELECT',
+      'RUNTIME',
+      'IDX',
+      'FM',
+      'LINK',
+      'DOC',
+      'STATE',
+      'MEMORY'
+    ])
+    const codes = definition.families.flatMap((family) => family.items.map((item) => item.code))
+    expect(codes).toHaveLength(33)
+    expect(new Set(codes).size).toBe(codes.length)
+    expect(codes.filter((code) => /^(?:RUBRIC|HOUSE|STATE|MEMORY)-/.test(code))).toEqual([
+      'RUBRIC-1',
+      'HOUSE-1',
+      'HOUSE-2',
+      'HOUSE-3',
+      'HOUSE-4',
+      'STATE-1',
+      'STATE-2',
+      'STATE-3',
+      'STATE-4',
+      'MEMORY-1',
+      'MEMORY-2',
+      'MEMORY-3'
+    ])
+  })
+
+  test('the catalogue entrypoint and family modules expose narrow public surfaces', async () => {
+    expect(Object.keys(await import('./index.ts'))).toEqual(['default'])
+    expect(Object.keys(await import('./housekeeping.ts'))).toEqual(['HOUSE'])
+    expect(Object.keys(await import('./indexing.ts'))).toEqual(['INDEX'])
+    expect(Object.keys(await import('./frontmatter.ts'))).toEqual(['FRONTMATTER'])
+    expect(Object.keys(await import('./link.ts'))).toEqual(['LINK'])
+    expect(Object.keys(await import('./doc.ts'))).toEqual(['DOC'])
+    expect(Object.keys(await import('./publication.ts'))).toEqual(['RUBRIC'])
+    expect(Object.keys(await import('./selection.ts'))).toEqual(['SELECTION'])
+    expect(Object.keys(await import('./runtime.ts'))).toEqual(['RUNTIME'])
+    expect(Object.keys(await import('./memory.ts'))).toEqual(['MEMORY'])
+    expect(Object.keys(await import('./safety.ts'))).toEqual(['STATE'])
+  })
+
+  test('shared, session-state and document criteria stay judgment, reviewed by a reader', () => {
+    for (const code of ['HOUSE', 'STATE', 'DOC']) {
+      const family = definition.families.find((candidate) => candidate.code === code)
+      expect(family?.items.every((item) => !('mechanical' in item) && 'judgment' in item)).toBe(true)
+    }
+  })
+})
+
+describe('ki-env-housekeeping composite session', () => {
+  test('the session supplies one focused generated-rubric publication subject', async () => {
+    const { root, options } = fixture(['claude-code', 'chatgpt-codex'])
+    const publication = {
+      target: 'references/rubric.md',
+      rendered: '',
+      state: 'stale' as const,
+      propose: () => undefined
+    }
+    try {
+      const session = await definition.createSession({ ...options, publication })
+      const subjects = session.subjects.filter(({ families }) => families.length === 1 && families[0] === 'RUBRIC')
+      expect(subjects).toHaveLength(1)
+      expect(subjects[0]?.context().rubric.publication).toBe(publication)
+      expect(session.subjects.map(({ families }) => families)).toEqual([
+        ['RUBRIC'],
+        ['HOUSE'],
+        ['SELECT', 'RUNTIME', 'IDX', 'FM', 'LINK', 'DOC'],
+        ['STATE'],
+        ['MEMORY']
+      ])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test('a runtime neither declared nor given its own key is not applicable', async () => {
+    const { root, options } = fixture(['claude-desktop'], { auto_memory: 'disabled' })
+    try {
+      const session = await definition.createSession(options)
+      const context = session.subjects[0]?.context()
+      expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['NOT_APPLICABLE'])
+      expect(statuses(context?.claude.index.exists ?? [])).toEqual(['NOT_APPLICABLE'])
+      expect(statuses(context?.codex.declaration ?? [])).toEqual(['NOT_APPLICABLE'])
+      expect(statuses(context?.codex.reconciliation ?? [])).toEqual(['NOT_APPLICABLE'])
+      expect(context?.codex.declaration[0]?.message).toContain('chatgpt_auto_memory')
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test("a runtime's own key runs its checks where supported_runtimes does not name it", async () => {
+    const { root, options } = fixture(['claude-desktop'], { claude_auto_memory: 'disabled' })
+    try {
+      const session = await definition.createSession(options)
+      const context = session.subjects[0]?.context()
+      expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['PASS'])
+      expect(statuses(context?.codex.declaration ?? [])).toEqual(['NOT_APPLICABLE'])
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test('an unreadable runtime declaration runs every runtime and fails closed without a policy', async () => {
+    const { root, options } = fixture(null)
+    const original = process.env.CODEX_HOME
+    delete process.env.CODEX_HOME
+    try {
+      const session = await definition.createSession(options)
+      const context = session.subjects[0]?.context()
+      expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['VIOLATION'])
+      expect(statuses(context?.codex.declaration ?? [])).toEqual(['VIOLATION'])
+    } finally {
+      if (original === undefined) delete process.env.CODEX_HOME
+      else process.env.CODEX_HOME = original
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test('an unreadable runtime declaration still checks a declared policy', async () => {
+    const { root, options } = fixture(null, { auto_memory: 'disabled' })
+    const original = process.env.CODEX_HOME
+    delete process.env.CODEX_HOME
+    try {
+      const session = await definition.createSession(options)
+      const context = session.subjects[0]?.context()
+      expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['PASS'])
+      expect(statuses(context?.codex.declaration ?? [])).toEqual(['PASS'])
+    } finally {
+      if (original === undefined) delete process.env.CODEX_HOME
+      else process.env.CODEX_HOME = original
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test('each declared runtime checks the shared auto_memory policy', async () => {
+    const { root, options } = fixture(['claude-code', 'chatgpt-codex'], { auto_memory: 'disabled' })
+    const original = process.env.CODEX_HOME
+    delete process.env.CODEX_HOME
+    try {
+      const session = await definition.createSession(options)
+      const context = session.subjects[0]?.context()
+      expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['PASS'])
+      expect(statuses(context?.codex.declaration ?? [])).toEqual(['PASS'])
+    } finally {
+      if (original === undefined) delete process.env.CODEX_HOME
+      else process.env.CODEX_HOME = original
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  test('an unset policy fails for every declared runtime', async () => {
+    const { root, options } = fixture(['claude-code', 'chatgpt-codex'])
+    const original = process.env.CODEX_HOME
+    delete process.env.CODEX_HOME
+    try {
+      const session = await definition.createSession(options)
+      const context = session.subjects[0]?.context()
+      expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['VIOLATION'])
+      expect(statuses(context?.codex.declaration ?? [])).toEqual(['VIOLATION'])
+    } finally {
+      if (original === undefined) delete process.env.CODEX_HOME
+      else process.env.CODEX_HOME = original
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('per-runtime auto_memory override', () => {
+  test("a runtime's own key overrides the shared policy for that runtime only", () => {
+    const configuration = { auto_memory: 'disabled', chatgpt_auto_memory: 'transition' }
+    expect(familyConfiguration(configuration, 'claude')).toEqual({ auto_memory: 'disabled' })
+    expect(familyConfiguration(configuration, 'chatgpt')).toEqual({ auto_memory: 'transition' })
+  })
+
+  test("a runtime's own key alone sets that runtime and leaves the other unset", () => {
+    const configuration = { claude_auto_memory: 'enabled' }
+    expect(familyConfiguration(configuration, 'claude')).toEqual({ auto_memory: 'enabled' })
+    expect(familyConfiguration(configuration, 'chatgpt')).toEqual({})
+  })
+
+  test("an invalid own key replaces the shared policy, so the runtime's policy check fails", () => {
+    expect(familyConfiguration({ auto_memory: 'disabled', claude_auto_memory: 5 }, 'claude')).toEqual({
+      auto_memory: 5
+    })
+  })
+
+  test("the own key's presence selects the runtime whatever supported_runtimes says", () => {
+    expect(familyApplies(['claude-desktop'], { chatgpt_auto_memory: 'disabled' }, 'chatgpt')).toBe(true)
+    expect(familyApplies(['claude-desktop'], { auto_memory: 'disabled' }, 'chatgpt')).toBe(false)
+    expect(familyApplies(['chatgpt-codex'], {}, 'chatgpt')).toBe(true)
+    expect(familyApplies(null, {}, 'claude')).toBe(true)
+  })
 })

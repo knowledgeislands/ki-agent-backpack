@@ -483,7 +483,7 @@ describe('runtime environment coverage', () => {
         level: 'FAIL',
         code: 'RUNTIMES-2',
         message:
-          'supported runtime coverage requires missing table(s): [skills.ki-env-binding], [skills.ki-env-housekeeping-chatgpt], [skills.ki-env-housekeeping-claude], [skills.ki-env-tokenomics], [skills.ki-env-tokenomics-chatgpt], [skills.ki-env-tokenomics-claude]',
+          'supported runtime coverage requires missing table(s): [skills.ki-env-binding], [skills.ki-env-housekeeping], [skills.ki-env-tokenomics], [skills.ki-env-tokenomics-chatgpt], [skills.ki-env-tokenomics-claude]',
         subject: expect.any(String)
       }
     ])
@@ -509,8 +509,7 @@ describe('runtime environment coverage', () => {
 
     const expected = [
       'ki-env-binding',
-      'ki-env-housekeeping-chatgpt',
-      'ki-env-housekeeping-claude',
+      'ki-env-housekeeping',
       'ki-env-tokenomics',
       'ki-env-tokenomics-chatgpt',
       'ki-env-tokenomics-claude'
@@ -524,9 +523,8 @@ describe('runtime environment coverage', () => {
     const complete = `[skills.ki-repo]
 supported_runtimes = ["claude-code", "chatgpt-codex"]
 
-[skills.ki-env-housekeeping-claude]
+[skills.ki-env-housekeeping]
 
-[skills.ki-env-housekeeping-chatgpt]
 
 [skills.ki-env-binding]
 
@@ -600,9 +598,8 @@ supported_runtimes = ["claude-code", "claude-desktop", "chatgpt-codex"]
 
 [skills.ki-env-binding]
 
-[skills.ki-env-housekeeping-claude]
+[skills.ki-env-housekeeping]
 
-[skills.ki-env-housekeeping-chatgpt]
 
 [skills.ki-env-tokenomics-claude]
 

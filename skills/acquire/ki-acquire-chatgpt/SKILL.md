@@ -44,5 +44,5 @@ Run only in the canonical `ki-agent-backpack`; from an installed copy, stop and 
 ## Off-ramps
 
 - Harbour's muninn owns execution.
-- [`ki-env-housekeeping-chatgpt`](../../environment/ki-env-housekeeping-chatgpt/SKILL.md) owns opaque local-store evidence, which is never conversation content.
+- [`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md) owns opaque local-store evidence, which is never conversation content.
 - ChatGPT account administration, project renaming, archiving and deletion stay outside acquisition authority.

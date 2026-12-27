@@ -123,7 +123,7 @@ export const FUNCTIONAL_AREAS: readonly FunctionalArea[] = [
       { title: 'Tokenomics', skills: ['ki-env-tokenomics', 'ki-env-tokenomics-claude', 'ki-env-tokenomics-chatgpt'] },
       {
         title: 'Housekeeping',
-        skills: ['ki-env-housekeeping', 'ki-env-housekeeping-claude', 'ki-env-housekeeping-chatgpt']
+        skills: ['ki-env-housekeeping']
       }
     ]
   },

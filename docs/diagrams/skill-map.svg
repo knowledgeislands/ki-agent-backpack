@@ -1069,9 +1069,9 @@ opened. The complete license is preserved in
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="24" data-composition-frame-label="Environment · Tokenomics" x="22" y="1620" width="636" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="25" data-composition-frame-label="Environment · Housekeeping" x="22" y="1760" width="636" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="25" data-composition-frame-label="Environment · Housekeeping" x="22" y="1760" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="26" data-composition-frame-label="Environment · 8 skills" x="8" y="1462" width="664" height="402" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="26" data-composition-frame-label="Environment · 6 skills" x="8" y="1462" width="664" height="402" rx="12" class="c-region" stroke-width="1"/>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="27" data-composition-frame-label="Design · 2 skills" x="688" y="1756" width="456" height="104" rx="12" class="c-region" stroke-width="1"/>
 
@@ -1545,8 +1545,8 @@ opened. The complete license is preserved in
           <text x="477" y="1374" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
         </g>
 
-        <g id="node-ki-env-binding" data-node-id="ki-env-binding" data-node-label="ki-env-binding" tabindex="0" role="button" aria-label="Focus ki-env-binding, environment · opt-in, Environment · 8 skills › Environment · MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 8 skills › Environment · MCP binding" data-node-card="">
-          <title>ki-env-binding · environment · opt-in · Environment · 8 skills › Environment · MCP binding</title>
+        <g id="node-ki-env-binding" data-node-id="ki-env-binding" data-node-label="ki-env-binding" tabindex="0" role="button" aria-label="Focus ki-env-binding, environment · opt-in, Environment · 6 skills › Environment · MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 6 skills › Environment · MCP binding" data-node-card="">
+          <title>ki-env-binding · environment · opt-in · Environment · 6 skills › Environment · MCP binding</title>
           <rect x="32" y="1504" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="32" y="1504" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1528) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1557,8 +1557,8 @@ opened. The complete license is preserved in
           <text x="61" y="1546" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
-        <g id="node-ki-env-binding-chezmoi" data-node-id="ki-env-binding-chezmoi" data-node-label="ki-env-binding-chezmoi" tabindex="0" role="button" aria-label="Focus ki-env-binding-chezmoi, environment · opt-in, Environment · 8 skills › Environment · MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 8 skills › Environment · MCP binding" data-node-card="">
-          <title>ki-env-binding-chezmoi · environment · opt-in · Environment · 8 skills › Environment · MCP binding</title>
+        <g id="node-ki-env-binding-chezmoi" data-node-id="ki-env-binding-chezmoi" data-node-label="ki-env-binding-chezmoi" tabindex="0" role="button" aria-label="Focus ki-env-binding-chezmoi, environment · opt-in, Environment · 6 skills › Environment · MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 6 skills › Environment · MCP binding" data-node-card="">
+          <title>ki-env-binding-chezmoi · environment · opt-in · Environment · 6 skills › Environment · MCP binding</title>
           <rect x="240" y="1504" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="240" y="1504" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(249 1528) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1569,8 +1569,8 @@ opened. The complete license is preserved in
           <text x="269" y="1546" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
-        <g id="node-ki-env-tokenomics" data-node-id="ki-env-tokenomics" data-node-label="ki-env-tokenomics" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics, environment · opt-in, Environment · 8 skills › Environment · Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 8 skills › Environment · Tokenomics" data-node-card="">
-          <title>ki-env-tokenomics · environment · opt-in · Environment · 8 skills › Environment · Tokenomics</title>
+        <g id="node-ki-env-tokenomics" data-node-id="ki-env-tokenomics" data-node-label="ki-env-tokenomics" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics, environment · opt-in, Environment · 6 skills › Environment · Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 6 skills › Environment · Tokenomics" data-node-card="">
+          <title>ki-env-tokenomics · environment · opt-in · Environment · 6 skills › Environment · Tokenomics</title>
           <rect x="32" y="1644" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="32" y="1644" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1668) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1581,8 +1581,8 @@ opened. The complete license is preserved in
           <text x="61" y="1686" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
-        <g id="node-ki-env-tokenomics-chatgpt" data-node-id="ki-env-tokenomics-chatgpt" data-node-label="ki-env-tokenomics-chatgpt" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics-chatgpt, environment · opt-in, Environment · 8 skills › Environment · Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 8 skills › Environment · Tokenomics" data-node-card="">
-          <title>ki-env-tokenomics-chatgpt · environment · opt-in · Environment · 8 skills › Environment · Tokenomics</title>
+        <g id="node-ki-env-tokenomics-chatgpt" data-node-id="ki-env-tokenomics-chatgpt" data-node-label="ki-env-tokenomics-chatgpt" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics-chatgpt, environment · opt-in, Environment · 6 skills › Environment · Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 6 skills › Environment · Tokenomics" data-node-card="">
+          <title>ki-env-tokenomics-chatgpt · environment · opt-in · Environment · 6 skills › Environment · Tokenomics</title>
           <rect x="240" y="1644" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="240" y="1644" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(249 1668) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1593,8 +1593,8 @@ opened. The complete license is preserved in
           <text x="269" y="1686" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
-        <g id="node-ki-env-tokenomics-claude" data-node-id="ki-env-tokenomics-claude" data-node-label="ki-env-tokenomics-claude" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics-claude, environment · opt-in, Environment · 8 skills › Environment · Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 8 skills › Environment · Tokenomics" data-node-card="">
-          <title>ki-env-tokenomics-claude · environment · opt-in · Environment · 8 skills › Environment · Tokenomics</title>
+        <g id="node-ki-env-tokenomics-claude" data-node-id="ki-env-tokenomics-claude" data-node-label="ki-env-tokenomics-claude" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics-claude, environment · opt-in, Environment · 6 skills › Environment · Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 6 skills › Environment · Tokenomics" data-node-card="">
+          <title>ki-env-tokenomics-claude · environment · opt-in · Environment · 6 skills › Environment · Tokenomics</title>
           <rect x="448" y="1644" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="448" y="1644" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(457 1668) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1605,8 +1605,8 @@ opened. The complete license is preserved in
           <text x="477" y="1686" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
-        <g id="node-ki-env-housekeeping" data-node-id="ki-env-housekeeping" data-node-label="ki-env-housekeeping" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping, environment · opt-in, Environment · 8 skills › Environment · Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 8 skills › Environment · Housekeeping" data-node-card="">
-          <title>ki-env-housekeeping · environment · opt-in · Environment · 8 skills › Environment · Housekeeping</title>
+        <g id="node-ki-env-housekeeping" data-node-id="ki-env-housekeeping" data-node-label="ki-env-housekeeping" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping, environment · opt-in, Environment · 6 skills › Environment · Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 6 skills › Environment · Housekeeping" data-node-card="">
+          <title>ki-env-housekeeping · environment · opt-in · Environment · 6 skills › Environment · Housekeeping</title>
           <rect x="32" y="1784" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="32" y="1784" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1808) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1615,30 +1615,6 @@ opened. The complete license is preserved in
           </g>
           <text data-node-label="" x="61" y="1809.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-env-housekeeping</text>
           <text x="61" y="1826" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
-        </g>
-
-        <g id="node-ki-env-housekeeping-chatgpt" data-node-id="ki-env-housekeeping-chatgpt" data-node-label="ki-env-housekeeping-chatgpt" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping-chatgpt, environment · opt-in, Environment · 8 skills › Environment · Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 8 skills › Environment · Housekeeping" data-node-card="">
-          <title>ki-env-housekeeping-chatgpt · environment · opt-in · Environment · 8 skills › Environment · Housekeeping</title>
-          <rect x="240" y="1784" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="240" y="1784" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(249 1808) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="269" y="1809.5" class="t-primary" font-size="10" font-weight="600" text-anchor="start" data-card-width="165">ki-env-housekeeping-chatgpt</text>
-          <text x="269" y="1826" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
-        </g>
-
-        <g id="node-ki-env-housekeeping-claude" data-node-id="ki-env-housekeeping-claude" data-node-label="ki-env-housekeeping-claude" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping-claude, environment · opt-in, Environment · 8 skills › Environment · Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 8 skills › Environment · Housekeeping" data-node-card="">
-          <title>ki-env-housekeeping-claude · environment · opt-in · Environment · 8 skills › Environment · Housekeeping</title>
-          <rect x="448" y="1784" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="448" y="1784" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(457 1808) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="477" y="1809.5" class="t-primary" font-size="10.4" font-weight="600" text-anchor="start" data-card-width="165">ki-env-housekeeping-claude</text>
-          <text x="477" y="1826" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
         <g id="node-ki-design-system" data-node-id="ki-design-system" data-node-label="ki-design-system" tabindex="0" role="button" aria-label="Focus ki-design-system, design · opt-in, Design · 2 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="design · opt-in" data-node-context="Design · 2 skills" data-node-card="">
@@ -1858,9 +1834,9 @@ opened. The complete license is preserved in
           <text data-boundary-label="" x="30" y="1777" class="t-cloud" font-size="9" font-weight="600">Environment · Housekeeping</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="26" data-composition-frame-kind="region" data-composition-frame-label="Environment · 8 skills">
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="26" data-composition-frame-kind="region" data-composition-frame-label="Environment · 6 skills">
           <rect data-graph-role="structural-frame-label-mask" x="12" y="1466" width="128.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="16" y="1479" class="t-cloud" font-size="9" font-weight="600">Environment · 8 skills</text>
+          <text data-boundary-label="" x="16" y="1479" class="t-cloud" font-size="9" font-weight="600">Environment · 6 skills</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="27" data-composition-frame-kind="region" data-composition-frame-label="Design · 2 skills">

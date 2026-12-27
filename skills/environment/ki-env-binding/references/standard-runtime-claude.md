@@ -44,7 +44,7 @@ The `claude` family's native MCP surfaces, after the canonical source.
 
 - The canonical source, its schema, mcporter comparison and host surface selection: the [cross-surface binding standard](standard-cross-surface-binding.md).
 - The `chatgpt` family's native surface: its [runtime reference](standard-runtime-chatgpt.md).
-- The family's generic local state: [`ki-env-housekeeping-claude`](../../ki-env-housekeeping-claude/SKILL.md).
+- The family's generic local state: [`ki-env-housekeeping`](../../ki-env-housekeeping/SKILL.md).
 
 [Back to contents](#contents)
 
@@ -81,7 +81,7 @@ This reference owns only Claude-native surfaces, after the canonical source.
 
 #### 4.1.4 Claude Cowork
 
-- Knowledge Islands maintains no Claude Cowork plugin projection (`ADR-KI-HARNESS-015`). Cowork settings are outside this reference's comparison scope; generic Cowork state belongs to `ki-env-housekeeping-claude`.
+- Knowledge Islands maintains no Claude Cowork plugin projection (`ADR-KI-HARNESS-015`). Cowork settings are outside this reference's comparison scope; generic Cowork state belongs to `ki-env-housekeeping`.
 - No KI skill, agent or server targets Cowork. Cowork runs plugin stdio servers inside a gVisor sandbox, where host-local servers, paths, secret providers and loopback mcporter bridges are not assumed reachable; reinstating Cowork needs a new decision and a separate sandbox-portability or authenticated-remote design.
 
 #### 4.1.5 Order of enablement

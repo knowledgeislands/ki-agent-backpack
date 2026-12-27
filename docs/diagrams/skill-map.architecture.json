@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "b67c32c09c6ca24b495840e696b8bf83b6fabdcf"
+      "revision": "d35e0452baa9a8072b01a5fe890cd4cc842e279c"
     },
     "legend": {
       "mode": "auto",
@@ -888,44 +888,6 @@
       ]
     },
     {
-      "id": "ki-env-housekeeping-chatgpt",
-      "type": "database",
-      "label": "ki-env-housekeeping-chatgpt",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-housekeeping-chatgpt/SKILL.md"
-        }
-      ],
-      "pos": [
-        240,
-        1784
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
-      "id": "ki-env-housekeeping-claude",
-      "type": "database",
-      "label": "ki-env-housekeeping-claude",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-housekeeping-claude/SKILL.md"
-        }
-      ],
-      "pos": [
-        448,
-        1784
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-design-system",
       "type": "database",
       "label": "ki-design-system",
@@ -1319,24 +1281,20 @@
       "kind": "region",
       "label": "Environment · Housekeeping",
       "wraps": [
-        "ki-env-housekeeping",
-        "ki-env-housekeeping-chatgpt",
-        "ki-env-housekeeping-claude"
+        "ki-env-housekeeping"
       ],
       "pad": 10
     },
     {
       "kind": "region",
-      "label": "Environment · 8 skills",
+      "label": "Environment · 6 skills",
       "wraps": [
         "ki-env-binding",
         "ki-env-binding-chezmoi",
         "ki-env-tokenomics",
         "ki-env-tokenomics-chatgpt",
         "ki-env-tokenomics-claude",
-        "ki-env-housekeeping",
-        "ki-env-housekeeping-chatgpt",
-        "ki-env-housekeeping-claude"
+        "ki-env-housekeeping"
       ],
       "pad": 24
     },
@@ -1404,7 +1362,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "54 skills in 8 concerns and 10 functional areas: 3 always on, 18 automatic, 28 opt-in, 5 commands.",
+        "52 skills in 8 concerns and 10 functional areas: 3 always on, 18 automatic, 26 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

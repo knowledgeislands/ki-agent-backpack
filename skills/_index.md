@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 54 skills: 49 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 52 skills: 47 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -213,33 +213,13 @@ Audit or conform what chezmoi renders into runtime settings for KI: MCP servers 
 
 #### `ki-env-housekeeping`
 
-Hold the housekeeping rules every agent host shares: an explicit native-memory policy, durable learning routed into reviewed guidance, read-only session sources, bounded evidence and separately authorised deletion. Use for portable housekeeping policy; `ki-env-housekeeping-claude` and `ki-env-housekeeping-chatgpt` own each host's state and `ki-acquire` session capture.
+Govern agent-host housekeeping: an explicit native-memory policy, durable learning routed into reviewed guidance, read-only session sources, bounded evidence and separately authorised deletion. Covers Claude Desktop, Cowork, Claude Code and VSCode state (memory, storage hygiene, plugins, caches, backups), and Codex local memory, repository-scoped Codex sessions and the ChatGPT local store. Use for local agent-host housekeeping, reviewed Codex thread deletion or ChatGPT store change detection; `ki-acquire` owns session capture, `ki-acquire-chatgpt` readable conversations, `ki-repo-kb` KB structure and `ki-env-tokenomics` context budgets.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
 - **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
 - **Dependencies:** None
 - **Runtime:** Portable
-
-#### `ki-env-housekeeping-chatgpt`
-
-Audit ChatGPT opaque local-store evidence and Codex local memory or repository-scoped sessions. Use for ChatGPT store change detection, Codex memory reconciliation, or reviewed Codex thread cleanup; `ki-acquire-chatgpt` owns readable ChatGPT conversation acquisition.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
-- **Dependencies:** `ki-env-housekeeping`
-- **Runtime:** Runtime-bound: `chatgpt-codex`
-
-#### `ki-env-housekeeping-claude`
-
-Audit Claude Desktop, Cowork, Claude Code and VSCode state: memory, storage hygiene, plugins, caches and backups. Use for local Claude housekeeping; `ki-acquire` owns exception-based agent-session capture, `ki-repo-kb` KB structure and `ki-env-tokenomics` context budgets.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit | conform | help | educate | refresh`
-- **Dependencies:** `ki-env-housekeeping`
-- **Runtime:** Runtime-bound: `claude-code`
 
 #### `ki-env-tokenomics`
 
@@ -568,7 +548,7 @@ Own the work package of one piece of work, `work/<territory>/<id>/` in the Cairn
 
 #### `ki-work-recurring`
 
-Govern recurring-work identity, cadence, due-run reservation, and successful-run evidence for Project templates and opted-in KB Activities. Use for recurring maintenance; `ki-repo-kb` owns Activity notes and `ki-env-housekeeping-*` skills own runtime cleanup.
+Govern recurring-work identity, cadence, due-run reservation, and successful-run evidence for Project templates and opted-in KB Activities. Use for recurring maintenance; `ki-repo-kb` owns Activity notes and `ki-env-housekeeping`'s runtime references own runtime cleanup.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only

@@ -10,7 +10,7 @@ ki-contributes: ['.ki.toml']
 description: >
   Govern recurring-work identity, cadence, due-run reservation, and successful-run evidence for Project templates
   and opted-in KB Activities. Use for recurring maintenance; `ki-repo-kb` owns Activity notes and
-  `ki-env-housekeeping-*` skills own runtime cleanup.
+  `ki-env-housekeeping`'s runtime references own runtime cleanup.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 ---
 
@@ -58,4 +58,4 @@ On the cadence in [the sources](references/sources.md), compare observed templat
 
 ## Runtime binding
 
-The portable template model does not inspect runtime state. The [`ki-env-housekeeping-claude`](../../environment/ki-env-housekeeping-claude/SKILL.md) off-ramp is explicitly Claude Code-specific and may be named by a template when its separate safety contract applies.
+The portable template model does not inspect runtime state. The [`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md) off-ramp's `claude` runtime reference is explicitly Claude Code-specific and may be named by a template when its separate safety contract applies.

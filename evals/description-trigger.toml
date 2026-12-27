@@ -253,3 +253,16 @@ yes = [
 no = [
   "Debug why chezmoi apply did not render the mcp-servers-json partial into the runtime settings",
 ]
+
+[ki-env-housekeeping]
+yes = [
+  "Audit the Claude Code auto-memory for this repository and reconcile its MEMORY.md index",
+  "Check the stale Claude Desktop sessions, backups and plugin caches on this machine",
+  "Review this repository's Codex sessions and Codex local memory for housekeeping cleanup",
+  "Is Codex local memory switched on against our auto_memory policy?",
+  "Detect whether the ChatGPT app's local store changed since the last checkpoint",
+]
+no = [
+  "Import this ChatGPT conversation into the knowledge base",
+  "Measure how many tokens our standing context costs each turn",
+]

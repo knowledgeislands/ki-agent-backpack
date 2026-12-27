@@ -113,12 +113,6 @@ private_names.roots = [
 [skills.ki-env-binding]
 
 [skills.ki-env-housekeeping]
-
-[skills.ki-env-housekeeping-claude]
-auto_memory = "disabled"
-
-[skills.ki-env-housekeeping-chatgpt]
-
 auto_memory = "disabled"
 
 [skills.ki-acquire-chatgpt]

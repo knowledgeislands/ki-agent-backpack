@@ -47,7 +47,7 @@ import { scenarios as tokenomicsScenarios } from './scenarios/ki-env-tokenomics.
 import { scenarios as radarScenarios } from './scenarios/ki-radar.ts'
 import { scenarios as decisionRecordsScenarios } from './scenarios/ki-decision-records.ts'
 import { scenarios as repoRoadmapScenarios } from './scenarios/ki-work-roadmap.ts'
-import { scenarios as housekeepingScenarios } from './scenarios/ki-env-housekeeping-claude.ts'
+import { scenarios as housekeepingScenarios } from './scenarios/ki-env-housekeeping.ts'
 import { scenarios as bindingScenarios } from './scenarios/ki-env-binding.ts'
 import { scenarios as specsScenarios } from './scenarios/ki-specs.ts'
 import { scenarios as pulseScenarios } from './scenarios/ki-acquire-pulse.ts'

@@ -5,7 +5,7 @@ const HOUSE_1: RubricItem<HousekeepingContext> = {
   code: 'HOUSE-1',
   title: 'native memory is an explicit policy',
   description:
-    "A repository declaring a runtime housekeeping skill sets `auto_memory` to disabled, transition or enabled; transition is closed once its notes are routed, and enabled has the owner's express approval and a project-scoped opt-in.",
+    "A repository whose runtimes have a runtime reference here sets `auto_memory` to disabled, transition or enabled; transition is closed once its notes are routed, and enabled has the owner's express approval and a project-scoped opt-in.",
   sources: ['standard-housekeeping.md#41-native-memory-policy'],
   judgment: judgment(
     'Is the native-memory policy explicit, any transition being closed, and any enabled memory approved and opted in?'

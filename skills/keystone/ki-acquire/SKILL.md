@@ -23,7 +23,7 @@ This skill owns the common capture contract and leads the Acquire guild, which b
 
 Guild members: [`ki-acquire-chatgpt`](../../acquire/ki-acquire-chatgpt/SKILL.md) and [`ki-acquire-granola`](../../acquire/ki-acquire-granola/SKILL.md) for each provider's capture contract, and [`ki-dodecakrisis`](../../acquire/ki-dodecakrisis/SKILL.md) for sorting a mailbox before Deposit. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the provider acquisitions.
 
-For owner-selected Claude or Codex full-session capture, read [the agent-session acquisition guidance](references/standard-agent-session-acquisition.md), which owns exception-based session import; [`ki-env-housekeeping-claude`](../../environment/ki-env-housekeeping-claude/SKILL.md) and [`ki-env-housekeeping-chatgpt`](../../environment/ki-env-housekeeping-chatgpt/SKILL.md) retain inventory, memory and cleanup.
+For owner-selected Claude or Codex full-session capture, read [the agent-session acquisition guidance](references/standard-agent-session-acquisition.md), which owns exception-based session import; [`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md) retains inventory, memory and cleanup.
 
 ## Operating modes
 

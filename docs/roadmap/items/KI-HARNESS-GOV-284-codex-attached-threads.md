@@ -19,7 +19,7 @@ ki-updated-at: 2026-12-03T02:58:24Z
 
 ## Goal
 
-`ki-env-housekeeping-chatgpt`'s thread inventory accounts for Codex threads attached to another thread, so that an impact review before `thread/delete` shows everything a deletion reaches.
+`ki-env-housekeeping`'s `chatgpt` thread inventory accounts for Codex threads attached to another thread, so that an impact review before `thread/delete` shows everything a deletion reaches.
 
 ## Context
 
@@ -29,7 +29,7 @@ A follow-up from the REFRESH fact fixes that landed on backpack `main` at `927c5
 
 ## Boundary
 
-The inventory and review artifact in `ki-env-housekeeping-chatgpt`'s Codex state standard, its adapter and fixtures, and the next REFRESH's source checks. Deletion stays exactly as approved per candidate.
+The inventory and review artifact in `ki-env-housekeeping`'s [`chatgpt` runtime reference](../../../skills/environment/ki-env-housekeeping/references/standard-runtime-chatgpt.md), its adapter and fixtures, and the next REFRESH's source checks. Deletion stays exactly as approved per candidate.
 
 ## Discussion
 

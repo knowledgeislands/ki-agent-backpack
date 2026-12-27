@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T21:24:05Z
+ki-revised: 2026-12-27T09:34:00Z
 ki-status: in force
 ---
 
@@ -182,12 +182,13 @@ jobs = ["ki-cairn-store-layout-check"]
 
 Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable [`[skills.ki-env-binding]`](../../../environment/ki-env-binding/SKILL.md), which also covers each declared runtime's binding through its runtime references, and [`[skills.ki-env-tokenomics]`](../../../environment/ki-env-tokenomics/SKILL.md). Beyond those:
 
-- A repository supporting `claude-code` also declares [`[skills.ki-env-housekeeping-claude]`](../../../environment/ki-env-housekeeping-claude/SKILL.md) and [`[skills.ki-env-tokenomics-claude]`](../../../environment/ki-env-tokenomics-claude/SKILL.md).
-- A repository supporting `chatgpt-codex` declares [`[skills.ki-env-housekeeping-chatgpt]`](../../../environment/ki-env-housekeeping-chatgpt/SKILL.md) and [`[skills.ki-env-tokenomics-chatgpt]`](../../../environment/ki-env-tokenomics-chatgpt/SKILL.md).
+- A repository supporting `claude-code` or `chatgpt-codex` also declares [`[skills.ki-env-housekeeping]`](../../../environment/ki-env-housekeeping/SKILL.md).
+- A repository supporting `claude-code` also declares [`[skills.ki-env-tokenomics-claude]`](../../../environment/ki-env-tokenomics-claude/SKILL.md).
+- A repository supporting `chatgpt-codex` declares [`[skills.ki-env-tokenomics-chatgpt]`](../../../environment/ki-env-tokenomics-chatgpt/SKILL.md).
 
-The ChatGPT-family housekeeping skill audits local Codex memory but never automatically deletes sessions; its app-server remains experimental and requires separate reviewed acquisition and deletion.
+The housekeeping skill's `chatgpt` runtime reference audits local Codex memory but never automatically deletes sessions; its app-server remains experimental and requires separate reviewed acquisition and deletion.
 
-Each housekeeping table explicitly declares `auto_memory` as `disabled`, `transition`, or a human-approved, project-scoped `enabled` opt-in. `RUNTIMES-2` derives the mandatory set and checks both local declarations and host-resolved repository activation. Its CONFORM action requests one native host proposal for missing capabilities; it never writes a sibling-owned table, creates a runtime link, selects a provider, or changes user configuration itself. Missing, ambiguous, incompatible, unavailable, untrusted, or altered activation evidence fails closed under the host's ownership.
+The housekeeping table explicitly declares `auto_memory` once for every supported runtime, or overrides it for one runtime family with that family's own fixed key on the same table, `claude_auto_memory` or `chatgpt_auto_memory`, as `ki-env-housekeeping` sets, as `disabled`, `transition`, or a human-approved, project-scoped `enabled` opt-in. `RUNTIMES-2` derives the mandatory set and checks both local declarations and host-resolved repository activation. Its CONFORM action requests one native host proposal for missing capabilities; it never writes a sibling-owned table, creates a runtime link, selects a provider, or changes user configuration itself. Missing, ambiguous, incompatible, unavailable, untrusted, or altered activation evidence fails closed under the host's ownership.
 
 - The table name **matches the skill's `name`** exactly, so the owner is unambiguous and the file reads as a map of skill → its settings.
 - A skill reads **only its own table** and never reaches into another skill's — the table boundary is the schema ownership boundary. If two skills need the same fact, it still lives under whichever skill owns it, and the other resolves it from there. `ki-repo` owns the shared file-level contract and required foundation scaffold; each skill may conform its own table while preserving every other table.
