@@ -4,16 +4,16 @@
   "type": "architecture",
   "source": {
     "file": "skill-area-environment.architecture.json",
-    "sha256": "5e20456c82e4d7f597def10fdc3b1bc3668cbf57250cc2297fa1642736c50191",
-    "bytes": 9359
+    "sha256": "547fba3464bff28f052ca5c7afa58ac22a18a975da16d6ec5bcbb32b779805af",
+    "bytes": 8085
   },
   "html": {
     "file": "skill-area-environment.html",
-    "sha256": "cd102df64395e04eefb338143ba11869a51eea92ddad463a114f5c16f66bb54d",
-    "bytes": 958616
+    "sha256": "6b59670bf58e292b8bd74ab32919c6f93dfd772a580319dfaff17723d2e16339",
+    "bytes": 1224270
   },
   "renderer": {
     "name": "archify",
-    "version": "3.3.5"
+    "version": "3.4.0"
   }
 }

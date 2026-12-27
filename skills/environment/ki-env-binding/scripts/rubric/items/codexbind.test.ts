@@ -3,8 +3,9 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { ServerEntry } from '../../shared/binding.ts'
-import type { RubricFamily } from '../../shared/rubric.ts'
-import { type CodexBindingContext, createCodexBindingSession, mismatches } from '../contexts/codex.ts'
+import { createBindingSession } from '../contexts/binding.ts'
+import { type CodexBindingContext, mismatches } from '../contexts/codex.ts'
+import { CODEXBIND } from './codexbind.ts'
 import catalogue from './index.ts'
 
 const temporaryDirectories: string[] = []
@@ -15,14 +16,32 @@ afterEach(() => {
   else process.env.KI_MCP_SOURCE = originalMcpSource
 })
 
-test('the Codex catalogue is independently complete', () => {
+/** A repository whose `.ki.toml` declares the given runtimes. */
+const repositoryDeclaring = (runtimes: readonly string[] | null): string => {
+  const repository = tempDir('ki-binding-codex-repository-')
+  temporaryDirectories.push(repository)
+  if (runtimes)
+    writeFileSync(
+      join(repository, '.ki.toml'),
+      `[skills.ki-repo]\nsupported_runtimes = [${runtimes.map((runtime) => `"${runtime}"`).join(', ')}]\n`
+    )
+  return repository
+}
+
+const codexContext = (repository: string, home: string): CodexBindingContext =>
+  createBindingSession({ mode: 'audit', repository, userHome: home, configuration: {} })
+    .subjects.find(({ families }) => families[0] === 'CODEXBIND')
+    ?.context().codex as CodexBindingContext
+
+test('the merged catalogue carries the Codex runtime reference family', () => {
   expect(catalogue.contract).toBe(1)
-  expect(catalogue.name).toBe('ki-env-binding-chatgpt')
-  expect(catalogue.families[0]?.items.map((item) => item.code)).toEqual(['CODEXBIND-1', 'CODEXBIND-J1'])
+  expect(catalogue.name).toBe('ki-env-binding')
+  expect(catalogue.families.find((family) => family.code === 'CODEXBIND')).toBe(CODEXBIND as never)
+  expect(CODEXBIND.items.map((item) => item.code)).toEqual(['CODEXBIND-1', 'CODEXBIND-J1'])
 })
 
 test('the Codex criteria expose complete v1 remediation and review metadata', () => {
-  const items = catalogue.families[0]?.items ?? []
+  const items = CODEXBIND.items
   const mechanical = items.find((item) => item.code === 'CODEXBIND-1')?.mechanical
   const judgment = items.find((item) => item.code === 'CODEXBIND-J1')?.judgment
 
@@ -33,9 +52,9 @@ test('the Codex criteria expose complete v1 remediation and review metadata', ()
 })
 
 test('the Codex target compares complete definitions rather than names', () => {
-  const repository = tempDir('ki-binding-chatgpt-repository-')
-  const home = tempDir('ki-binding-chatgpt-home-')
-  temporaryDirectories.push(repository, home)
+  const repository = repositoryDeclaring(['chatgpt-codex'])
+  const home = tempDir('ki-binding-codex-home-')
+  temporaryDirectories.push(home)
   const source = join(home, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source
   mkdirSync(join(home, '.codex'), { recursive: true })
@@ -44,14 +63,21 @@ test('the Codex target compares complete definitions rather than names', () => {
     'mcpServers:\n  - name: ki-url\n    clients: [chatgpt-codex]\n    url: https://example.invalid/mcp\n    transports: { chatgpt-codex: streamable_http }\n'
   )
   writeFileSync(join(home, '.codex', 'config.toml'), '[mcp_servers.ki-url]\nurl = "https://wrong.invalid/mcp"\n')
-  const context = createCodexBindingSession({
-    mode: 'audit',
-    repository,
-    userHome: home,
-    configuration: {}
-  }).subjects[0]?.context() as CodexBindingContext
-  const family = catalogue.families[0] as RubricFamily<CodexBindingContext, CodexBindingContext>
-  expect(family.items[0]?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
+  expect(CODEXBIND.items[0]?.mechanical?.audit.run(codexContext(repository, home))[0]?.status).toBe('VIOLATION')
+})
+
+test('CODEXBIND-1 is not applicable where the repository declares no Codex runtime', () => {
+  const home = tempDir('ki-binding-codex-home-')
+  temporaryDirectories.push(home)
+  process.env.KI_MCP_SOURCE = join(home, 'mcp-servers.yaml')
+  writeFileSync(
+    process.env.KI_MCP_SOURCE,
+    'mcpServers:\n  - name: ki-url\n    clients: [chatgpt-codex]\n    url: https://example.invalid/mcp\n    transports: { chatgpt-codex: streamable_http }\n'
+  )
+  for (const runtimes of [['claude-code', 'claude-desktop'], null]) {
+    const outcomes = CODEXBIND.items[0]?.mechanical?.audit.run(codexContext(repositoryDeclaring(runtimes), home))
+    expect(outcomes?.map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
+  }
 })
 
 const codexMismatches = (

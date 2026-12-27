@@ -11,6 +11,9 @@ import {
   targeted
 } from '../../shared/binding.ts'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
+import { type ClaudeBindingContext, claudeBindingContext } from './claude.ts'
+import { type CodexBindingContext, codexBindingContext } from './codex.ts'
+import { readRuntimeDeclaration } from './runtimes.ts'
 
 type McporterDefinition = {
   command?: string
@@ -32,6 +35,10 @@ export type BindingRubricContext = {
   mcporter: McporterState
   /** The rig the audit runs on, by short host name; entries whose `rigs` list leaves it out are not expected here. */
   rig: string
+  /** The Claude runtime reference's evidence. */
+  claude: ClaudeBindingContext
+  /** The Codex runtime reference's evidence. */
+  codex: CodexBindingContext
 }
 
 const mcporter = (): McporterState => {
@@ -125,18 +132,26 @@ export const createBindingSession = ({
   userHome,
   publication
 }: RubricContextOptions): RubricSession<BindingRubricContext> => {
+  const home = resolve(userHome)
+  const source = resolveSource({ home })
+  const sourceState = readSource(source)
+  const runtimes = readRuntimeDeclaration(resolve(repository))
+  const rig = currentRig()
   const context: BindingRubricContext = {
     rubric: { publication },
-    source: resolveSource({ home: resolve(userHome) }),
-    sourceState: readSource(resolveSource({ home: resolve(userHome) })),
+    source,
+    sourceState,
     mcporter: mcporter(),
-    rig: currentRig()
+    rig,
+    claude: claudeBindingContext(home, source, sourceState, runtimes, rig),
+    codex: codexBindingContext(home, source, sourceState, runtimes, rig)
   }
   return {
-    subjects: [
-      { families: ['BIND'], context: () => context, subject: resolve(repository) },
-      { families: ['RUBRIC'], context: () => context, subject: resolve(repository) }
-    ],
+    subjects: ['BIND', 'CLAUDEBIND', 'CODEXBIND', 'RUBRIC'].map((family) => ({
+      families: [family],
+      context: () => context,
+      subject: resolve(repository)
+    })),
     proposal: () => ({ writes: [] })
   }
 }

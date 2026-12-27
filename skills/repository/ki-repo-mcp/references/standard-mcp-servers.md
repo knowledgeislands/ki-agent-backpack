@@ -69,7 +69,7 @@ The standard applies only when a repository declares `[skills.ki-repo-mcp]` in `
 - Repository settings and the presence of the universal root documents: `ki-repo`.
 - Optional vendored utility profiles: the [MCP shared-code standard](standard-mcp-shared-code.md).
 - Versioned source-release evidence and the installer hand-off: the [MCP source-distribution standard](standard-mcp-distribution.md).
-- Enabling servers across client surfaces, including claude.ai connectors: the Environment guild's [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) and [`ki-env-binding-claude`](../../../environment/ki-env-binding-claude/SKILL.md).
+- Enabling servers across client surfaces, including claude.ai connectors: the Environment guild's [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md).
 
 [Back to contents](#contents)
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T16:01:43Z
+ki-revised: 2026-12-26T22:29:06Z
 ki-status: in force
 ---
 
@@ -36,13 +36,13 @@ The canonical MCP source and the vendor-neutral mcporter projection.
 - Comparing an explicitly selected mcporter configuration with the source.
 - Which skill owns each surface, and how edits flow.
 - Host surface selection for host-bound runtimes.
-- The matching rules every runtime adapter applies to native definitions.
+- The matching rules every runtime reference applies to native definitions.
 
 [Back to contents](#contents)
 
 ### 2.2 Out of scope
 
-- Runtime-native surfaces, compared across runtimes: Claude's JSON surfaces in [`ki-env-binding-claude`](../../ki-env-binding-claude/SKILL.md), and Codex's native TOML in [`ki-env-binding-chatgpt`](../../ki-env-binding-chatgpt/SKILL.md).
+- Runtime-native surfaces, compared across runtimes: Claude's JSON surfaces in the [`claude` runtime reference](standard-runtime-claude.md), and Codex's native TOML in the [`chatgpt` runtime reference](standard-runtime-chatgpt.md).
 - Rendering the source through chezmoi: [`ki-env-binding-chezmoi`](../../ki-env-binding-chezmoi/SKILL.md).
 
 [Back to contents](#contents)
@@ -79,13 +79,13 @@ A 1Password reference is an exact `{ op: "op://..." }` mapping. Either definitio
 
 ### 4.2 Comparison and ownership
 
-`ki-env-binding` compares an explicitly selected, readable mcporter configuration with entries targeting `mcporter`; literal header values, OAuth markers, and lifecycle must match, an OAuth marker absent from the source staying absent from mcporter, while a secret-derived header value is checked only for non-empty presence and is never reported. Without that evidence, target and runtime parity are unavailable. `ki-env-binding-claude` owns Claude Code, Desktop, Cowork, and web convention. `ki-env-binding-chatgpt` owns native Codex TOML. A renderer such as `ki-env-binding-chezmoi` owns source-structure evidence, while render, apply, activation, and runtime health remain distinct evidence classes.
+`ki-env-binding` compares an explicitly selected, readable mcporter configuration with entries targeting `mcporter`; literal header values, OAuth markers, and lifecycle must match, an OAuth marker absent from the source staying absent from mcporter, while a secret-derived header value is checked only for non-empty presence and is never reported. Without that evidence, target and runtime parity are unavailable. The [`claude` runtime reference](standard-runtime-claude.md) owns Claude Code, Desktop, Cowork, and web convention, and the [`chatgpt` runtime reference](standard-runtime-chatgpt.md) native Codex TOML. A renderer such as `ki-env-binding-chezmoi` owns source-structure evidence, while render, apply, activation, and runtime health remain distinct evidence classes.
 
 [Back to contents](#contents)
 
 ### 4.3 Edits flow through the source
 
-Edits flow through the canonical source and its selected renderer or adapter. Never hand-edit a rendered target as a substitute for changing its source. A surface never becomes a second authored server registry, and fanning the source out to the surfaces is a binding concern, never a new MCP server or registry. A server that cannot be carried to a targeted surface is reported, never silently omitted, rewritten or exposed.
+Edits flow through the canonical source and its selected renderer or runtime reference. Never hand-edit a rendered target as a substitute for changing its source. A surface never becomes a second authored server registry, and fanning the source out to the surfaces is a binding concern, never a new MCP server or registry. A server that cannot be carried to a targeted surface is reported, never silently omitted, rewritten or exposed.
 
 [Back to contents](#contents)
 
@@ -99,7 +99,7 @@ Each host owns its canonical inventory, bridge and secret store. A runtime never
 
 ### 4.5 Native definition matching
 
-Runtime adapters compare a native definition with the canonical source read-only: never executing a configured command and never reading or comparing a secret value. The matching rules are:
+Each runtime reference compares a native definition with the canonical source read-only: never executing a configured command and never reading or comparing a secret value. The matching rules are:
 
 - A command containing `/` matches only the exact source value.
 - A bare command matches its exact source token or current `Bun.which` result; bare `node` also matches the deterministic `<home>/.local/share/mise/shims/node` projection. The comparison never accepts basename equivalence.

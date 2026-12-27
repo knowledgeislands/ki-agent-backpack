@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T16:02:16Z
+ki-revised: 2026-12-26T22:29:06Z
 ki-status: in force
 ---
 
@@ -40,7 +40,7 @@ Rendering the canonical MCP source through chezmoi.
 
 ### 2.2 Out of scope
 
-- The portable MCP source, its client tokens and mcporter comparison: `ki-env-binding`; native vendor surfaces: its runtime adapters.
+- The portable MCP source, its client tokens and mcporter comparison: `ki-env-binding`; native vendor surfaces: its runtime references.
 - Generic chezmoi repository shape, naming, templating, apply and reverse-merge: `ki-repo-dotfiles-chezmoi`.
 - Choosing a data pattern, a partial location or target surfaces, and running `chezmoi apply`: the repository's own policy.
 
@@ -62,7 +62,7 @@ What each layer owns, the render contract, what stays external policy, and the i
 
 ### 4.1 What each layer owns
 
-- **`ki-env-binding`** owns the portable MCP source, its client tokens, and mcporter comparison. Runtime adapters own native vendor surface comparison.
+- **`ki-env-binding`** owns the portable MCP source, its client tokens, and mcporter comparison. Its runtime references own native vendor surface comparison.
 - **`ki-repo-dotfiles-chezmoi`** governs generic chezmoi repository shape, naming, templating, apply, and reverse-merge practices. It has no MCP-specific policy.
 - **`ki-env-binding-chezmoi`** owns the connection between MCP render data, the `mcp-servers-json` partial, target templates, and the reviewed `chezmoi apply` result.
 

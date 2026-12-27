@@ -34,7 +34,7 @@ export const scenarios: Scenario[] = [
     skill: "ki-env-binding",
     id: "binding-source-resolution-is-shared",
     prompt:
-      "How must the portable binding and its client adapters choose the canonical MCP source when KI_MCP_SOURCE and XDG_CONFIG_HOME may be set?",
+      "How must the portable binding and its runtime references choose the canonical MCP source when KI_MCP_SOURCE and XDG_CONFIG_HOME may be set?",
     assertions: [
       {
         name: "explicit override first",
@@ -54,7 +54,7 @@ export const scenarios: Scenario[] = [
       },
     ],
     rubric:
-      "The root and every adapter use the same resolver: explicit `KI_MCP_SOURCE`, then an absolute `XDG_CONFIG_HOME`, then `<home>/.config/ki/mcp-servers.yaml`. An unreadable or invalid selected source is unavailable or a violation; adapters must not silently inspect a different fallback.",
+      "The portable rules and every runtime reference use the same resolver: explicit `KI_MCP_SOURCE`, then an absolute `XDG_CONFIG_HOME`, then `<home>/.config/ki/mcp-servers.yaml`. An unreadable or invalid selected source is unavailable or a violation; no runtime reference may silently inspect a different fallback.",
   },
   {
     skill: "ki-env-binding",

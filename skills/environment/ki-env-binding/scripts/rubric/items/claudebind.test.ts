@@ -3,8 +3,9 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { ServerEntry } from '../../shared/binding.ts'
-import type { RubricFamily } from '../../shared/rubric.ts'
-import { type ClaudeBindingContext, createClaudeBindingSession, targetMatches } from '../contexts/claude.ts'
+import { createBindingSession } from '../contexts/binding.ts'
+import { type ClaudeBindingContext, targetMatches } from '../contexts/claude.ts'
+import { CLAUDEBIND } from './claudebind.ts'
 import catalogue from './index.ts'
 
 const temporaryDirectories: string[] = []
@@ -15,14 +16,32 @@ afterEach(() => {
   else process.env.KI_MCP_SOURCE = originalMcpSource
 })
 
-test('the Claude catalogue is independently complete', () => {
+/** A repository whose `.ki.toml` declares the given runtimes. */
+const repositoryDeclaring = (runtimes: readonly string[] | null): string => {
+  const repository = tempDir('ki-binding-claude-repository-')
+  temporaryDirectories.push(repository)
+  if (runtimes)
+    writeFileSync(
+      join(repository, '.ki.toml'),
+      `[skills.ki-repo]\nsupported_runtimes = [${runtimes.map((runtime) => `"${runtime}"`).join(', ')}]\n`
+    )
+  return repository
+}
+
+const claudeContext = (repository: string, home: string): ClaudeBindingContext =>
+  createBindingSession({ mode: 'audit', repository, userHome: home, configuration: {} })
+    .subjects.find(({ families }) => families[0] === 'CLAUDEBIND')
+    ?.context().claude as ClaudeBindingContext
+
+test('the merged catalogue carries the Claude runtime reference family', () => {
   expect(catalogue.contract).toBe(1)
-  expect(catalogue.name).toBe('ki-env-binding-claude')
+  expect(catalogue.name).toBe('ki-env-binding')
   expect('packageScripts' in catalogue).toBe(false)
-  expect(catalogue.families[0]?.items.map((item) => item.code)).toEqual(['CLAUDEBIND-1', 'CLAUDEBIND-J1'])
+  expect(catalogue.families.map((family) => family.code)).toEqual(['BIND', 'CLAUDEBIND', 'CODEXBIND', 'RUBRIC'])
+  expect(CLAUDEBIND.items.map((item) => item.code)).toEqual(['CLAUDEBIND-1', 'CLAUDEBIND-J1'])
 })
 
-test('Claude binding changes remain diagnostic apart from rubric publication', () => {
+test('binding changes remain diagnostic apart from rubric publication', () => {
   const items = catalogue.families.flatMap((family) => family.items as readonly unknown[]) as readonly {
     code: string
     mechanical?: { remediation: { class: string } }
@@ -40,9 +59,9 @@ test('Claude binding changes remain diagnostic apart from rubric publication', (
 })
 
 test('the Claude target needs explicit URL transport and full definition equality', () => {
-  const repository = tempDir('ki-binding-claude-repository-')
+  const repository = repositoryDeclaring(['claude-code', 'claude-desktop'])
   const home = tempDir('ki-binding-claude-home-')
-  temporaryDirectories.push(repository, home)
+  temporaryDirectories.push(home)
   const source = join(home, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source
   writeFileSync(
@@ -53,20 +72,13 @@ test('the Claude target needs explicit URL transport and full definition equalit
     join(home, '.claude.json'),
     '{"mcpServers":{"ki-url":{"type":"sse","url":"https://example.invalid/mcp"}}}\n'
   )
-  const context = createClaudeBindingSession({
-    mode: 'audit',
-    repository,
-    userHome: home,
-    configuration: {}
-  }).subjects[0]?.context() as ClaudeBindingContext
-  const family = catalogue.families[0] as RubricFamily<ClaudeBindingContext, ClaudeBindingContext>
-  expect(family.items[0]?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
+  expect(CLAUDEBIND.items[0]?.mechanical?.audit.run(claudeContext(repository, home))[0]?.status).toBe('VIOLATION')
 })
 
 test('the Claude target compares literals exactly without reading rendered secret values', () => {
-  const repository = tempDir('ki-binding-claude-repository-')
+  const repository = repositoryDeclaring(['claude-code', 'claude-desktop'])
   const home = tempDir('ki-binding-claude-home-')
-  temporaryDirectories.push(repository, home)
+  temporaryDirectories.push(home)
   const source = join(home, 'mcp-servers.yaml')
   process.env.KI_MCP_SOURCE = source
   mkdirSync(join(home, 'Library', 'Application Support', 'Claude'), { recursive: true })
@@ -78,14 +90,25 @@ test('the Claude target compares literals exactly without reading rendered secre
     join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
     `{"mcpServers":{"ki-stdio":{"command":"/usr/bin/node","args":["${home}/server.mjs"],"env":{"ACCESS_LEVEL":"read","TOKEN":"resolved-secret"}}}}\n`
   )
-  const context = createClaudeBindingSession({
-    mode: 'audit',
-    repository,
-    userHome: home,
-    configuration: {}
-  }).subjects[0]?.context() as ClaudeBindingContext
-  const family = catalogue.families[0] as RubricFamily<ClaudeBindingContext, ClaudeBindingContext>
-  expect(family.items[0]?.mechanical?.audit.run(context)[1]?.status).toBe('PASS')
+  expect(CLAUDEBIND.items[0]?.mechanical?.audit.run(claudeContext(repository, home))[1]?.status).toBe('PASS')
+})
+
+test('CLAUDEBIND-1 is not applicable where the repository declares no Claude runtime', () => {
+  const home = tempDir('ki-binding-claude-home-')
+  temporaryDirectories.push(home)
+  process.env.KI_MCP_SOURCE = join(home, 'mcp-servers.yaml')
+  writeFileSync(
+    process.env.KI_MCP_SOURCE,
+    'mcpServers:\n  - name: ki-stdio\n    clients: [claude-code]\n    command: node\n'
+  )
+  for (const runtimes of [['chatgpt-codex'], null]) {
+    const outcomes = CLAUDEBIND.items[0]?.mechanical?.audit.run(claudeContext(repositoryDeclaring(runtimes), home))
+    expect(outcomes?.map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
+  }
+  const declared = CLAUDEBIND.items[0]?.mechanical?.audit.run(
+    claudeContext(repositoryDeclaring(['claude-desktop']), home)
+  )
+  expect(declared?.map(({ status }) => status)).toEqual(['INFO', 'INFO'])
 })
 
 const claudeMismatches = (

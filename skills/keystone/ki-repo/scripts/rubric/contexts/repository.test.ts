@@ -18,6 +18,7 @@ import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { FILES } from '../items/files.ts'
 import definition from '../items/index.ts'
 import { RUNTIMES } from '../items/runtimes.ts'
+import { STRUCT } from '../items/structure.ts'
 import { WORK } from '../items/working-areas.ts'
 import {
   COVERAGE_REQUIRED_BY,
@@ -482,7 +483,7 @@ describe('runtime environment coverage', () => {
         level: 'FAIL',
         code: 'RUNTIMES-2',
         message:
-          'supported runtime coverage requires missing table(s): [skills.ki-env-binding], [skills.ki-env-binding-chatgpt], [skills.ki-env-binding-claude], [skills.ki-env-housekeeping-chatgpt], [skills.ki-env-housekeeping-claude], [skills.ki-env-tokenomics], [skills.ki-env-tokenomics-chatgpt], [skills.ki-env-tokenomics-claude]',
+          'supported runtime coverage requires missing table(s): [skills.ki-env-binding], [skills.ki-env-housekeeping-chatgpt], [skills.ki-env-housekeeping-claude], [skills.ki-env-tokenomics], [skills.ki-env-tokenomics-chatgpt], [skills.ki-env-tokenomics-claude]',
         subject: expect.any(String)
       }
     ])
@@ -508,8 +509,6 @@ describe('runtime environment coverage', () => {
 
     const expected = [
       'ki-env-binding',
-      'ki-env-binding-chatgpt',
-      'ki-env-binding-claude',
       'ki-env-housekeeping-chatgpt',
       'ki-env-housekeeping-claude',
       'ki-env-tokenomics',
@@ -530,10 +529,6 @@ supported_runtimes = ["claude-code", "chatgpt-codex"]
 [skills.ki-env-housekeeping-chatgpt]
 
 [skills.ki-env-binding]
-
-[skills.ki-env-binding-claude]
-
-[skills.ki-env-binding-chatgpt]
 
 [skills.ki-env-tokenomics]
 
@@ -604,10 +599,6 @@ supported_runtimes = ["claude-code", "claude-desktop", "chatgpt-codex"]
 [skills.ki-env-tokenomics]
 
 [skills.ki-env-binding]
-
-[skills.ki-env-binding-claude]
-
-[skills.ki-env-binding-chatgpt]
 
 [skills.ki-env-housekeeping-claude]
 
@@ -1025,19 +1016,30 @@ describe('repository kind and Knowledge Base stores', () => {
     const root = repository()
     const roadmap = '[skills.ki-work-roadmap]\nareas.KM = "knowledge-management"\n'
     const cases = [
-      { configuration: kb, retired: false },
-      { configuration: kb + roadmap, retired: false },
-      { configuration: `${kb}[skills.ki-repo-kb-streams]\n${roadmap}`, retired: true },
-      { configuration: `${kb}[skills.ki-repo-kb-activities]\nactivities_dir = "Admin"\n`, retired: true }
+      { configuration: kb, retired: [] },
+      { configuration: kb + roadmap, retired: [] },
+      {
+        configuration: `${kb}[skills.ki-repo-kb-streams]\n${roadmap}`,
+        retired: [{ skill: 'ki-repo-kb-streams', successor: 'ki-repo-kb' }]
+      },
+      {
+        configuration: `${kb}[skills.ki-repo-kb-activities]\nactivities_dir = "Admin"\n`,
+        retired: [{ skill: 'ki-repo-kb-activities', successor: 'ki-repo-kb' }]
+      }
     ]
     for (const fixture of cases) {
       writeFileSync(join(root, '.ki.toml'), fixture.configuration)
-      const findings = (await collectAuditFindings([root])).findings
+      const findings = (await collectAuditFindings([root], undefined, fixture.retired)).findings
       expect(findings.filter((finding) => finding.code === 'KIND-2')).toEqual([])
       expect(findings.filter((finding) => finding.code === 'STRUCT-2')).toEqual(
-        fixture.retired
-          ? [expect.objectContaining({ level: 'WARN', message: expect.stringContaining('folded into ki-repo-kb') })]
-          : []
+        fixture.retired.map(({ skill }) =>
+          expect.objectContaining({
+            level: 'WARN',
+            message: expect.stringContaining(
+              `declares the retired [skills.${skill}], whose settings belong to ki-repo-kb — remove it, moving any setting it needs under [skills.ki-repo-kb] (process_note`
+            )
+          })
+        )
       )
     }
   }, 10_000)
@@ -1101,48 +1103,60 @@ describe('repository kind and Knowledge Base stores', () => {
     const root = repository()
     writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-trades]\n\n[skills.ki-trades.territory]\nmode = "x"\n`)
     expect(
-      (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'STRUCT-2')
-    ).toContainEqual(
-      expect.objectContaining({ level: 'WARN', message: expect.stringContaining('no repository keeps a trades area') })
-    )
-  })
-
-  test('warns on a retired skill table the backpack does not provide, naming the skill that takes its settings', async () => {
-    const root = repository()
-    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)
-    const retired = { retired: { 'ki-old-widget': 'ki-widget' }, provided: new Set(['ki-repo', 'ki-widget']) }
-    expect(
-      (await collectAuditFindings([root], undefined, retired)).findings.filter((finding) => finding.code === 'STRUCT-2')
-    ).toContainEqual(
+      (await collectAuditFindings([root], undefined, [{ skill: 'ki-trades', successor: null }])).findings.filter(
+        (finding) => finding.code === 'STRUCT-2'
+      )
+    ).toEqual([
       expect.objectContaining({
         level: 'WARN',
         message: expect.stringContaining(
-          'declares the retired [skills.ki-old-widget], whose settings belong to ki-widget'
+          'declares the retired [skills.ki-trades], whose settings no skill takes in — remove it and its child tables; no repository keeps a trades area'
         )
       })
-    )
+    ])
   })
 
-  test('draws no retired-skill warning for an injected retired skill the backpack provides', async () => {
+  test('warns on a retired skill table the ki command skipped, naming the skill that takes its settings', async () => {
     const root = repository()
     writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)
-    const retired = { retired: { 'ki-old-widget': 'ki-widget' }, provided: new Set(['ki-repo', 'ki-old-widget']) }
     expect(
-      (await collectAuditFindings([root], undefined, retired)).findings.filter(
-        (finding) => finding.code === 'STRUCT-2' && finding.message.includes('ki-old-widget')
-      )
-    ).toEqual([])
+      (
+        await collectAuditFindings([root], undefined, [{ skill: 'ki-old-widget', successor: 'ki-widget' }])
+      ).findings.filter((finding) => finding.code === 'STRUCT-2')
+    ).toEqual([
+      expect.objectContaining({
+        level: 'WARN',
+        message:
+          'declares the retired [skills.ki-old-widget], whose settings belong to ki-widget — remove it, moving any setting it needs under [skills.ki-widget]'
+      })
+    ])
   })
 
-  test('draws no retired-skill warning for an injected retired skill when the provided skills are unknown', async () => {
+  test('draws no retired-skill warning without a retired-skill input from the ki command', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n[skills.ki-trades]\n`)
+    expect((await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'STRUCT-2')).toEqual([])
+  })
+
+  test('passes the ki command retired-skill input from the session through to STRUCT-2', async () => {
     const root = repository()
     writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)
-    const retired = { retired: { 'ki-old-widget': 'ki-widget' }, provided: null }
-    expect(
-      (await collectAuditFindings([root], undefined, retired)).findings.filter(
-        (finding) => finding.code === 'STRUCT-2' && finding.message.includes('ki-old-widget')
-      )
-    ).toEqual([])
+    const struct2 = async (retiredSkills?: RubricContextOptions['retiredSkills']) => {
+      const session = await createRepoSession({ ...options(root, 'audit'), retiredSkills })
+      const subject = session.subjects.find(({ families }) => families.includes('STRUCT'))
+      if (!subject) throw new Error('ki-repo session did not expose its structure subject')
+      const item = STRUCT.items.find(({ code }) => code === 'STRUCT-2')
+      return item?.mechanical?.audit?.run(STRUCT.selectContext(subject.context())) ?? []
+    }
+    expect(await struct2([{ skill: 'ki-old-widget', successor: 'ki-widget' }])).toEqual([
+      expect.objectContaining({
+        status: 'VIOLATION',
+        message: expect.stringContaining(
+          'declares the retired [skills.ki-old-widget], whose settings belong to ki-widget — remove it, moving any setting it needs under [skills.ki-widget]'
+        )
+      })
+    ])
+    expect((await struct2()).filter(({ status }) => status === 'VIOLATION')).toEqual([])
   })
 
   test('rejects declarations outside the owning table', () => {

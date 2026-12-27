@@ -27,7 +27,7 @@ Options:
   --json              Emit findings as JSON.
   -h, --help          Show this help and exit.
 `
-const REF = 'references/standard-codex-binding.md'
+const REF = 'references/standard-runtime-chatgpt.md'
 
 type Options = { check: boolean; json: boolean; source?: string; help: boolean; home?: string }
 type Level = 'FAIL' | 'WARN' | 'PASS'
@@ -306,7 +306,7 @@ export const runRenderCodex = (options: RenderCodexOptions): number => {
   if (planned === 0) add('PASS', `Codex agrees with the source (${desired.length} server(s) target Codex)`)
   if (options.json)
     process.stdout.write(
-      `${JSON.stringify({ concern: 'ki-env-binding-chatgpt render-codex', target: configPath, source, findings }, null, 2)}\n`
+      `${JSON.stringify({ concern: 'ki-env-binding render-codex', target: configPath, source, findings }, null, 2)}\n`
     )
   else
     for (const finding of findings)

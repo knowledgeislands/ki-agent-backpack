@@ -81,6 +81,6 @@ Each concern is a family. Its portable lead holds the rules every runtime shares
 
 ### 4.3 Names
 
-The guild's prefix is `ki-env-`, and each family lead extends it, as `ki-env-binding`. A runtime reference names the runtime family it serves, `claude` or `chatgpt`; a runtime skill beside its lead carries the family's name with the same suffix, as [`ki-env-binding-claude`](../../../environment/ki-env-binding-claude/SKILL.md).
+The guild's prefix is `ki-env-`, and each family lead extends it, as `ki-env-binding`. A runtime reference names the runtime family it serves, `claude` or `chatgpt`, as `ki-env-binding`'s [`standard-runtime-claude.md`](../../../environment/ki-env-binding/references/standard-runtime-claude.md); a runtime skill beside its lead carries the family's name with the same suffix, as [`ki-env-housekeeping-claude`](../../../environment/ki-env-housekeeping-claude/SKILL.md).
 
 [Back to contents](#contents)

@@ -1065,8 +1065,8 @@ const heldRepositoryContext = (): RepoRubricContext => {
 }
 
 export const createRepoSession = async (
-  { mode, repository, userHome, publication, emit, repositorySkills }: RubricContextOptions,
-  inspect: RepoEvidenceInspector = (target, report) => collectAuditFindings([target], report)
+  { mode, repository, userHome, publication, emit, repositorySkills, retiredSkills }: RubricContextOptions,
+  inspect: RepoEvidenceInspector = (target, report) => collectAuditFindings([target], report, retiredSkills ?? [])
 ): Promise<RubricSession<RepoRubricContext>> => {
   const target = resolve(repository)
   emit?.({ kind: 'stage', edge: 'start', label: 'repository evidence' })

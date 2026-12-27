@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 56 skills: 51 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 54 skills: 49 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -193,23 +193,13 @@ Create, audit or refresh how a repository keeps its user-interface design: token
 
 #### `ki-env-binding`
 
-Govern how agents reach KI tools and access: the portable MCP inventory in XDG `mcp-servers.yaml`, its schema, client targeting and mcporter drift, and credential access through the 1Password cached reader and Cloudflare's `cf-token`. Use runtime binding skills for Claude or Codex surfaces and `ki-env-binding-chezmoi` for chezmoi rendering.
+Govern how agents reach KI tools and access: the portable MCP inventory in XDG `mcp-servers.yaml`, its schema, client targeting and mcporter drift; MCP drift on Claude Code, Claude Desktop and Codex `[mcp_servers]` surfaces, with Codex's merge-safe renderer, and claude.ai connector controls; and credential access through the 1Password cached reader and Cloudflare's `cf-token`. Use `ki-env-binding-chezmoi` for chezmoi rendering.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
 - **Arguments:** `audit [project] | conform [project] | help | educate [project] | refresh`
 - **Dependencies:** None
 - **Runtime:** Portable
-
-#### `ki-env-binding-chatgpt`
-
-Audit or safely render KI-targeted MCP servers into Codex native `[mcp_servers]` without taking over unrelated configuration. Use for Codex MCP drift or rendering; `ki-env-binding` owns portable source and `ki-env-binding-claude` owns Claude surfaces.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit [project] | conform [project] | help | educate [project] | refresh`
-- **Dependencies:** `ki-env-binding`
-- **Runtime:** Runtime-bound: `chatgpt-codex`
 
 #### `ki-env-binding-chezmoi`
 
@@ -220,16 +210,6 @@ Audit or conform what chezmoi renders into runtime settings for KI: MCP servers 
 - **Arguments:** `audit <target> | conform <target> | help | educate <target> | refresh`
 - **Dependencies:** `ki-env-binding`, `ki-repo-dotfiles-chezmoi`
 - **Runtime:** Portable
-
-#### `ki-env-binding-claude`
-
-Audit or safely conform Claude-native MCP configuration across Claude Code, Claude Desktop, and the claude.ai web convention. Use when Claude MCP surfaces drift; `ki-env-binding` owns portable source and `ki-env-binding-chatgpt` owns Codex.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit [project] | conform [project] | help | educate [project] | refresh`
-- **Dependencies:** `ki-env-binding`
-- **Runtime:** Runtime-bound: `claude-code`
 
 #### `ki-env-housekeeping`
 

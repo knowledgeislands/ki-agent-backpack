@@ -23,7 +23,7 @@ const urlSource = `mcpServers:
 `
 
 const fixture = (config: string, sourceContents = stdioSource): { home: string; source: string } => {
-  const home = tempDir('ki-env-binding-chatgpt-')
+  const home = tempDir('ki-env-binding-codex-')
   temporaryDirectories.push(home)
   mkdirSync(join(home, '.codex'), { recursive: true })
   writeFileSync(join(home, '.codex', 'config.toml'), config)

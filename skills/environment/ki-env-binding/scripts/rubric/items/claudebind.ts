@@ -1,23 +1,26 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import type { BindingRubricContext } from '../contexts/binding.ts'
 import { type ClaudeBindingContext, targetMatches } from '../contexts/claude.ts'
+import { CLAUDE_RUNTIMES, declaresAny, undeclaredRuntime } from '../contexts/runtimes.ts'
 
-const source = ['standard-claude-binding.md'] as const
+const source = ['standard-runtime-claude.md'] as const
 const CLAUDEBIND_1: RubricItem<ClaudeBindingContext> = {
   code: 'CLAUDEBIND-1',
-  title: 'Claude Code and Desktop definition agreement',
+  title: '`claude-code` and `claude-desktop` definition agreement',
   description:
-    'Configured Claude JSON surfaces have the complete non-secret source definition for each server targeted on this rig.',
+    'Where the repository declares a `claude-code` or `claude-desktop` runtime, each configured native JSON surface has the complete non-secret source definition for each server targeted on this rig.',
   sources: source,
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Reconcile the affected Claude JSON surface with the canonical targeted definitions, then rerun the audit.'
+        'Reconcile the affected native JSON surface with the canonical targeted definitions, then rerun the audit.'
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ sourceState, code, desktop, home, rig }) => {
+      run: ({ sourceState, runtimes, code, desktop, home, rig }) => {
+        if (!declaresAny(runtimes, CLAUDE_RUNTIMES)) return [undeclaredRuntime(runtimes, 'Claude')]
         if (sourceState.kind !== 'valid')
           return [
             {
@@ -62,10 +65,11 @@ const CLAUDEBIND_1: RubricItem<ClaudeBindingContext> = {
 const CLAUDEBIND_J1: RubricItem<ClaudeBindingContext> = {
   code: 'CLAUDEBIND-J1',
   title: 'Web convention is intentional',
-  description: 'claude.ai web use is documented as a convention rather than a local render target.',
+  description:
+    'Web use of the `claude` family, claude.ai, is documented as a convention rather than a local render target.',
   sources: source,
   judgment: {
-    scope: 'The documented claude.ai web convention and every claimed Claude runtime surface.',
+    scope: 'The documented claude.ai web convention and every claimed `claude` family surface.',
     prompt: 'Is the web convention explicit without claiming a local file or renderer exists?',
     outcomes: ['conforming', 'documentation revision', 'route to binding owner'],
     guidance:
@@ -73,11 +77,12 @@ const CLAUDEBIND_J1: RubricItem<ClaudeBindingContext> = {
   },
   verdict: 'judgment'
 }
-export const CLAUDEBIND: RubricFamily<ClaudeBindingContext, ClaudeBindingContext> = {
+export const CLAUDEBIND: RubricFamily<BindingRubricContext, ClaudeBindingContext> = {
   code: 'CLAUDEBIND',
-  title: 'Claude binding',
-  description: 'Claude-native JSON definition and unavailable-runtime evidence.',
-  standard: 'standard-claude-binding.md',
-  selectContext: (context) => context,
+  title: '`claude` runtime binding',
+  description:
+    'Native JSON definitions for the `claude-code` and `claude-desktop` clients, and the claude.ai web convention.',
+  standard: 'standard-runtime-claude.md',
+  selectContext: ({ claude }) => claude,
   items: [CLAUDEBIND_1, CLAUDEBIND_J1]
 }

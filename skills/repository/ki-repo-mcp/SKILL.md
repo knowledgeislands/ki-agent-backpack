@@ -61,7 +61,7 @@ Every governance skill carries the universal four **AUDIT · CONFORM · EDUCATE 
 ## Boundaries
 
 - **Bun and Node.** The Bun-install / Node-run split, the `bun test` trap and the `process.loadEnvFile()` parity call belong to [`ki-engineering`](../ki-engineering/SKILL.md), which checks them. The MCP consequence: `NODE_ENV=development` is set only by the `ki:server:mcp:dev` and `:inspect` scripts, so in production `.env.*` is ignored and config comes from the MCP client's `env` block.
-- **Turning a server on in a client** is not this skill's: the Environment guild's [`ki-env-binding`](../../environment/ki-env-binding/SKILL.md) and [`ki-env-binding-claude`](../../environment/ki-env-binding-claude/SKILL.md) own the canonical MCP source, each client surface, the order surfaces are enabled in and claude.ai connector control. This skill keeps only what an MCP repository ships. Client registration, web or admin changes, remote deployment, generated clients and repository-defined commands are never hidden conform operations here.
+- **Turning a server on in a client** is not this skill's: the Environment guild's [`ki-env-binding`](../../environment/ki-env-binding/SKILL.md) owns the canonical MCP source, each client surface, the order surfaces are enabled in and claude.ai connector control. This skill keeps only what an MCP repository ships. Client registration, web or admin changes, remote deployment, generated clients and repository-defined commands are never hidden conform operations here.
 
 ## Notes
 

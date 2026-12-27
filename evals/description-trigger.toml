@@ -243,3 +243,13 @@ no = [
   "Fix the tsconfig and Biome config",
   "Write a guide for how to operate the system",
 ]
+
+[ki-env-binding]
+yes = [
+  "Check MCP drift between mcp-servers.yaml and the Claude Code and Claude Desktop server lists",
+  "Audit Codex mcp_servers drift against the portable MCP inventory and run its merge-safe renderer",
+  "Review the claude.ai connector controls for our MCP servers",
+]
+no = [
+  "Debug why chezmoi apply did not render the mcp-servers-json partial into the runtime settings",
+]

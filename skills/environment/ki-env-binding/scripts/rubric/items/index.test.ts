@@ -23,14 +23,14 @@ afterEach(() => {
 })
 test('the portable catalogue publishes the host-owned rubric criterion', () => {
   expect(catalogue.name).toBe('ki-env-binding')
-  expect(catalogue.families.map((family) => family.code)).toEqual(['BIND', 'RUBRIC'])
+  expect(catalogue.families.map((family) => family.code)).toEqual(['BIND', 'CLAUDEBIND', 'CODEXBIND', 'RUBRIC'])
   expect(catalogue.families[0]?.items.map((item) => item.code)).toEqual(['BIND-1', 'BIND-2', 'BIND-J1', 'BIND-J2'])
-  expect(catalogue.families[1]?.items.map((item) => item.code)).toEqual(['RUBRIC-1'])
+  expect(catalogue.families[3]?.items.map((item) => item.code)).toEqual(['RUBRIC-1'])
 })
 
 test('criteria declare complete v1 remediation and review metadata', () => {
   const bind = catalogue.families[0]
-  const publication = catalogue.families[1]
+  const publication = catalogue.families[3]
   const mechanicalItems = [...(bind?.items ?? []), ...(publication?.items ?? [])].filter((item) => item.mechanical)
   const judgment = bind?.items.find((item) => item.code === 'BIND-J1')?.judgment
 

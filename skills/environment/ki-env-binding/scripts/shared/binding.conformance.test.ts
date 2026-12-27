@@ -10,12 +10,8 @@ const SKILLS = resolve(import.meta.dir, '../../../..')
 const PROVIDER = resolve(import.meta.dir, 'binding.ts')
 const DEPENDENCY = 'ki-env-binding:binding'
 
-/** The adapters that consume the module when this test was written; each must go on declaring it. */
-const CONSUMERS = [
-  'environment/ki-env-binding-chezmoi',
-  'environment/ki-env-binding-claude',
-  'environment/ki-env-binding-chatgpt'
-] as const
+/** The skills that consume the module; each must go on declaring it. */
+const CONSUMERS = ['environment/ki-env-binding-chezmoi'] as const
 
 const skillDirectories = (): string[] =>
   readdirSync(SKILLS, { withFileTypes: true })

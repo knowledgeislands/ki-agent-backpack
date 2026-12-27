@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "c6a005c8b44164f2d93a82db3e5942a860a9653d"
+      "revision": "b67c32c09c6ca24b495840e696b8bf83b6fabdcf"
     },
     "legend": {
       "mode": "auto",
@@ -793,25 +793,6 @@
       ]
     },
     {
-      "id": "ki-env-binding-chatgpt",
-      "type": "database",
-      "label": "ki-env-binding-chatgpt",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-binding-chatgpt/SKILL.md"
-        }
-      ],
-      "pos": [
-        240,
-        1504
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-env-binding-chezmoi",
       "type": "database",
       "label": "ki-env-binding-chezmoi",
@@ -822,27 +803,8 @@
         }
       ],
       "pos": [
-        448,
+        240,
         1504
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
-      "id": "ki-env-binding-claude",
-      "type": "database",
-      "label": "ki-env-binding-claude",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-binding-claude/SKILL.md"
-        }
-      ],
-      "pos": [
-        32,
-        1588
       ],
       "size": [
         200,
@@ -861,7 +823,7 @@
       ],
       "pos": [
         32,
-        1728
+        1644
       ],
       "size": [
         200,
@@ -880,7 +842,7 @@
       ],
       "pos": [
         240,
-        1728
+        1644
       ],
       "size": [
         200,
@@ -899,7 +861,7 @@
       ],
       "pos": [
         448,
-        1728
+        1644
       ],
       "size": [
         200,
@@ -918,7 +880,7 @@
       ],
       "pos": [
         32,
-        1868
+        1784
       ],
       "size": [
         200,
@@ -937,7 +899,7 @@
       ],
       "pos": [
         240,
-        1868
+        1784
       ],
       "size": [
         200,
@@ -956,7 +918,7 @@
       ],
       "pos": [
         448,
-        1868
+        1784
       ],
       "size": [
         200,
@@ -1339,9 +1301,7 @@
       "label": "Environment · MCP binding",
       "wraps": [
         "ki-env-binding",
-        "ki-env-binding-chatgpt",
-        "ki-env-binding-chezmoi",
-        "ki-env-binding-claude"
+        "ki-env-binding-chezmoi"
       ],
       "pad": 10
     },
@@ -1367,12 +1327,10 @@
     },
     {
       "kind": "region",
-      "label": "Environment · 10 skills",
+      "label": "Environment · 8 skills",
       "wraps": [
         "ki-env-binding",
-        "ki-env-binding-chatgpt",
         "ki-env-binding-chezmoi",
-        "ki-env-binding-claude",
         "ki-env-tokenomics",
         "ki-env-tokenomics-chatgpt",
         "ki-env-tokenomics-claude",
@@ -1446,7 +1404,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "56 skills in 8 concerns and 10 functional areas: 3 always on, 18 automatic, 30 opt-in, 5 commands.",
+        "54 skills in 8 concerns and 10 functional areas: 3 always on, 18 automatic, 28 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

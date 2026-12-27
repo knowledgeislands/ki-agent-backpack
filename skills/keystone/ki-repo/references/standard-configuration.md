@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T20:44:47Z
+ki-revised: 2026-12-26T21:24:05Z
 ki-status: in force
 ---
 
@@ -180,10 +180,10 @@ jobs = ["ki-cairn-store-layout-check"]
 
 **Every repository declares every runtime.** A Knowledge Islands repository lists all three recognised runtimes and keeps the folders and ignores each needs; a narrower list is an evidenced exception, never the default. The repository records the exception as the declared divergence `all-runtimes = false` in `[skills.ki-repo.checks]`, commented with the evidence for it, and `RUNTIMES-7` warns on a narrower list that records none. A runtime-specific skill is linked only into its own runtime's folder, the `-claude` skills into `.claude/skills/` and their ChatGPT counterparts into `.agents/skills/`, as its `ki-supported-runtimes` declares under [`ki-skills`](../../ki-skills/SKILL.md).
 
-Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable [`[skills.ki-env-binding]`](../../../environment/ki-env-binding/SKILL.md) and [`[skills.ki-env-tokenomics]`](../../../environment/ki-env-tokenomics/SKILL.md). Beyond those:
+Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable [`[skills.ki-env-binding]`](../../../environment/ki-env-binding/SKILL.md), which also covers each declared runtime's binding through its runtime references, and [`[skills.ki-env-tokenomics]`](../../../environment/ki-env-tokenomics/SKILL.md). Beyond those:
 
-- A repository supporting `claude-code` also declares [`[skills.ki-env-binding-claude]`](../../../environment/ki-env-binding-claude/SKILL.md), [`[skills.ki-env-housekeeping-claude]`](../../../environment/ki-env-housekeeping-claude/SKILL.md), and [`[skills.ki-env-tokenomics-claude]`](../../../environment/ki-env-tokenomics-claude/SKILL.md).
-- A repository supporting `chatgpt-codex` declares [`[skills.ki-env-binding-chatgpt]`](../../../environment/ki-env-binding-chatgpt/SKILL.md), [`[skills.ki-env-housekeeping-chatgpt]`](../../../environment/ki-env-housekeeping-chatgpt/SKILL.md), and [`[skills.ki-env-tokenomics-chatgpt]`](../../../environment/ki-env-tokenomics-chatgpt/SKILL.md).
+- A repository supporting `claude-code` also declares [`[skills.ki-env-housekeeping-claude]`](../../../environment/ki-env-housekeeping-claude/SKILL.md) and [`[skills.ki-env-tokenomics-claude]`](../../../environment/ki-env-tokenomics-claude/SKILL.md).
+- A repository supporting `chatgpt-codex` declares [`[skills.ki-env-housekeeping-chatgpt]`](../../../environment/ki-env-housekeeping-chatgpt/SKILL.md) and [`[skills.ki-env-tokenomics-chatgpt]`](../../../environment/ki-env-tokenomics-chatgpt/SKILL.md).
 
 The ChatGPT-family housekeeping skill audits local Codex memory but never automatically deletes sessions; its app-server remains experimental and requires separate reviewed acquisition and deletion.
 
@@ -202,7 +202,7 @@ A bare name binds to exactly one provider, resolved against the declared `backpa
 - No declared backpack provides it → an error naming the skill and the declared list.
 - More than one provides it → an error requiring explicit qualification.
 
-A table for a skill merged away or retired is stale. Where the backpack running the audit does not provide the name, `ki-repo` WARNs on it (`STRUCT-2`), naming the skill that takes in its settings; the retired-skill list is in [the repository standard](standard-repository.md#412-coverage-cascade). The `ki` command resolves every declared skill table first and stops on a name no declared backpack provides unless that name is on its own retired list. Together, the audit's retired-skill list and the shape, Knowledge Base and trades tables `STRUCT-2` names mirror that list, and a skill merged away or retired joins the audit's list and the `ki` command's list in the same change, the latter released by tools-ki's owner.
+A table for a skill merged away or retired is stale. The `ki` command resolves every declared skill table first and stops on a name no declared backpack provides unless that name is on its retired list, the one source of retired skill names, each with the skill that takes in its settings; a skill merged away or retired joins that list in a release by tools-ki's owner. The `ki` command skips each such table and hands it to `ki-repo`, which WARNs on it (`STRUCT-2`), naming the skill that takes in its settings, as [the repository standard](standard-repository.md#412-coverage-cascade) sets.
 
 Declaring a skill is separate from configuring it. `[skills.ki-guides]` with no keys is a marker; a skill is never declared as a side effect of one of its sub-tables. State the root table explicitly even where TOML would create it implicitly, so a declaration never depends on whether the skill happens to carry configuration.
 

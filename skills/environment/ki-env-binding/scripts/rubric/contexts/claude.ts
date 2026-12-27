@@ -1,37 +1,32 @@
 import { readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import {
-  currentRig,
-  physicalFile,
-  readSource,
-  resolveSource,
-  type ServerEntry,
-  type SourceState,
-  targeted
-} from '../../shared/binding.ts'
-import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
+import { join } from 'node:path'
+import { physicalFile, type ServerEntry, type SourceState, targeted } from '../../shared/binding.ts'
+import type { RuntimeDeclaration } from './runtimes.ts'
 
-type CodexTarget =
+type ClaudeTarget =
   | { kind: 'unavailable'; path: string }
   | { kind: 'invalid'; path: string }
   | { kind: 'valid'; path: string; servers: Readonly<Record<string, Record<string, unknown>>> }
-export type CodexBindingContext = {
-  rubric: RubricPublicationContext
+export type ClaudeBindingContext = {
+  home: string
   source: string
   sourceState: SourceState
-  target: CodexTarget
+  /** The repository's declared runtimes; the Claude criteria apply only where they name a Claude runtime. */
+  runtimes: RuntimeDeclaration
+  code: ClaudeTarget
+  desktop: ClaudeTarget
   /** The rig the audit runs on, by short host name; entries whose `rigs` list leaves it out are not expected here. */
   rig: string
 }
-declare const Bun: { TOML: { parse(input: string): unknown }; which(command: string): string | null }
-const inspect = (path: string): CodexTarget => {
+
+const target = (path: string): ClaudeTarget => {
   if (!physicalFile(path)) return { kind: 'unavailable', path }
   try {
-    const config = Bun.TOML.parse(readFileSync(path, 'utf8')) as { mcp_servers?: unknown }
-    if (!config.mcp_servers || typeof config.mcp_servers !== 'object' || Array.isArray(config.mcp_servers))
+    const parsed = JSON.parse(readFileSync(path, 'utf8')) as { mcpServers?: unknown }
+    if (!parsed.mcpServers || typeof parsed.mcpServers !== 'object' || Array.isArray(parsed.mcpServers))
       return { kind: 'invalid', path }
     const servers: Record<string, Record<string, unknown>> = {}
-    for (const [name, value] of Object.entries(config.mcp_servers as Record<string, unknown>)) {
+    for (const [name, value] of Object.entries(parsed.mcpServers as Record<string, unknown>)) {
       if (!value || typeof value !== 'object' || Array.isArray(value)) return { kind: 'invalid', path }
       servers[name] = value as Record<string, unknown>
     }
@@ -67,42 +62,47 @@ const sameArguments = (expected: readonly string[], actual: unknown, home: strin
       typeof actual[index] === 'string' &&
       (actual[index] === argument || actual[index] === renderedArgument(argument, home))
   )
-const same = (entry: ServerEntry, actual: Record<string, unknown> | undefined, home: string): boolean =>
-  'url' in entry
-    ? actual?.url === entry.url
-    : !!actual &&
-      sameCommand(entry.command, actual.command, home) &&
-      sameArguments(entry.args, actual.args ?? [], home) &&
-      sameEnvironment(entry.env, actual.env)
-export const mismatches = (
+const same = (
+  entry: ServerEntry,
+  actual: Record<string, unknown> | undefined,
+  home: string,
+  client: 'claude-code' | 'claude-desktop'
+): boolean => {
+  if (!actual) return false
+  if ('url' in entry) return actual.type === entry.transports[client] && actual.url === entry.url
+  return (
+    (actual.type === undefined || actual.type === 'stdio') &&
+    sameCommand(entry.command, actual.command, home) &&
+    sameArguments(entry.args, actual.args ?? [], home) &&
+    sameEnvironment(entry.env, actual.env)
+  )
+}
+
+/** The Claude runtime reference's evidence: the Claude Code and Claude Desktop JSON surfaces under `home`. */
+export const claudeBindingContext = (
+  home: string,
+  source: string,
   sourceState: SourceState,
-  target: CodexTarget,
+  runtimes: RuntimeDeclaration,
   rig: string
-): readonly ServerEntry[] | null =>
-  sourceState.kind === 'valid' && target.kind === 'valid'
-    ? targeted(sourceState.entries, 'chatgpt-codex', rig).filter(
-        (entry) => !same(entry, target.servers[entry.name], dirname(dirname(target.path)))
+): ClaudeBindingContext => ({
+  home,
+  source,
+  sourceState,
+  runtimes,
+  code: target(join(home, '.claude.json')),
+  desktop: target(join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')),
+  rig
+})
+export const targetMatches = (
+  sourceState: SourceState,
+  client: 'claude-code' | 'claude-desktop',
+  targetState: ClaudeTarget,
+  home: string,
+  rig: string
+): ReturnType<typeof targeted> | null =>
+  sourceState.kind === 'valid' && targetState.kind === 'valid'
+    ? targeted(sourceState.entries, client, rig).filter(
+        (entry) => !same(entry, targetState.servers[entry.name], home, client)
       )
     : null
-export const createCodexBindingSession = ({
-  repository,
-  userHome,
-  publication
-}: RubricContextOptions): RubricSession<CodexBindingContext> => {
-  const home = resolve(userHome),
-    source = resolveSource({ home }),
-    context: CodexBindingContext = {
-      rubric: { publication },
-      source,
-      sourceState: readSource(source),
-      target: inspect(join(home, '.codex', 'config.toml')),
-      rig: currentRig()
-    }
-  return {
-    subjects: [
-      { families: ['CODEXBIND'], context: () => context, subject: resolve(repository) },
-      { families: ['RUBRIC'], context: () => context, subject: resolve(repository) }
-    ],
-    proposal: () => ({ writes: [] })
-  }
-}

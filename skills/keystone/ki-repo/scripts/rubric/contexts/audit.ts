@@ -51,13 +51,6 @@ import { isRepositoryCode } from '../../shared/work-identifiers.ts'
 import { inspectConfigurationLayout, inspectConfigurationPresentation } from './configuration-presentation.ts'
 import { inspectGitignore, managedGitignoreBlocks } from './gitignore.ts'
 import { parseHousekeepingJobs } from './housekeeping.ts'
-import {
-  type LeftoverRetiredSkill,
-  leftoverRetiredSkills,
-  providedSkills,
-  RETIRED_SKILLS,
-  type RetiredSkills
-} from './retired-skills.ts'
 import { type RepositoryShape, resolveRepositoryShape } from './shapes.ts'
 import { parseWorkingAreaKeep } from './working-areas.ts'
 
@@ -998,34 +991,28 @@ const LEGACY_WORKING_AREAS = ['+/_CHECKPOINTS/', '+/_THREADS/'] as const
 const EARLIER_PACKAGE_AREA = '+/_WORK/'
 const COVERAGE_SKILLS = new Set(COVERAGE.map((c) => c.skill))
 export const detectedCoverageSkills = (): readonly string[] => COVERAGE.map((entry) => entry.table).sort()
-// Retired shape skills: ki-repo took in ki-repo-project and ki-repo-specifications,
-// and ki-repo-tools took in ki-repo-homebrew-tap. A leftover table is stale.
-const RETIRED_SHAPE_TABLES = [
-  skillTable('ki-repo-project'),
-  skillTable('ki-repo-homebrew-tap'),
-  skillTable('ki-repo-specifications')
-]
-// Knowledge Base satellites folded into ki-repo-kb, or split from it.
-// Their keys now sit under [skills.ki-repo-kb]; a leftover table is stale.
-// No repository keeps a trades area; ki-trades left the collection and its table is stale.
-const RETIRED_TRADES_TABLE = skillTable('ki-trades')
-const RETIRED_KB_TABLES = [
-  skillTable('ki-repo-kb-activities'),
-  skillTable('ki-repo-kb-live-artifacts'),
-  skillTable('ki-repo-kb-principal'),
-  skillTable('ki-repo-kb-streams')
-]
-// The skills the backpack running this audit provides, read once and only while the retired list names any.
-let backpackSkillNames: ReadonlySet<string> | null | undefined
-/** A retired list and provided skills that replace the real ones for one collection, as a test injects. */
-export type RetiredSkillCheck = { readonly retired: RetiredSkills; readonly provided: ReadonlySet<string> | null }
-let retiredSkillCheck: RetiredSkillCheck | undefined
-const leftoverRetiredTables = (declared: readonly string[]): readonly LeftoverRetiredSkill[] => {
-  if (retiredSkillCheck) return leftoverRetiredSkills(declared, retiredSkillCheck.provided, retiredSkillCheck.retired)
-  if (Object.keys(RETIRED_SKILLS).length === 0) return []
-  if (backpackSkillNames === undefined) backpackSkillNames = providedSkills()
-  return leftoverRetiredSkills(declared, backpackSkillNames)
+/** A declared table for a retired skill the host skipped, with the skill that takes in its settings. */
+export type RetiredSkillTable = { readonly skill: string; readonly successor: string | null }
+// The retired skill tables the `ki` command skipped for this run. Its retired list is the one source of these
+// names; this audit only reports what it hands over.
+let retiredSkillTables: readonly RetiredSkillTable[] = []
+// The settings a retired Knowledge Base satellite's table may carry, each kept under [skills.ki-repo-kb].
+const KB_SETTINGS = ' (process_note, activities_dir, backpack, artifacts_dir or sync_threshold_hours)'
+// Extra remediation for a retired table whose settings need more than a move under the successor's table.
+const RETIRED_TABLE_GUIDANCE: Readonly<Record<string, string>> = {
+  'ki-repo-project': '; primary_shape alone selects the structure',
+  'ki-repo-homebrew-tap': '; primary_shape alone selects the structure',
+  'ki-repo-specifications': '; primary_shape alone selects the structure',
+  'ki-repo-kb-activities': KB_SETTINGS,
+  'ki-repo-kb-live-artifacts': KB_SETTINGS,
+  'ki-repo-kb-principal': KB_SETTINGS,
+  'ki-repo-kb-streams': KB_SETTINGS,
+  'ki-trades': '; no repository keeps a trades area'
 }
+const retiredTableMessage = ({ skill, successor }: RetiredSkillTable): string =>
+  successor === null
+    ? `declares the retired [skills.${skill}], whose settings no skill takes in — remove it and its child tables${RETIRED_TABLE_GUIDANCE[skill] ?? ''}`
+    : `declares the retired [skills.${skill}], whose settings belong to ${successor} — remove it, moving any setting it needs under [skills.${successor}]${RETIRED_TABLE_GUIDANCE[skill] ?? ''}`
 const WEBSITE_IMPLEMENTATION_TABLES = [skillTable('ki-repo-website-content'), skillTable('ki-repo-website-interactive')]
 type MultilineDelimiter = '"""' | "'''"
 function tripleClose(line: string, delimiter: MultilineDelimiter, from: number): number {
@@ -1492,31 +1479,10 @@ async function auditRepo(
         'STRUCT-1',
         'repo_type = "kb" declares the Project structure [skills.ki-repo-project] — choose Project or Knowledge Base, not both'
       )
-    // `primary_shape` alone selects the structure; a retired shape skill's table is stale.
-    const retiredShapes = RETIRED_SHAPE_TABLES.filter((t) => declaresTable(text, t))
-    if (retiredShapes.length > 0 && enforced('structure'))
-      warn(
-        'STRUCT-2',
-        `declares the retired ${retiredShapes.map((t) => `[skills.${t}]`).join(', ')} — remove it; primary_shape alone selects the structure`
-      )
-    const retiredKb = RETIRED_KB_TABLES.filter((t) => declaresTable(text, t))
-    if (retiredKb.length > 0 && enforced('structure'))
-      warn(
-        'STRUCT-2',
-        `declares the retired ${retiredKb.map((t) => `[skills.${t}]`).join(', ')}, folded into ki-repo-kb — remove it, moving any process_note, activities_dir, backpack, artifacts_dir or sync_threshold_hours under [skills.ki-repo-kb]`
-      )
-    if (declaresTable(text, RETIRED_TRADES_TABLE) && enforced('structure'))
-      warn(
-        'STRUCT-2',
-        `declares the retired [skills.${RETIRED_TRADES_TABLE}] — remove it and its child tables; no repository keeps a trades area`
-      )
-    // A table for a retired skill the running backpack does not provide is stale.
+    // A table for a retired skill the host skipped is stale; the host's retired list names it and its successor.
     if (enforced('structure'))
-      for (const { skill, successor } of leftoverRetiredTables(declaredTables(text).map(({ root }) => root)))
-        warn(
-          'STRUCT-2',
-          `declares the retired [skills.${skill}], whose settings belong to ${successor} — remove it, moving any setting it needs under [skills.${successor}]`
-        )
+      for (const retired of retiredSkillTables)
+        if (declaresTable(text, retired.skill)) warn('STRUCT-2', retiredTableMessage(retired))
 
     // ── website implementation cardinality ── STRUCT-3/4
     // A website selects one purpose-specific implementation. Hosting adapters compose
@@ -2005,13 +1971,11 @@ const localRuntimeOrientationFindings = (dir: string, runtimes: readonly string[
 // name must be a runtime the linkers recognise; the support surface is never inferred.
 export const requiredRuntimeSkills = (runtimes: readonly string[]): readonly string[] => {
   const required = new Set(['ki-env-binding', 'ki-env-tokenomics'])
-  if (runtimes.includes('claude-code') || runtimes.includes('claude-desktop')) required.add('ki-env-binding-claude')
   if (runtimes.includes('claude-code')) {
     required.add('ki-env-housekeeping-claude')
     required.add('ki-env-tokenomics-claude')
   }
   if (runtimes.includes('chatgpt-codex')) {
-    required.add('ki-env-binding-chatgpt')
     required.add('ki-env-housekeeping-chatgpt')
     required.add('ki-env-tokenomics-chatgpt')
   }
@@ -2226,15 +2190,15 @@ const auditLocalContent = async (nwo: string, content: ContentEvidence): Promise
 export const collectAuditFindings = async (
   argv: readonly string[],
   emit?: RubricEmitter,
-  retired?: RetiredSkillCheck
+  retiredSkills: readonly RetiredSkillTable[] = []
 ): Promise<RepoAuditCollection> => {
   ghEmit = emit
-  retiredSkillCheck = retired
+  retiredSkillTables = retiredSkills
   try {
     return await collect(argv)
   } finally {
     ghEmit = undefined
-    retiredSkillCheck = undefined
+    retiredSkillTables = []
   }
 }
 

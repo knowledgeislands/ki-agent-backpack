@@ -154,6 +154,76 @@ describe('REACH-1 evidence', () => {
     })
   })
 
+  const withRetiredDeclaration = () => {
+    const f = fixture()
+    const repo = join(f.root, 'repos/work-repo')
+    mkdirSync(repo, { recursive: true })
+    writeFileSync(join(repo, '.ki.toml'), '[skills.ki-old-binding]\n')
+    mkdirSync(join(f.store, 'work/area/pkg'), { recursive: true })
+    writeFileSync(
+      join(f.store, 'work/area/pkg/_index.md'),
+      '---\nki-primary-repository: group/work-repo\nki-workers:\n  - id: actor:alpha\n---\n# Package\n'
+    )
+    writeFileSync(
+      join(f.root, 'state/registry.toml'),
+      `[repositories."ki-agent-backpack"]\npath = "${f.backpack}"\n\n[repositories."store"]\npath = "${f.store}"\n\n[repositories."work-repo"]\npath = "${repo}"\n`
+    )
+    symlinkSync(
+      join(f.backpack, 'skills/group/ki-old-binding'),
+      join(f.home, '.orca/bots/alpha/.claude/skills/ki-old-binding')
+    )
+    return f
+  }
+
+  test('without the retired list, a retired skill a set names fails as unresolved', () => {
+    const { backpack, home, environment } = withRetiredDeclaration()
+    const [outcome] = inspectSkillReach({ repository: backpack, userHome: home, environment })
+    expect(outcome).toEqual({
+      status: 'VIOLATION',
+      message: 'bot alpha declares ki-old-binding, which resolves nowhere'
+    })
+  })
+
+  test("with the retired list, a retired skill in a set or a home's links warns and names its successor", () => {
+    const { backpack, home, environment } = withRetiredDeclaration()
+    const retiredSkillNames = [
+      { skill: 'ki-old-binding', successor: 'ki-git' },
+      { skill: 'ki-trades', successor: null }
+    ]
+    const outcomes = inspectSkillReach({ repository: backpack, userHome: home, environment, retiredSkillNames })
+    expect(outcomes.slice(0, 2)).toEqual([
+      { status: 'PASS', message: 'every bot holds exactly its computed skill set (1 bot)' },
+      {
+        status: 'VIOLATION',
+        level: 'WARN',
+        message:
+          'bot alpha names retired ki-old-binding (successor ki-git; declared by group/work-repo) in its skill set; links retired ki-old-binding (successor ki-git) in its home'
+      }
+    ])
+    expect(outcomes.some((o) => o.status === 'VIOLATION' && o.level !== 'WARN')).toBe(false)
+
+    symlinkSync(join(backpack, 'skills/group/ki-trades'), join(home, '.orca/bots/alpha/.claude/skills/ki-trades'))
+    const linked = inspectSkillReach({ repository: backpack, userHome: home, environment, retiredSkillNames })
+    expect(linked.map((o) => o.message)).toContain(
+      'bot alpha names retired ki-old-binding (successor ki-git; declared by group/work-repo) in its skill set; links retired ki-old-binding (successor ki-git), ki-trades (no successor) in its home'
+    )
+    expect(inspectSkillReach({ repository: backpack, userHome: home, environment }).map((o) => o.message)).toContain(
+      'bot alpha links ki-trades outside its set; declares ki-old-binding, which resolves nowhere'
+    )
+  })
+
+  test('a retired name the shared backpack still provides stays silent', () => {
+    const { backpack, home, environment } = fixture()
+    const retiredSkillNames = [{ skill: 'ki-git', successor: 'ki-authoring' }]
+    const outcomes = inspectSkillReach({ repository: backpack, userHome: home, environment, retiredSkillNames })
+    expect(outcomes.map((o) => o.status)).toEqual(['PASS', 'PASS'])
+    rmSync(join(home, '.orca/bots/alpha/.claude/skills/ki-git'))
+    expect(inspectSkillReach({ repository: backpack, userHome: home, environment, retiredSkillNames })[0]).toEqual({
+      status: 'VIOLATION',
+      message: 'bot alpha misses ki-git'
+    })
+  })
+
   test('fails closed on an unreadable bot manifest', () => {
     const { backpack, home, environment } = fixture()
     writeFileSync(join(home, '.orca/bots/alpha/bot.json'), '{')
@@ -169,6 +239,7 @@ describe('REACH-1 evidence', () => {
     const item = family?.items[0]
     expect(item?.code).toBe('REACH-1')
     expect(item?.mechanical?.level).toBe('FAIL')
+    expect(item?.mechanical?.overrideLevels).toEqual(['WARN'])
     expect(item?.mechanical?.remediation.class).toBe('diagnostic')
     let reads = 0
     const context: BackpackReachContext = {

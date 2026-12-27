@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T20:56:44Z
+ki-revised: 2026-12-26T21:24:05Z
 ki-status: in force
 ---
 
@@ -584,11 +584,7 @@ A repo that is **not** a ki-repo (no `.ki.toml`) is never coverage-checked — i
 
 The cascade's companion is a **primary-structure** rule: Project and Knowledge Base are mutually exclusive structures matching the explicitly declared repository kind, so a Project declares no `[skills.ki-repo-kb]` and a Knowledge Base no `[skills.ki-repo-project]`. Either FAILs (`STRUCT-1`, bedrock — not overridable). The remaining `ki-repo-*` standards are composable specialisations and do not count.
 
-`primary_shape` alone selects the structure: a table left from a retired shape skill, `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]`, WARNs (`STRUCT-2`, check `structure`) until it is removed.
-
-So does a `[skills.ki-repo-kb-activities]`, `[skills.ki-repo-kb-live-artifacts]`, `[skills.ki-repo-kb-principal]` or `[skills.ki-repo-kb-streams]` table, whose keys belong under `[skills.ki-repo-kb]`, and a `[skills.ki-trades]` table with its child tables, since no repository keeps a trades area.
-
-So, too, does a table for a skill on `ki-repo`'s retired-skill list, which holds the skills merged away or retired, each with the skill that takes in its settings, as a family lead takes in a runtime skill merged into it. The list is `RETIRED_SKILLS` in [the audit's retired-skill module](../scripts/rubric/contexts/retired-skills.ts), and the `ki` command resolves every declared skill table before `ki-repo` runs and stops on a name no declared backpack provides unless that name is on its own retired list. Together, the audit's list and the tables `STRUCT-2` names above mirror the `ki` command's retired list in tools-ki, and a skill merged away or retired joins the audit's list and the `ki` command's list in the same change, the latter released by tools-ki's owner. The warning names the skill that takes in the retired one's settings, and fires only where the backpack running the audit does not provide the name. Where the audit cannot read the backpack's skills, it does not fire. A skill the backpack provides never warns.
+`primary_shape` alone selects the structure, and a table left from a skill merged away or retired is stale. The `ki` command's retired list in tools-ki is the one source of those names, each with the skill that takes in its settings, or none; a skill merged away or retired joins it in a release by tools-ki's owner. The `ki` command resolves every declared skill table before `ki-repo` runs, stops on a name no declared backpack provides unless the name is on that list, and skips such a retired table, handing it and its successor to the audit. `STRUCT-2` (check `structure`) WARNs on each table skipped this way, naming the skill that takes in its settings or saying that none does, until the table and its child tables are removed. A retired name that a declared backpack still provides resolves as an ordinary skill and never warns.
 
 Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation: [`[skills.ki-repo-website-content]`](../../../repository/ki-repo-website-content/SKILL.md) or [`[skills.ki-repo-website-interactive]`](../../../repository/ki-repo-website-interactive/SKILL.md). Declaring both FAILs; declaring the core without either WARNs, unless it declares `stack = "static"` for a plain static site (no Eleventy, no Tailwind), which selects neither and WARNs if an implementation is declared beside it. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
 

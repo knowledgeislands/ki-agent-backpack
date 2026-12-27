@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-26T19:49:40Z
-ki-updated-at: 2026-12-26T19:49:40Z
+ki-updated-at: 2026-12-26T22:29:06Z
 ---
 
 # Admin-area absorptions
@@ -27,7 +27,7 @@ An audit of the Capitals' admin areas found these candidates:
 
 - **Release cascade:** ki-principal's `admin/operations/processes/release-cascade.md` into `ki-repo-tools`'s release standard, at medium confidence.
 - **Decision-record and design note formats:** HNR's Capital's ADR and design note-format rules into `ki-decision-records`.
-- **Cowork configuration layers:** HNR's Capital's account of them into `ki-env-binding-claude`.
+- **Cowork configuration layers:** HNR's Capital's account of them into `ki-env-binding`'s Claude runtime reference, `standard-runtime-claude.md`.
 - **Design improvement process:** HNR's Capital's process into `ki-design`.
 - **Paperclip working convention:** HNR's Capital's convention into `ki-work-roadmap`, but only if Paperclip is in use: Moss judges it retired, at medium confidence, so this one is not absorbed unless Kris says Paperclip is back.
 

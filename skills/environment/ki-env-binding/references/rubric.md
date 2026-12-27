@@ -13,6 +13,8 @@ Line-by-line criteria for auditing ki-env-binding. Classifications are derived f
 ## Contents
 
 - [BIND — Canonical MCP binding](#bind--canonical-mcp-binding)
+- [CLAUDEBIND — `claude` runtime binding](#claudebind--claude-runtime-binding)
+- [CODEXBIND — `chatgpt-codex` runtime binding](#codexbind--chatgpt-codex-runtime-binding)
 - [RUBRIC — Generated rubric publication](#rubric--generated-rubric-publication)
 
 ## BIND — Canonical MCP binding
@@ -35,6 +37,34 @@ Portable source validity, client targeting, and non-secret mcporter definition e
   - _Review prompt:_ Does each host-bound runtime reach KI MCP servers through its own host's bridge, without depending on another host's loopback bridge or reporting an unauthorised cloud connector as missing local capability?
   - _Outcomes:_ conforming; route repair required; authority decision required
   - _Conforming guidance:_ Route the runtime to its host's bridge, or report the missing bridge or grant as a prerequisite; record an exposure decision before crossing hosts.
+
+## CLAUDEBIND — `claude` runtime binding
+
+→ [standard](standard-runtime-claude.md)
+
+Native JSON definitions for the `claude-code` and `claude-desktop` clients, and the claude.ai web convention.
+
+- **CLAUDEBIND-1 [M] — `claude-code` and `claude-desktop` definition agreement** — Where the repository declares a `claude-code` or `claude-desktop` runtime, each configured native JSON surface has the complete non-secret source definition for each server targeted on this rig. (standard-runtime-claude.md)
+  - _Remediation:_ diagnostic — Reconcile the affected native JSON surface with the canonical targeted definitions, then rerun the audit.
+- **CLAUDEBIND-J1 [J] — Web convention is intentional** — Web use of the `claude` family, claude.ai, is documented as a convention rather than a local render target. (standard-runtime-claude.md)
+  - _Evidence scope:_ The documented claude.ai web convention and every claimed `claude` family surface.
+  - _Review prompt:_ Is the web convention explicit without claiming a local file or renderer exists?
+  - _Outcomes:_ conforming; documentation revision; route to binding owner
+  - _Conforming guidance:_ Clarify the convention or route a claimed renderer to its owning binding; do not invent a local web configuration surface.
+
+## CODEXBIND — `chatgpt-codex` runtime binding
+
+→ [standard](standard-runtime-chatgpt.md)
+
+Native TOML definition comparison for the `chatgpt-codex` client and the coordinator-owned activation boundary.
+
+- **CODEXBIND-1 [M] — `chatgpt-codex` TOML definition agreement** — Where the repository declares the `chatgpt-codex` runtime, a configured native TOML target has the complete non-secret source definition for each server targeting `chatgpt-codex` on this rig. (standard-runtime-chatgpt.md)
+  - _Remediation:_ diagnostic — Review the canonical source and run the native TOML renderer after confirming intended client targets; do not overwrite unrelated application configuration.
+- **CODEXBIND-J1 [J] — Hosted activation is coordinator-owned** — Repository selection and hosted `chatgpt-codex` activation are explicitly outside this binding. (standard-runtime-chatgpt.md)
+  - _Evidence scope:_ The repository’s declared runtime selection and authorised hosted activation evidence.
+  - _Review prompt:_ Has the coordinator declared the runtime and recorded an authorised hosted activation check?
+  - _Outcomes:_ conforming; activation unavailable; owner decision required
+  - _Conforming guidance:_ Route repository selection and hosted activation to the coordinator; configuration evidence alone never proves activation or runtime health.
 
 ## RUBRIC — Generated rubric publication
 

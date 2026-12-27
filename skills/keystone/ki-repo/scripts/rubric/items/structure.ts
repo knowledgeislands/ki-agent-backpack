@@ -42,7 +42,7 @@ export const STRUCT: RubricFamily<RepoRubricContext, StructureRubricContext> = {
     item(
       'STRUCT-2',
       'No retired skill table',
-      '`primary_shape` alone selects the structure: no retired `[skills.ki-repo-project]`, `[skills.ki-repo-homebrew-tap]` or `[skills.ki-repo-specifications]` table remains, nor a `[skills.ki-repo-kb-activities]`, `-live-artifacts`, `-principal` or `-streams` table folded into `[skills.ki-repo-kb]`, nor a `[skills.ki-trades]` table, since no repository keeps a trades area. A table for a skill on the retired-skill list, which holds the skills merged away or retired, WARNs naming the skill that takes in its settings, where the backpack running the audit does not provide the name.',
+      "No table for a skill merged away or retired remains. The `ki` command's retired list is the one source of those names, each with the skill that takes in its settings; a skill merged away or retired joins it in a release by tools-ki's owner. Each table the `ki` command skipped as retired WARNs, naming the skill that takes in its settings or saying that none does.",
       'WARN',
       (context) => context.structure2
     ),

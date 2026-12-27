@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "c6a005c8b44164f2d93a82db3e5942a860a9653d"
+      "revision": "b67c32c09c6ca24b495840e696b8bf83b6fabdcf"
     },
     "legend": {
       "mode": "auto",
@@ -42,30 +42,10 @@
           "path": "skills/environment/ki-env-binding/SKILL.md"
         }
       ],
-      "tag": "R3 · CM · F4",
+      "tag": "R5 · CL · F7",
       "pos": [
         44,
         64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-env-binding-chatgpt",
-      "type": "database",
-      "label": "ki-env-binding-chatgpt",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-binding-chatgpt/SKILL.md"
-        }
-      ],
-      "tag": "R2 · CM · F3",
-      "pos": [
-        300,
-        188
       ],
       "size": [
         208,
@@ -93,26 +73,6 @@
       ]
     },
     {
-      "id": "ki-env-binding-claude",
-      "type": "database",
-      "label": "ki-env-binding-claude",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-binding-claude/SKILL.md"
-        }
-      ],
-      "tag": "R2 · CM · F4",
-      "pos": [
-        300,
-        64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
       "id": "ki-env-housekeeping",
       "type": "database",
       "label": "ki-env-housekeeping",
@@ -124,7 +84,7 @@
       ],
       "tag": "R5 · CM · F3",
       "pos": [
-        876,
+        620,
         64
       ],
       "size": [
@@ -144,7 +104,7 @@
       ],
       "tag": "R8 · CM · F7",
       "pos": [
-        876,
+        620,
         188
       ],
       "size": [
@@ -164,7 +124,7 @@
       ],
       "tag": "R22 · CM · F7",
       "pos": [
-        876,
+        620,
         312
       ],
       "size": [
@@ -184,7 +144,7 @@
       ],
       "tag": "R9 · CM · F10",
       "pos": [
-        588,
+        332,
         64
       ],
       "size": [
@@ -204,7 +164,7 @@
       ],
       "tag": "R4 · CM · F6",
       "pos": [
-        588,
+        332,
         188
       ],
       "size": [
@@ -224,7 +184,7 @@
       ],
       "tag": "R4 · CM · F6",
       "pos": [
-        588,
+        332,
         312
       ],
       "size": [
@@ -267,8 +227,6 @@
       "label": "MCP binding",
       "wraps": [
         "ki-env-binding",
-        "ki-env-binding-claude",
-        "ki-env-binding-chatgpt",
         "ki-env-binding-chezmoi"
       ],
       "pad": 28
@@ -295,11 +253,9 @@
     },
     {
       "kind": "region",
-      "label": "Environment · 10 skills",
+      "label": "Environment · 8 skills",
       "wraps": [
         "ki-env-binding",
-        "ki-env-binding-claude",
-        "ki-env-binding-chatgpt",
         "ki-env-binding-chezmoi",
         "ki-env-tokenomics",
         "ki-env-tokenomics-claude",
@@ -313,12 +269,6 @@
   ],
   "connections": [
     {
-      "id": "ki-env-binding-chatgpt--ki-env-binding",
-      "from": "ki-env-binding-chatgpt",
-      "to": "ki-env-binding",
-      "variant": "default"
-    },
-    {
       "id": "ki-env-binding-chezmoi--ki-env-binding",
       "from": "ki-env-binding-chezmoi",
       "to": "ki-env-binding",
@@ -328,12 +278,6 @@
       "id": "ki-env-binding-chezmoi--ki-repo-dotfiles-chezmoi",
       "from": "ki-env-binding-chezmoi",
       "to": "ki-repo-dotfiles-chezmoi",
-      "variant": "default"
-    },
-    {
-      "id": "ki-env-binding-claude--ki-env-binding",
-      "from": "ki-env-binding-claude",
-      "to": "ki-env-binding",
       "variant": "default"
     },
     {
@@ -376,7 +320,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "10 skills, 1 outside prerequisite, 0 outside dependents, 8 composition and 0 optional edges, read from SKILL.md frontmatter.",
+        "8 skills, 1 outside prerequisite, 0 outside dependents, 6 composition and 0 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }
