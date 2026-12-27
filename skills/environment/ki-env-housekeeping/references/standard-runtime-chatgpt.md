@@ -88,7 +88,7 @@ Use the provider-neutral lifecycle: **acquire → stage → harvest → durable 
 
 #### 4.1.2 The ChatGPT local store
 
-The installed app's local store is read directly and read-only. Its `*.data` records are opaque: a file read gives identity, provenance, timestamps, size and hash, and the exact bytes, never decoded conversation content. Reading never writes KI state, changes the ChatGPT store, decrypts a private format, archives or deletes a source session.
+The ChatGPT app's local store has no documented location, so this reference reports it **unavailable** and never searches the filesystem for it. Its `*.data` records are opaque in any case: they never stand in for decoded conversation content, and nothing here writes KI state, changes the ChatGPT store, decrypts a private format, archives or deletes a source session.
 
 Repository staging records the opaque source locator, timestamp, byte count and hash but does not commit the opaque payload bytes by default: they hold no readable knowledge and stay permanently recoverable from Git after a later deletion. Retain them only outside Git, in an explicitly approved source store, when the receiver has a justified need. Harbour's `ki-muninn chatgpt` commands own repository-context staging of a prepared capture.
 

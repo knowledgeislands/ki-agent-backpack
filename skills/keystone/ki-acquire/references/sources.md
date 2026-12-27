@@ -67,6 +67,7 @@ The Knowledge Islands model and the in-house repositories whose published text t
 | TOOLS-KI — tools-ki commit `26c754f3`, and its acquisition specification | The Granola ledger's removal, and the capture as the only record | Not recorded |
 | TOOLS-KI-ACQUIRE — tools-ki commit `4faf9724` | `ki acquire` removed from tools-ki on 5 November 2026, its acquisition moving to `ki-muninn` | 2026-11-05 |
 | [mcporter configuration][mcporter-config] | The Granola provider: HTTP transport, OAuth credential boundary, schema and CLI access | 2026-11-23 |
+| Claude Code session layout: direct read-only directory listing of `~/.claude/projects/` under Claude Code 2.1.358, no session contents opened; Anthropic documents no transcript layout | [The agent-session standard](standard-agent-session-acquisition.md#43-runtime-binding-claude-session-reads): a session as `<id>.jsonl` beside its `<id>/` folder of `subagents/` and `tool-results/` | 2026-12-27 |
 
 [Back to contents](#contents)
 
@@ -76,7 +77,7 @@ On 23 November 2026 the review confirmed that the common standards and the rubri
 
 The Granola provider: Granola is withdrawing `list_meetings`, so enumeration uses `search_meetings`. Its live schema, read on the local bridge without calling any Granola tool, marks `list_meetings` deprecated in favour of `search_meetings` without keywords, and gives what [4.1.2](standard-provider-granola.md#412-complete-identity-enumeration) relies on: browsing newest first without a query, `captured_by_me_only`, a page cap of 100, cursor paging that may return short or empty pages, a `completion_status` of `incomplete` when continuation is unavailable, cursors that expire after 15 minutes, grouped duplicate recordings, `folder_id` taking in nested folders, and at most two concurrent calls. Folder routing in [4.1.3](standard-provider-granola.md#413-folder-routing) names folders by `fol_` IDs beside legacy UUIDs. The outside documentation was not re-read. The review before that, on 23 November 2026, re-read all four of the provider's outside sources and changed no rule.
 
-The ChatGPT provider: the review on 23 November 2026 re-read all three of its sources and changed no rule: Projects in ChatGPT offers no dedicated project export; the export page gives delivery within seven days and a 24-hour link, and mentions neither projects nor an incremental or API export; local `*.data` records stay opaque bytes.
+The ChatGPT provider: the review on 23 November 2026 re-read both of its sources and changed no rule: Projects in ChatGPT offers no dedicated project export; the export page gives delivery within seven days and a 24-hour link, and mentions neither projects nor an incremental or API export.
 
 **Watching:**
 

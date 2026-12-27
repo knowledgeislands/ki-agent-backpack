@@ -67,7 +67,7 @@ What this reference owns, the state the family's surfaces leave and its areas, h
 
 This reference adds, to the rules every agent host shares in [the housekeeping standard](standard-housekeeping.md), Claude's own surfaces and controls: Claude Desktop / Cowork sessions, Claude Code (`~/.claude/`) and VSCode chat sessions, across **sessions**, **artifacts / outputs**, **backups**, **plugins**, **project cache** and **auto-memory**. The areas and how each is checked are in [4.1.3](#413-the-areas) and [4.1.4](#414-how-each-area-is-checked), the memory format in [the auto-memory standard](standard-runtime-claude-memory.md), the criteria in [the rubric](rubric.md) and the sources in [sources](sources.md). The standards embed the two canonical shapes (directory/index and frontmatter), so no separate exemplars file exists.
 
-The state lives outside the repo tree: under `~/.claude/`, `~/Library/Application Support/Claude/` and VSCode's `workspaceStorage/`. Repository audit covers only the selected repository's Claude project memory; the session, artifact and storage areas are machine-level and reviewed by judgment over read-only file reads.
+The state lives outside the repo tree, in the folders [4.1.2](#412-the-domain) names. Repository audit covers only the selected repository's Claude project memory; the session, artifact and storage areas are machine-level and reviewed by judgment over read-only file reads.
 
 #### 4.1.2 The domain
 
@@ -75,9 +75,11 @@ Every Claude surface leaves state on the machine, and it accumulates: sessions p
 
 The state spans three surfaces on macOS:
 
-- **Claude Desktop / Cowork sessions** — `~/Library/Application Support/Claude/`, including `local-agent-mode-sessions/<account>/<workspace>/`.
-- **Claude Code** — `~/.claude/` (projects, memory, plugins, cache, debug).
-- **VSCode chat sessions** — `workspaceStorage/<id>/chatSessions/`.
+- **Claude Desktop / Cowork sessions** — `~/Library/Application Support/Claude/local-agent-mode-sessions/<account>/<workspace>/`.
+- **Claude Code** — `~/.claude/projects/` (sessions and project memory), `~/.claude/backups/`, `~/.claude/plugins/`, `~/.claude/cache/` and `~/.claude/debug/`.
+- **VSCode chat sessions** — `~/Library/Application Support/Code/User/workspaceStorage/<id>/chatSessions/`. Other editors are out of scope.
+
+These folders are the skill's declared user-home evidence. Nothing outside them is read: never `claude_desktop_config.json` or other configuration, and never a search of the wider home folder. A named folder that is absent is reported unavailable.
 
 #### 4.1.3 The areas
 
@@ -109,6 +111,6 @@ The mechanical arm is split by area: the structured rubric checks native memory 
 1. **Native memory** — a repository declares `auto_memory = "disabled"`, separate from Claude's boolean `autoMemoryEnabled`; the checker resolves user, project and project-local settings plus the auto-memory environment override. Under that policy the index and file criteria are **NA** and SELECT-1 and SELECT-2 carry the selection findings; a selected memory directory that still exists warns, Claude memory still switched on fails selection, and omitting the value fails. The transition and enabled cases are in [the auto-memory standard](standard-runtime-claude-memory.md).
 2. **Headroom output** — a `headroom:learn` block is rendered-file evidence only; it proves no Headroom database, version, installation or executed learn action.
 
-Readable session capture belongs to [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md); the lead's [session-source rule](standard-housekeeping.md#43-session-sources) applies. This skill keeps content-minimised inventory, local memory and separately authorised storage cleanup. Markdown formatting goes to [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md). The local [`ki-skills`](../../../keystone/ki-skills/SKILL.md) `rubric` shared module is compile-time packaging, not a governance dependency. Checked doctrines are the systems' own universal instructions, never one user's private `~/.claude/CLAUDE.md`.
+Readable session capture belongs to [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md); the lead's [session-source rule](standard-housekeeping.md#43-session-sources) applies. This skill keeps content-minimised inventory and local memory, and only reports session and storage state; deleting that state is a separate, explicitly authorised task outside this skill. Markdown formatting goes to [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md). The local [`ki-skills`](../../../keystone/ki-skills/SKILL.md) `rubric` shared module is compile-time packaging, not a governance dependency. Checked doctrines are the systems' own universal instructions, never one user's private `~/.claude/CLAUDE.md`.
 
 [Back to contents](#contents)

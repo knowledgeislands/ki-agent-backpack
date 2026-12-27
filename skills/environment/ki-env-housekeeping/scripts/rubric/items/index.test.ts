@@ -54,7 +54,18 @@ describe('ki-env-housekeeping rubric catalogue', () => {
   test('exports one complete ordered user-home definition', () => {
     expect(definition.contract).toBe(1)
     expect(definition.name).toBe('ki-env-housekeeping')
-    expect(definition.scope).toEqual({ kind: 'user-home', paths: ['.claude/projects'] })
+    expect(definition.scope).toEqual({
+      kind: 'user-home',
+      paths: [
+        '.claude/projects',
+        '.claude/backups',
+        '.claude/plugins',
+        '.claude/cache',
+        '.claude/debug',
+        'Library/Application Support/Claude/local-agent-mode-sessions',
+        'Library/Application Support/Code/User/workspaceStorage'
+      ]
+    })
     expect(definition.families.map((family) => family.code)).toEqual([
       'RUBRIC',
       'HOUSE',

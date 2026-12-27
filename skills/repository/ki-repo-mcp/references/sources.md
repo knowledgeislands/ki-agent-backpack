@@ -97,7 +97,7 @@ The community sources.
 
 ## 3. Last review
 
-The latest review, on 24 November 2026, re-read every listed source and found the standards, rubric and item modules still follow them. 2026-07-28 is the latest released MCP revision, the TypeScript SDK is at 2.4.0 and the v1 SDK at 1.32.2. The six v2 sibling repositories declare the current SDK and the 2026-07-28 profile; `mcp-acquire-whatsapp` and `mcp-housekeeping-chatgpt` stay on the v1 SDK.
+The latest review, on 24 November 2026, re-read every listed source and found the standards, rubric and item modules still follow them. 2026-07-28 is the latest released MCP revision, the TypeScript SDK is at 2.4.0 and the v1 SDK at 1.32.2. The four v2 sibling repositories declare the current SDK and the 2026-07-28 profile; `mcp-acquire-whatsapp` stays on the v1 SDK.
 
 **Watching:**
 

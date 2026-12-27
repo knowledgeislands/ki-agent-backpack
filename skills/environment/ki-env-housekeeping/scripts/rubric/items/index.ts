@@ -21,7 +21,18 @@ export default {
   contract: 1,
   name: 'ki-env-housekeeping',
   concern: 'agent-host housekeeping: the shared rules and each runtime reference',
-  scope: { kind: 'user-home', paths: ['.claude/projects'] },
+  scope: {
+    kind: 'user-home',
+    paths: [
+      '.claude/projects',
+      '.claude/backups',
+      '.claude/plugins',
+      '.claude/cache',
+      '.claude/debug',
+      'Library/Application Support/Claude/local-agent-mode-sessions',
+      'Library/Application Support/Code/User/workspaceStorage'
+    ]
+  },
   createSession: createHousekeepingSession,
   families: [RUBRIC, HOUSE, SELECTION, INDEX, FRONTMATTER, LINK, DOC, STATE, MEMORY]
 } satisfies HousekeepingDefinition

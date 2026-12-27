@@ -14,7 +14,7 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 3. Fix other memory findings deliberately. Dangling-entry removal, incomplete frontmatter, duplicate names, malformed generated markers, promotion and deletion, and Headroom database deletion remain manual because they require content or destructive judgment.
 
-4. Non-memory cleanup is outside this conform operation. Deleting a session or other state needs separate, explicit authority each time; confirm destructive targets immediately before acting.
+4. Conform changes nothing in the session and storage areas: housekeeping only reports them. Deleting that state is a separate, explicitly authorised task outside this skill.
 
 5. Re-run [AUDIT](mode-audit.md) until clean.
 

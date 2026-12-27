@@ -68,14 +68,23 @@ Use durable repository guidance and reviewed knowledge to carry ordinary learnin
 
 ### 4.2 Source and capture
 
-Read the session files directly and read-only, at the locations [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md)'s runtime references name: for Claude, Claude Code's `~/.claude/projects/`, Claude Desktop and Cowork's `~/Library/Application Support/Claude/` and VSCode's `workspaceStorage/<id>/chatSessions/`; for Codex, the selected Codex home's session files, identified by that skill's exact-repository thread inventory; for ChatGPT, the installed app's local store, whose `*.data` records stay opaque.
+Read the session files directly and read-only, in the narrowest folder that holds the selected sessions, at the locations [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md)'s runtime references name:
+
+- Claude Code: `~/.claude/projects/<selected-project-slug>/`, never the whole `~/.claude/projects/` tree.
+- Claude Desktop and Cowork: `~/Library/Application Support/Claude/local-agent-mode-sessions/<account>/<workspace>/`, never the whole application-support folder.
+- VSCode: `~/Library/Application Support/Code/User/workspaceStorage/<id>/chatSessions/`. Other editors are out of scope, and an absent path is reported unavailable.
+- Codex: the selected Codex home's session files, identified by that skill's exact-repository thread inventory.
+- ChatGPT: the app's local store has no documented location, so it is reported unavailable; never search for it.
+
+Every read keeps these bounds:
 
 - Never write, move, rename or delete a session file, and never decrypt a private format.
-- Keep to the authorised date window and the selected sessions; one session id yields one capture.
-- Mask any secret or credential a session carries before it enters a capture.
+- Never read `claude_desktop_config.json` or any other configuration file; read session files only.
+- Keep to the selected sessions and the authorised date window. Apply the window by the timestamps inside each transcript; a file's modification time serves only as a prefilter.
+- One session id yields one capture.
+- Mask any secret or credential a session carries, both in a capture and in anything quoted back.
 - File listings establish identity and provenance; they are not faithful transcript exports.
 - A checkpoint is source-change evidence, never a capture, harvest or retirement receipt.
-- Keep opaque ChatGPT store evidence separate from readable Codex or Claude content.
 
 For an authorised full-session exception, read the selected complete payload through a proven provider route.
 
@@ -92,7 +101,7 @@ Reading a session file writes no capture package or KI checkpoint.
 
 ### 4.3 Runtime binding: Claude session reads
 
-For Claude Code, a session's faithful payload is its whole transcript file under the selected repository's project folder in `~/.claude/projects/`, named by its session id. Establish the file's current format and completeness before capture; a preview, a summary or part of the file is not a complete session.
+For Claude Code, a session lives in the selected project's folder, `~/.claude/projects/<selected-project-slug>/`, as two parts named by its session id: the transcript `<id>.jsonl` and its sibling folder `<id>/`, which holds `subagents/` and `tool-results/`. Large tool outputs live only in that folder. The faithful whole-session payload is the transcript together with that folder; the transcript alone, a preview, a summary or part of either is not a complete session. Establish the current layout and completeness before capture, as [the sources file](sources.md) records it.
 
 [Back to contents](#contents)
 
