@@ -699,15 +699,41 @@ test('a typed document follows its own format, passing NOTE-1 and NOTE-1c while 
   ])
 })
 
-test('a ki-document-type with no @ names no format, so the file stays a note asked for ki-note-type', () => {
+test('a ki-document-type with no @ names no format, so the file stays a note under NOTE-1 and NOTE-1c', () => {
   const repository = createBase()
   writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-note-type"]\n')
   writeAt(repository, 'pillars/Actor.md', '---\nki-document-type: x\n---\n\n# Actor\n')
-  expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')).toEqual({
+  const findings = collectKbAuditEvidence(repository)
+  expect(findings.find((finding) => finding.code === 'NOTE-1')).toEqual({
+    level: 'FAIL',
+    code: 'NOTE-1',
+    message: 'Required frontmatter is missing: pillars/Actor.md (ki-note-type).'
+  })
+  expect(findings.find((finding) => finding.code === 'NOTE-1c')).toEqual({
     level: 'FAIL',
     code: 'NOTE-1c',
     message: 'Invalid note-type metadata: missing ki-note-type: pillars/Actor.md.'
   })
+})
+
+test('a quoted or commented ki-document-type names its format, as ki-authoring reads it', () => {
+  const repository = createBase()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-note-type"]\n')
+  writeAt(repository, 'docs/design/quoted.design.md', DESIGN.replace('design@0.x.x', '"design@0.x.x"'))
+  writeAt(
+    repository,
+    'docs/design/commented.design.md',
+    DESIGN.replace('design@0.x.x', 'design@0.x.x # the design format')
+  )
+  const findings = collectKbAuditEvidence(repository)
+  expect(findings.filter((finding) => finding.code === 'NOTE-1').map(({ level }) => level)).toEqual(['PASS'])
+  expect(findings.filter((finding) => finding.code === 'NOTE-1c').map(({ level }) => level)).toEqual(['PASS'])
+
+  // A quoted bare kind still names no format.
+  writeAt(repository, 'pillars/Actor.md', '---\nki-document-type: "actor"\n---\n\n# Actor\n')
+  expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')?.message).toBe(
+    'Invalid note-type metadata: missing ki-note-type: pillars/Actor.md.'
+  )
 })
 
 test('a typed document is still out of place under +/_WORK/ and still fails a retired handoff note type', () => {
@@ -725,6 +751,7 @@ test('a typed document is still out of place under +/_WORK/ and still fails a re
 
 test('a document naming its format in the old-form type draws no NOTE-1c warning', () => {
   const repository = createBase()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-note-type"]\n')
   writeAt(repository, 'docs/design/old.design.md', '---\ntype: design@0.x.x\nki-status: current\n---\n\n# Old\n')
   expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')).toEqual([
     { level: 'PASS', code: 'NOTE-1c', message: 'KB-owned notes declare ki-note-type.' }

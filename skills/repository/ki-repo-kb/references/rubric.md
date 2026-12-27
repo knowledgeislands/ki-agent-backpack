@@ -120,7 +120,7 @@ Judgment review of the knowledge-base routing test.
 
 Frontmatter mechanics and note-authoring judgment.
 
-- **NOTE-1 [M + J] — declared required frontmatter** — When required_frontmatter is declared, each note with frontmatter carries those fields as declared; a field standing only in its old form, or a declaration naming an old form, warns; a typed document, whose ki-document-type names a format as <word>@<ref>, is set aside from the declared fields and follows its own format; otherwise field requirements remain a judgment call. (standard-frontmatter.md, standard-knowledge-base.md)
+- **NOTE-1 [M + J] — declared required frontmatter** — When required_frontmatter is declared, each note with frontmatter carries those fields as declared; a field standing only in its old form, or a declaration naming an old form, warns; a typed document, whose ki-document-type names a format as <word>@<ref>, is set aside from the declared fields and follows its own format, and one still naming its format in the old-form type is not told to rename type to ki-note-type; otherwise field requirements remain a judgment call. (standard-frontmatter.md, standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Add the declared required frontmatter fields and declare them in their `ki-` kebab form, then rerun the audit; an old form is renamed by the one-time migration.
   - _Evidence scope:_ The base frontmatter convention and its host guidance.
   - _Review prompt:_ When no required_frontmatter list is declared, are the required keys appropriate to this base and its host guidance?

@@ -216,10 +216,13 @@ test('a typed document in a declared shared store is set aside from the declared
     'pillars/Team/plan.design.md',
     '---\nki-id: design:plan\nki-document-type: design@0.x.x\ntitle: Plan\nki-status: current\nki-revised: 2026-12-25T18:55:00Z\nki-owner: actor:team\n---\n\n# Plan\n'
   )
+  // A document naming its format in the old-form type is not told to rename type to ki-note-type here either.
+  write(store, 'pillars/Team/old.design.md', '---\ntype: design@0.x.x\n---\n\n# Old\n')
   const required = byCode(collectKbAuditEvidence(host), 'NOTE-1')
 
   expect(required).toEqual([
     expect.objectContaining({ level: 'WARN', message: expect.stringContaining('pillars/Team/Team.md: ki-note-type') })
   ])
   expect(required[0]?.message).not.toContain('plan.design.md')
+  expect(required[0]?.message).not.toContain('old.design.md')
 })

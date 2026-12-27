@@ -945,6 +945,34 @@ test('FMT-version compares major, minor then patch, the first differing fixed pa
   expect(standing('0.x.x', '0.x.x')).toEqual(['PASS'])
 })
 
+test('FMT reads a quoted or commented document type as the format it names, as ki-repo-kb does', () => {
+  const repository = temporaryRepository()
+  const standards = temporaryRepository()
+  writeFileSync(
+    join(standards, 'standard-formats-change.md'),
+    '---\nki-document-type: standard@x\nki-revised: 2026-11-09T21:36:32Z\nki-version: 0.x.x\n---\n'
+  )
+  const documents: Record<string, string> = {
+    'quoted.md': '---\nki-document-type: "change@0.x.x"\nki-revised: 2026-11-10T00:00:00Z\n---\n',
+    'commented.md': '---\nki-document-type: change@0.x.x # the change format\nki-revised: 2026-11-10T00:00:00Z\n---\n',
+    'older.md': "---\ntype: 'change@0.x.x'\n---\n"
+  }
+  for (const [path, content] of Object.entries(documents)) writeFileSync(join(repository, path), content)
+  const session = createAuthoringSession(
+    { mode: 'audit', repository, userHome: tmpdir(), configuration: {} },
+    () => ({ clean: true }),
+    standards
+  )
+  const formats = session.subjects[1]?.context()?.formats as NonNullable<
+    ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
+  >['formats']
+  expect(formats.documents.map((entry) => [entry.path, entry.word, entry.ref])).toEqual([
+    ['commented.md', 'change', '0.x.x'],
+    ['quoted.md', 'change', '0.x.x']
+  ])
+  expect(formats.oldFormDocuments?.map((entry) => entry.path)).toEqual(['older.md'])
+})
+
 test('FMT reads only ki- kebab fields and FMT-prefix warns on the old forms, never reading them', () => {
   const repository = temporaryRepository()
   const standards = temporaryRepository()

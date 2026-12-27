@@ -8,7 +8,7 @@ const NOTE_1: RubricItem<KbNoteContext> = {
   code: 'NOTE-1',
   title: 'declared required frontmatter',
   description:
-    'When required_frontmatter is declared, each note with frontmatter carries those fields as declared; a field standing only in its old form, or a declaration naming an old form, warns; a typed document, whose ki-document-type names a format as <word>@<ref>, is set aside from the declared fields and follows its own format; otherwise field requirements remain a judgment call.',
+    'When required_frontmatter is declared, each note with frontmatter carries those fields as declared; a field standing only in its old form, or a declaration naming an old form, warns; a typed document, whose ki-document-type names a format as <word>@<ref>, is set aside from the declared fields and follows its own format, and one still naming its format in the old-form type is not told to rename type to ki-note-type; otherwise field requirements remain a judgment call.',
   sources: [FRONTMATTER, KB],
   mechanical: {
     level: 'FAIL',

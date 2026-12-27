@@ -12,7 +12,7 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
-import { TYPED } from '../../shared/typed-document.ts'
+import { documentType, namesOldFormFormat, typedDocument } from '../../shared/typed-document.ts'
 import { type ChangeCitationHit, changeCitationHits } from './change-citations.ts'
 import { MARKDOWN_FILE, pathIssue, verifierIssue } from './exclusions.ts'
 import { type ProvenanceTagHit, provenanceTagHits } from './provenance.ts'
@@ -568,7 +568,6 @@ const frontmatterField = (frontmatter: string, field: string): string | undefine
   new RegExp(`^${field}:[ \\t]*(.*?)[ \\t]*$`, 'm').exec(frontmatter)?.[1]
 /** A field KI defines, read under its `ki-` kebab name alone. */
 const kiField = (frontmatter: string, name: string): string | undefined => frontmatterField(frontmatter, `ki-${name}`)
-const documentType = (frontmatter: string): string | undefined => kiField(frontmatter, 'document-type')
 /**
  * The top-level fields in an old form: neither an outside tool's, from the one tracked list, nor `ki-` and kebab case.
  * Keys nested inside a field's value are indented, so they are never read.
@@ -670,15 +669,15 @@ const inspectStandardDetail = (repository: string, paths: readonly string[]): re
 const inspectTypedDocuments = (repository: string, paths: readonly string[]): readonly TypedDocumentEvidence[] => {
   const documents = paths.flatMap((path) => {
     const frontmatter = FRONTMATTER.exec(readFileSync(join(repository, path), 'utf8'))?.[1]
-    const typed = frontmatter ? TYPED.exec(documentType(frontmatter) ?? '') : null
-    if (!frontmatter || !typed || SKILL_FILE_FORMATS.has(typed[1] ?? '')) return []
+    const typed = frontmatter ? typedDocument(frontmatter) : undefined
+    if (!frontmatter || !typed || SKILL_FILE_FORMATS.has(typed.word)) return []
     const revisedAt = kiField(frontmatter, 'revised')?.replace(/^(['"])(.*)\1$/, '$2')
     const oldFields = oldFormFields(frontmatter)
     return [
       {
         path,
-        word: typed[1],
-        ref: typed[2],
+        word: typed.word,
+        ref: typed.ref,
         revised: Boolean(revisedAt),
         ...(revisedAt ? { revisedAt } : {}),
         ...(oldFields.length > 0 ? { oldFields } : {})
@@ -688,14 +687,10 @@ const inspectTypedDocuments = (repository: string, paths: readonly string[]): re
   return documents
 }
 
-// A format named in the old-form `type`: a word and a version ref.
-const OLD_TYPED = /^[a-z][a-z0-9-]*@\S+$/
-
 const inspectOldFormDocuments = (repository: string, paths: readonly string[]): readonly OldFormDocumentEvidence[] =>
   paths.flatMap((path) => {
     const frontmatter = FRONTMATTER.exec(readFileSync(join(repository, path), 'utf8'))?.[1]
-    if (!frontmatter || documentType(frontmatter) !== undefined) return []
-    if (!OLD_TYPED.test(frontmatterField(frontmatter, 'type') ?? '')) return []
+    if (!frontmatter || !namesOldFormFormat(frontmatter)) return []
     return [{ path, oldFields: oldFormFields(frontmatter) }]
   })
 
