@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T13:10:00Z
+ki-updated-at: 2026-12-27T13:20:00Z
 ---
 
 # Reported check defects
@@ -80,7 +80,7 @@ RUNTIMES-J1 (`skills/keystone/ki-repo/references/rubric.md` line 282) asks a mul
 
 **Boundary.** The two rules' wording and checkers. Where the memory anchor text lives in each knowledge base is owner work in that repository.
 
-MEM-2-IMPORT settles it, ready for a run beside FORMAT-SWEEP-CHECKED (KI-HARNESS-GOV-290). The rule: "`ki-repo-kb`'s MEM-2 checker reads AGENTS.md when CLAUDE.md is only an `@AGENTS.md` import, so a repository that anchors the memory cascade in AGENTS.md passes; the rule is unchanged." Until it lands, the checker reads only the first of CLAUDE.md or AGENTS.md. This record carries that build rather than a second record.
+MEM-2-IMPORT settles it, ready for a run. The rule: "`ki-repo-kb`'s MEM-2 checker reads AGENTS.md when CLAUDE.md is only an `@AGENTS.md` import, so a repository that anchors the memory cascade in AGENTS.md passes; the rule is unchanged." Until it lands, the checker reads only the first of CLAUDE.md or AGENTS.md. This record carries that build rather than a second record.
 
 #### Review
 
