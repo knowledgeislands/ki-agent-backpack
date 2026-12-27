@@ -62,7 +62,7 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
       code: 'PROJ-4',
       title: "the territory's governor creates planned Projects",
       description:
-        "Each `planned` Project in a Capital's `docs/roadmap/projects/` was created by the territory's governor, from an idea that left the Capital's Harbour area or came straight from the estate Harbour, its note starting as a high-level outline in its `## Outcome` and `## Notes`, or was stepped back from `active` or `paused` with one line on what it has delivered.",
+        "Each `planned` Project in a Capital's `docs/roadmap/projects/` was created by the territory's governor, from an idea that left the Capital's `docs/ideas/` or came straight from the estate Harbour, its note starting as a high-level outline in its `## Outcome` and `## Notes`, or was stepped back from `active` or `paused` with one line on what it has delivered.",
       sources: [`${SOURCE}#48-rooting`],
       judgment: {
         scope: "Every `planned` Project in the Capital's `docs/roadmap/projects/`, and the commits that created them.",
@@ -78,13 +78,13 @@ export const PROJ: RubricFamily<ChangeManagementRubricContext, ChangeManagementR
       code: 'PROJ-5',
       title: 'two routes out of the estate Harbour',
       description:
-        "An idea leaves the estate Harbour by one of two routes, proposed by Harbour's keeper and confirmed by the owner: one rooted in a single territory goes into that Capital's Harbour area, `+/_harbour/`, kept by the territory's leader, and becomes a `planned` Project there when it is ready; one that spans territories goes straight to a `planned` Project in each territory it touches. Estate-wide work goes from the Harbour to work packages in the Cairn store.",
+        "An idea leaves the estate Harbour by one of two routes, proposed by Harbour's keeper and confirmed by the owner: one rooted in a single territory goes into that Capital's `docs/ideas/`, kept by the territory's leader, and becomes a `planned` Project there when it is ready; one that spans territories goes straight to a `planned` Project in each territory it touches. Estate-wide work goes from the Harbour to work packages in the Cairn store.",
       sources: [`${SOURCE}#48-rooting`],
       judgment: {
         scope:
-          "Every `planned` Project and every idea in the Capital's Harbour area that came from the estate Harbour.",
+          "Every `planned` Project and every idea in the Capital's `docs/ideas/` that came from the estate Harbour.",
         prompt:
-          "Review whether each idea that left the estate Harbour took the route its reach calls for, one territory through the Capital's Harbour area and several straight to a `planned` Project in each, and whether the owner confirmed Harbour's keeper's proposal.",
+          "Review whether each idea that left the estate Harbour took the route its reach calls for, one territory through the Capital's `docs/ideas/` and several straight to a `planned` Project in each, and whether the owner confirmed Harbour's keeper's proposal.",
         outcomes: ['conforming', 'wrong route', 'route not confirmed', 'exclusion'],
         guidance:
           "Ask Harbour's keeper to propose the route an idea should have taken and the owner to confirm it; move the idea or `planned` Project accordingly, never deleting what the territory has written."

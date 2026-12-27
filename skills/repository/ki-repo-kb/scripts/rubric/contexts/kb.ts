@@ -48,7 +48,7 @@ export { ZONES }
 export const WORKING_AREAS = ['+', '-'] as const
 /** The management folder every repository shares, and the only folders it holds. */
 const DOCS = 'docs'
-const DOCS_FOLDERS: ReadonlySet<string> = new Set(['design', 'diagrams', 'guides', 'specs', 'roadmap'])
+const DOCS_FOLDERS: ReadonlySet<string> = new Set(['design', 'diagrams', 'guides', 'ideas', 'specs', 'roadmap'])
 /**
  * A folder is a knowledge graph when it carries this root definition beside its `_index.md`, wherever it sits and
  * whatever it is called; the graph is checked under `ki-knowledge-graph`, and no other check here reads inside it.
@@ -808,7 +808,7 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     add(
       'WARN',
       'ZONE-1',
-      `${DOCS}/${child.name} is not one of docs/'s folders: design/, diagrams/, guides/, specs/ and roadmap/.`,
+      `${DOCS}/${child.name} is not one of docs/'s folders: design/, diagrams/, guides/, ideas/, specs/ and roadmap/.`,
       `${DOCS}/${child.name}${child.folder ? '/' : ''}`
     )
   }

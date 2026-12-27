@@ -849,13 +849,14 @@ test('ZONE-1 accepts the shared folders, the zones and any graph folder, and war
     {
       level: 'WARN',
       code: 'ZONE-1',
-      message: "docs/decisions is not one of docs/'s folders: design/, diagrams/, guides/, specs/ and roadmap/.",
+      message:
+        "docs/decisions is not one of docs/'s folders: design/, diagrams/, guides/, ideas/, specs/ and roadmap/.",
       subject: 'docs/decisions/'
     },
     {
       level: 'WARN',
       code: 'ZONE-1',
-      message: "docs/notes.md is not one of docs/'s folders: design/, diagrams/, guides/, specs/ and roadmap/.",
+      message: "docs/notes.md is not one of docs/'s folders: design/, diagrams/, guides/, ideas/, specs/ and roadmap/.",
       subject: 'docs/notes.md'
     }
   ])

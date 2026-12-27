@@ -5,6 +5,7 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { inspectIdeas } from './ideas.ts'
 import { createRoadmapDraft } from './roadmap-drafts.ts'
 import { type Finding, inspectRoadmap, roadmapHeld } from './roadmap-evidence.ts'
 
@@ -62,7 +63,7 @@ export const createRoadmapSession = ({
   repository,
   publication
 }: RubricContextOptions): RubricSession<RoadmapRubricContext> => {
-  const findings = inspectRoadmap(repository)
+  const findings = [...inspectRoadmap(repository), ...inspectIdeas(repository)]
   const draft = mode === 'conform' ? createRoadmapDraft(repository, findings) : undefined
   const audit = { findings, held: roadmapHeld(repository) }
   const context: RoadmapRubricContext = {

@@ -507,7 +507,7 @@ It stops there: no package state, remit or open points, which are the package's;
 
 ### 4.19 Kinds of work
 
-Each kind of work has one home. **A package holds only work that can move now.** In this section the Harbour is the owner's task management, the lists at `agenda/todo/<territory>.md` that the Agenda reads, not the ideas stores that `+/_harbour/` holds.
+Each kind of work has one home. **A package holds only work that can move now.** In this section the Harbour is the owner's task management, the lists at `agenda/todo/<territory>.md` that the Agenda reads, not the ideas a Capital's `docs/ideas/` holds.
 
 | Kind of work | Home | Held by | Moved by |
 | --- | --- | --- | --- |

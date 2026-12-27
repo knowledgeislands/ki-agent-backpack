@@ -152,6 +152,7 @@ test('the structured catalogue represents the flat work-item standard', () => {
     'ROAD-7',
     'ROAD-8',
     'ROAD-9',
+    'ROAD-10',
     'ITEM-1',
     'ITEM-2',
     'ITEM-3',

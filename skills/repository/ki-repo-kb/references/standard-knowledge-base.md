@@ -97,7 +97,7 @@ A Knowledge Islands base keeps the three top-level folders every repository shar
 
 - **`+/`** for inbound material: inputs to further local repository work, whether received or created locally.
 - **`-/`** for outbound material: produced outputs awaiting use or delivery.
-- **`docs/`** for management functions: `design/`, `diagrams/`, `guides/`, `specs/` and `roadmap/`, each made only when something goes in it, and nothing else. It holds only what tools read or produce, so it never becomes another zone.
+- **`docs/`** for management functions: `design/`, `diagrams/`, `guides/`, `specs/` and `roadmap/`, and in a Capital `ideas/`, where the territory's ideas wait under `ki-work-roadmap`'s [Ideas and graduation](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation), each made only when something goes in it, and nothing else. It holds only what tools read or produce, so it never becomes another zone.
 - **The zones** hold the base's knowledge and its governance: `admin/`, `journal/`, `pillars/` and `resources/`, lowercase.
   - They stand at the base's top level and never inside a wrapper folder such as `base/`, because a zone is a unit that can be split across repositories: a base's information can already live partly in another repository by folder, and a repository that is not a Knowledge Base may carry a zone, such as `journal/`.
   - `journal/` is the old `Calendar/`. The old capitalised names, `Admin/`, `Calendar/`, `Pillars/` and `Resources/`, warn and the one-time migration renames them.
@@ -319,7 +319,7 @@ The principal standard applies whenever the base is its territory's Capital, wor
 
 Every Capital, a territory's principal Knowledge Base, has the shape every Knowledge Base shares, and on top of it the layout the owner settled:
 
-- **Managed working-area folders.** The only ones are `+/_harbour/`, the Harbour area for the territory's ideas, and `-/_digests/`, the session digests, each lowercase with the underscore that marks it.
+- **Managed working-area folders.** The only ones are `+/_harbour/`, the Harbour area for deliveries, and `-/_digests/`, the session digests, each lowercase with the underscore that marks it.
   - Every other underscore folder is retired; the retired names are in [5.2](#52-the-fixed-names-and-their-old-forms).
   - The Harbour has no `inbox/` folder: its inbox is its dated delivery folders, `+/_harbour/<YYYY-MM-DD>-<slug>/`.
   - PRINCIPAL-5 and PRINCIPAL-6 warn, under the [principal standard](standard-principal.md#42-managed-working-area-folders).

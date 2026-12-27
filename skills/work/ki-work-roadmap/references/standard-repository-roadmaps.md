@@ -50,7 +50,7 @@ The repository-roadmap adapter's shape and lifecycle, for project repositories a
 - Which repositories the standard applies to.
 - The canonical roadmap shape, record identity, issuing modes, areas, components and the allocation ledger.
 - Status and horizon, triage and the lifecycle moves.
-- Ideas, the graduation test and the migration windows.
+- Ideas, where they wait, the graduation test and the migration windows.
 - Work-item discipline, records and work packages, and the lifecycle commit boundaries, number reservation and write locus.
 - What CONFORM and EDUCATE do.
 
@@ -76,7 +76,7 @@ The repository-roadmap adapter's shape and lifecycle, for project repositories a
 | **Status** | How far work has got: `triage`, `draft`, `ready`, `in-progress`, `awaiting-review`, `done` or `cancelled`. **Standard:** this one, [4.3](#43-status-and-horizon) |
 | **Horizon** | When adopted, open work is intended: `now`, `next`, `soon`, `future` or `hold`. **Standard:** this one, [4.3](#43-status-and-horizon) |
 | **Triage** | A record not yet taken on: captured but unadopted, under its Project or theme, with no horizon unless it is held as a dated roadmap checkpoint. **Standard:** this one, [4.4](#44-triage) |
-| **Idea** | Prospective work that has no identifier, horizon or status and waits outside the record queue. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
+| **Idea** | Prospective work that has no identifier, horizon or status and waits outside the record queue, one file each in its Capital's `docs/ideas/`. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
 | **Graduation test** | When an idea becomes a `ki-status: triage` record: actionable, a decision with an owner and a needed-by date, or must survive the session. **Standard:** this one, [4.6](#46-ideas-and-graduation) |
 | **Dated roadmap checkpoint** | A held record whose `ki-hold` review date brings work that can only move from that date back into play then, where `ki-work-package`'s dated waits send it. **Standard:** this one, [4.3](#43-status-and-horizon) |
 | **Prune** | The removal of explicitly selected terminal records, or those due under the standing prune after 7 days, in a commit of its own. **Standard:** this one, [4.10](#410-lifecycle-commit-boundaries) |
@@ -258,14 +258,35 @@ Every confirmed move is re-evaluated at its destination.
 
 An idea has no identifier, horizon, or status, and never owns state. The Project registry's [rooting rule](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting) first settles its territory and its route. An idea, and work not yet ready, waits outside the record queue only in ideation, with one exception while ki.apex Ideas and Initiatives (34) gap 1 settles:
 
-- **Where it waits:** in the estate Harbour or the [territory's ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), the Capital's Harbour area, `+/_harbour/`, or, while the Capital has none, the estate Harbour's ideas area under the territory, going through capture, intake and maturation until it becomes a Project or is ready to become a record.
+- **Where it waits:** an idea rooted in a territory waits in the [territory's ideation](../../../keystone/ki-work/references/standard-project-registry.md#48-rooting), its Capital's `docs/ideas/`, under **The ideas folder** below, and one not yet rooted waits in the estate Harbour; each goes through capture, intake and maturation until it becomes a Project or is ready to become a record.
 - **What it names:** the Project where one exists, as `ki-project: <slug>` in the form a record uses, otherwise the theme where one fits, as `ki-theme`, never a plain `project:` field; an idea that would become a Project of its own names neither. The link points upwards, so a Project's waiting ideas are read from ideation and never listed in its note.
 - **Where it never waits:** in a Project note or theme page, whose `## Notes` keep context, boundaries and links only.
 - **The exception:** an [idea-stage Project](../../../keystone/ki-work/references/standard-project-registry.md#43-idea-stage-project), when a decision must be taken before any delivery, keeps the ideas bearing on that decision in its `## Notes` until gap 1 settles; an idea already in ideation is never pulled back into it.
 
-A roadmap keeps no `docs/roadmap/_IDEAS.md`, and no idea is added to one. ROAD-1 warns on one as an old position: it is not a record and is not read, and CONFORM never creates or rewrites it. When a whole idea graduates, it leaves ideation and useful research moves into the record; a Project note or theme page never names a record identifier, because [links point upwards](../../../keystone/ki-work/references/standard-project-registry.md#49-links-point-upwards). No record names an idea-stage Project: the Project graduates to `active` first.
+**The ideas folder.** A Capital keeps its territory's ideas in `docs/ideas/`, made when the first idea goes in:
 
-An idea often settles in part while ideation carries on behind it. That part graduates **by quotation**: the settled slice is quoted into its new home, a record, a standard, a Decision Record or a delivering Project, and the idea's place gains one line, "built as" or "settled in", naming that home and otherwise stays as it was. In an idea-stage Project's note the line names the durable home, never a record identifier.
+- **One file per idea.** Each idea is one Markdown file, flat in the folder and named in lowercase kebab-case. Its front matter carries its `title` and what it names, `ki-project` or `ki-theme`, and may name the member repository it would land in as `ki-repository`; it needs no other field, because the folder makes it an idea and the Capital names its territory. Its body, plain GFM under a heading that repeats the title, says what the idea is, where it came from and why it waits.
+- **The list.** The folder page, `_index.md`, lists every idea, one line each, linking its file with a short line on what it is.
+- **Leaving.** An idea that graduates whole is deleted in the commit that makes its `triage` record, or the `planned` Project it becomes, and its line leaves `_index.md` in the same commit; Git keeps it, and useful research moves into the record or the Project note. Where the record is made in a member repository, the Capital's commit that deletes the idea follows it and names that repository.
+- **Deliveries stay in the Harbour.** The Capital's `+/_harbour/` keeps deliveries only, under `ki-repo-kb`'s [Harbour area](../../../repository/ki-repo-kb/references/standard-principal.md#45-harbour-area), and no idea is added there.
+- **Ideas not yet moved.** An idea a Capital still keeps in `+/_harbour/`, or that still waits in the estate Harbour's ideas area under its territory, is read where it stands until the territory's leader moves it into `docs/ideas/`, and no check fails or warns on it there.
+- **The check.** ROAD-10 reads only `docs/ideas/` and applies once it exists. It warns on a folder or a misnamed file there, on an idea with no `title` or naming its Project in a plain `project:` field, and on an `_index.md` that is missing, misses an idea or lists a file that is not there.
+
+```markdown
+---
+title: Lantern views
+ki-project: cairn
+ki-repository: apps-cairn.local
+---
+
+# Lantern views
+
+The Cairn Lantern on the phone shows the Wayfinder's views that matter away from the desk. It came from the owner's notes on reading away from the desk, and waits until the Wayfinder's own views settle.
+```
+
+A roadmap keeps no `docs/roadmap/_IDEAS.md`, and no idea is added to one. ROAD-1 warns on one as an old position: it is not a record and is not read, and CONFORM never creates or rewrites it. A Project note or theme page never names a record identifier, because [links point upwards](../../../keystone/ki-work/references/standard-project-registry.md#49-links-point-upwards). No record names an idea-stage Project: the Project graduates to `active` first.
+
+An idea often settles in part while ideation carries on behind it. That part graduates **by quotation**: the settled slice is quoted into its new home, a record, a standard, a Decision Record or a delivering Project, and the idea's file gains one line, "built as" or "settled in", naming that home and otherwise stays as it was. In an idea-stage Project's note the line names the durable home, never a record identifier.
 
 Goal, Context, and Boundary alone are not enough to make a record. After checking for an existing owner, an idea graduates to a `ki-status: triage` record only when:
 
@@ -422,6 +443,9 @@ docs/roadmap/
     _index.md
   themes/                               # a Capital only: the theme registry
     _index.md
+docs/ideas/                             # a Capital only: the territory's ideas, under Ideas and graduation
+  _index.md                             # lists every idea
+  <slug>.md                             # one file per idea
 ```
 
 [Back to contents](#contents)

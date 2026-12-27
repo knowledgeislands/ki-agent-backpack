@@ -76,7 +76,9 @@ Canonical generated-index structure, placement, and readiness.
   - _Evidence scope:_ Every `triage` record in the roadmap, and every record cancelled as `returned`.
   - _Review prompt:_ Review whether each `triage` record names an outcome that could be taken on under its Project or theme, or is really an idea; and whether each idea found among them has moved to the territory's ideation, naming the Project or theme it would serve, its record cancelled as `returned` with `## Cancelled` naming where the idea now waits.
   - _Outcomes:_ conforming; idea kept as a triage record; returned record names no idea home; exclusion
-  - _Conforming guidance:_ Move an idea held as a `triage` record to the territory's ideation, the Capital's Harbour area, `+/_harbour/`, or, while it has none, the estate Harbour's ideas area, naming the Project or theme it would serve, and cancel the record with `ki-resolution: returned` under the human-approved Cancel move.
+  - _Conforming guidance:_ Move an idea held as a `triage` record to the territory's ideation, a file of its own in the Capital's `docs/ideas/` listed in its `_index.md`, naming the Project or theme it would serve, and cancel the record with `ki-resolution: returned` under the human-approved Cancel move.
+- **ROAD-10 [M] — the ideas folder lists one file per idea** — Where a repository keeps `docs/ideas/`, a Capital's ideation, each idea is one flat lowercase kebab-case Markdown file whose front matter carries its `title` and names any Project in `ki-project`, never a plain `project:` field, and the folder page `_index.md` lists every idea file and nothing else. The check reads only `docs/ideas/` and does not apply until it exists, so ideas still waiting where the territory kept them before are neither read nor warned on. (standard-repository-roadmaps.md#46-ideas-and-graduation)
+  - _Remediation:_ diagnostic — Give each idea one flat kebab-case file with a `title` and any `ki-project` or `ki-theme` in its front matter, list it in `docs/ideas/_index.md`, and remove a list entry whose file has gone.
 
 ## ITEM — items
 

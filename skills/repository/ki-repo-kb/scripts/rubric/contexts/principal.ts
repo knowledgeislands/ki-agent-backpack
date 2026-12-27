@@ -117,7 +117,7 @@ const inboxFolders = (root: string, blocked: HeldGuard): string[] => {
     .sort()
 }
 
-/** The Harbour area's idea notes: flat Markdown files in `+/_harbour/`, never its README or folder page. */
+/** Idea notes not yet moved out of the Harbour area: flat Markdown files in `+/_harbour/`, never its README or folder page. */
 const HARBOUR = join('+', '_harbour')
 const HARBOUR_PAGES = new Set(['README.md', FOLDER_PAGE])
 

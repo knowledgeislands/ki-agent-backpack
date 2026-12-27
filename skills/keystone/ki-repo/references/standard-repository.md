@@ -184,7 +184,7 @@ Every repository, project or Knowledge Base, shares three top-level folders:
 
 - **`+/`** for inbound material, awaiting further work, under [4.4](#44-working-areas).
 - **`-/`** for outbound material, awaiting delivery, under the same section.
-- **`docs/`** for management functions: `roadmap/`, `design/`, `diagrams/`, `guides/` and `specs/`, and in a project repository `decisions/`, each made only when something goes in it. `docs/` holds only what tools read or produce, so it never becomes a Knowledge Base zone.
+- **`docs/`** for management functions: `roadmap/`, `design/`, `diagrams/`, `guides/` and `specs/`, in a Capital `ideas/`, where the territory's ideas wait under `ki-work-roadmap`'s [Ideas and graduation](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#46-ideas-and-graduation), and in a project repository `decisions/`, each made only when something goes in it. `docs/` holds only what tools read or produce, so it never becomes a Knowledge Base zone.
 
 Beside them, each repository adds the folders its primary responsibility expects:
 

@@ -106,7 +106,7 @@ const PRINCIPAL_5: RubricItem<PrincipalContext> = {
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Move what the retired folder holds to its owner, such as the Harbour area or the Cairn store, through the territory's leader, then remove the folder; the one-time migration renames `-/_DIGESTS/`."
+        "Move what the retired folder holds to its owner, such as the Harbour area, `docs/ideas/` or the Cairn store, through the territory's leader, then remove the folder; the one-time migration renames `-/_DIGESTS/`."
     },
     audit: {
       phase: 'INSPECT',
@@ -140,14 +140,14 @@ const PRINCIPAL_6: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-6',
   title: 'the Harbour area stands at +/_harbour/ and holds dated delivery folders',
   description:
-    "While the base is its territory's Capital, its Harbour area, where the territory's ideas wait before they become a Project, is `+/_harbour/`, written with a leading underscore and in lower case like the other managed working-area folder; a `+/harbour/` folder, or a `+/_harbour/` spelt in any other case, stands at the old position and is warned on. A delivery folder directly in it is named `<YYYY-MM-DD>-<slug>` in lower case and holds no subfolder; a folder that is not, or that does, is warned on. The Harbour's inbox is its dated delivery folders, so an `inbox/` folder in it, in any case, is warned on.",
+    "While the base is its territory's Capital, its Harbour area, where deliveries to the territory land, is `+/_harbour/`, written with a leading underscore and in lower case like the other managed working-area folder; a `+/harbour/` folder, or a `+/_harbour/` spelt in any other case, stands at the old position and is warned on. A delivery folder directly in it is named `<YYYY-MM-DD>-<slug>` in lower case and holds no subfolder; a folder that is not, or that does, is warned on. The Harbour's inbox is its dated delivery folders, so an `inbox/` folder in it, in any case, is warned on. A flat idea note there is not warned on: it waits for the territory's leader to move it into `docs/ideas/`.",
   sources: [`${SOURCE}#45-harbour-area`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        "Move the folder's ideas into `+/_harbour/` through the territory's leader, who keeps the area; rename a delivery folder to `<YYYY-MM-DD>-<slug>` in lower case and flatten its subfolders."
+        "Move the folder's deliveries into `+/_harbour/` and its ideas into `docs/ideas/` through the territory's leader, who keeps the area; rename a delivery folder to `<YYYY-MM-DD>-<slug>` in lower case and flatten its subfolders."
     },
     audit: {
       phase: 'INSPECT',
@@ -184,9 +184,9 @@ const PRINCIPAL_6: RubricItem<PrincipalContext> = {
 }
 const PRINCIPAL_7: RubricItem<PrincipalContext> = {
   code: 'PRINCIPAL-7',
-  title: 'Harbour ideas name their Project in ki-project',
+  title: 'ideas left in the Harbour name their Project in ki-project',
   description:
-    "While the base is its territory's Capital, each idea note in its Harbour area, `+/_harbour/`, that names the Project or theme it would serve does so in `ki-project` or `ki-theme`, in the form a record uses; a note with a plain `project:` field and no `ki-project` warns. Only each note's front matter is read.",
+    "While the base is its territory's Capital, each idea note it still keeps in its Harbour area, `+/_harbour/`, until the territory's leader moves it into `docs/ideas/`, that names the Project or theme it would serve does so in `ki-project` or `ki-theme`, in the form a record uses; a note with a plain `project:` field and no `ki-project` warns. Only each note's front matter is read, and the note is never warned on for standing there; `ki-work-roadmap`'s ROAD-10 reads the same field in `docs/ideas/`.",
   sources: [`${SOURCE}#45-harbour-area`],
   mechanical: {
     level: 'WARN',
