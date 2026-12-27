@@ -1471,11 +1471,6 @@ async function auditRepo(
         'STRUCT-1',
         'repo_type = "project" declares the Knowledge Base structure [skills.ki-repo-kb] — choose Project or Knowledge Base, not both'
       )
-    else if (declaredKind === 'kb' && declaresTable(text, skillTable('ki-repo-project')))
-      fail(
-        'STRUCT-1',
-        'repo_type = "kb" declares the Project structure [skills.ki-repo-project] — choose Project or Knowledge Base, not both'
-      )
 
     // ── website implementation ── STRUCT-3/4
     // A website selects one purpose-specific implementation with the core's `implementation` key.

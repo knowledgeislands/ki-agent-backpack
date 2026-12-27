@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-04T09:10:00Z
+ki-updated-at: 2026-12-27T11:26:05Z
 ---
 
 # Trades remnants removed

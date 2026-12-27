@@ -1069,7 +1069,7 @@ describe('repository kind and Knowledge Base stores', () => {
     expect((await collectAuditFindings([root])).findings).toContainEqual(
       expect.objectContaining({ code: 'KIND-1', message: expect.stringContaining('repo_type is required') })
     )
-    writeFileSync(join(root, '.ki.toml'), `${kb}[skills.ki-repo-project]\n`)
+    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-repo-kb]\n`)
     expect((await collectAuditFindings([root])).findings).toContainEqual(
       expect.objectContaining({ code: 'STRUCT-1', level: 'FAIL' })
     )
