@@ -3,7 +3,8 @@ import { fieldShape } from '../../shared/outside-fields.ts'
 /**
  * The old forms of a `ki-` kebab front matter field: unprefixed in snake or kebab case, and prefix-then-snake. A note's
  * kind, `ki-note-type`, was also once the generic `type`. The checks recognise these only to warn on them and never
- * read their values.
+ * read their values, with one exception: a `type` naming a format as `<word>@<ref>` marks a typed document in the old
+ * form, which is left to `ki-authoring`'s FMT-prefix rather than told to rename `type` to `ki-note-type`.
  */
 export const oldFormsOf = (field: string): readonly string[] => {
   const name = field.startsWith('ki-') ? field.slice(3) : field

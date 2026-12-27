@@ -1123,12 +1123,13 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
     for (const key of value.keys) if (isOldField(key)) badKeys.push(`${relative}: ${key}`)
     // A typed document names the format it follows, which `ki-authoring`'s format checks read: it is not a note, so
     // neither the declared required fields nor the note type apply to it. A document still naming its format in the
-    // old-form `type` is left to FMT-prefix, not told to rename `type` to `ki-note-type`.
+    // old-form `type` is left to FMT-prefix, not told to rename `type` to `ki-note-type`, under NOTE-1 or NOTE-1c.
     const typed = namesFormat(value.fields?.['ki-document-type'])
     const oldTyped = !typed && namesFormat(value.fields?.type)
     for (const key of typed ? [] : required) {
       if (value.keys.includes(key)) continue
       const old = oldFormOf(value.keys, key)
+      if (old === 'type' && oldTyped) continue
       if (old) oldRequired.push(`${relative} (${old} for ${key})`)
       else missingRequired.push(`${relative} (${key})`)
     }

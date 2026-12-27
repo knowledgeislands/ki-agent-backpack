@@ -731,6 +731,27 @@ test('a document naming its format in the old-form type draws no NOTE-1c warning
   ])
 })
 
+test('a document naming its format in the old-form type is not told under NOTE-1 to rename type to ki-note-type', () => {
+  const repository = createBase()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-note-type"]\n')
+  writeAt(repository, 'docs/design/old.design.md', '---\ntype: design@0.x.x\nki-status: current\n---\n\n# Old\n')
+  const required = () => collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1')
+  expect(required()).toEqual([{ level: 'PASS', code: 'NOTE-1', message: 'Declared required frontmatter is present.' }])
+
+  // Its other declared fields are still checked as written.
+  writeFileSync(
+    join(repository, '.ki.toml'),
+    '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-note-type", "ki-owner"]\n'
+  )
+  expect(required()).toEqual([
+    {
+      level: 'FAIL',
+      code: 'NOTE-1',
+      message: 'Required frontmatter is missing: docs/design/old.design.md (ki-owner).'
+    }
+  ])
+})
+
 test('an old Streams/ warns once under ZONE-1, and nothing inside it is read', () => {
   const repository = createBase()
   for (const path of ['Streams/Roadmap/KI-OPS-001-item.md', 'Streams/Projects/example.md']) {
