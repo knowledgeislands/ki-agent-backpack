@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 46 skills: 41 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 45 skills: 40 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -293,7 +293,7 @@ Create, audit, review, extract, or optimise Agent Skills. Use for SKILL.md scope
 
 #### `ki-work`
 
-Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide what comes next, `plan` to ready selected work, `implement` to deliver a pulled record to review, `accept` to close or cancel records, `recap` for a session recap or handoff, `design` to shape a new Project; also audit or choose a repository's forward-work adapter (local roadmap or Linear).
+Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide what comes next, `plan` to ready selected work, `implement` to deliver a pulled record to review, `accept` to close or cancel records, `recap` for a session recap or handoff, `design` to shape a new Project; also audit, choose or configure a repository's forward-work adapter: the local roadmap, or Linear's team, lifecycle mapping, hierarchy, dependencies, closure and remote-write safety.
 
 - **Kind:** Governance
 - **Leads:** Work
@@ -464,16 +464,6 @@ Hold the forge, Knowledge Islands' agentic factory of actors, packages, machines
 - **Applicability:** Invocation Only
 - **Arguments:** `help | shutdown hard | shutdown soft | startup | startup <territory>`
 - **Dependencies:** `ki-coordination`, `ki-work-package`
-- **Runtime:** Portable
-
-#### `ki-work-linear`
-
-Define Linear configuration, lifecycle mapping, hierarchy, dependencies, review, closure, and remote-write safety as KI's one remote-tracker work adapter. Use when Linear is selected; remote execution is unavailable, while local files use `ki-work-roadmap`, and a GitHub Issues adapter is spun out of this one only if needed.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
-- **Dependencies:** None
 - **Runtime:** Portable
 
 #### `ki-work-package`

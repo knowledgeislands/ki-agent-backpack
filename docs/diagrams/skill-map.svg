@@ -1051,9 +1051,9 @@ opened. The complete license is preserved in
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="15" data-composition-frame-label="Coordination · Delegation and programme" x="22" y="912" width="636" height="188" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="16" data-composition-frame-label="Work and delivery · Work items" x="22" y="1136" width="636" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="16" data-composition-frame-label="Work and delivery · Work items" x="22" y="1136" width="428" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="17" data-composition-frame-label="Work · 7 skills" x="8" y="894" width="664" height="346" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="17" data-composition-frame-label="Work · 6 skills" x="8" y="894" width="664" height="346" rx="12" class="c-region" stroke-width="1"/>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="18" data-composition-frame-label="Coordination · Delegation and programme" x="697.9264399129032" y="1220" width="228.14712017419353" height="104" rx="12" class="c-region" stroke-width="1"/>
 
@@ -1351,8 +1351,8 @@ opened. The complete license is preserved in
           <text x="741" y="1114" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · opt-in</text>
         </g>
 
-        <g id="node-ki-work-package" data-node-id="ki-work-package" data-node-label="ki-work-package" tabindex="0" role="button" aria-label="Focus ki-work-package, coordination · automatic, Work · 7 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="backend" data-node-sublabel="coordination · automatic" data-node-context="Work · 7 skills › Coordination · Delegation and programme" data-node-card="">
-          <title>ki-work-package · coordination · automatic · Work · 7 skills › Coordination · Delegation and programme</title>
+        <g id="node-ki-work-package" data-node-id="ki-work-package" data-node-label="ki-work-package" tabindex="0" role="button" aria-label="Focus ki-work-package, coordination · automatic, Work · 6 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="backend" data-node-sublabel="coordination · automatic" data-node-context="Work · 6 skills › Coordination · Delegation and programme" data-node-card="">
+          <title>ki-work-package · coordination · automatic · Work · 6 skills › Coordination · Delegation and programme</title>
           <rect x="32" y="936" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="32" y="936" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(41 960) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1362,8 +1362,8 @@ opened. The complete license is preserved in
           <text x="61" y="978" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">coordination · automatic</text>
         </g>
 
-        <g id="node-ki-coordination" data-node-id="ki-coordination" data-node-label="ki-coordination" tabindex="0" role="button" aria-label="Focus ki-coordination, coordination · opt-in, Work · 7 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="database" data-node-sublabel="coordination · opt-in" data-node-context="Work · 7 skills › Coordination · Delegation and programme" data-node-card="">
-          <title>ki-coordination · coordination · opt-in · Work · 7 skills › Coordination · Delegation and programme</title>
+        <g id="node-ki-coordination" data-node-id="ki-coordination" data-node-label="ki-coordination" tabindex="0" role="button" aria-label="Focus ki-coordination, coordination · opt-in, Work · 6 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="database" data-node-sublabel="coordination · opt-in" data-node-context="Work · 6 skills › Coordination · Delegation and programme" data-node-card="">
+          <title>ki-coordination · coordination · opt-in · Work · 6 skills › Coordination · Delegation and programme</title>
           <rect x="240" y="936" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="240" y="936" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(249 960) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1374,8 +1374,8 @@ opened. The complete license is preserved in
           <text x="269" y="978" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">coordination · opt-in</text>
         </g>
 
-        <g id="node-ki-meeting" data-node-id="ki-meeting" data-node-label="ki-meeting" tabindex="0" role="button" aria-label="Focus ki-meeting, coordination · command, Work · 7 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="coordination · command" data-node-context="Work · 7 skills › Coordination · Delegation and programme" data-node-card="">
-          <title>ki-meeting · coordination · command · Work · 7 skills › Coordination · Delegation and programme</title>
+        <g id="node-ki-meeting" data-node-id="ki-meeting" data-node-label="ki-meeting" tabindex="0" role="button" aria-label="Focus ki-meeting, coordination · command, Work · 6 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="coordination · command" data-node-context="Work · 6 skills › Coordination · Delegation and programme" data-node-card="">
+          <title>ki-meeting · coordination · command · Work · 6 skills › Coordination · Delegation and programme</title>
           <rect x="448" y="936" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="448" y="936" width="200" height="60" rx="8" class="c-frontend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(457 960) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1388,8 +1388,8 @@ opened. The complete license is preserved in
           <text x="477" y="978" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">coordination · command</text>
         </g>
 
-        <g id="node-ki-work-forge" data-node-id="ki-work-forge" data-node-label="ki-work-forge" tabindex="0" role="button" aria-label="Focus ki-work-forge, coordination · command, Work · 7 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="coordination · command" data-node-context="Work · 7 skills › Coordination · Delegation and programme" data-node-card="">
-          <title>ki-work-forge · coordination · command · Work · 7 skills › Coordination · Delegation and programme</title>
+        <g id="node-ki-work-forge" data-node-id="ki-work-forge" data-node-label="ki-work-forge" tabindex="0" role="button" aria-label="Focus ki-work-forge, coordination · command, Work · 6 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="coordination · command" data-node-context="Work · 6 skills › Coordination · Delegation and programme" data-node-card="">
+          <title>ki-work-forge · coordination · command · Work · 6 skills › Coordination · Delegation and programme</title>
           <rect x="32" y="1020" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="32" y="1020" width="200" height="60" rx="8" class="c-frontend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(41 1044) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1402,40 +1402,28 @@ opened. The complete license is preserved in
           <text x="61" y="1062" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">coordination · command</text>
         </g>
 
-        <g id="node-ki-work-linear" data-node-id="ki-work-linear" data-node-label="ki-work-linear" tabindex="0" role="button" aria-label="Focus ki-work-linear, work · opt-in, Work · 7 skills › Work and delivery · Work items" aria-pressed="false" data-node-kind="database" data-node-sublabel="work · opt-in" data-node-context="Work · 7 skills › Work and delivery · Work items" data-node-card="">
-          <title>ki-work-linear · work · opt-in · Work · 7 skills › Work and delivery · Work items</title>
+        <g id="node-ki-work-recurring" data-node-id="ki-work-recurring" data-node-label="ki-work-recurring" tabindex="0" role="button" aria-label="Focus ki-work-recurring, work · opt-in, Work · 6 skills › Work and delivery · Work items" aria-pressed="false" data-node-kind="database" data-node-sublabel="work · opt-in" data-node-context="Work · 6 skills › Work and delivery · Work items" data-node-card="">
+          <title>ki-work-recurring · work · opt-in · Work · 6 skills › Work and delivery · Work items</title>
           <rect x="32" y="1160" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="32" y="1160" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1184) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="61" y="1185.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-work-linear</text>
+          <text data-node-label="" x="61" y="1185.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-work-recurring</text>
           <text x="61" y="1202" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">work · opt-in</text>
         </g>
 
-        <g id="node-ki-work-recurring" data-node-id="ki-work-recurring" data-node-label="ki-work-recurring" tabindex="0" role="button" aria-label="Focus ki-work-recurring, work · opt-in, Work · 7 skills › Work and delivery · Work items" aria-pressed="false" data-node-kind="database" data-node-sublabel="work · opt-in" data-node-context="Work · 7 skills › Work and delivery · Work items" data-node-card="">
-          <title>ki-work-recurring · work · opt-in · Work · 7 skills › Work and delivery · Work items</title>
+        <g id="node-ki-work-roadmap" data-node-id="ki-work-roadmap" data-node-label="ki-work-roadmap" tabindex="0" role="button" aria-label="Focus ki-work-roadmap, work · opt-in, Work · 6 skills › Work and delivery · Work items" aria-pressed="false" data-node-kind="database" data-node-sublabel="work · opt-in" data-node-context="Work · 6 skills › Work and delivery · Work items" data-node-card="">
+          <title>ki-work-roadmap · work · opt-in · Work · 6 skills › Work and delivery · Work items</title>
           <rect x="240" y="1160" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="240" y="1160" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(249 1184) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="269" y="1185.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-work-recurring</text>
+          <text data-node-label="" x="269" y="1185.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-work-roadmap</text>
           <text x="269" y="1202" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">work · opt-in</text>
-        </g>
-
-        <g id="node-ki-work-roadmap" data-node-id="ki-work-roadmap" data-node-label="ki-work-roadmap" tabindex="0" role="button" aria-label="Focus ki-work-roadmap, work · opt-in, Work · 7 skills › Work and delivery · Work items" aria-pressed="false" data-node-kind="database" data-node-sublabel="work · opt-in" data-node-context="Work · 7 skills › Work and delivery · Work items" data-node-card="">
-          <title>ki-work-roadmap · work · opt-in · Work · 7 skills › Work and delivery · Work items</title>
-          <rect x="448" y="1160" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="448" y="1160" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(457 1184) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="477" y="1185.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-work-roadmap</text>
-          <text x="477" y="1202" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">work · opt-in</text>
         </g>
 
         <g id="node-ki-delegation" data-node-id="ki-delegation" data-node-label="ki-delegation" tabindex="0" role="button" aria-label="Focus ki-delegation, coordination · opt-in, Agentic Ecosystems · 4 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="database" data-node-sublabel="coordination · opt-in" data-node-context="Agentic Ecosystems · 4 skills › Coordination · Delegation and programme" data-node-card="">
@@ -1719,9 +1707,9 @@ opened. The complete license is preserved in
           <text data-boundary-label="" x="30" y="1153" class="t-cloud" font-size="9" font-weight="600">Work and delivery · Work items</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="17" data-composition-frame-kind="region" data-composition-frame-label="Work · 7 skills">
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="17" data-composition-frame-kind="region" data-composition-frame-label="Work · 6 skills">
           <rect data-graph-role="structural-frame-label-mask" x="12" y="898" width="91" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="16" y="911" class="t-cloud" font-size="9" font-weight="600">Work · 7 skills</text>
+          <text data-boundary-label="" x="16" y="911" class="t-cloud" font-size="9" font-weight="600">Work · 6 skills</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="18" data-composition-frame-kind="region" data-composition-frame-label="Coordination · Delegation and programme">
