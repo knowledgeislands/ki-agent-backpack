@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-27T18:10:00Z
+ki-revised: 2026-12-27T19:45:00Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -15,6 +15,7 @@ ki-refresh: external-spec · quarterly
     - [2.1.2 The `chatgpt` family](#212-the-chatgpt-family)
   - [2.2 Advisory](#22-advisory)
     - [2.2.1 Headroom](#221-headroom)
+    - [2.2.2 Local folder listings](#222-local-folder-listings)
 - [3. Last review](#3-last-review)
   - [3.1 The shared rules](#31-the-shared-rules)
   - [3.2 The `claude` family](#32-the-claude-family)
@@ -28,7 +29,7 @@ The sources behind [the housekeeping standard](standard-housekeeping.md), the ru
 
 ## 2. Outside sources
 
-Claude Code's own documentation governs native memory selection, and OpenAI's own Codex documentation the Codex interfaces; Headroom informs the rest.
+Claude Code's own documentation governs native memory selection, and OpenAI's own Codex documentation the Codex interfaces; Headroom and local folder listings inform the rest.
 
 ### 2.1 Authoritative
 
@@ -39,7 +40,6 @@ Claude Code's own documentation governs native memory selection, and OpenAI's ow
 | [Claude Code memory][claude-memory] | Native auto-memory, its location and loading | 2026-12-02 |
 | [Claude Code settings][claude-settings] | `autoMemoryEnabled`, `autoMemoryDirectory` and settings precedence | 2026-11-23 |
 | [Claude Code environment variables][claude-env] | The `CLAUDE_CODE_DISABLE_AUTO_MEMORY` override | 2026-11-23 |
-| Names-only listings under Claude Code 2.1.358: `~/.claude` and VS Code `workspaceStorage` on one Mac, and the Cowork folders on a second | [What each storage area holds](standard-runtime-claude.md#414-what-each-area-holds) | 2026-12-27 |
 
 [Back to contents](#contents)
 
@@ -56,7 +56,7 @@ Claude Code's own documentation governs native memory selection, and OpenAI's ow
 
 ### 2.2 Advisory
 
-Headroom publishes no versioned schema for its rendered output, so it informs rather than governs.
+Headroom publishes no versioned schema for its rendered output, so it informs rather than governs; local folder listings are observations of one installation, not a specification, so they inform too.
 
 #### 2.2.1 Headroom
 
@@ -64,6 +64,14 @@ Headroom publishes no versioned schema for its rendered output, so it informs ra
 | --- | --- | --- |
 | [Headroom failure learning][headroom-learn] | The rendered `headroom:learn` block and its learn sweep | 2026-11-23 |
 | Recorded Headroom CLI evidence: tracked 0.31.0; installed 0.45.0 | Database selection and the `memory` and `learn` commands | 2026-11-23 |
+
+[Back to contents](#contents)
+
+#### 2.2.2 Local folder listings
+
+| Source | Informs | Last reviewed |
+| --- | --- | --- |
+| Names-only listings under Claude Code 2.1.358: `~/.claude` and VS Code `workspaceStorage` on one Mac, and the Cowork folders on a second | [What each storage area holds](standard-runtime-claude.md#414-what-each-area-holds) | 2026-12-27 |
 
 [Back to contents](#contents)
 

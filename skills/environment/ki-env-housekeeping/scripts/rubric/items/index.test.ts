@@ -43,7 +43,6 @@ describe('ki-env-housekeeping rubric catalogue', () => {
         '.claude/cache',
         '.claude/debug',
         'Library/Application Support/Claude/local-agent-mode-sessions',
-        'Library/Application Support/Claude/vm_bundles',
         'Library/Application Support/Code/User/workspaceStorage'
       ]
     })

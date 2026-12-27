@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T18:10:00Z
+ki-revised: 2026-12-27T19:45:00Z
 ki-status: in force
 ---
 
@@ -76,11 +76,11 @@ Every Claude surface leaves state on the machine, and it accumulates: sessions p
 
 The state spans three surfaces on macOS:
 
-- **Claude Desktop / Cowork sessions** — `~/Library/Application Support/Claude/local-agent-mode-sessions/<account>/<workspace>/`, with the virtual-machine image in `~/Library/Application Support/Claude/vm_bundles/`.
+- **Claude Desktop / Cowork sessions** — `~/Library/Application Support/Claude/local-agent-mode-sessions/<account>/<workspace>/`.
 - **Claude Code** — `~/.claude/projects/` (sessions and project memory), `~/.claude/backups/`, `~/.claude/plugins/`, `~/.claude/cache/` and `~/.claude/debug/`.
 - **VSCode chat sessions** — `~/Library/Application Support/Code/User/workspaceStorage/<id>/chatSessions/`. Other editors are out of scope.
 
-These folders are the skill's declared user-home evidence. Nothing outside them is read: never `claude_desktop_config.json` or other configuration, and never a search of the wider home folder. A named folder that is absent is reported unavailable.
+These folders are the skill's declared user-home evidence. Nothing else is read, with one exception: the Cowork virtual-machine image in `~/Library/Application Support/Claude/vm_bundles/` sits outside the declared evidence, so it is never written, and a judgment step only lists it for its total size, opening none of its files. Never read `claude_desktop_config.json` or other configuration, and never search the wider home folder. A named folder that is absent is reported unavailable.
 
 #### 4.1.3 The areas
 
@@ -91,20 +91,21 @@ These folders are the skill's declared user-home evidence. Nothing outside them 
 | **Backups**             | Automatic backups that multiply without bound                   | Judgment over read-only reads |
 | **Plugins**             | Installed-plugin inventory and staleness                        | Judgment over read-only reads |
 | **Project cache**       | Per-project caches and debug info                               | Judgment over read-only reads |
+| **Cowork VM image**     | Total size of `vm_bundles/`, outside the declared evidence      | Judgment over a size listing  |
 | **Native auto-memory**  | Selected local `memory/*.md` and `MEMORY.md` evidence           | Structured KI rubric          |
 | **Headroom output**     | Rendered `headroom:learn` block, when present                   | Structured KI rubric          |
 
 #### 4.1.4 What each area holds
 
-What a folder holds sets what deleting it loses. A Claude Code session's shape is [`ki-acquire`'s](../../../keystone/ki-acquire/references/standard-agent-session-acquisition.md#43-runtime-binding-claude-session-reads), and the folder listings behind these lines are in [sources](sources.md#211-the-claude-family).
+What a folder holds sets what deleting it loses. A Claude Code session's shape is [`ki-acquire`'s](../../../keystone/ki-acquire/references/standard-agent-session-acquisition.md#43-runtime-binding-claude-session-reads), and the folder listings behind these lines are in [sources](sources.md#222-local-folder-listings).
 
-- A Claude Code session is its transcript and sidecar folder together; deleting either ends `/resume`.
+- A Claude Code session's transcript and sidecar folder are together its faithful record.
 - A project folder holds every session for one path plus any memory; its name decodes lossily, so it counts as orphaned only when its sessions' recorded working directory is proved missing.
-- `~/.claude/backups` holds the only copies of `~/.claude.json` the application makes.
-- Plugins, cache and debug cost a reinstall or refetch, not knowledge.
+- `~/.claude/backups` holds the application's own copies of `~/.claude.json`.
+- Plugins and cache cost a reinstall or refetch; debug logs are lost for good but carry no knowledge.
 - In VS Code only `chatSessions/` is session state; deleting a whole workspace entry loses its editor state too.
-- A Cowork workspace under `local-agent-mode-sessions/<account>/<workspace>/` holds one `local_*` folder per session, each with its own backups, beside `artifacts/`, `spaces/` and sometimes `.project-cache/`; the virtual-machine image in `vm_bundles/` is reported by size, its deletion cost unconfirmed.
-- Any deletion bypasses the Bin.
+- A Cowork workspace under `local-agent-mode-sessions/<account>/<workspace>/` holds one `local_*` folder per session, each with its own backups, beside `artifacts/`, `spaces/` and sometimes `.project-cache/`; the virtual-machine image in `vm_bundles/` is reported by the size a judgment-step listing gives, its deletion cost unconfirmed, and the folder is never written.
+- A deletion made outside the Finder, for example from a terminal or a script, bypasses the Bin.
 
 #### 4.1.5 How each area is checked
 
@@ -117,7 +118,7 @@ The mechanical arm is split by area: the structured rubric checks native memory 
   - Malformed settings and unsupported or out-of-bounds directory evidence fail closed: a malformed or unprovable selection fails, and no unvalidated or out-of-bounds memory directory is inspected.
   - Symlinks and foreign project memory are never followed or enumerated.
 - **Headroom output** is a separate rendered-file concern. Its markers and generation date can be checked locally, but they do not establish a Headroom version, installation, database, or executed learn operation.
-- For **every other area**, the state lives in the macOS paths [4.1.2](#412-the-domain) names. The skill has no mechanical check there: an agent reads those paths directly and read-only, for counts, sizes and ages, and applies judgment. A path that is missing, unreadable or outside those locations is reported unavailable. Reading never moves, rewrites or deletes anything.
+- For **every other area**, the state lives in the macOS paths [4.1.2](#412-the-domain) names. The skill has no mechanical check there: an agent reads those paths directly and read-only, for counts, sizes and ages, and applies judgment. A path that is missing, unreadable or outside those locations is reported unavailable; the one exception is the virtual-machine image folder, which 4.1.2 lets a judgment step list for its total size only. Reading never moves, rewrites or deletes anything.
 
 #### 4.1.6 Native memory and Headroom evidence
 
