@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-269
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T13:20:00Z
+ki-updated-at: 2026-12-27T13:50:00Z
 ---
 
 # Nested 404 page links
@@ -28,6 +30,10 @@ The content-site pattern's `explicit-index-links` transform rewrites `404.html`'
 ## Boundary
 
 The `explicit-index-links` exemplar transform and its tests, and the words on it in `ki-repo-website`'s [Eleventy site standard](../../../skills/repository/ki-repo-website/references/standard-eleventy-site.md). No site is changed from here.
+
+## Cancelled
+
+Cancelled as merged into KI-HARNESS-GOV-269, in the consolidation of the agreed roadmap: both are gaps in how a Knowledge Islands site is hosted on Cloudflare, taken in one pass. Its goal, context, boundary and open questions are carried in that record's Discussion under "Nested 404 page links". Nothing else is left outstanding.
 
 ## Discussion
 

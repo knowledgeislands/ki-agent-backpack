@@ -7,12 +7,14 @@ ki-component: work
 ki-priority: low
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-308
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T13:26:18Z
+ki-updated-at: 2026-12-27T13:50:00Z
 ---
 
 # Standing steers, edit discipline
@@ -37,6 +39,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 One line or short rule for each steer in the skill it governs, most likely `ki-delegation`'s brief shape and `ki-skills`, keeping Kris's words in its sources, and the edit and check-first principles in `ki-engineering` as the topic below bounds them. No new skill.
+
+## Cancelled
+
+Cancelled as merged into KI-HARNESS-GOV-308, in the consolidation of the agreed roadmap: both move rules no skill yet carries into the skill that owns them, taken in one pass. Its goal, context, boundary and open questions are carried in that record's Discussion under "Kris's standing steers" and "Surgical, check-first changes". Nothing else is left outstanding.
 
 ## Discussion
 

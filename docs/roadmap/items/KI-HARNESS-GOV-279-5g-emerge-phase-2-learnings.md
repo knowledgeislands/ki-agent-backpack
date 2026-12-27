@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-269
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T13:20:00Z
+ki-updated-at: 2026-12-27T13:50:00Z
 ---
 
 # Demo credentials behind Access
@@ -28,6 +30,10 @@ hnr.prj.5g-emerge-p2ms3 reported that Kris allowed demo credentials on its Acces
 ## Boundary
 
 The wording of the credentials ban where it lives, in `ki-engineering` and `ki-repo-website-cloudflare`, and where a site-specific exception is recorded. No credential is moved or read from here.
+
+## Cancelled
+
+Cancelled as merged into KI-HARNESS-GOV-269, in the consolidation of the agreed roadmap: both settle how Cloudflare Access protects a site, taken in one pass. Its goal, context, boundary and open questions are carried in that record's Discussion under "Demo credentials behind Access". Nothing else is left outstanding.
 
 ## Discussion
 

@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-269
 ki-area: GOV
-title: Cloudflare hosting gaps
+title: Website hosting gaps
 ki-theme: foundations
 ki-component: repository
 ki-priority: medium
@@ -12,14 +12,14 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-26T20:20:00Z
+ki-updated-at: 2026-12-27T13:50:00Z
 ---
 
-# Cloudflare hosting gaps
+# Website hosting gaps
 
 ## Goal
 
-`ki-repo-website-cloudflare` covers four things its sites have needed: a wrangler configuration that names its account, Always Use HTTPS on every own-domain zone, a public path inside an Access-protected site, and branch previews set up through Cloudflare's documented Workers Builds API rather than through dashboard steps and the older trigger calls.
+`ki-repo-website-cloudflare` covers four things its sites have needed: a wrangler configuration that names its account, Always Use HTTPS on every own-domain zone, a public path inside an Access-protected site, and branch previews set up through Cloudflare's documented Workers Builds API rather than through dashboard steps and the older trigger calls; `ki-repo-website`'s content-site pattern keeps a site's 404 page working at nested addresses; and the credentials ban and Kris's narrow exception for demo credentials behind Access agree in writing, so that no run infers permission from Access alone.
 
 ## Context
 
@@ -34,7 +34,7 @@ The rest of the WEBSITE-SKILL line has landed: `ki:site:preview`, Worker preview
 
 ## Boundary
 
-The wrangler shape, WCF checks, the zone settings, the Access section and its branch-preview calls in `ki-repo-website-cloudflare`, with its exemplars, EDUCATE output and sources. Applying them to each site is owner work in that site. Each site's own Workers Builds connection is held by ki.summit, and checking the two sites' dashboard preview setups against the opt-in rule stays with ki.summit and goes onto the sites' roadmaps when this record is taken up.
+The wrangler shape, WCF checks, the zone settings, the Access section and its branch-preview calls in `ki-repo-website-cloudflare`, with its exemplars, EDUCATE output and sources, and the nested 404 and demo-credentials topics as each below bounds them. Applying them to each site is owner work in that site. Each site's own Workers Builds connection is held by ki.summit, and checking the two sites' dashboard preview setups against the opt-in rule stays with ki.summit and goes onto the sites' roadmaps when this record is taken up.
 
 ## Discussion
 
@@ -56,3 +56,33 @@ The wrangler shape, WCF checks, the zone settings, the Access section and its br
 ### Preview setup and ki.summit
 
 The Builds API part carries no open question and may be taken up on its own. When it is pulled, ki.summit is told, so that the dashboard check of the two sites' preview setups goes onto their roadmaps.
+
+### Nested 404 page links
+
+`ki-repo-website`'s content-site pattern keeps a site's 404 page working at nested addresses.
+
+The content-site pattern's `explicit-index-links` transform rewrites `404.html`'s links as relative, which breaks the 404 page at nested addresses under Cloudflare's `404-page` handling. apps-markhowarth.com fixed it locally in `1885142`; the exemplar transform has no 404 exception, and `skills/repository/ki-repo-website/references/standard-eleventy-site.md` does not mention the case. Routed from Valle Armonia as harness feedback.
+
+**Boundary.** The `explicit-index-links` exemplar transform and its tests, and the words on it in `ki-repo-website`'s [Eleventy site standard](../../../skills/repository/ki-repo-website/references/standard-eleventy-site.md). No site is changed from here.
+
+#### NESTED-404: How should the link transform treat the 404 page?
+
+- a) The transform leaves `404.html` with root-absolute links, and the standard says why. Recommended, high confidence: the local fix that works, and Cloudflare serves the 404 page at any depth.
+- b) Leave the transform as it is and document the local fix.
+
+### Demo credentials behind Access
+
+The ban on credentials in tracked files and Kris's narrow exception for demo credentials on one Access-protected site agree in writing, so that no run infers permission from Access alone.
+
+hnr.prj.5g-emerge-p2ms3 reported that Kris allowed demo credentials on its Access-protected site only, a narrow exception that the house ban on credentials in tracked files does not mention. Its learning: never infer permission from Access alone. No backpack standard names the exception or the rule that Access is not permission (`ki-repo-website-cloudflare`'s credential section, 4.7, covers Cloudflare's own credentials only).
+
+**Boundary.** The wording of the credentials ban where it lives, in `ki-engineering` and `ki-repo-website-cloudflare`, and where a site-specific exception is recorded. No credential is moved or read from here.
+
+#### DEMO-CREDS: Where does an exception like this live?
+
+- a) The ban stays absolute in the standards, which add that Access never counts as permission; a site-specific exception is a Decision Record in that site's repository, citing Kris's words, and the checker honours only an exception so recorded. Recommended, medium confidence: it keeps the house rule simple and makes each exception visible where it applies.
+- b) Add a demo-credentials allowance to the standard for any Access-protected site.
+
+### Merged in
+
+KI-HARNESS-GOV-271 and KI-HARNESS-GOV-279 were cancelled as merged into this record, as parts of one piece of work on how a Knowledge Islands site is hosted and protected on Cloudflare. Each topic above carries its goal, context, boundary and open questions.
