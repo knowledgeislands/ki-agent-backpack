@@ -850,13 +850,15 @@ export const inspectScriptExclusions = (
 }
 
 // ── DEPS-1: leading-edge dependency freshness ─────────────────────────────────
-// The adoption clock is set by the NEXT version after the installed one — the
-// first release the repo has not adopted — so a fast-shipping upstream cannot
-// reset it by publishing again. The window is Bun's own release age: `bunfig.toml`
-// sets `install.minimumReleaseAge` to the same 14 days, so a release becomes
-// installable exactly when DEPS-1 starts to expect it, and DEPS-1 names as the
-// target the newest release past the window, the one a plain update then takes.
-export const DEPENDENCY_ADOPTION_WINDOW_DAYS = 14
+// Two clocks. A release may be installed once it is 7 days old: `bunfig.toml` sets
+// `install.minimumReleaseAge` to that release age. A repository is late only when the
+// NEXT version after the installed one — the first release it has not adopted — is
+// more than 28 days old, so a fast-shipping upstream cannot reset the clock by
+// publishing again. Between the two an available update is information only. DEPS-1
+// names as the target the newest release at least 7 days old, the one a plain update
+// then takes.
+export const MINIMUM_RELEASE_AGE_DAYS = 7
+export const DEPENDENCY_ADOPTION_WINDOW_DAYS = 28
 
 // ── ki:deps:update: one command for every package in the install ──────────────
 // `bun update --latest` alone updates the root package.json; in a Bun workspace the
@@ -885,26 +887,41 @@ export const inspectDepsUpdateScript = (
   }
 }
 
-/** `install.minimumReleaseAge` in `bunfig.toml`: the adoption window in seconds. */
-export const MINIMUM_RELEASE_AGE_SECONDS = DEPENDENCY_ADOPTION_WINDOW_DAYS * 86_400
+/** `install.minimumReleaseAge` in `bunfig.toml`: the release age in seconds. */
+export const MINIMUM_RELEASE_AGE_SECONDS = MINIMUM_RELEASE_AGE_DAYS * 86_400
+
+/**
+ * A stricter release age BUN-3 accepts without a warning: 14 days holds back every release
+ * the 7-day age would, so it is safe, and `ki repo conform` moves it to the standard value.
+ */
+export const TOLERATED_RELEASE_AGE_SECONDS = 1_209_600
 
 // ── BUN-3: bunfig.toml holds the release age ──────────────────────────────────
-// Bun takes no release younger than the adoption window only while `bunfig.toml`
+// Bun takes no release younger than the release age only while `bunfig.toml`
 // says so, so the file and its one value are part of the toolchain the audit holds.
+
+const RELEASE_AGE_LINE = `minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} # ${MINIMUM_RELEASE_AGE_DAYS} days, in seconds`
 
 /** The `bunfig.toml` a repository without one is given: the release age alone. */
 export const BUNFIG_TOML = `# Bun configuration for this repo. The release age is the ki-engineering
-# adoption window: Bun takes no release younger than 14 days.
+# minimum: Bun takes no release younger than ${MINIMUM_RELEASE_AGE_DAYS} days.
 [install]
-minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} # 14 days, in seconds
+${RELEASE_AGE_LINE}
 `
+
+const bunfigReleaseAge = (parsed: unknown): unknown => {
+  const install = (parsed as { install?: unknown }).install
+  return install && typeof install === 'object'
+    ? (install as { minimumReleaseAge?: unknown }).minimumReleaseAge
+    : undefined
+}
 
 /** BUN-3's finding for the repository's `bunfig.toml` source, `undefined` when the file is absent. */
 export const inspectBunfig = (source: string | undefined): Pick<EngineeringEvidenceFinding, 'level' | 'message'> => {
   if (source === undefined)
     return {
       level: 'WARN',
-      message: `bunfig.toml missing: set [install] minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} (14 days, in seconds)`
+      message: `bunfig.toml missing: set [install] minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} (${MINIMUM_RELEASE_AGE_DAYS} days, in seconds)`
     }
   let parsed: unknown
   try {
@@ -912,19 +929,22 @@ export const inspectBunfig = (source: string | undefined): Pick<EngineeringEvide
   } catch {
     return { level: 'WARN', message: 'bunfig.toml is not valid TOML' }
   }
-  const install = (parsed as { install?: unknown }).install
-  const age =
-    install && typeof install === 'object' ? (install as { minimumReleaseAge?: unknown }).minimumReleaseAge : undefined
-  return age === MINIMUM_RELEASE_AGE_SECONDS
-    ? { level: 'PASS', message: `bunfig.toml sets install.minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS}` }
-    : {
-        level: 'WARN',
-        message: `bunfig.toml must set [install] minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} (14 days, in seconds), got ${age === undefined ? 'none' : JSON.stringify(age)}`
-      }
+  const age = bunfigReleaseAge(parsed)
+  if (age === MINIMUM_RELEASE_AGE_SECONDS)
+    return { level: 'PASS', message: `bunfig.toml sets install.minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS}` }
+  if (age === TOLERATED_RELEASE_AGE_SECONDS)
+    return {
+      level: 'INFO',
+      message: `bunfig.toml sets install.minimumReleaseAge = ${TOLERATED_RELEASE_AGE_SECONDS}, stricter than the standard ${MINIMUM_RELEASE_AGE_SECONDS} (${MINIMUM_RELEASE_AGE_DAYS} days) and accepted; \`ki repo conform\` updates it`
+    }
+  return {
+    level: 'WARN',
+    message: `bunfig.toml must set [install] minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} (${MINIMUM_RELEASE_AGE_DAYS} days, in seconds), got ${age === undefined ? 'none' : JSON.stringify(age)}`
+  }
 }
 
 /**
- * The `bunfig.toml` source with `[install] minimumReleaseAge` set to the adoption window, or
+ * The `bunfig.toml` source with `[install] minimumReleaseAge` set to the release age, or
  * `undefined` when the source is not valid TOML, already holds it, or cannot be edited safely.
  * Other keys, tables and comments are kept; a wrong value is replaced in place and a missing
  * one is added. The edit works on the `[install]` table header alone, so a source that writes
@@ -952,13 +972,14 @@ export const inspectBunfigForRepair = (
 }
 
 const rewriteReleaseAge = (source: string): string | undefined => {
-  if (inspectBunfig(source).level !== 'WARN') return undefined
+  let parsed: unknown
   try {
-    Bun.TOML.parse(source)
+    parsed = Bun.TOML.parse(source)
   } catch {
     return undefined
   }
-  const line = `minimumReleaseAge = ${MINIMUM_RELEASE_AGE_SECONDS} # 14 days, in seconds`
+  if (bunfigReleaseAge(parsed) === MINIMUM_RELEASE_AGE_SECONDS) return undefined
+  const line = RELEASE_AGE_LINE
   const lines = source.replace(/\n*$/, '').split('\n')
   const header = lines.findIndex((text) => /^\s*\[install\]\s*(?:#.*)?$/.test(text))
   if (header === -1) return `${lines.join('\n')}${lines.join('').trim() ? '\n\n' : ''}[install]\n${line}\n`
@@ -1063,7 +1084,7 @@ export const newestReleasePastWindow = (
   current: string,
   times: ReadonlyMap<string, string>,
   now: Date,
-  days = DEPENDENCY_ADOPTION_WINDOW_DAYS
+  days = MINIMUM_RELEASE_AGE_DAYS
 ): string | undefined => {
   const installed = parseRelease(current)
   if (!installed) return undefined
@@ -1099,13 +1120,14 @@ export const gradeDependencyFreshness = (
     if (!next || Number.isNaN(published)) return { state: 'unknown', name, current }
     const ageDays = Math.floor((now.getTime() - published) / 86_400_000)
     const target = times ? newestReleasePastWindow(current, times, now) : undefined
-    if (ageDays >= DEPENDENCY_ADOPTION_WINDOW_DAYS && target)
+    // Late only once the next release is more than the window old, not on its last day.
+    if (now.getTime() - published > DEPENDENCY_ADOPTION_WINDOW_DAYS * 86_400_000 && target)
       return { state: 'stale', name, current, next, ageDays, target }
     return { state: 'fresh', name, current, next, ageDays }
   })
 
 // The Bun runtime is graded as one more dependency under this name, so it shares the
-// adoption window, the next-unadopted-release clock and the `dependency_holds` route. The
+// release age, the adoption window, the next-unadopted-release clock and the `dependency_holds` route. The
 // npm `bun` package publishes every runtime release, dated in the same registry.
 export const BUN_RUNTIME = 'bun'
 
@@ -1233,7 +1255,7 @@ export const dependencyFreshnessFindings = ({
         `beyond the ${DEPENDENCY_ADOPTION_WINDOW_DAYS}-day adoption window: ${stale
           .map(
             (g) =>
-              `${label(g.name)} ${g.current} → ${g.target} (${g.target === g.next ? '' : `newest past the window; next ${g.next} `}available ${g.ageDays} days)`
+              `${label(g.name)} ${g.current} → ${g.target} (${g.target === g.next ? '' : `newest at least ${MINIMUM_RELEASE_AGE_DAYS} days old; next ${g.next} `}available ${g.ageDays} days)`
           )
           .join(', ')} — adopt the update or record a dependency hold${runtimeMove(stale)}`
       )
@@ -2006,8 +2028,8 @@ export const collectAuditEvidence = async (
       )
 
   // ── core: dependency freshness — leading edge (bun outdated + registry dates) ──
-  // A newer release opens the 14-day adoption window (engineering-standard §4.5): INFO
-  // while the window is open, FAIL once the next unadopted release is two weeks old.
+  // A release is installable at 7 days old and late at 28 (engineering-standard §4.5): INFO
+  // while the window is open, FAIL once the next unadopted release is more than 28 days old.
   // The pinned Bun runtime is graded the same way, as the dependency `bun`, whether or
   // not `bun outdated` runs.
   {

@@ -148,30 +148,43 @@ test('the structured catalogue preserves the engineering criteria', async () => 
   ])
 })
 
-test('BUN-3 holds bunfig.toml at the 14-day release age', () => {
+test('BUN-3 holds bunfig.toml at the 7-day release age', () => {
   expect(inspectBunfig(BUNFIG_TOML)).toEqual({
     level: 'PASS',
-    message: 'bunfig.toml sets install.minimumReleaseAge = 1209600'
+    message: 'bunfig.toml sets install.minimumReleaseAge = 604800'
   })
   expect(inspectBunfig(undefined).level).toBe('WARN')
   expect(inspectBunfig('[install]\nminimumReleaseAge = 86400\n').message).toContain('got 86400')
-  expect(inspectBunfig('[install]\nminimumReleaseAge = "1209600"\n').message).toContain('got "1209600"')
-  expect(inspectBunfig('minimumReleaseAge = 1209600\n').message).toContain('got none')
+  expect(inspectBunfig('[install]\nminimumReleaseAge = "604800"\n').message).toContain('got "604800"')
+  expect(inspectBunfig('minimumReleaseAge = 604800\n').message).toContain('got none')
   expect(inspectBunfig('[install\n').message).toBe('bunfig.toml is not valid TOML')
+})
+
+test('BUN-3 accepts the stricter 14-day release age as information, never a warning', () => {
+  const strict = '[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n'
+  expect(inspectBunfig(strict)).toEqual({
+    level: 'INFO',
+    message: expect.stringContaining(
+      'stricter than the standard 604800 (7 days) and accepted; `ki repo conform` updates it'
+    )
+  })
+  expect(inspectBunfigForRepair(strict).level).toBe('INFO')
+  expect(inspectBunfig('[install]\nminimumReleaseAge = 2419200\n').level).toBe('WARN')
+  expect(withReleaseAge(strict)).toBe('[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\n')
 })
 
 test('BUN-3 conform sets the release age and keeps the rest of bunfig.toml', () => {
   expect(withReleaseAge(BUNFIG_TOML)).toBeUndefined()
   expect(withReleaseAge('[install\n')).toBeUndefined()
-  expect(withReleaseAge('')).toBe('[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n')
+  expect(withReleaseAge('')).toBe('[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\n')
   expect(withReleaseAge('[test]\ncoverage = true\n')).toBe(
-    '[test]\ncoverage = true\n\n[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n'
+    '[test]\ncoverage = true\n\n[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\n'
   )
   expect(withReleaseAge('# keep\n[install]\nexact = true\n\n[test]\ncoverage = true\n')).toBe(
-    '# keep\n[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\nexact = true\n\n[test]\ncoverage = true\n'
+    '# keep\n[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\nexact = true\n\n[test]\ncoverage = true\n'
   )
   expect(withReleaseAge('[install]\nminimumReleaseAge = 86400\nexact = true\n')).toBe(
-    '[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\nexact = true\n'
+    '[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\nexact = true\n'
   )
   for (const source of ['', '[test]\ncoverage = true\n', '[install]\nminimumReleaseAge = 86400\n'])
     expect(inspectBunfig(withReleaseAge(source)).level).toBe('PASS')
@@ -217,10 +230,14 @@ test('BUN-3 conform writes a missing bunfig.toml and corrects a wrong one', asyn
   }
   expect(await conform()).toEqual([{ path: 'bunfig.toml', content: BUNFIG_TOML, create: true }])
   expect(await conform('[install]\nminimumReleaseAge = 86400\n')).toEqual([
-    { path: 'bunfig.toml', content: '[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n' }
+    { path: 'bunfig.toml', content: '[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\n' }
+  ])
+  expect(await conform('[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n')).toEqual([
+    { path: 'bunfig.toml', content: '[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\n' }
   ])
   expect(await conform(BUNFIG_TOML)).toEqual([])
   expect(await conform('install.minimumReleaseAge = 86400\n')).toEqual([])
+  expect(item?.mechanical?.remediation.class === 'automatic' && item.mechanical.conformOn).toEqual(['INFO'])
   expect(await conform('install = { exact = true }\n')).toEqual([])
 })
 
@@ -1567,8 +1584,8 @@ test('the adoption clock is set by the next unadopted release, never the latest'
   expect(nextVersionAfter('not-a-version', ['1.0.0'])).toBeUndefined()
 })
 
-test("the adoption window is Bun's release age, and DEPS-1 names the newest release past it", () => {
-  expect(MINIMUM_RELEASE_AGE_SECONDS).toBe(1_209_600)
+test('a release is installable at 7 days and late after 28, and DEPS-1 names the newest installable one', () => {
+  expect(MINIMUM_RELEASE_AGE_SECONDS).toBe(604_800)
   const times = new Map([
     ['1.1.0', '2026-08-01T00:00:00Z'],
     ['1.2.0', '2026-08-10T00:00:00Z'],
@@ -1578,18 +1595,27 @@ test("the adoption window is Bun's release age, and DEPS-1 names the newest rele
   const now = new Date('2026-09-03T00:00:00Z')
   expect(newestReleasePastWindow('1.0.0', times, now)).toBe('1.2.0')
   expect(newestReleasePastWindow('1.2.0', times, now)).toBeUndefined()
-  expect(
+  const finding = (at: Date) =>
     dependencyFreshnessFindings({
       outdated: [{ name: 'lib', current: '1.0.0' }],
       packageManager: undefined,
       runtimeState: undefined,
       publishTimes: new Map([['lib', times]]),
       kiConfiguration: '',
-      now
-    })[0]?.msg
-  ).toBe(
-    'beyond the 14-day adoption window: lib 1.0.0 → 1.2.0 (newest past the window; next 1.1.0 available 33 days) — adopt the update or record a dependency hold'
-  )
+      now: at
+    }).map(({ level, msg }) => `${level}: ${msg}`)
+  expect(finding(now)).toEqual([
+    'FAIL: beyond the 28-day adoption window: lib 1.0.0 → 1.2.0 (newest at least 7 days old; next 1.1.0 available 33 days) — adopt the update or record a dependency hold'
+  ])
+  // Between 7 and 28 days an update is installable and information only, never a warning.
+  expect(finding(new Date('2026-08-20T00:00:00Z'))).toEqual([
+    'INFO: within the 28-day adoption window: lib 1.0.0 → 1.1.0 (available 19 days)'
+  ])
+  expect(newestReleasePastWindow('1.0.0', times, new Date('2026-08-20T00:00:00Z'))).toBe('1.2.0')
+  expect(newestReleasePastWindow('1.0.0', times, new Date('2026-08-04T00:00:00Z'))).toBeUndefined()
+  // On its 28th day the next release is still within the window; just after, it is late.
+  expect(finding(new Date('2026-08-29T00:00:00Z'))[0]).toStartWith('INFO: ')
+  expect(finding(new Date('2026-08-29T00:00:01Z'))[0]).toStartWith('FAIL: ')
 })
 
 test('the pinned Bun runtime is read from an exact packageManager release only', () => {
@@ -1624,6 +1650,9 @@ test('a behind Bun runtime shares the adoption window and the dependency hold ro
   ])
   expect(gradeDependencyFreshness(runtime, publishTimes, new Map(), new Date('2026-09-10T00:00:00Z'))).toEqual([
     { state: 'fresh', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 4 }
+  ])
+  expect(gradeDependencyFreshness(runtime, publishTimes, new Map(), new Date('2026-09-20T00:00:00Z'))).toEqual([
+    { state: 'fresh', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 14 }
   ])
   const { holds, messages } = inspectDependencyHolds(
     '[skills.ki-engineering]\ndependency_holds = ["bun — awaiting a Bun regression fix"]\n',
@@ -1674,12 +1703,12 @@ test('DEPS-1 findings grade the runtime on every audit path', () => {
     'INFO: Bun runtime 1.4.1 freshness unknown (registry unreachable) — rerun the audit with network access'
   ])
   expect(findings(behind)).toEqual([
-    'FAIL: beyond the 14-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
+    'FAIL: beyond the 28-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
   ])
   // A failing `bun outdated` no longer hides the runtime.
   expect(findings({ ...behind, outdated: undefined })).toEqual([
     'NOT_APPLICABLE: bun outdated unavailable — upgrade Bun to check package dependency freshness',
-    'FAIL: beyond the 14-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
+    'FAIL: beyond the 28-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
   ])
   // An npm `bun` package row never duplicates the runtime entry.
   expect(findings({ ...behind, outdated: [{ name: 'bun', current: '1.4.1' }] })).toHaveLength(1)
@@ -1700,12 +1729,13 @@ test('DEPS-1 findings grade the runtime on every audit path', () => {
   )
 })
 
-test('freshness grades FAIL beyond the 14-day window, INFO within it, held and unknown as recorded', () => {
+test('freshness grades FAIL beyond the 28-day window, INFO within it, held and unknown as recorded', () => {
   const now = new Date('2026-09-03T00:00:00Z')
   const graded = gradeDependencyFreshness(
     [
       { name: 'stale-lib', current: '1.0.0' },
       { name: 'fresh-lib', current: '1.0.0' },
+      { name: 'mid-lib', current: '1.0.0' },
       { name: 'typescript', current: '5.9.3' },
       { name: 'unknown-lib', current: '1.0.0' }
     ],
@@ -1717,14 +1747,16 @@ test('freshness grades FAIL beyond the 14-day window, INFO within it, held and u
           ['1.2.0', '2026-09-02T00:00:00Z']
         ])
       ],
-      ['fresh-lib', new Map([['1.1.0', '2026-08-25T00:00:00Z']])]
+      ['fresh-lib', new Map([['1.1.0', '2026-08-30T00:00:00Z']])],
+      ['mid-lib', new Map([['1.1.0', '2026-08-10T00:00:00Z']])]
     ]),
     new Map([['typescript', 'vendored packages still target TS 5']]),
     now
   )
   expect(graded).toEqual([
     { state: 'stale', name: 'stale-lib', current: '1.0.0', next: '1.1.0', ageDays: 33, target: '1.1.0' },
-    { state: 'fresh', name: 'fresh-lib', current: '1.0.0', next: '1.1.0', ageDays: 9 },
+    { state: 'fresh', name: 'fresh-lib', current: '1.0.0', next: '1.1.0', ageDays: 4 },
+    { state: 'fresh', name: 'mid-lib', current: '1.0.0', next: '1.1.0', ageDays: 24 },
     { state: 'held', name: 'typescript', current: '5.9.3', reason: 'vendored packages still target TS 5' },
     { state: 'unknown', name: 'unknown-lib', current: '1.0.0' }
   ])

@@ -134,7 +134,7 @@ Environment loading remains equivalent when built output runs under Node, author
   - _Conforming guidance:_ Add the guarded Node parity call, record a named Gap, or record an explicit capability exclusion.
 - **BUN-2 [M] — Authored scripts and configuration are TypeScript-first** — Tracked repository scripts and tool configuration avoid `.mjs`, outside a vendored copy a verified, well-formed root `<package>-lock.json` declares; Bun executes authored TypeScript directly while Node remains the compiled consumer runtime. (standard-engineering.md)
   - _Remediation:_ diagnostic — Rename each tracked `.mjs` source or configuration file to `.ts`, update its callers to use Bun, and verify the consuming tool supports TypeScript.
-- **BUN-3 [M] — Bun release age holds the adoption window** — The root `bunfig.toml` sets `minimumReleaseAge = 1209600` (14 days, in seconds) under `[install]`, so Bun takes no release inside the adoption window. (standard-engineering.md)
+- **BUN-3 [M] — Bun release age is seven days** — The root `bunfig.toml` sets `minimumReleaseAge = 604800` (7 days, in seconds) under `[install]`, so Bun takes no release younger than 7 days; the stricter 1209600 (14 days) is accepted and reported as information for `ki repo conform` to update. (standard-engineering.md)
   - _Remediation:_ automatic
 
 ## TSC — TypeScript
@@ -206,7 +206,7 @@ Declared dependency ranges are canonically ordered and aligned.
 
 Available dependency updates are surfaced and deliberately applied.
 
-- **DEPS-1 [M + J] — Dependencies are current** — `bun outdated --recursive` reports no available updates in the root or any workspace package and the `packageManager` Bun runtime is the newest release past that window; a newer release opens a 14-day adoption window, the same 14 days `bunfig.toml` sets as `install.minimumReleaseAge` — informational while open, failing once the next unadopted release is two weeks old and naming the newest release past the window as the target to adopt, not the very latest — with deliberate holds recorded as `dependency_holds` in `.ki.toml` (the runtime as `bun`). The finding for a stale runtime names the target and the hand move: `packageManager` and the `mise.toml` `bun` pin together, which `ki:deps:update` does not do. (standard-engineering.md)
+- **DEPS-1 [M + J] — Dependencies are current** — `bun outdated --recursive` reports no available updates in the root or any workspace package and the `packageManager` Bun runtime is the newest release at least 7 days old; a release may be installed once it is 7 days old, the release age `bunfig.toml` sets as `install.minimumReleaseAge`, and a newer release opens a 28-day adoption window — informational while open, failing once the next unadopted release is more than 28 days old and naming the newest release at least 7 days old as the target to adopt, not the very latest — with deliberate holds recorded as `dependency_holds` in `.ki.toml` (the runtime as `bun`). The finding for a stale runtime names the target and the hand move: `packageManager` and the `mise.toml` `bun` pin together, which `ki:deps:update` does not do. (standard-engineering.md)
   - _Remediation:_ guarded — Review each available dependency or Bun runtime update and apply the selected versions deliberately, then rerun the audit.
   - _Evidence scope:_ Every available dependency or Bun runtime update and its release notes, compatibility impact, and lockfile change.
   - _Review prompt:_ Should each available update be adopted now without violating repository compatibility or release commitments?
