@@ -43,7 +43,7 @@ The outside specifications, then the in-house sources; a tag the review cites op
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | AH — [ki-agent-backpack README][ah-readme] | The KI canonical source-backpack implementation § | 2026-11-23 |
-| CH — [ADR-KI-HARNESS-012][compatible] | Installed identity, direct payload, capability, host, and activation boundaries | 2026-11-23 |
+| CH — [ADR-KI-HARNESS-006][compatible] | Installed identity, direct payload, capability, host, and activation boundaries | 2026-11-23 |
 | KR — [`ki-repo`](../../../keystone/ki-repo/SKILL.md) skill | The `.ki.toml` contract and what makes a KI-governed repository | 2026-11-23 |
 | KS — [`ki-skills`](../../../keystone/ki-skills/SKILL.md) skill | The governed-rubric family, session, and host boundary ‡ | 2026-11-23 |
 | KE — [`ki-engineering`](../../ki-engineering/SKILL.md) skill | Development toolchain ownership outside compatible-backpack installation semantics | 2026-11-23 |
@@ -56,7 +56,7 @@ The outside specifications, then the in-house sources; a tag the review cites op
 [as-spec]: https://agentskills.io/specification
 [cc-subagents]: https://code.claude.com/docs/en/sub-agents
 [ah-readme]: ../../../../README.md
-[compatible]: ../../../../docs/decisions/ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md
+[compatible]: ../../../../docs/decisions/ADR-KI-HARNESS-006-compatible-harness-publication-and-governed-rubric-boundary.md
 
 [Back to contents](#contents)
 

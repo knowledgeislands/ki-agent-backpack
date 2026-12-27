@@ -225,7 +225,7 @@ The focused backpack audit also enforces `GATE-2`: when the `.ki.toml` in the in
 
 Findings name staged diagram paths so the host's staged-path verdict filter cannot discard a receipt failure. A matching index snapshot passes even when unstaged working files differ: the host's `--staged` option scopes verdict paths, not evaluation bytes, so `GATE-2` gathers index evidence explicitly rather than treating working files as the snapshot. `ki-diagrams` owns the shared receipt reader; `ki-repo-backpack` materialises its declared shared modules and owns this audit integration.
 
-Without a committed hook `GATE-1` is not applicable; `ki-repo` owns whether the hook exists, is bound and refuses when a tool it needs is missing ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). `GATE-1` reports as a warning until the hooks rollout completes.
+Without a committed hook `GATE-1` is not applicable; `ki-repo` owns whether the hook exists, is bound and refuses when a tool it needs is missing ([`ki-repo`'s commit gate](../../../keystone/ki-repo/references/standard-repository.md#45-commit-gate)). `GATE-1` reports as a warning until the hooks rollout completes.
 
 [Back to contents](#contents)
 

@@ -139,7 +139,7 @@ The selected implementation's standard verifies the selected package's command s
 
 This core owns implementation selection, `site-root`, and the build-output/lifecycle seam only. It adds no hook content, and it does not choose Eleventy, React, a CSS stack, a host, DNS provider, or server-side code.
 
-A website's canonical hooks are the [`ki-repo`](../../../keystone/ki-repo/SKILL.md) frame with the `ki-engineering` package lines or the [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md) staged-Markdown line, published as worked examples under [`assets/githooks/`](../assets/githooks/). Copy them exactly, since `ki-repo` HOOK-4 compares each hook byte for byte ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). The build stays out of the hook.
+A website's canonical hooks are the [`ki-repo`](../../../keystone/ki-repo/SKILL.md) frame with the `ki-engineering` package lines or the [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md) staged-Markdown line, published as worked examples under [`assets/githooks/`](../assets/githooks/). Copy them exactly, since `ki-repo` HOOK-4 compares each hook byte for byte ([`ki-repo`'s commit gate](../../../keystone/ki-repo/references/standard-repository.md#45-commit-gate)). The build stays out of the hook.
 
 [Back to contents](#contents)
 

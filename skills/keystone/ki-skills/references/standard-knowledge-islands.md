@@ -79,7 +79,7 @@ Knowledge Islands skills survive relocation and symlinking, and a skill's on-dis
 - Reference **another skill by its `name`** ("the [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) skill") and link it: a file that names another skill of the repository, in backticks or plain, links it once, ideally at the first mention, by a relative link to that skill's `SKILL.md`. Deliberate links between skills pass; front matter, fenced code, the skill's own name and generated files are not read.
 - The house toolchain passes: Biome (TS/JSON), rumdl (markdown).
 
-(ADR-KI-HARNESS-SKILLS-004; `ki-authoring`; [`ki-engineering`](../../../repository/ki-engineering/SKILL.md))
+(ADR-KI-HARNESS-003; `ki-authoring`; [`ki-engineering`](../../../repository/ki-engineering/SKILL.md))
 
 [Back to contents](#contents)
 
@@ -87,7 +87,7 @@ Knowledge Islands skills survive relocation and symlinking, and a skill's on-dis
 
 What a skill declares about itself and how it is laid out. The keys it names are listed in [5.1](#51-frontmatter-keys).
 
-**Applicability.** Every KI skill declares one orthogonal repository-applicability value in exact frontmatter: `ki-applicability: baseline | detected | declaration-only | invocation-only`. It says when the skill is brought into play for a repository, and it is separate from kind, from dependency composition, from runtime compatibility and from host activation, none of which it replaces. (ADR-KI-HARNESS-SKILLS-013)
+**Applicability.** Every KI skill declares one orthogonal repository-applicability value in exact frontmatter: `ki-applicability: baseline | detected | declaration-only | invocation-only`. It says when the skill is brought into play for a repository, and it is separate from kind, from dependency composition, from runtime compatibility and from host activation, none of which it replaces. (ADR-KI-HARNESS-SKILLS-001)
 
 - The complete baseline is exactly `ki-repo`, `ki-authoring` and [`ki-keystone`](../../ki-keystone/SKILL.md), the guild map every session starts from.
 - Every process skill and every knowledge skill is `invocation-only`; a governance skill must not be `invocation-only`.
@@ -95,11 +95,11 @@ What a skill declares about itself and how it is laid out. The keys it names are
 - `declaration-only` requires explicit selection without repository-shape inference.
 - Only `ki-repo` may declare `ki-detects`, and every other skill must omit it.
 
-**Kind.** Every KI skill declares its kind in exact frontmatter: `ki-kind: governance` for a standard, `ki-kind: process` for an operational procedure, or `ki-kind: knowledge` for a body of knowledge. Kind is never inferred from its directory or prose. A **standard** Knowledge Islands skill carries reusable mode logic and resolves base-level bindings (store aliases, scope, writing standards) at runtime: base-specific **data** from the host repo's `.ki.toml` table, base-specific **prose** from its `CLAUDE.md` and memory index. It therefore hard-codes **no single base**. (ADR-KI-HARNESS-SKILLS-005)
+**Kind.** Every KI skill declares its kind in exact frontmatter: `ki-kind: governance` for a standard, `ki-kind: process` for an operational procedure, or `ki-kind: knowledge` for a body of knowledge. Kind is never inferred from its directory or prose. A **standard** Knowledge Islands skill carries reusable mode logic and resolves base-level bindings (store aliases, scope, writing standards) at runtime: base-specific **data** from the host repo's `.ki.toml` table, base-specific **prose** from its `CLAUDE.md` and memory index. It therefore hard-codes **no single base**. (ADR-KI-HARNESS-SKILLS-001)
 
 **Knowledge skills.** A **knowledge skill** only equips a session with a body of knowledge: terms, definitions, examples and how they relate, held as a knowledge graph in the [`ki-knowledge-graph`](../../ki-knowledge-graph/SKILL.md) skill's format, so a session can follow the links between ideas. It audits and conforms nothing and publishes no rubric. Its modes are **EDUCATE**, which explains a card and the cards it builds on, and **REFRESH**, which keeps the knowledge current from the outside sources its `sources.md` records, with the non-acting **HELP** entry point; it has no AUDIT or CONFORM. Other skills link to its cards rather than define its terms again: a standard's Terms table points to the card.
 
-**Relationships between skills are composition or optional augmentation.** Skills often build on one another, and the declared relationships are what let tooling work out which skills a selection pulls in. (ADR-KI-HARNESS-SKILLS-004; ADR-KI-HARNESS-SKILLS-005)
+**Relationships between skills are composition or optional augmentation.** Skills often build on one another, and the declared relationships are what let tooling work out which skills a selection pulls in. (ADR-KI-HARNESS-003)
 
 - Formal composition means selecting one skill necessarily selects and runs another governance capability before adding its own delta. The composing skill declares that prerequisite in its single-line `ki-depends-on:` list and names the relationship in its AUDIT mode.
 - An optional augmentation is declared in `ki-optional-depends-on:`. It is used only when that named capability is active in the same scope, never makes a declaration or installation mandatory, and cannot be described as composition.
@@ -110,9 +110,9 @@ What a skill declares about itself and how it is laid out. The keys it names are
 - **Delegation between two standards**, a parent handing one of its sub-scopes to a sibling's standard, is composition at sub-scope and is declared by the delegating parent.
 - The declared edges are the single source of the backpack's published skill graph, regenerated by the backpack repository standard rather than drawn by hand.
 
-**Bases declare, they do not fork.** There is **no base-coupled extension skill**: a base never ships a `<base>-kb`-style skill that takes the shared modes by name. What a base needs differently is **declared, not forked**: data in its own `.ki.toml` table (read validate-down by the standard) and prose guidance in its `CLAUDE.md`, so base-specificity stays auditable rather than hidden in a drift-prone coupled skill. A genuinely base-specific _behaviour_ that no declaration can express is a signal to **generalise it into the standard** (a REFRESH candidate), not to fork a skill. (ADR-KI-HARNESS-SKILLS-004; ADR-KI-HARNESS-SKILLS-005)
+**Bases declare, they do not fork.** There is **no base-coupled extension skill**: a base never ships a `<base>-kb`-style skill that takes the shared modes by name. What a base needs differently is **declared, not forked**: data in its own `.ki.toml` table (read validate-down by the standard) and prose guidance in its `CLAUDE.md`, so base-specificity stays auditable rather than hidden in a drift-prone coupled skill. A genuinely base-specific _behaviour_ that no declaration can express is a signal to **generalise it into the standard** (a REFRESH candidate), not to fork a skill. (ADR-KI-HARNESS-003)
 
-**Shared modules are the narrow implementation exception.** Skills share code through declared modules, not by reaching into one another's files, because a skill's location is not stable ([4.1](#41-linking-and-portability)). (ADR-KI-HARNESS-SKILLS-011, ADR-KI-HARNESS-012)
+**Shared modules are the narrow implementation exception.** Skills share code through declared modules, not by reaching into one another's files, because a skill's location is not stable ([4.1](#41-linking-and-portability)). (ADR-KI-HARNESS-003, ADR-KI-HARNESS-006)
 
 - A provider exposes modules with `ki-shared-modules:`; a dependent names each exact `provider:module` reference with `ki-shared-dependencies:`.
 - The extension-free module name resolves to one safe provider file at `scripts/shared/<module>.ts`, and the dependency materialiser places a regular-file copy at the same `scripts/shared/<module>.ts` path in the consumer. A skill imports only that local module, never a sibling skill source path or a checkout-relative path.
@@ -128,7 +128,7 @@ What a skill declares about itself and how it is laid out. The keys it names are
 
 **Installable by anyone.** A Knowledge Islands skill is installed by any contributor, not only its author. It must not assume the user carries any particular personal runtime configuration or imported conventions (plan-mode rules, house footnote style, workflow preferences) that the open spec does not guarantee. Any convention the skill relies on must be anchored in always-loaded repo context (a `CLAUDE.md` or `AGENTS.md` alongside the skill, or a KI-SHAPE-7 companion) so it applies for every user. Degrading gracefully when personal config is absent is the minimum; anchoring the requirement explicitly is the standard. (rubric **KI-SHAPE-10**)
 
-**Modes.** A **governance skill**, one that holds a house standard, exposes a common mode set so a reader moves between skills without relearning. (ki-agent-backpack README, ADR-KI-HARNESS-SKILLS-001, ADR-KI-HARNESS-007, ADR-KI-HARNESS-012)
+**Modes.** A **governance skill**, one that holds a house standard, exposes a common mode set so a reader moves between skills without relearning. (ki-agent-backpack README, ADR-KI-HARNESS-SKILLS-001, ADR-KI-HARNESS-006)
 
 - The four universal acting modes are **AUDIT** (check an artifact against the standard), **CONFORM** (bring an existing artifact into line), **EDUCATE** (render the catalogue's guidance), and **REFRESH** (re-anchor the standard to its sources).
 - It separately exposes a required non-acting **HELP** entry point, derived from its metadata and operating-mode prose, which explains the skill and stops.

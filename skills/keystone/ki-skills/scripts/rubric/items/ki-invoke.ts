@@ -19,7 +19,7 @@ export const KI_INVOKE: RubricFamily<KiSkillsRubricContext, KiSkillsRubricContex
   title: 'Invocation protocol',
   description: 'Safe invocation for a skill with named modes.',
   standard:
-    '../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-001-audit-conform-educate-refresh-canonical-modes-help.md',
+    '../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-001-the-skill-model-canonical-modes-kind-guild-and-applicability.md',
   selectContext: (context: KiSkillsRubricContext) => context,
   items: [KI_INVOKE_1]
 }

@@ -68,7 +68,7 @@ This file is the **normative, quotable** standard. The checkable items and their
 
 Sections 1 to 4 say what each rule requires and why. The precise material that tools read and people only look up, the boundary checker's settings and its mechanical proof, the Turborepo checks, the declared toolchain, the hook frame, the released `ki` pin, and the shared configuration values, is in [section 5](#5-reference), and the rules point to it where they need it.
 
-ADR: [ADR-KI-HARNESS-TOOLCHAIN-001](../../../../docs/decisions/ADR-KI-HARNESS-TOOLCHAIN-001-bun-biome-and-knip-standard-toolchain.md)
+ADR: [ADR-KI-HARNESS-008](../../../../docs/decisions/ADR-KI-HARNESS-008-engineering-principles.md)
 
 The sources behind it are in [the sources file](sources.md).
 

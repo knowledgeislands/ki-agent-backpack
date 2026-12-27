@@ -1,6 +1,6 @@
 # agents
 
-Knowledge Islands agent definitions live here, grouped by domain. Each is a **Claude Code subagent** file, one `.md` file per agent. That file is the designated primary projection of a portable role and carries the role record itself, as [ADR-KI-HARNESS-AGENTS-002](../docs/decisions/ADR-KI-HARNESS-AGENTS-002-portable-subagent-contract-and-runtime-adapters.md) decides. This repository declares no Codex projection; one would correspond to the primary and never establish the record.
+Knowledge Islands agent definitions live here, grouped by domain. Each is a **Claude Code subagent** file, one `.md` file per agent. That file is the designated primary projection of a portable role and carries the role record itself, as [SDR-KI-HARNESS-002](../docs/decisions/SDR-KI-HARNESS-002-runtime-portable-contracts-and-executor-positioning.md) decides. This repository declares no Codex projection; one would correspond to the primary and never establish the record.
 
 ## Convention
 

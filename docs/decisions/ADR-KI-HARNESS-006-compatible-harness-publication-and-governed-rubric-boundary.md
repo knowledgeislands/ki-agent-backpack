@@ -1,18 +1,17 @@
 ---
-ki-id: ADR-KI-HARNESS-012
+ki-id: ADR-KI-HARNESS-006
 title: 'Compatible harness publication and governed-rubric boundary'
 date: 2026-12-02
 ki-status: current
 ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
 ki-decision-type: architecture
 ki-decision-depends-on:
-  - ADR-KI-HARNESS-003
-  - ADR-KI-HARNESS-006
-  - ADR-KI-HARNESS-007
-  - ADR-KI-HARNESS-011
+  - ADR-KI-HARNESS-SKILLS-001
+  - ADR-KI-HARNESS-002
+  - ADR-KI-HARNESS-005
 ---
 
-# ADR-KI-HARNESS-012: Compatible harness publication and governed-rubric boundary
+# ADR-KI-HARNESS-006: Compatible harness publication and governed-rubric boundary
 
 ## Context
 
@@ -42,7 +41,6 @@ The `ki-repo-backpack` compatible harness standard carries the checkable source 
 
 ## References
 
-- [ADR-KI-HARNESS-003](ADR-KI-HARNESS-003-mechanical-first-agent-judgment-progressively-enhances.md) — standalone mechanical governance.
-- [ADR-KI-HARNESS-006](ADR-KI-HARNESS-006-user-installation-repository-bootstrap-and-self-sufficiency.md) — separated user and repository installation scopes.
-- [ADR-KI-HARNESS-007](ADR-KI-HARNESS-007-uniform-skill-modes-bare-mode-scripts-and-a-coverage-scoped-aggregate-gate.md) — universal modes and coverage-scoped aggregation.
-- [ADR-KI-HARNESS-011](ADR-KI-HARNESS-011-project-skill-copies-and-repository-local-links.md) — managed runtime payload ownership.
+- [ADR-KI-HARNESS-SKILLS-001](ADR-KI-HARNESS-SKILLS-001-the-skill-model-canonical-modes-kind-guild-and-applicability.md) — the universal modes each governed skill registers.
+- [ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-mechanical-first-agent-judgment-progressively-enhances.md) — standalone mechanical governance.
+- [ADR-KI-HARNESS-005](ADR-KI-HARNESS-005-installation-activation-and-lifecycle-scopes.md) — separated installation and activation scopes and managed runtime link ownership.

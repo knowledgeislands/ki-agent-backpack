@@ -1,13 +1,13 @@
 ---
 ki-id: ADR-KI-HARNESS-SKILLS-001
-title: 'AUDIT/CONFORM/EDUCATE/REFRESH canonical modes (+ HELP)'
-date: 2026-12-02
+title: 'The skill model: canonical modes, kind, guild and applicability'
+date: 2026-12-27
 ki-status: current
 ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
 ki-decision-type: architecture
 ---
 
-# ADR-KI-HARNESS-SKILLS-001: AUDIT/CONFORM/EDUCATE/REFRESH canonical modes (+ HELP)
+# ADR-KI-HARNESS-SKILLS-001: The skill model: canonical modes, kind, guild and applicability
 
 ## Context
 
@@ -15,14 +15,26 @@ Each governance skill needed a consistent operating vocabulary — a caller aski
 
 There was also no consistent way to ask a skill "what are you and how do I drive you?" without invoking one of its acting modes. A bare invocation (no mode) resolved differently per skill, and the answer — a skill's own name, purpose, invocation, modes, and off-ramps — is already declared in its frontmatter and headings, so re-authoring it as prose would only invite drift.
 
+Skills also need a classification that tools can read: which contract a skill carries, where a reader finds it, and why it applies to a repository at all. A kind or guild inferred from a directory or from description wording lets a move between folders silently change what a skill is, and a skill with no stated route into use can fall outside repository coverage unseen.
+
 ## Decision
+
+**Kind, guild and applicability.** Each skill declares three independent facts in exact frontmatter; neither its folder nor its prose establishes any of them.
+
+- **Kind:** exactly one `ki-kind`. A **governance** skill holds a house standard, carries a native rubric and exposes the modes below. A **process** skill drives an action or lifecycle. A **knowledge** skill equips a session with a body of knowledge held as a knowledge graph; it audits nothing, publishes no rubric, and its modes are EDUCATE and REFRESH with HELP.
+- **Guild:** exactly one `ki-guild`, and a guild's lead also declares the guild it leads in `ki-leads`. The backpack stores skills in one folder per guild, with every lead in `keystone/`, but the folder is storage, not structure; the `ki-skills` guilds standard sets what a guild is.
+- **Applicability:** exactly one `ki-applicability`: `baseline`, `detected`, `declaration-only` or `invocation-only`. `ki-repo`, `ki-authoring` and `ki-keystone` are the complete baseline; every process and knowledge skill is invocation-only, and governance skills take one of the other three. `ki-repo` alone detects: it declares its complete target set in `ki-detects`, and that registry, each target's `detected` value and the executable detectors must agree both ways.
+
+Kind, guild, applicability, dependency composition, runtime compatibility and host activation stay separate contracts. Each skill's directory name is its canonical bare `ki-<name>`, used in `.ki.toml`, `ki-depends-on:` and references, never a source path.
+
+**Canonical modes.**
 
 Every governance skill exposes the four universal acting modes — **AUDIT**, **CONFORM**, **EDUCATE**, **REFRESH** — using exactly those names, in alphabetical order. A skill may add skill-specific modes (e.g. OPTIMISE, operational note modes) but must expose the universal four first.
 
 - **AUDIT** — run the checker, capture its output verbatim, then apply judgment criteria; report by location → criterion → fix.
 - **CONFORM** — run AUDIT to get the fix list, then apply the fixes in place, then re-run AUDIT until clean.
 - **EDUCATE** — explain or bring the skill's governance into being in a target. The installed `ki` host exposes the selected skill's structured catalogue and owns generic execution; a skill may describe authored scaffolding, but it does not ship a private executor, vendor a runner, or create a package alias merely to expose this mode. **EDUCATE is mandatory for every governance skill, even when it scaffolds no standalone artifact**: in that case it explains the standard, boundary, and path to a conformable subject without inventing a write.
-- **REFRESH** — re-anchor the standard to its sources on the skill's declared cadence. Its write target is always the skill's own canonical files under `skills/<name>/` in `ki-agentic-harness` — so it is only executable inside that repo. Invoked from a repo where the skill is merely vendored, REFRESH stops immediately, names the harness as where to run it, and, for a pattern recurring across bases rather than a one-off, points at `ki-repo-kb`'s IMPROVE mode instead — the base-side half of the same promotion loop.
+- **REFRESH** — re-anchor the standard to its sources on the skill's declared cadence. Its write target is always the skill's own canonical files under `skills/<name>/` in the backpack, so it is only executable there. Invoked from a repo where the skill is merely vendored, REFRESH stops immediately, names the backpack as where to run it, and, for a pattern recurring across bases rather than a one-off, points at `ki-repo-kb`'s IMPROVE mode instead — the base-side half of the same promotion loop.
 
 Every governance skill also exposes a required universal non-acting entry point, **HELP**. HELP is not a fifth mode: it explains the capability and stops rather than performing or governing an operation.
 
@@ -48,6 +60,8 @@ The skills rubric enforces that every governance skill exposes this shape.
 ## Consequences
 
 - A caller can invoke any governance skill with the same four top-level commands.
+- A move between folders never changes a skill's membership or contract, and kind-gated checks have one metadata source, so a process or knowledge skill is never reclassified from its wording.
+- Every published skill has an intentional route into use; adding or removing a detector is a coordinated change to `ki-repo`, the target skill's metadata and the executable evidence.
 - Composition is predictable: a skill declares required prerequisites in `ki-depends-on`, and the host executes compatible operations in dependency order.
 - Skill-specific modes extend the vocabulary without replacing it; the universal four are always present.
 - OPTIMISE remains an accepted optional extension for pushing a compliant artifact from the floor toward excellent.

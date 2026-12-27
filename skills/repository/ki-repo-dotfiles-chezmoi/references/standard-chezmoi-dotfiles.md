@@ -251,7 +251,7 @@ To review managed personal instructions section by section and verify affected s
 
 Chezmoi's registration of backpack hooks in runtime settings belongs to this skill's [hook registration standard](standard-chezmoi-hook-registration.md); this standard does not define Git hygiene or remove locks. Its physical-lock observation is scoped evidence for a chezmoi repository, not a portable Git policy.
 
-The chezmoi source declares no commit gate (`GIT-2`): it commits no `.githooks/` path and binds no `core.hooksPath`, so `ki-repo` `HOOK-1` to `HOOK-4` are not applicable to it. The dotfiles repository must have no hook. Its gate is the manual one its `AGENTS.md` names, the source's tests and focused audit, which a session runs before it commits ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
+The chezmoi source declares no commit gate (`GIT-2`): it commits no `.githooks/` path and binds no `core.hooksPath`, so `ki-repo` `HOOK-1` to `HOOK-4` are not applicable to it. The dotfiles repository must have no hook. Its gate is the manual one its `AGENTS.md` names, the source's tests and focused audit, which a session runs before it commits ([`ki-repo`'s commit gate](../../../keystone/ki-repo/references/standard-repository.md#45-commit-gate)).
 
 [Back to contents](#contents)
 

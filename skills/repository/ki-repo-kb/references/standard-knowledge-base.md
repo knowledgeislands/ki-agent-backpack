@@ -260,7 +260,7 @@ A Knowledge Base has no package toolchain, so its committed hooks are the `ki-re
 
 The gate is check-only and never calls `ki`. A line that runs `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write` fails `GATE-1`, because a commit gate reports and never rewrites, and the `ki-repo-kb` audit runs in CI with its whole-tree verdict.
 
-Without a committed hook `GATE-1` is not applicable. `ki-repo` owns whether the hook exists (`HOOK-1`), is bound (`HOOK-2`) and matches its canonical text (`HOOK-4`) ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
+Without a committed hook `GATE-1` is not applicable. `ki-repo` owns whether the hook exists (`HOOK-1`), is bound (`HOOK-2`) and matches its canonical text (`HOOK-4`) ([`ki-repo`'s commit gate](../../../keystone/ki-repo/references/standard-repository.md#45-commit-gate)).
 
 [Back to contents](#contents)
 

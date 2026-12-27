@@ -81,7 +81,7 @@ This reference owns only Claude-native surfaces, after the canonical source.
 
 #### 4.1.4 Claude Cowork
 
-- Knowledge Islands maintains no Claude Cowork plugin projection (`ADR-KI-HARNESS-015`). Cowork settings are outside this reference's comparison scope; generic Cowork state belongs to `ki-env-housekeeping`.
+- Knowledge Islands maintains no Claude Cowork plugin projection (`ADR-KI-HARNESS-001`). Cowork settings are outside this reference's comparison scope; generic Cowork state belongs to `ki-env-housekeeping`.
 - No KI skill, agent or server targets Cowork. Cowork runs plugin stdio servers inside a gVisor sandbox, where host-local servers, paths, secret providers and loopback mcporter bridges are not assumed reachable; reinstating Cowork needs a new decision and a separate sandbox-portability or authenticated-remote design.
 
 #### 4.1.5 Order of enablement

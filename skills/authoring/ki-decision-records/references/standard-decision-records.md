@@ -103,7 +103,7 @@ The rules, part by part.
   - Numbering is **per prefix within the `<SCOPE>` namespace** — `GDR-KI-PRINCIPAL-001` and `SDR-KI-PRINCIPAL-001` may share the integer `001` because they carry different prefixes, and each prefix runs its own unbroken `001…NNN` sequence. The full DR code (prefix + scope + serial) is the globally unique identifier.
   - A pending DR not yet assigned a real serial uses the literal string `XXX` in place of `NNN` (e.g. `GDR-KI-PRINCIPAL-XXX-pending-decision.md`); it is renamed to the next available per-prefix serial once it is numbered.
   - When a record really is **removed** — merged into another or retired — or **reclassified** to a different prefix (e.g. an ADR that is really a governance decision becomes a GDR, taking the next serial in its new series), its old serial is **not** left vacant: the remaining records in the old series renumber to close the gap, and every citation of the moved and shifted codes — index, `ki-decision-depends-on`, prose, roadmap records and peer repositories — is swept in the same change. Git history and commit messages that mention the old codes are accepted staleness.
-  - Examples: `GDR-KI-PRINCIPAL-001-adopting-decision-records.md`, `SDR-KI-PRINCIPAL-001-knowledge-islands-strategy.md`, `ADR-KI-HARNESS-001-repository-structure-the-five-part-bundle.md`.
+  - Examples: `GDR-KI-PRINCIPAL-001-adopting-decision-records.md`, `SDR-KI-PRINCIPAL-001-knowledge-islands-strategy.md`, `ADR-KI-HARNESS-001-the-ki-naming-model-and-the-backpack-as-source.md`.
 
 [Back to contents](#contents)
 

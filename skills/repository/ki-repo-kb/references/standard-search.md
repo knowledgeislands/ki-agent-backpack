@@ -69,7 +69,7 @@ Provisioning first, then the rules, part by part.
 
 ### 4.1 Provisioning
 
-This contract governs optional retrieval behind `kb_search`, `ki kb search` and [QUERY](mode-query.md). The [adoption decision](../../../../docs/decisions/ADR-KI-HARNESS-TOOLCHAIN-006-qmd-derived-kb-search-index.md) records the bounded functional go and the synthetic pilot's measured costs.
+This contract governs optional retrieval behind `kb_search`, `ki kb search` and [QUERY](mode-query.md).
 
 Search is explicitly provisioned. When search is unavailable, the fallback is literal grep and targeted reads.
 

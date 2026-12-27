@@ -171,7 +171,7 @@ The [Markdown authoring standard](standard-markdown.md) defines the judgment cho
 
 ### 4.4 Commit gate
 
-A repository's committed `pre-commit` checks the Markdown it stages, check-only, so a commit never carries Markdown the audit would reject ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). The check takes one of two forms:
+A repository's committed `pre-commit` checks the Markdown it stages, check-only, so a commit never carries Markdown the audit would reject ([`ki-repo`'s commit gate](../../ki-repo/references/standard-repository.md#45-commit-gate)). The check takes one of two forms:
 
 - Where a package exists, lint-staged runs `rumdl check` over the staged Markdown under `ki-engineering` `PKG-6`, check-only: a commit never rewrites, and `--fix` stays with CONFORM.
 - Where none does, the hook lists the staged Markdown and checks it where it stands; its exact line is in the canonical hook that [`ki-repo`'s commit gate](../../ki-repo/references/standard-repository.md#45-commit-gate) composes and each shape skill publishes, since `ki-repo` owns the hook's existence, frame and canonical text.

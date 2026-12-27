@@ -35,7 +35,7 @@ The composition decision, the upstream tools of each implementation, then the in
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| TAXONOMY — `docs/decisions/ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md` | Purpose-specific composition and mutual exclusion | 2026-12-02 |
+| TAXONOMY — `docs/decisions/ADR-KI-HARNESS-003-composition-over-extension.md` | Technology-specific composition over a neutral concern | 2026-12-02 |
 
 [Back to contents](#contents)
 

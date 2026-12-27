@@ -1,5 +1,5 @@
 ---
-ki-id: GDR-KI-HARNESS-004
+ki-id: GDR-KI-HARNESS-002
 title: 'Four-doc repository documentation ownership'
 date: 2026-12-02
 ki-status: current
@@ -7,7 +7,7 @@ ki-decision-type-url: https://knowledgeislands.info/specifications/decision-reco
 ki-decision-type: governance
 ---
 
-# GDR-KI-HARNESS-004: Four-doc repository documentation ownership
+# GDR-KI-HARNESS-002: Four-doc repository documentation ownership
 
 ## Context
 
@@ -27,8 +27,3 @@ Knowledge Islands adopts four durable documentation concerns for non-Knowledge-B
 - Repositories can choose guide categories that fit their readers without inventing alternate top-level documentation types.
 - Existing repositories must migrate retired roots before declaring `ki-guides`; that is deliberate conformance work, not a compatibility path.
 - Diagrams and other assets remain colocated with the concern they explain or in a repository-specific asset location until a separate asset policy is warranted.
-
-## References
-
-- [ADR-KI-HARNESS-SKILLS-007](ADR-KI-HARNESS-SKILLS-007-a-specifications-skill-for-what.md) — Specifications as the owner of behaviour-level specification.
-- [ADR-KI-HARNESS-SKILLS-010](ADR-KI-HARNESS-SKILLS-010-repository-roadmaps-for-project-repositories-and-knowledge-bases.md) — repository roadmaps as the owner of every repository's forward work.

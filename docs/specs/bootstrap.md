@@ -8,7 +8,7 @@ The behaviour of user bootstrap, backpack selection, skill activation, and nativ
 
 ### BOOT-003 — Explicit declared skill coverage
 
-A native repository operation MUST select exactly the compatible governance skills declared by `[ki-<skill>]` tables in the target's `.ki.toml`, require every explicit dependency to be declared, and fail before execution when a declaration is missing, incompatible, or ambiguous, per [ADR-KI-HARNESS-012](../decisions/ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md).
+A native repository operation MUST select exactly the compatible governance skills declared by `[ki-<skill>]` tables in the target's `.ki.toml`, require every explicit dependency to be declared, and fail before execution when a declaration is missing, incompatible, or ambiguous, per [ADR-KI-HARNESS-006](../decisions/ADR-KI-HARNESS-006-compatible-harness-publication-and-governed-rubric-boundary.md).
 
 _Conformance:_ conforming
 

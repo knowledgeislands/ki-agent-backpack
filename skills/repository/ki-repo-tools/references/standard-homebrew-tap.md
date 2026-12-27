@@ -146,7 +146,7 @@ A tap MAY carry a `.github/workflows/` job running [`brew test-bot`][testbot] â€
 
 ### 4.8 Commit gate
 
-`ki-repo` owns whether a committed hook exists and compares it byte for byte with the canonical text ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)). A tap's canonical hooks, with and without a `package.json`, are published under [`assets/githooks/ki-repo-homebrew-tap/`](../assets/githooks/ki-repo-homebrew-tap/); copy them exactly _(shape)_. `TAP-HOOK` checks what the committed `pre-commit` runs:
+`ki-repo` owns whether a committed hook exists and compares it byte for byte with the canonical text ([`ki-repo`'s commit gate](../../../keystone/ki-repo/references/standard-repository.md#45-commit-gate)). A tap's canonical hooks, with and without a `package.json`, are published under [`assets/githooks/ki-repo-homebrew-tap/`](../assets/githooks/ki-repo-homebrew-tap/); copy them exactly _(shape)_. `TAP-HOOK` checks what the committed `pre-commit` runs:
 
 - `ruby -wc` over the staged Ruby files, which checks syntax with warnings and never rewrites;
 - otherwise only check-only staged lints, never `ki repo audit`, `ki repo conform`, `ki repo repair`, `--fix` or `--write`; the tap audit runs in CI.

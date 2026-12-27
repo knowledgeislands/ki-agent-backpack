@@ -30,7 +30,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard implements the architecture in [ADR-KI-HARNESS-012](../../../../docs/decisions/ADR-KI-HARNESS-012-compatible-harness-publication-and-governed-rubric-boundary.md). The sources behind its rules are in [the sources file](sources.md).
+This standard implements the architecture in [ADR-KI-HARNESS-006](../../../../docs/decisions/ADR-KI-HARNESS-006-compatible-harness-publication-and-governed-rubric-boundary.md). The sources behind its rules are in [the sources file](sources.md).
 
 `ki-keystone bootstrap` is guidance for the delivered user setup and capability-activation model. It does not publish a rubric, register a native repository operation, or own public command grammar.
 

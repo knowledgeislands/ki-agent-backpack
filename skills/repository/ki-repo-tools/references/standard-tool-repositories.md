@@ -199,7 +199,7 @@ There is no `ki-shell` skill: shell is the reference language, and its tool-spec
 
 #### 4.10.1 Commit gate
 
-A tool repository's committed hooks are the `ki-repo` canonical pair for the `ki-repo-tools` shape, published as this skill's worked example under [`assets/githooks/`](../assets/githooks/), one pair with a `package.json` and one without ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
+A tool repository's committed hooks are the `ki-repo` canonical pair for the `ki-repo-tools` shape, published as this skill's worked example under [`assets/githooks/`](../assets/githooks/), one pair with a `package.json` and one without ([`ki-repo`'s commit gate](../../../keystone/ki-repo/references/standard-repository.md#45-commit-gate)).
 
 - Without a package, `pre-commit` checks the staged Markdown under [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md) `MD-hook`, then the shell block (`SHELL-HOOK`), all check-only:
   - `shellcheck` and `bash -n` over each staged shell file, found by a `.sh` or `.bash` name or a `sh` or `bash` shebang; and

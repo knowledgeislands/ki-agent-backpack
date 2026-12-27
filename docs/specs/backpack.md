@@ -40,7 +40,7 @@ _Evidence:_ `ki repo audit --skill ki-repo-backpack --repo .` — LAY-3 (`CLAUDE
 
 ### HARN-004 — Backpack compliance table
 
-`.ki.toml` MUST contain a `[skills.ki-repo-backpack]` table marking the repo as a source backpack, and MUST contain a `[skills.ki-repo]` table opting into KI governance, per [ADR-KI-HARNESS-005](../decisions/ADR-KI-HARNESS-005-validate-down-ki-toml-contract.md).
+`.ki.toml` MUST contain a `[skills.ki-repo-backpack]` table marking the repo as a source backpack, and MUST contain a `[skills.ki-repo]` table opting into KI governance, per [ADR-KI-HARNESS-004](../decisions/ADR-KI-HARNESS-004-validate-down-ki-toml-contract.md).
 
 _Conformance:_ conforming
 

@@ -51,14 +51,13 @@ The outside specifications, then the house's own evidence.
 | --- | --- | --- |
 | Harness commit history | current type vocabulary and direct-main practice | 2026-11-23 |
 | `hooks/git-lock-check/git-lock-check.sh` and its run test | stale-lock guard semantics and safety boundary | 2026-11-23 |
-| GDR-KI-HARNESS-003 | portable ownership boundaries | 2026-11-23 |
 | Rig delivery guidance and shared-tree practice | post-hook committed-path inspection and bounded recovery | 2026-10-04 |
 
 [Back to contents](#contents)
 
 ## 3. Last review
 
-The latest review, on 23 November 2026, re-fetched the four outside pages and re-read the in-house evidence, and no rule needs a change. Conventional Commits is still 1.0.0; the Git manual and `git-worktree` were last updated in 2.56.0, and `git-worktree` still refuses an unclean worktree without `--force` and a locked one without it twice, so the lock guard's boundary holds; `gitworkflows` is unchanged. The harness's last 200 commits use only the types [commit messages](standard-git.md#42-commit-messages) lists, and GDR-KI-HARNESS-003 is still current.
+The latest review, on 23 November 2026, re-fetched the four outside pages and re-read the in-house evidence, and no rule needs a change. Conventional Commits is still 1.0.0; the Git manual and `git-worktree` were last updated in 2.56.0, and `git-worktree` still refuses an unclean worktree without `--force` and a locked one without it twice, so the lock guard's boundary holds; `gitworkflows` is unchanged. The harness's last 200 commits use only the types [commit messages](standard-git.md#42-commit-messages) lists.
 
 **Watching:** Git behaviour, the commit vocabulary, the hook contract and any runtime-binding boundary; refresh quarterly, or sooner when one changes. The Rig delivery guidance row has no live text behind it now, and may be retired once the standard is the rule's only home. Git's manual now lists the experimental `git history` and `git replay`, which rewrite history; nothing in the standard names them.
 

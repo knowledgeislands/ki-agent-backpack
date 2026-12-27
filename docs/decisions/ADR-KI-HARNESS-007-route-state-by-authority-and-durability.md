@@ -1,14 +1,14 @@
 ---
-ki-id: ADR-KI-HARNESS-014
+ki-id: ADR-KI-HARNESS-007
 title: 'Route state by authority and durability'
 date: 2026-09-16
 ki-status: current
 ki-decision-type: architecture
 ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/adr
-ki-decision-depends-on: [SDR-KI-HARNESS-002, ADR-KI-HARNESS-006, ADR-KI-HARNESS-010, GDR-KI-HARNESS-004]
+ki-decision-depends-on: [SDR-KI-HARNESS-002, ADR-KI-HARNESS-005, GDR-KI-HARNESS-002]
 ---
 
-# ADR-KI-HARNESS-014: Route state by authority and durability
+# ADR-KI-HARNESS-007: Route state by authority and durability
 
 ## Context
 
@@ -37,6 +37,5 @@ The decision does not migrate existing state or make all user-local state dispos
 ## References
 
 - [SDR-KI-HARNESS-002](SDR-KI-HARNESS-002-runtime-portable-contracts-and-executor-positioning.md) — keeps governance and capability contracts independent of one runtime.
-- [ADR-KI-HARNESS-006](ADR-KI-HARNESS-006-user-installation-repository-bootstrap-and-self-sufficiency.md) — separates installed user state from repository activation.
-- [ADR-KI-HARNESS-010](ADR-KI-HARNESS-010-managed-hook-payloads-and-user-environment-binding.md) — separates Harness payload publication from runtime registration.
-- [GDR-KI-HARNESS-004](GDR-KI-HARNESS-004-four-doc-repository-documentation-ownership.md) — assigns durable repository documentation to named owners.
+- [ADR-KI-HARNESS-005](ADR-KI-HARNESS-005-installation-activation-and-lifecycle-scopes.md) — separates installed user state from repository activation, and Harness payload publication from runtime registration.
+- [GDR-KI-HARNESS-002](GDR-KI-HARNESS-002-four-doc-repository-documentation-ownership.md) — assigns durable repository documentation to named owners.

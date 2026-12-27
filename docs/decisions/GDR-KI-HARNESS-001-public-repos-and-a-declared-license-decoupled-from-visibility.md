@@ -1,5 +1,5 @@
 ---
-ki-id: GDR-KI-HARNESS-002
+ki-id: GDR-KI-HARNESS-001
 title: 'Public repos and a declared license, decoupled from visibility'
 date: 2026-12-02
 ki-status: current
@@ -7,11 +7,11 @@ ki-decision-type-url: https://knowledgeislands.info/specifications/decision-reco
 ki-decision-type: governance
 ---
 
-# GDR-KI-HARNESS-002: Public repos and a declared license, decoupled from visibility
+# GDR-KI-HARNESS-001: Public repos and a declared license, decoupled from visibility
 
 ## Context
 
-The `ki-repo` standard coupled license to visibility: a public repo had to carry MIT, a private repo a proprietary LICENSE and `"UNLICENSED"` in `package.json`. That coupling baked a policy into the checker — "public means MIT" — and left no way for a repo to be public under a different license, or to state its license as an explicit fact. Separately, an earlier direction kept the plugin projection private; but the harness is the source ([ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-the-ki-naming-model-and-backpack-as-source-vs-plugin-as-projection.md)), and a governance skill set is only useful if it can be installed from source — which wants public repos.
+The `ki-repo` standard coupled license to visibility: a public repo had to carry MIT, a private repo a proprietary LICENSE and `"UNLICENSED"` in `package.json`. That coupling baked a policy into the checker — "public means MIT" — and left no way for a repo to be public under a different license, or to state its license as an explicit fact. Separately, the backpack is the source ([ADR-KI-HARNESS-001](ADR-KI-HARNESS-001-the-ki-naming-model-and-the-backpack-as-source.md)), and a governance skill set is only useful if it can be installed from source — which wants public repos.
 
 ## Decision
 
@@ -30,5 +30,5 @@ Knowledge Islands repos are **public by default** (installable from source), and
 
 ## References
 
-- [ADR-KI-HARNESS-002](ADR-KI-HARNESS-002-the-ki-naming-model-and-backpack-as-source-vs-plugin-as-projection.md) — backpack-as-source vs plugin-as-projection, which this makes installable.
-- [ADR-KI-HARNESS-005](ADR-KI-HARNESS-005-validate-down-ki-toml-contract.md) — the `.ki.toml` contract the `license` field extends.
+- [ADR-KI-HARNESS-001](ADR-KI-HARNESS-001-the-ki-naming-model-and-the-backpack-as-source.md) — the backpack as the one source that public repositories make installable.
+- [ADR-KI-HARNESS-004](ADR-KI-HARNESS-004-validate-down-ki-toml-contract.md) — the `.ki.toml` contract the `license` field extends.

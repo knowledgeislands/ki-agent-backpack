@@ -8,7 +8,7 @@ The behaviour of the governance model the backpack applies to itself and to the 
 
 ### GOV-001 — Universal modes
 
-Every governance skill MUST carry the universal modes EDUCATE · AUDIT · CONFORM · REFRESH (plus any skill-specific modes), per [ADR-KI-HARNESS-SKILLS-001](../decisions/ADR-KI-HARNESS-SKILLS-001-audit-conform-educate-refresh-canonical-modes-help.md).
+Every governance skill MUST carry the universal modes EDUCATE · AUDIT · CONFORM · REFRESH (plus any skill-specific modes), per [ADR-KI-HARNESS-SKILLS-001](../decisions/ADR-KI-HARNESS-SKILLS-001-the-skill-model-canonical-modes-kind-guild-and-applicability.md).
 
 _Conformance:_ conforming
 
@@ -18,7 +18,7 @@ _Evidence:_ `ki-skills`' rubric lists the four modes, and `ki repo audit --skill
 
 ### GOV-002 — Mechanical-first, LLM-optional
 
-Each skill's mechanical criteria MUST be executable by the installed CLI host with no LLM, exiting non-zero on any FAIL, per [ADR-KI-HARNESS-003](../decisions/ADR-KI-HARNESS-003-mechanical-first-agent-judgment-progressively-enhances.md).
+Each skill's mechanical criteria MUST be executable by the installed CLI host with no LLM, exiting non-zero on any FAIL, per [ADR-KI-HARNESS-002](../decisions/ADR-KI-HARNESS-002-mechanical-first-agent-judgment-progressively-enhances.md).
 
 _Conformance:_ conforming
 
@@ -40,7 +40,7 @@ _Evidence:_ `ki repo audit --skill <declared-skill> --repo <repo>` renders the h
 
 ### GOV-004 — Composition, not extension
 
-A skill MUST NOT import another skill's source tree. It composes by declaring each prerequisite in `ki-depends-on` so the host selects and executes that capability first, per [ADR-KI-HARNESS-004](../decisions/ADR-KI-HARNESS-004-composition-over-extension.md). The narrow implementation exception is a declared shared-module dependency materialised as a regular local file at the consumer's own `scripts/shared/<module>.ts` path.
+A skill MUST NOT import another skill's source tree. It composes by declaring each prerequisite in `ki-depends-on` so the host selects and executes that capability first, per [ADR-KI-HARNESS-003](../decisions/ADR-KI-HARNESS-003-composition-over-extension.md). The narrow implementation exception is a declared shared-module dependency materialised as a regular local file at the consumer's own `scripts/shared/<module>.ts` path.
 
 _Conformance:_ conforming
 
@@ -50,7 +50,7 @@ _Evidence:_ no `skills/*/scripts/**/*.ts` relative import resolves outside its o
 
 ### GOV-005 — Machine-readable dependency graph
 
-Each `SKILL.md` MUST declare a `ki-depends-on:` frontmatter list, and the resulting graph MUST be acyclic with every edge resolving to an existing skill, per [ADR-KI-HARNESS-SKILLS-005](../decisions/ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md).
+Each `SKILL.md` MUST declare a `ki-depends-on:` frontmatter list, and the resulting graph MUST be acyclic with every edge resolving to an existing skill, per [ADR-KI-HARNESS-003](../decisions/ADR-KI-HARNESS-003-composition-over-extension.md).
 
 A dependency identifies a prerequisite governance capability that selection of a skill also selects. The host MUST execute every dependency before its dependent; the order of names within `ki-depends-on` has no meaning, and the host MUST use a stable order between otherwise independent capabilities. Coverage selection is separate. A target that declares a skill MUST explicitly declare each of its dependencies in `.ki.toml`.
 
@@ -62,7 +62,7 @@ _Evidence:_ `bun run ki:skills:graph:check` passes — it validates that every e
 
 ### GOV-006 — Exactly one primary repo structure per repo
 
-A Knowledge Islands repo MUST have exactly one primary structure, selected by `repo_type` and `primary_shape` under `[skills.ki-repo]`: a Project declares no `[skills.ki-repo-kb]` table, which is a governance error. The general Project shape, `ki-repo-project`, is `ki-repo`'s own and needs no table; no backpack provides a skill of that name, so the `ki` command stops on a leftover `[skills.ki-repo-project]` table, as on any unknown skill name. Other `ki-repo-*` tables are composable repository specialisations, per [ADR-KI-HARNESS-SKILLS-005](../decisions/ADR-KI-HARNESS-SKILLS-005-guild-folders-explicit-kind-and-implication-graph.md).
+A Knowledge Islands repo MUST have exactly one primary structure, selected by `repo_type` and `primary_shape` under `[skills.ki-repo]`: a Project declares no `[skills.ki-repo-kb]` table, which is a governance error. The general Project shape, `ki-repo-project`, is `ki-repo`'s own and needs no table; no backpack provides a skill of that name, so the `ki` command stops on a leftover `[skills.ki-repo-project]` table, as on any unknown skill name. Other `ki-repo-*` tables are composable repository specialisations, per [ADR-KI-HARNESS-003](../decisions/ADR-KI-HARNESS-003-composition-over-extension.md).
 
 _Conformance:_ conforming
 
@@ -82,7 +82,7 @@ _Evidence:_ `ki-repo`'s `audit-repo.ts` `license` / `license-file` / `package-li
 
 ### GOV-008 — Self-governing checker-contract root
 
-`ki-skills` MUST provide its compatible native rubric catalogue from its own shipped files and MUST NOT declare a shared-module dependency on itself or another skill, per [ADR-KI-HARNESS-SKILLS-011](../decisions/ADR-KI-HARNESS-SKILLS-011-local-copies-for-shared-modules.md).
+`ki-skills` MUST provide its compatible native rubric catalogue from its own shipped files and MUST NOT declare a shared-module dependency on itself or another skill, per [ADR-KI-HARNESS-003](../decisions/ADR-KI-HARNESS-003-composition-over-extension.md).
 
 _Conformance:_ conforming
 

@@ -56,7 +56,7 @@ The house's canonical source, then the outside specifications.
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | CC — [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp) | Native JSON definitions and explicit HTTP/SSE types | 2026-11-22 |
-| [ADR-KI-HARNESS-015](../../../../docs/decisions/ADR-KI-HARNESS-015-retire-the-claude-plugin-projection.md) | No Claude Cowork plugin projection, behind the [`claude` runtime reference](standard-runtime-claude.md#414-claude-cowork) | 2026-11-24 |
+| [ADR-KI-HARNESS-001](../../../../docs/decisions/ADR-KI-HARNESS-001-the-ki-naming-model-and-the-backpack-as-source.md) | No Claude Cowork plugin projection, behind the [`claude` runtime reference](standard-runtime-claude.md#414-claude-cowork) | 2026-11-24 |
 
 [Back to contents](#contents)
 

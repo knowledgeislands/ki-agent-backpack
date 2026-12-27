@@ -1,5 +1,5 @@
 ---
-ki-id: GDR-KI-HARNESS-010
+ki-id: GDR-KI-HARNESS-003
 title: Versioned source installation for MCP servers
 date: 2026-12-02
 ki-status: current
@@ -7,7 +7,7 @@ ki-decision-type: governance
 ki-decision-type-url: https://knowledgeislands.info/specifications/decision-records/gdr
 ---
 
-# GDR-KI-HARNESS-010: Versioned source installation for MCP servers
+# GDR-KI-HARNESS-003: Versioned source installation for MCP servers
 
 ## Context
 
@@ -33,7 +33,7 @@ The installer must perform local source builds and manage Git access for private
 
 ## References
 
-- [GDR-KI-ARCADIA-006](https://github.com/knowledgeislands/ki-principal/blob/main/admin/governance/decisions/GDR-KI-PRINCIPAL-006-knowledge-islands-ecosystem-fundamentals.md)
+- [GDR-KI-PRINCIPAL-006](https://github.com/knowledgeislands/ki-principal/blob/main/admin/governance/decisions/GDR-KI-PRINCIPAL-006-knowledge-islands-ecosystem-fundamentals.md)
 - [Semantic Versioning 2.0.0](https://semver.org/)
 - [Git tag documentation](https://git-scm.com/docs/git-tag)
 - [Bun install documentation](https://bun.sh/docs/pm/cli/install)
