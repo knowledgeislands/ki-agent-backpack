@@ -1096,7 +1096,7 @@ describe('RECORD-2 pulled records', () => {
     write(checkout, '.ki.toml', '[skills.ki-repo]\nrepo_code = "KI-HARNESS"\n')
     for (const [id, front] of Object.entries(records))
       write(checkout, `docs/roadmap/items/${id}-pilot.md`, `---\nki-id: ${id}\n${front}\n---\n\n# ${id}\n`)
-    write(state, 'registry.toml', `[repositories."ki-techne-harness"]\npath = "${checkout}"\n`)
+    write(state, 'registry.toml', `[repositories."ki-agent-backpack"]\npath = "${checkout}"\n`)
     process.env.KI_STATE_HOME = state
     return checkout
   }

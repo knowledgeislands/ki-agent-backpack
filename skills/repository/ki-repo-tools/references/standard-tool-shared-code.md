@@ -62,7 +62,7 @@ The scope, the estate as it stood, the profile contract, its security seams and 
 
 ### 4.1 Scope
 
-This standard governs optional skill-owned installer and release-packaging projections for repositories that declare `ki-repo-tools`. It does not execute an installer, create a release, sign an artifact, publish a package, or migrate a receiver. The inventory records the 2026-09-24 state of all five declared `tools-*` repositories.
+This standard governs optional skill-owned installer and release-packaging projections for repositories that declare `ki-repo-tools`. It does not execute an installer, create a release, sign an artifact, publish a package, or migrate a receiver. The inventory records the 2026-09-24 state of the four declared `tools-*` repositories.
 
 [Back to contents](#contents)
 
@@ -74,15 +74,14 @@ This standard governs optional skill-owned installer and release-packaging proje
 | `tools-ki` | Signed archive and rollback | Archive packager | Strong signed candidate |
 | `tools-mgit` | Raw versioned source | None | Source migration candidate |
 | `tools-rig` | Raw versioned source | None | Source migration candidate |
-| `tools-techne` | Local link only | Archive packager and test | Not release-ready |
 
-All five `install.sh` files are byte-distinct. The two `release/package.sh` files share the archive-plus-manual concept but remain byte-distinct. Version modules and installer tests are language-specific and stay repository-owned. Current raw-source installers do not verify downloaded bytes; the managed source profile therefore requires release checksums rather than canonising that weaker behaviour.
+All four `install.sh` files are byte-distinct. Only `tools-ki` carries a `release/package.sh`, packaging an archive plus manual. Version modules and installer tests are language-specific and stay repository-owned. Current raw-source installers do not verify downloaded bytes; the managed source profile therefore requires release checksums rather than canonising that weaker behaviour.
 
 [Back to contents](#contents)
 
 ### 4.3 Managed delivery profile contract
 
-The inventory shows five installers that differ byte for byte. A managed delivery profile lets a receiver adopt an installer and release packaging that the skill owns and renders from templates, and the manifest below lets the audit tell whether what sits in the repository is exactly what the skill rendered. The supported profiles are:
+The inventory shows four installers that differ byte for byte. A managed delivery profile lets a receiver adopt an installer and release packaging that the skill owns and renders from templates, and the manifest below lets the audit tell whether what sits in the repository is exactly what the skill rendered. The supported profiles are:
 
 - `source-script-v1` — a versioned executable and manual published as separate release assets with `SHA256SUMS`.
 - `archive-sha256-v1` — an executable and manual in one exact-shape archive with `SHA256SUMS`.
@@ -121,8 +120,7 @@ The source profile deliberately improves the current raw-download installers, wh
 | `tools-ki` | `signed-archive-v1` | Reconcile rollback and receipt extensions around managed core |
 | `tools-mgit` | `source-script-v1` | Publish checksums before adoption |
 | `tools-rig` | `source-script-v1` | Publish checksums and retain Rig-specific path policy outside core |
-| `tools-techne` | None yet | Complete release contract before selecting archive profile |
 
-No receiver migration is automatic or required to accept this Harness contract. Create a receiver-local roadmap record only when that repository chooses profile adoption; do not create five speculative migrations from inventory alone.
+No receiver migration is automatic or required to accept this Harness contract. Create a receiver-local roadmap record only when that repository chooses profile adoption; do not create four speculative migrations from inventory alone.
 
 [Back to contents](#contents)

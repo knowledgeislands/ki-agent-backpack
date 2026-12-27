@@ -828,7 +828,7 @@ const createCapital = (): string => {
   writeFileSync(join(capital, THEMES, '_index.md'), '# Themes\n')
   for (const [slug, title] of [
     ['platform-foundations', 'Platform foundations'],
-    ['techne', 'Techne']
+    ['rig', 'Rig']
   ])
     writeFileSync(
       join(capital, THEMES, `${slug}.md`),
@@ -847,7 +847,7 @@ test('the project registry resolves through the capital and the local ki registr
   const own = loadProjectRegistry(capital, {})
   expect('registry' in own && [...own.registry.projects]).toEqual([['baseline-rollout', 'platform-foundations']])
   expect('registry' in own && [...own.registry.initiatives].sort()).toEqual(['platform-foundations'])
-  expect('registry' in own && [...own.registry.themes].sort()).toEqual(['platform-foundations', 'techne'])
+  expect('registry' in own && [...own.registry.themes].sort()).toEqual(['platform-foundations', 'rig'])
 
   const island = temporary('ki-island-')
   writeFileSync(
@@ -874,7 +874,7 @@ test('only flat notes in the registry folders are read, never a folder page, a s
   mkdirSync(folder, { recursive: true })
   writeFileSync(
     join(folder, 'agent-host.md'),
-    '---\nki-slug: agent-host\ntitle: Agent host\nki-theme: techne\nki-lifecycle: active\n---\n\n# Agent host\n'
+    '---\nki-slug: agent-host\ntitle: Agent host\nki-theme: rig\nki-lifecycle: active\n---\n\n# Agent host\n'
   )
   mkdirSync(join(capital, 'Streams', 'Projects'), { recursive: true })
   writeFileSync(
@@ -956,13 +956,13 @@ test('Project references must resolve while an unavailable registry remains unkn
   expect(warnings(member('ki-project: baseline-rollout\nki-initiative: platform-foundations'))).toContain(
     'migration window: the theme comes from the project; do not name it beside the project'
   )
-  expect(failures(member('ki-project: baseline-rollout\nki-initiative: techne'))).toContainEqual(
+  expect(failures(member('ki-project: baseline-rollout\nki-initiative: rig'))).toContainEqual(
     expect.objectContaining({
       area: 'ITEM-2',
-      msg: "ki-initiative 'techne' contradicts ki-project 'baseline-rollout', which serves 'platform-foundations'"
+      msg: "ki-initiative 'rig' contradicts ki-project 'baseline-rollout', which serves 'platform-foundations'"
     })
   )
-  expect(failures(member('ki-initiative: techne'))).toEqual([])
+  expect(failures(member('ki-initiative: rig'))).toEqual([])
 })
 
 test('a qualified reference parses a territory handle or prefix-less Capital registry key', () => {
@@ -1074,15 +1074,15 @@ test('qualified membership resolves in the named territory and warns when it can
     expect(warnings(absent)).toContain(
       "territory 'nowhere' registry is unavailable: territory 'nowhere' is not in the local ki registry"
     )
-    expect(warnings(member('ki-initiative: capital/techne'))).toEqual([
+    expect(warnings(member('ki-initiative: capital/rig'))).toEqual([
       'migration window: ki-initiative is retired; name the theme in ki-theme'
     ])
     expect(
       warnings(member('ki-project: capital/baseline-rollout\nki-initiative: capital/platform-foundations'))
     ).toContain('migration window: the theme comes from the project; do not name it beside the project')
-    expect(failures(member('ki-project: capital/baseline-rollout\nki-initiative: capital/techne'))).toContainEqual(
+    expect(failures(member('ki-project: capital/baseline-rollout\nki-initiative: capital/rig'))).toContainEqual(
       expect.objectContaining({
-        msg: "ki-initiative 'capital/techne' contradicts ki-project 'capital/baseline-rollout', which serves 'capital/platform-foundations'"
+        msg: "ki-initiative 'capital/rig' contradicts ki-project 'capital/baseline-rollout', which serves 'capital/platform-foundations'"
       })
     )
     const local = member('ki-project: capital/baseline-rollout\nki-initiative: platform-foundations')

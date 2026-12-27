@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T12:33:18Z
 ---
 
 # Dry-run default scope
@@ -23,7 +23,7 @@ ki-updated-at: 2026-12-03T02:58:24Z
 
 ## Context
 
-DRY-RUN-FLAGS said "any command that changes something dry-runs by default"; the relayed message said "where they have dry runs". A survey found about 20 commands that already preview and about 40 whose name is the change itself, such as `ki repo init`, `techne host start` and `mgit sync`; read literally, each of these and every brief calling them would need `--no-dry-run`. `rig apply` and `rig upgrade` reconcile against declared state, like a repair. The blind review agreed, adding that each command should be classified in a published table by its effects, and that a preview is never delivery. CLI-PREVIEW was merged into it. `ki-repo-tools`' standard (`skills/repository/ki-repo-tools/references/standard-tool-repositories.md`) has no dry-run rule today. The per-command list for tools-ki is ki.tools' work.
+DRY-RUN-FLAGS said "any command that changes something dry-runs by default"; the relayed message said "where they have dry runs". A survey found about 20 commands that already preview and about 40 whose name is the change itself, such as `ki repo init` and `mgit sync`; read literally, each of these and every brief calling them would need `--no-dry-run`. `rig apply` and `rig upgrade` reconcile against declared state, like a repair. The blind review agreed, adding that each command should be classified in a published table by its effects, and that a preview is never delivery. CLI-PREVIEW was merged into it. `ki-repo-tools`' standard (`skills/repository/ki-repo-tools/references/standard-tool-repositories.md`) has no dry-run rule today. The per-command list for tools-ki is ki.tools' work.
 
 Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 Loreward settled that one read-only run checks the legacy's harvest items, feedback lines and parked queries against the backpack, drops what has landed and files the rest as triage records, each keeping its parked recommendation (GUILD-HARVEST). Kris released ki.guilds on 2 December 2026, and that day's run found this still open on backpack `main` at `927c5cc0c`. The question's full text is in the [legacy discussions](https://github.com/krisb/ki-cairn-store/blob/52f61601eaa0cb3cadc635c31207050579c5ef65/work-legacy/batch-01-initial/ki/ki.reg.guilds/discussions.md).
 

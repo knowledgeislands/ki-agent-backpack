@@ -8,7 +8,7 @@ Start it with `/ki-work design`; the older `ki-design-loop` and `ki-work-design`
 
 Start a design loop when you have a proposal whose shape is still open and a wrong choice would be costly to unwind:
 
-- a new Project, such as Techné;
+- a new Project, such as Stoa;
 - a model several skills or repositories must share, such as the roadmap model;
 - a migration across the estate.
 
@@ -19,10 +19,10 @@ Skip it when the work already has a clear goal. Capture that with `ki-work next`
 Invoke the skill by name with the subject's slug:
 
 ```text
-/ki-work design start techne
+/ki-work design start stoa
 ```
 
-The agent asks for anything missing - the owning repository and your proposal - and then writes and commits the brief. To pick up a design in a later session, run `/ki-work design resume techne`; it reads the committed artefacts and continues at the first missing stage. `/ki-work design help` explains the loop without writing anything.
+The agent asks for anything missing - the owning repository and your proposal - and then writes and commits the brief. To pick up a design in a later session, run `/ki-work design resume stoa`; it reads the committed artefacts and continues at the first missing stage. `/ki-work design help` explains the loop without writing anything.
 
 ## What happens
 

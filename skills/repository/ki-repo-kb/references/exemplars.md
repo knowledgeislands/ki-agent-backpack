@@ -86,7 +86,7 @@ ki-principal/
 │   ├── _index.md        ← zone folder page
 │   ├── aesthetics/
 │   ├── philosophy/
-│   └── techne/
+│   └── engineering-practice/
 ├── resources/           ← reference material with external origin
 ├── docs/                ← management, never another zone
 │   ├── design/          ← designs the base's work needs (ki-design)

@@ -12,7 +12,7 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T06:04:00Z
-ki-updated-at: 2026-12-09T21:10:48Z
+ki-updated-at: 2026-12-27T12:33:18Z
 ---
 
 # Last naming pass
@@ -37,7 +37,6 @@ Still open:
 
 Deferred, to come back to in this pass if wanted:
 
-- `ki-techne-harness` keeps its name, being Techne's product monorepo rather than a bundle of skills, to be revisited later.
 - **Owner card:** the candidate owner card in `ki-agentic-systems` was dropped, to be written later if wanted.
 
 ## Boundary

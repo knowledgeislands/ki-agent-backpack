@@ -67,7 +67,6 @@ The tool repositories under `knowledgeislands/` provide evidence for house style
 | MGIT — `tools-mgit` | Bash/Git boundary, installer overrides, workspace/repository command grouping; fatal Bats assertions under Bash 3.2 (`00ef0de`) | 2026-11-23 |
 | KI — `tools-ki` | Typed command host, diagnostics, completion, signed installer, manual distribution | 2026-11-23 |
 | RIG — `tools-rig` | Authored assembly, terminal ownership, workstation isolation, installer verification | 2026-11-23 |
-| TECHNE — `tools-techne` | Typed operator boundary, compiled archives, remote-environment hold | 2026-11-23 |
 | ALMANAC — `tools-git-almanac` | Read-only Git inspection, reporting boundary, Node artifact delivery | 2026-11-23 |
 
 [Back to contents](#contents)
