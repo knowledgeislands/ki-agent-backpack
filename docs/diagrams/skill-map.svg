@@ -1063,25 +1063,23 @@ opened. The complete license is preserved in
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="21" data-composition-frame-label="Agentic Ecosystems · 4 skills" x="688" y="1118" width="456" height="402" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="22" data-composition-frame-label="Acquire · 1 skill" x="8" y="1308" width="248" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="22" data-composition-frame-label="Environment · MCP binding" x="22" y="1308" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="23" data-composition-frame-label="Environment · MCP binding" x="22" y="1480" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="23" data-composition-frame-label="Environment · Tokenomics" x="22" y="1448" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="24" data-composition-frame-label="Environment · Tokenomics" x="22" y="1620" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="24" data-composition-frame-label="Environment · Housekeeping" x="22" y="1588" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="25" data-composition-frame-label="Environment · Housekeeping" x="22" y="1760" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="25" data-composition-frame-label="Environment · 3 skills" x="8" y="1290" width="248" height="402" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="26" data-composition-frame-label="Environment · 3 skills" x="8" y="1462" width="248" height="402" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="26" data-composition-frame-label="Design · 1 skill" x="688" y="1588" width="248" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="27" data-composition-frame-label="Design · 1 skill" x="688" y="1588" width="248" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="27" data-composition-frame-label="Fundamentals · Repository and writing" x="22" y="1760" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="28" data-composition-frame-label="Fundamentals · Repository and writing" x="702" y="1760" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="28" data-composition-frame-label="Records and code · Records" x="22" y="1900" width="636" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="29" data-composition-frame-label="Records and code · Records" x="702" y="1900" width="636" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="29" data-composition-frame-label="Acquire" x="22" y="2040" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="30" data-composition-frame-label="Acquire" x="702" y="2040" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="31" data-composition-frame-label="Authoring · 5 skills" x="688" y="1742" width="664" height="402" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="30" data-composition-frame-label="Authoring · 5 skills" x="8" y="1742" width="664" height="402" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
 
@@ -1441,52 +1439,40 @@ opened. The complete license is preserved in
           <text x="741" y="1482" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">signals · opt-in</text>
         </g>
 
-        <g id="node-ki-dodecakrisis" data-node-id="ki-dodecakrisis" data-node-label="ki-dodecakrisis" tabindex="0" role="button" aria-label="Focus ki-dodecakrisis, acquire · opt-in, Acquire · 1 skill" aria-pressed="false" data-node-kind="database" data-node-sublabel="acquire · opt-in" data-node-context="Acquire · 1 skill" data-node-card="">
-          <title>ki-dodecakrisis · acquire · opt-in · Acquire · 1 skill</title>
+        <g id="node-ki-env-binding" data-node-id="ki-env-binding" data-node-label="ki-env-binding" tabindex="0" role="button" aria-label="Focus ki-env-binding, environment · opt-in, Environment · 3 skills › Environment · MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 3 skills › Environment · MCP binding" data-node-card="">
+          <title>ki-env-binding · environment · opt-in · Environment · 3 skills › Environment · MCP binding</title>
           <rect x="32" y="1332" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="32" y="1332" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1356) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="61" y="1357.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-dodecakrisis</text>
-          <text x="61" y="1374" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
-        </g>
-
-        <g id="node-ki-env-binding" data-node-id="ki-env-binding" data-node-label="ki-env-binding" tabindex="0" role="button" aria-label="Focus ki-env-binding, environment · opt-in, Environment · 3 skills › Environment · MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 3 skills › Environment · MCP binding" data-node-card="">
-          <title>ki-env-binding · environment · opt-in · Environment · 3 skills › Environment · MCP binding</title>
-          <rect x="32" y="1504" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="32" y="1504" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1528) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="61" y="1529.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-env-binding</text>
-          <text x="61" y="1546" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
+          <text data-node-label="" x="61" y="1357.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-env-binding</text>
+          <text x="61" y="1374" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
         <g id="node-ki-env-tokenomics" data-node-id="ki-env-tokenomics" data-node-label="ki-env-tokenomics" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics, environment · opt-in, Environment · 3 skills › Environment · Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 3 skills › Environment · Tokenomics" data-node-card="">
           <title>ki-env-tokenomics · environment · opt-in · Environment · 3 skills › Environment · Tokenomics</title>
-          <rect x="32" y="1644" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="32" y="1644" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1668) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="32" y="1472" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="32" y="1472" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1496) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="61" y="1669.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-env-tokenomics</text>
-          <text x="61" y="1686" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
+          <text data-node-label="" x="61" y="1497.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-env-tokenomics</text>
+          <text x="61" y="1514" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
         <g id="node-ki-env-housekeeping" data-node-id="ki-env-housekeeping" data-node-label="ki-env-housekeeping" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping, environment · opt-in, Environment · 3 skills › Environment · Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 3 skills › Environment · Housekeeping" data-node-card="">
           <title>ki-env-housekeeping · environment · opt-in · Environment · 3 skills › Environment · Housekeeping</title>
-          <rect x="32" y="1784" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="32" y="1784" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1808) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="32" y="1612" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="32" y="1612" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1636) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="61" y="1809.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-env-housekeeping</text>
-          <text x="61" y="1826" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
+          <text data-node-label="" x="61" y="1637.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-env-housekeeping</text>
+          <text x="61" y="1654" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">environment · opt-in</text>
         </g>
 
         <g id="node-ki-design-system" data-node-id="ki-design-system" data-node-label="ki-design-system" tabindex="0" role="button" aria-label="Focus ki-design-system, design · opt-in, Design · 1 skill" aria-pressed="false" data-node-kind="database" data-node-sublabel="design · opt-in" data-node-context="Design · 1 skill" data-node-card="">
@@ -1503,59 +1489,59 @@ opened. The complete license is preserved in
 
         <g id="node-ki-diagrams" data-node-id="ki-diagrams" data-node-label="ki-diagrams" tabindex="0" role="button" aria-label="Focus ki-diagrams, fundamentals + records · opt-in, Authoring · 5 skills › Fundamentals · Repository and writing" aria-pressed="false" data-node-kind="database" data-node-sublabel="fundamentals + records · opt-in" data-node-context="Authoring · 5 skills › Fundamentals · Repository and writing" data-node-card="">
           <title>ki-diagrams · fundamentals + records · opt-in · Authoring · 5 skills › Fundamentals · Repository and writing</title>
-          <rect x="712" y="1784" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="1784" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g data-sigil-anchor=""><g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1793) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="32" y="1784" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="32" y="1784" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g data-sigil-anchor=""><g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1793) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g></g>
-          <text data-node-label="" x="741" y="1803" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-diagrams</text>
-          <text x="718" y="1826" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="188"><tspan x="718" dy="-6.5">fundamentals + </tspan><tspan x="718" dy="13">records · opt-in</tspan></text>
+          <text data-node-label="" x="61" y="1803" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-diagrams</text>
+          <text x="38" y="1826" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="188"><tspan x="38" dy="-6.5">fundamentals + </tspan><tspan x="38" dy="13">records · opt-in</tspan></text>
         </g>
 
         <g id="node-ki-decision-records" data-node-id="ki-decision-records" data-node-label="ki-decision-records" tabindex="0" role="button" aria-label="Focus ki-decision-records, records · automatic, Authoring · 5 skills › Records and code · Records" aria-pressed="false" data-node-kind="backend" data-node-sublabel="records · automatic" data-node-context="Authoring · 5 skills › Records and code · Records" data-node-card="">
           <title>ki-decision-records · records · automatic · Authoring · 5 skills › Records and code · Records</title>
-          <rect x="712" y="1924" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="32" y="1924" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="32" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(41 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="741" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-decision-records</text>
-          <text x="741" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
+          <text data-node-label="" x="61" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-decision-records</text>
+          <text x="61" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
         </g>
 
         <g id="node-ki-guides" data-node-id="ki-guides" data-node-label="ki-guides" tabindex="0" role="button" aria-label="Focus ki-guides, records · automatic, Authoring · 5 skills › Records and code · Records" aria-pressed="false" data-node-kind="backend" data-node-sublabel="records · automatic" data-node-context="Authoring · 5 skills › Records and code · Records" data-node-card="">
           <title>ki-guides · records · automatic · Authoring · 5 skills › Records and code · Records</title>
-          <rect x="920" y="1924" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="920" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(929 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="240" y="1924" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="240" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(249 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="949" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-guides</text>
-          <text x="949" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
+          <text data-node-label="" x="269" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-guides</text>
+          <text x="269" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
         </g>
 
         <g id="node-ki-specs" data-node-id="ki-specs" data-node-label="ki-specs" tabindex="0" role="button" aria-label="Focus ki-specs, records · automatic, Authoring · 5 skills › Records and code · Records" aria-pressed="false" data-node-kind="backend" data-node-sublabel="records · automatic" data-node-context="Authoring · 5 skills › Records and code · Records" data-node-card="">
           <title>ki-specs · records · automatic · Authoring · 5 skills › Records and code · Records</title>
-          <rect x="1128" y="1924" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="1128" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1137 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="448" y="1924" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="448" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(457 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="1157" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-specs</text>
-          <text x="1157" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
+          <text data-node-label="" x="477" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-specs</text>
+          <text x="477" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
         </g>
 
         <g id="node-ki-exchange-dynamics" data-node-id="ki-exchange-dynamics" data-node-label="ki-exchange-dynamics" tabindex="0" role="button" aria-label="Focus ki-exchange-dynamics, acquire · opt-in, Authoring · 5 skills › Acquire" aria-pressed="false" data-node-kind="database" data-node-sublabel="acquire · opt-in" data-node-context="Authoring · 5 skills › Acquire" data-node-card="">
           <title>ki-exchange-dynamics · acquire · opt-in · Authoring · 5 skills › Acquire</title>
-          <rect x="712" y="2064" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="2064" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 2088) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="32" y="2064" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="32" y="2064" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 2088) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="741" y="2089.5" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="165">ki-exchange-dynamics</text>
-          <text x="741" y="2106" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
+          <text data-node-label="" x="61" y="2089.5" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="165">ki-exchange-dynamics</text>
+          <text x="61" y="2106" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
         </g>
 
         <!-- Connection labels -->
@@ -1672,54 +1658,49 @@ opened. The complete license is preserved in
           <text data-boundary-label="" x="696" y="1135" class="t-cloud" font-size="9" font-weight="600">Agentic Ecosystems · 4 skills</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="22" data-composition-frame-kind="region" data-composition-frame-label="Acquire · 1 skill">
-          <rect data-graph-role="structural-frame-label-mask" x="12" y="1312" width="101.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="16" y="1325" class="t-cloud" font-size="9" font-weight="600">Acquire · 1 skill</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="22" data-composition-frame-kind="region" data-composition-frame-label="Environment · MCP binding">
+          <rect data-graph-role="structural-frame-label-mask" x="26" y="1312" width="145" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="30" y="1325" class="t-cloud" font-size="9" font-weight="600">Environment · MCP binding</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="23" data-composition-frame-kind="region" data-composition-frame-label="Environment · MCP binding">
-          <rect data-graph-role="structural-frame-label-mask" x="26" y="1484" width="145" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="30" y="1497" class="t-cloud" font-size="9" font-weight="600">Environment · MCP binding</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="23" data-composition-frame-kind="region" data-composition-frame-label="Environment · Tokenomics">
+          <rect data-graph-role="structural-frame-label-mask" x="26" y="1452" width="139.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="30" y="1465" class="t-cloud" font-size="9" font-weight="600">Environment · Tokenomics</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="24" data-composition-frame-kind="region" data-composition-frame-label="Environment · Tokenomics">
-          <rect data-graph-role="structural-frame-label-mask" x="26" y="1624" width="139.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="30" y="1637" class="t-cloud" font-size="9" font-weight="600">Environment · Tokenomics</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="24" data-composition-frame-kind="region" data-composition-frame-label="Environment · Housekeeping">
+          <rect data-graph-role="structural-frame-label-mask" x="26" y="1592" width="150.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="30" y="1605" class="t-cloud" font-size="9" font-weight="600">Environment · Housekeeping</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="25" data-composition-frame-kind="region" data-composition-frame-label="Environment · Housekeeping">
-          <rect data-graph-role="structural-frame-label-mask" x="26" y="1764" width="150.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="30" y="1777" class="t-cloud" font-size="9" font-weight="600">Environment · Housekeeping</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="25" data-composition-frame-kind="region" data-composition-frame-label="Environment · 3 skills">
+          <rect data-graph-role="structural-frame-label-mask" x="12" y="1294" width="128.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="16" y="1307" class="t-cloud" font-size="9" font-weight="600">Environment · 3 skills</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="26" data-composition-frame-kind="region" data-composition-frame-label="Environment · 3 skills">
-          <rect data-graph-role="structural-frame-label-mask" x="12" y="1466" width="128.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="16" y="1479" class="t-cloud" font-size="9" font-weight="600">Environment · 3 skills</text>
-        </g>
-
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="27" data-composition-frame-kind="region" data-composition-frame-label="Design · 1 skill">
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="26" data-composition-frame-kind="region" data-composition-frame-label="Design · 1 skill">
           <rect data-graph-role="structural-frame-label-mask" x="692" y="1592" width="96.39999999999999" height="16" rx="3" class="c-mask"/>
           <text data-boundary-label="" x="696" y="1605" class="t-cloud" font-size="9" font-weight="600">Design · 1 skill</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="28" data-composition-frame-kind="region" data-composition-frame-label="Fundamentals · Repository and writing">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="1764" width="209.79999999999998" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="1777" class="t-cloud" font-size="9" font-weight="600">Fundamentals · Repository and writing</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="27" data-composition-frame-kind="region" data-composition-frame-label="Fundamentals · Repository and writing">
+          <rect data-graph-role="structural-frame-label-mask" x="26" y="1764" width="209.79999999999998" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="30" y="1777" class="t-cloud" font-size="9" font-weight="600">Fundamentals · Repository and writing</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="29" data-composition-frame-kind="region" data-composition-frame-label="Records and code · Records">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="1904" width="150.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="1917" class="t-cloud" font-size="9" font-weight="600">Records and code · Records</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="28" data-composition-frame-kind="region" data-composition-frame-label="Records and code · Records">
+          <rect data-graph-role="structural-frame-label-mask" x="26" y="1904" width="150.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="30" y="1917" class="t-cloud" font-size="9" font-weight="600">Records and code · Records</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="30" data-composition-frame-kind="region" data-composition-frame-label="Acquire">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="2044" width="47.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="2057" class="t-cloud" font-size="9" font-weight="600">Acquire</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="29" data-composition-frame-kind="region" data-composition-frame-label="Acquire">
+          <rect data-graph-role="structural-frame-label-mask" x="26" y="2044" width="47.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="30" y="2057" class="t-cloud" font-size="9" font-weight="600">Acquire</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="31" data-composition-frame-kind="region" data-composition-frame-label="Authoring · 5 skills">
-          <rect data-graph-role="structural-frame-label-mask" x="692" y="1746" width="118" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="696" y="1759" class="t-cloud" font-size="9" font-weight="600">Authoring · 5 skills</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="30" data-composition-frame-kind="region" data-composition-frame-label="Authoring · 5 skills">
+          <rect data-graph-role="structural-frame-label-mask" x="12" y="1746" width="118" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="16" y="1759" class="t-cloud" font-size="9" font-weight="600">Authoring · 5 skills</text>
         </g>
 
         <!-- Legend -->

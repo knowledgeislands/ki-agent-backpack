@@ -9,13 +9,13 @@ test('source-loaded remediation inventory covers every structured criterion exac
 
   expect(inventory.issues).toEqual([])
   expect(inventory.counts).toEqual({
-    catalogues: 37,
-    criteria: 978,
-    mechanical: 636,
-    judgment: 420,
+    catalogues: 36,
+    criteria: 965,
+    mechanical: 627,
+    judgment: 416,
     hybrid: 78,
-    automatic: 108,
-    diagnostic: 507,
+    automatic: 107,
+    diagnostic: 499,
     guarded: 21
   })
   expect(inventory.counts.mechanical).toBe(
@@ -36,7 +36,7 @@ test('source-loaded remediation inventory covers every structured criterion exac
   const reportOnly = inventory.entries.filter(
     ({ remediation }) => remediation === 'diagnostic' || remediation === 'guarded'
   )
-  expect(reportOnly).toHaveLength(528)
+  expect(reportOnly).toHaveLength(520)
   expect(reportOnly.filter((entry) => reportOnlyDisposition(entry) === 'candidate-deferred')).toHaveLength(0)
-  expect(reportOnly.filter((entry) => reportOnlyDisposition(entry) === 'justified-boundary')).toHaveLength(528)
+  expect(reportOnly.filter((entry) => reportOnlyDisposition(entry) === 'justified-boundary')).toHaveLength(520)
 })

@@ -128,7 +128,6 @@ adapter = "roadmap"
 [skills.ki-work-roadmap]
 # Mirrors the skills/ guild directories.
 components = [
-  "acquire",
   "agentic-ecosystems",
   "authoring",
   "design",
@@ -153,8 +152,6 @@ RTP = "Runtime portability"
 [skills.ki-diagrams]
 
 [skills.ki-acquire]
-
-[skills.ki-dodecakrisis]
 
 [skills.ki-knowledge-graph]
 

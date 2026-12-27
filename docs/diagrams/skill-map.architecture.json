@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "650971a9bb6962f42492d0f3b9443a95eaa89c48"
+      "revision": "3963c00e08d4e8db9a908c0b99897f0d90780afc"
     },
     "legend": {
       "mode": "auto",
@@ -603,25 +603,6 @@
       ]
     },
     {
-      "id": "ki-dodecakrisis",
-      "type": "database",
-      "label": "ki-dodecakrisis",
-      "sublabel": "acquire · opt-in",
-      "sources": [
-        {
-          "path": "skills/acquire/ki-dodecakrisis/SKILL.md"
-        }
-      ],
-      "pos": [
-        32,
-        1332
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-env-binding",
       "type": "database",
       "label": "ki-env-binding",
@@ -633,7 +614,7 @@
       ],
       "pos": [
         32,
-        1504
+        1332
       ],
       "size": [
         200,
@@ -652,7 +633,7 @@
       ],
       "pos": [
         32,
-        1644
+        1472
       ],
       "size": [
         200,
@@ -671,7 +652,7 @@
       ],
       "pos": [
         32,
-        1784
+        1612
       ],
       "size": [
         200,
@@ -708,7 +689,7 @@
         }
       ],
       "pos": [
-        712,
+        32,
         1784
       ],
       "size": [
@@ -727,7 +708,7 @@
         }
       ],
       "pos": [
-        712,
+        32,
         1924
       ],
       "size": [
@@ -746,7 +727,7 @@
         }
       ],
       "pos": [
-        920,
+        240,
         1924
       ],
       "size": [
@@ -765,7 +746,7 @@
         }
       ],
       "pos": [
-        1128,
+        448,
         1924
       ],
       "size": [
@@ -784,7 +765,7 @@
         }
       ],
       "pos": [
-        712,
+        32,
         2064
       ],
       "size": [
@@ -1010,14 +991,6 @@
     },
     {
       "kind": "region",
-      "label": "Acquire · 1 skill",
-      "wraps": [
-        "ki-dodecakrisis"
-      ],
-      "pad": 24
-    },
-    {
-      "kind": "region",
       "label": "Environment · MCP binding",
       "wraps": [
         "ki-env-binding"
@@ -1113,7 +1086,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "40 skills in 8 concerns and 10 functional areas: 3 always on, 14 automatic, 19 opt-in, 4 commands.",
+        "39 skills in 7 concerns and 10 functional areas: 3 always on, 14 automatic, 18 opt-in, 4 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

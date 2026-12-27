@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "d35e0452baa9a8072b01a5fe890cd4cc842e279c"
+      "revision": "3963c00e08d4e8db9a908c0b99897f0d90780afc"
     },
     "legend": {
       "mode": "auto",
@@ -53,26 +53,6 @@
       ]
     },
     {
-      "id": "ki-dodecakrisis",
-      "type": "database",
-      "label": "ki-dodecakrisis",
-      "sublabel": "acquire · opt-in",
-      "sources": [
-        {
-          "path": "skills/acquire/ki-dodecakrisis/SKILL.md"
-        }
-      ],
-      "tag": "R13 · CM · F6",
-      "pos": [
-        32,
-        188
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
       "id": "ki-exchange-dynamics",
       "type": "database",
       "label": "ki-exchange-dynamics",
@@ -84,7 +64,7 @@
       ],
       "tag": "R14 · CM · F5",
       "pos": [
-        288,
+        32,
         188
       ],
       "size": [
@@ -105,7 +85,7 @@
       "tag": "R21 · CM · F28",
       "pos": [
         288,
-        64
+        188
       ],
       "size": [
         208,
@@ -116,9 +96,8 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "Acquire · 4 skills",
+      "label": "Acquire · 3 skills",
       "wraps": [
-        "ki-dodecakrisis",
         "ki-acquire",
         "ki-knowledge-graph",
         "ki-exchange-dynamics"
@@ -142,7 +121,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "4 skills, 0 outside prerequisites, 0 outside dependents, 0 composition and 0 optional edges, read from SKILL.md frontmatter.",
+        "3 skills, 0 outside prerequisites, 0 outside dependents, 0 composition and 0 optional edges, read from SKILL.md frontmatter.",
         "Home in another area: ki-knowledge-graph; only edges within this area are drawn for them here, and their home area's diagram draws the rest.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]

@@ -129,7 +129,7 @@ export const FUNCTIONAL_AREAS: readonly FunctionalArea[] = [
     purpose: 'bring outside sources into a knowledge base',
     groups: [
       {
-        skills: ['ki-dodecakrisis', 'ki-acquire', 'ki-knowledge-graph', 'ki-exchange-dynamics']
+        skills: ['ki-acquire', 'ki-knowledge-graph', 'ki-exchange-dynamics']
       }
     ]
   },

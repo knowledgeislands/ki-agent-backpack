@@ -183,7 +183,7 @@ yes = [
   "Should this ChatGPT project's conversation get a full-thread snapshot or a digest?",
 ]
 no = [
-  "Sort my mailbox before Deposit",
+  "Analyse the sentiment and tension across this captured meeting's phases",
 ]
 
 [ki-radar]

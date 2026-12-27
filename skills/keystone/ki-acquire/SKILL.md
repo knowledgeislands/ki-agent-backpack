@@ -24,7 +24,7 @@ Read [the common acquisition standard](references/standard-acquisition.md), then
 
 This skill owns the common capture contract and leads the Acquire guild, which brings knowledge in from outside; its provider references add source completeness and capability rules, repository guides supply local paths, publication authority and environment steps, and Knowledge Islands owns the durable lifecycle and rationale. The [generated rubric](references/rubric.md) holds the review criteria. This skill accepts no repository configuration properties.
 
-Guild members: [`ki-dodecakrisis`](../../acquire/ki-dodecakrisis/SKILL.md) for sorting a mailbox before Deposit. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the provider acquisitions.
+The Acquire guild has no other members. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the provider acquisitions.
 
 Each provider's capture contract is a reference loaded only for that provider, after the common standard: [the Granola provider reference](references/standard-provider-granola.md) for Granola meetings, and [the `chatgpt` provider reference](references/standard-provider-chatgpt.md) for readable conversations from that provider. Each closes with its execution and mode notes, which add to the modes below.
 

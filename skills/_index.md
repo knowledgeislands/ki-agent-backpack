@@ -19,19 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 40 skills: 36 governance skills, 3 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
-
-### Acquire
-
-#### `ki-dodecakrisis`
-
-Govern D12, the Dodecakrisis: the ten sorting rules, mailbox queues and tags, guarded rules with a D12 prefix, protected labels read from the mail server, age-based sweeps, Deposit routes and the learning loop that turns corrections into proposed rules. Use to set up, audit, sort, sweep or improve a D12 mailbox; `ki-acquire` owns what happens after Deposit.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | sort <mailbox> | sweep <mailbox> | learn <mailbox> | help | refresh`
-- **Dependencies:** None
-- **Runtime:** Portable
+This source backpack publishes 39 skills: 35 governance skills, 3 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Agentic Ecosystems
 
