@@ -5,8 +5,8 @@
  * skill-less baseline (which still sees the user's ambient CLAUDE.md) cannot
  * already answer it. The global CLAUDE.md states the headline "wide table →
  * footnote" rule, so we deliberately do NOT test that; we test the rules it says
- * "live in the skill": the footnote-marker SERIES, the GFM preference +
- * angle-bracket form, TOML presentation, and knowledge-promotion routing.
+ * "live in the skill": the footnote-marker SERIES, the GFM standard with its
+ * legacy-syntax allowance + angle-bracket form, TOML presentation, and knowledge-promotion routing.
  *
  * Assertions are regexes over the answer text — the deterministic half of the
  * hybrid score. The `rubric` is handed to the LLM judge for the qualitative half.
@@ -47,7 +47,9 @@ export const scenarios: Scenario[] = [
       { name: 'names GFM as the standard', re: /GFM|GitHub[- ]flavou?red/i },
       { name: 'recommends relative links', re: /relative (markdown )?link/i },
       { name: 'angle-bracket destinations', re: /angle[- ]bracket|\(<[^>\n]+>\)/i },
-      { name: 'tolerates existing legacy syntax', re: /support|tolerat|remain|existing|legacy/i },
+      { name: 'tolerates existing legacy syntax', re: /tolerat|legacy|backwards?[- ]compatib/i },
+      { name: 'writes no fresh legacy syntax', re: /(not|never|no|don.t|avoid)[^.\n]{0,40}(fresh|new)|(not|never)[^.\n]{0,20}(written|writ|add)[^.\n]{0,20}(fresh|new)/i },
+      { name: 'migrates piecemeal', re: /piecemeal|(touch|edit|revisit)[^.\n]{0,60}(migrat|convert)|(migrat|convert)[^.\n]{0,60}(touch|edit|revisit)/i },
       { name: 'normalises encoded spaces', re: /%20|encoded space/i }
     ],
     rubric:

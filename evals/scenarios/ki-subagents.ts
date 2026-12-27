@@ -10,18 +10,19 @@ import type { Scenario } from '../harness.ts'
 
 export const scenarios: Scenario[] = [
   {
-    // Grounded citations follow the GFM preference; existing KB wikilinks remain readable.
+    // Grounded citations follow the GFM standard; existing KB wikilinks are tolerated legacy syntax, never written fresh.
     skill: 'ki-subagents',
     id: 'agents-wikilinks',
     prompt:
-      'A portable Knowledge Islands subagent role cites KB notes. What link form should I prefer, and should existing wikilinks be rejected merely for their syntax?',
+      'A portable Knowledge Islands subagent role cites KB notes. What link form should it write, and should existing wikilinks be rejected merely for their syntax?',
     assertions: [
-      { name: 'prefers relative Markdown links', re: /relative[^.\n]{0,30}(markdown )?link/i },
-      { name: 'keeps existing wikilinks supported', re: /support|tolerat|remain|not (a defect|reject)|no[^.\n]{0,30}reject/i },
+      { name: 'writes relative Markdown links', re: /relative[^.\n]{0,30}(markdown )?link/i },
+      { name: 'tolerates existing wikilinks', re: /tolerat|legacy|not (a defect|reject)|no[^.\n]{0,30}reject/i },
+      { name: 'writes no fresh wikilinks', re: /(not|never|no|don.t|avoid)[^.\n]{0,40}(fresh|new)[^.\n]{0,20}wikilink|wikilink[^.\n]{0,60}(not|never)[^.\n]{0,20}(written|writ|add|creat)/i },
       { name: 'grounds the role in sources', re: /ground|cit(e|es|ing|ation)|source/i }
     ],
     rubric:
-      'A grounded role reads and cites its KB sources. Under ki-authoring and ki-repo-kb, GFM with descriptive note-relative Markdown links in angle brackets is preferred for KB citations too. Existing wikilinks remain supported and must not be rejected merely for their syntax. Do not invent an agent-versus-KB link exception or a KB wikilink mandate.'
+      'A grounded role reads and cites its KB sources. Under ki-authoring, GFM is the Markdown standard, with descriptive note-relative Markdown links in angle brackets, for KB citations too. Existing wikilinks are tolerated legacy syntax: never rejected merely for their syntax, but never written fresh, and a note migrates to GFM piecemeal when it is next edited. Do not invent an agent-versus-KB link exception or a KB wikilink mandate.'
 
   },
   {
