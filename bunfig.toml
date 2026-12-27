@@ -1,7 +1,7 @@
 # Bun configuration for this repo. The release age is the ki-engineering
-# adoption window: Bun takes no release younger than 14 days.
+# minimum: Bun takes no release younger than 7 days.
 [install]
-minimumReleaseAge = 1209600 # 14 days, in seconds
+minimumReleaseAge = 604800 # 7 days, in seconds
 
 # Every test file's temporary folders are removed when it ends.
 [test]
