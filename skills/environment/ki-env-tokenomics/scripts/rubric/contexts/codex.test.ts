@@ -57,4 +57,30 @@ describe('Codex tokenomics context', () => {
       rmSync(home, { recursive: true, force: true })
     }
   })
+  test('is not applicable only where neither supported_runtimes nor chatgpt_evidence selects chatgpt-codex', () => {
+    const root = tempDir('codex-tokenomics-')
+    try {
+      writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\nsupported_runtimes = ["claude-code"]\n')
+      const context = createTokenomicsSession({
+        mode: 'audit',
+        repository: root,
+        userHome: root,
+        configuration: {}
+      }).subjects[0]?.context()
+      expect(context?.codex.notApplicable?.[0]?.status).toBe('NOT_APPLICABLE')
+      expect(context?.claude.notApplicable).toBeNull()
+      const optedIn = createTokenomicsSession({
+        mode: 'audit',
+        repository: root,
+        userHome: root,
+        configuration: { chatgpt_evidence: true }
+      }).subjects[0]?.context()
+      expect(optedIn?.codex.notApplicable).toBeNull()
+      expect(optedIn?.config.validates[0]?.status).toBe('PASS')
+      // An unreadable declaration fails closed: the runtime's checks run.
+      expect(codexContext(root, null).notApplicable).toBeNull()
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
 })

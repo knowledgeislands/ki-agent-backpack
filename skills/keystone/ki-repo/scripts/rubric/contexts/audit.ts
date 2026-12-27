@@ -1007,7 +1007,11 @@ const RETIRED_TABLE_GUIDANCE: Readonly<Record<string, string>> = {
   'ki-repo-kb-live-artifacts': KB_SETTINGS,
   'ki-repo-kb-principal': KB_SETTINGS,
   'ki-repo-kb-streams': KB_SETTINGS,
-  'ki-trades': '; no repository keeps a trades area'
+  'ki-trades': '; no repository keeps a trades area',
+  'ki-env-tokenomics-claude':
+    '; where supported_runtimes does not declare claude-code, set claude_evidence = true there instead',
+  'ki-env-tokenomics-chatgpt':
+    '; where supported_runtimes does not declare chatgpt-codex, set chatgpt_evidence = true there instead'
 }
 const retiredTableMessage = ({ skill, successor }: RetiredSkillTable): string =>
   successor === null

@@ -507,11 +507,7 @@ describe('runtime environment coverage', () => {
     })
     runRuntimeCoverageConform(session)
 
-    const expected = [
-      'ki-env-binding',
-      'ki-env-housekeeping',
-      'ki-env-tokenomics'
-    ]
+    const expected = ['ki-env-binding', 'ki-env-housekeeping', 'ki-env-tokenomics']
     expect(inspected).toEqual([expected])
     expect(requested).toEqual([expected])
     expect(session.proposal()).toEqual({ writes: [] })
@@ -1101,6 +1097,29 @@ describe('repository kind and Knowledge Base stores', () => {
         )
       })
     ])
+  })
+
+  test('maps a leftover tokenomics adapter table to its family evidence key', async () => {
+    const root = repository()
+    for (const [family, runtime] of [
+      ['claude', 'claude-code'],
+      ['chatgpt', 'chatgpt-codex']
+    ] as const) {
+      const skill = `ki-env-tokenomics-${family}`
+      writeFileSync(join(root, '.ki.toml'), `${project}[skills.${skill}]\n`)
+      expect(
+        (await collectAuditFindings([root], undefined, [{ skill, successor: 'ki-env-tokenomics' }])).findings.filter(
+          (finding) => finding.code === 'STRUCT-2'
+        )
+      ).toEqual([
+        expect.objectContaining({
+          level: 'WARN',
+          message: expect.stringContaining(
+            `declares the retired [skills.${skill}], whose settings belong to ki-env-tokenomics — remove it, moving any setting it needs under [skills.ki-env-tokenomics]; where supported_runtimes does not declare ${runtime}, set ${family}_evidence = true there instead`
+          )
+        })
+      ])
+    }
   })
 
   test('warns on a retired skill table the ki command skipped, naming the skill that takes its settings', async () => {

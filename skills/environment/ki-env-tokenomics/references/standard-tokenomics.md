@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:26:13Z
+ki-revised: 2026-12-27T09:51:20Z
 ki-status: in force
 ---
 
@@ -88,6 +88,8 @@ Only `[skills.ki-env-tokenomics]` is read, validate-down. Recognised scalar keys
 - positive integer `context_window_tokens`;
 - `preferred_model_type` (`frontier`, `reasoning`, `standard`, or `fast`);
 - boolean `claude_evidence` and `chatgpt_evidence`, each of which, when `true`, runs its family's runtime-reference checks although `supported_runtimes` does not name the family's runtime.
+
+A leftover `[skills.ki-env-tokenomics-claude]` or `[skills.ki-env-tokenomics-chatgpt]` table from the retired runtime adapters is removed, and where `supported_runtimes` does not declare its runtime it becomes `claude_evidence = true` or `chatgpt_evidence = true` on this table.
 
 `budgets` and `model_tier_bindings`, when present, must be tables. `budgets` may contain only positive numeric values for the default budget categories. `model_tier_bindings` may contain only portable model-type keys with non-empty strings. Unknown keys WARN; malformed recognised values, including non-table nested values, FAIL.
 
