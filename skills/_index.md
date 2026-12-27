@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 50 skills: 45 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 48 skills: 43 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -87,33 +87,13 @@ Maintain one evidence-backed radar, reviewed monthly, for agentic protocols, int
 
 #### `ki-subagents`
 
-Define or assess runtime-neutral KI subagent roles: identity, delegation purpose, instructions, lane, grounding, hand-offs, orchestration, and evidence. Use before a native projection; use `ki-subagents-claude` or `ki-subagents-chatgpt` for runtime files, and `ki-agentic-ecosystems` for what a subagent is.
+Define, audit or write KI subagent roles: runtime-neutral identity, delegation purpose, instructions, lane, grounding, hand-offs, orchestration and evidence, and their native agent files, Claude Code Markdown/YAML and Codex TOML, with their source shape and fields. Use `ki-agentic-ecosystems` for what a subagent is and `ki-skills` for a SKILL.md.
 
 - **Kind:** Governance
 - **Applicability:** Detected
-- **Arguments:** `audit | conform | educate | refresh | help`
+- **Arguments:** `audit [agent-or-dir] | conform [agent] | educate [description] | refresh | help`
 - **Dependencies:** None
 - **Runtime:** Portable
-
-#### `ki-subagents-chatgpt`
-
-Audit or write Codex TOML projections of approved portable KI subagent roles. Use for Codex-native agent source shape and fields; use `ki-subagents` for runtime-neutral role design and `ki-subagents-claude` for Claude Markdown/YAML.
-
-- **Kind:** Governance
-- **Applicability:** Detected
-- **Arguments:** `audit | conform | educate | refresh | help`
-- **Dependencies:** `ki-subagents`
-- **Runtime:** Runtime-bound: `chatgpt-codex`
-
-#### `ki-subagents-claude`
-
-Audit or write Claude Code Markdown/YAML projections of approved portable KI subagent roles. Use for Claude-native agent source shape and fields; use `ki-subagents` for runtime-neutral role design and `ki-subagents-chatgpt` for Codex TOML.
-
-- **Kind:** Governance
-- **Applicability:** Detected
-- **Arguments:** `audit <agent-or-dir> | conform <agent> | help | educate <description> | refresh`
-- **Dependencies:** `ki-subagents`
-- **Runtime:** Runtime-bound: `claude-code`
 
 ### Authoring
 
@@ -316,7 +296,7 @@ Lead the Repository guild and audit or conform the universal KI repository contr
 - **Kind:** Governance
 - **Leads:** Repository
 - **Applicability:** Baseline
-- **Detects:** `ki-decision-records`, `ki-design`, `ki-engineering`, `ki-guides`, `ki-repo-kb`, `ki-repo-mcp`, `ki-repo-packages`, `ki-repo-tools`, `ki-repo-website`, `ki-repo-website-cloudflare`, `ki-repo-website-content`, `ki-repo-website-interactive`, `ki-skills`, `ki-specs`, `ki-subagents`, `ki-subagents-chatgpt`, `ki-subagents-claude`, `ki-work-package`
+- **Detects:** `ki-decision-records`, `ki-design`, `ki-engineering`, `ki-guides`, `ki-repo-kb`, `ki-repo-mcp`, `ki-repo-packages`, `ki-repo-tools`, `ki-repo-website`, `ki-repo-website-cloudflare`, `ki-repo-website-content`, `ki-repo-website-interactive`, `ki-skills`, `ki-specs`, `ki-subagents`, `ki-work-package`
 - **Arguments:** `audit | conform <repo> | educate <repo> | help | refresh | review [scope] | review close <REV-NNN>`
 - **Dependencies:** `ki-authoring`, `ki-git`
 - **Runtime:** Runtime-bound; supported runtimes are resolved by its host contract

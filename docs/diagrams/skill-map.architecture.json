@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "8c9298974608e61af6990587a44d2dee6b77c91f"
+      "revision": "3a25cc07e55f87223af427436d2d469821661d2a"
     },
     "legend": {
       "mode": "auto",
@@ -641,44 +641,6 @@
       ]
     },
     {
-      "id": "ki-subagents-chatgpt",
-      "type": "backend",
-      "label": "ki-subagents-chatgpt",
-      "sublabel": "agentic · automatic",
-      "sources": [
-        {
-          "path": "skills/agentic-ecosystems/ki-subagents-chatgpt/SKILL.md"
-        }
-      ],
-      "pos": [
-        920,
-        1384
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
-      "id": "ki-subagents-claude",
-      "type": "backend",
-      "label": "ki-subagents-claude",
-      "sublabel": "agentic · automatic",
-      "sources": [
-        {
-          "path": "skills/agentic-ecosystems/ki-subagents-claude/SKILL.md"
-        }
-      ],
-      "pos": [
-        1128,
-        1384
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-agentic-bots",
       "type": "frontend",
       "label": "ki-agentic-bots",
@@ -689,8 +651,8 @@
         }
       ],
       "pos": [
-        712,
-        1468
+        920,
+        1384
       ],
       "size": [
         200,
@@ -709,7 +671,7 @@
       ],
       "pos": [
         712,
-        1608
+        1524
       ],
       "size": [
         200,
@@ -861,7 +823,7 @@
       ],
       "pos": [
         712,
-        1780
+        1696
       ],
       "size": [
         200,
@@ -880,7 +842,7 @@
       ],
       "pos": [
         920,
-        1780
+        1696
       ],
       "size": [
         200,
@@ -899,7 +861,7 @@
       ],
       "pos": [
         712,
-        1952
+        1868
       ],
       "size": [
         200,
@@ -918,7 +880,7 @@
       ],
       "pos": [
         712,
-        2092
+        2008
       ],
       "size": [
         200,
@@ -937,7 +899,7 @@
       ],
       "pos": [
         920,
-        2092
+        2008
       ],
       "size": [
         200,
@@ -956,7 +918,7 @@
       ],
       "pos": [
         1128,
-        2092
+        2008
       ],
       "size": [
         200,
@@ -975,7 +937,7 @@
       ],
       "pos": [
         712,
-        2232
+        2148
       ],
       "size": [
         200,
@@ -1183,8 +1145,6 @@
       "label": "Agentic ecosystems",
       "wraps": [
         "ki-subagents",
-        "ki-subagents-chatgpt",
-        "ki-subagents-claude",
         "ki-agentic-bots"
       ],
       "pad": 10
@@ -1199,12 +1159,10 @@
     },
     {
       "kind": "region",
-      "label": "Agentic Ecosystems · 6 skills",
+      "label": "Agentic Ecosystems · 4 skills",
       "wraps": [
         "ki-delegation",
         "ki-subagents",
-        "ki-subagents-chatgpt",
-        "ki-subagents-claude",
         "ki-agentic-bots",
         "ki-radar"
       ],
@@ -1320,7 +1278,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "50 skills in 8 concerns and 10 functional areas: 3 always on, 18 automatic, 24 opt-in, 5 commands.",
+        "48 skills in 8 concerns and 10 functional areas: 3 always on, 16 automatic, 24 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }
