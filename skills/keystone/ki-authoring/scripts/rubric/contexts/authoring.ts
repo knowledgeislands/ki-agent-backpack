@@ -12,6 +12,7 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { TYPED } from '../../shared/typed-document.ts'
 import { type ChangeCitationHit, changeCitationHits } from './change-citations.ts'
 import { MARKDOWN_FILE, pathIssue, verifierIssue } from './exclusions.ts'
 import { type ProvenanceTagHit, provenanceTagHits } from './provenance.ts'
@@ -589,8 +590,6 @@ export const forwardField = (field: string): string =>
         .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
         .replace(/[_.]/g, '-')
         .toLowerCase()}`
-// A format's word and version ref, as `ki-document-type: change@<ref>`; a kind with no `@` has no format standard.
-const TYPED = /^([a-z][a-z0-9-]*)@(\S+)$/
 /**
  * The formats of a skill's own files, whose standards `ki-skills` owns and whose checks are its rubric's SKILL-FMT
  * items; FMT passes over them.

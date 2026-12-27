@@ -4,7 +4,7 @@ ki-document-type: skill@2026-11-17T00:55:00Z
 ki-kind: governance
 ki-applicability: detected
 ki-guild: repository
-ki-shared-dependencies: [ki-skills:rubric, ki-authoring:outside-fields, ki-authoring:held-paths]
+ki-shared-dependencies: [ki-skills:rubric, ki-authoring:outside-fields, ki-authoring:held-paths, ki-authoring:typed-document]
 ki-depends-on: []
 ki-optional-depends-on: [ki-decision-records, ki-work]
 ki-owns: ['-/_digests/README.md']
