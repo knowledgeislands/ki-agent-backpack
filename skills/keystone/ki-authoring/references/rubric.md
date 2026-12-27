@@ -125,8 +125,8 @@ The mechanical Markdown gate and reviewer-applied Markdown conventions.
   - _Review prompt:_ Assess whether table cells avoid long descriptive prose.
   - _Outcomes:_ conforming; move prose required; exclusion
   - _Conforming guidance:_ Move descriptive prose to footnotes or surrounding text, reshape the table, or record why the table is excluded.
-- **MD-callout [J] — callouts use a supported GitHub alert deliberately** — A callout uses the concise GitHub alert form with one supported label (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, or `CAUTION`) and only for a contextual aside, not ordinary prose or a required instruction. (standard-markdown.md#47-callouts)
-  - _Evidence scope:_ Every authored Markdown callout.
+- **MD-callout [J] — callouts use a supported GitHub alert deliberately** — A callout written or touched in a change uses the concise GitHub alert form with one supported label (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, or `CAUTION`) and only for a contextual aside, not ordinary prose or a required instruction. A legacy custom callout in a file not otherwise touched is tolerated until the file migrates. (standard-markdown.md#47-callouts)
+  - _Evidence scope:_ Every callout in a fresh or touched Markdown file; legacy callouts in untouched files are out of scope.
   - _Review prompt:_ Assess whether callouts use supported GitHub alerts, remain concise, and are reserved for genuine contextual asides.
   - _Outcomes:_ conforming; rewrite required; remove required
   - _Conforming guidance:_ Use a supported concise alert for a genuine aside, rewrite the content as ordinary prose, or remove the callout.

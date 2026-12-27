@@ -96,6 +96,8 @@ Wikilinks, embeds, custom callouts and other Obsidian-style syntax are a small b
 
 Migration is piecemeal; there is no single big conversion. A document migrates itself when it is revisited: a file you edit is converted as a whole to GFM in the same change, through the converter once it exists, with the conversion visible for review; if the converter refuses the file, flag it for a decision or record an approved exception.
 
+A mechanical link rewrite is not such an edit. Where a tool or script rewrites links across files, as `ki-repo`'s [note-name migration route](../../ki-repo/references/standard-repository.md#414-file-names) does when a note is renamed, it writes each rewritten link in the standard form, a descriptive note-relative Markdown link, and converts nothing else in the file, so a rename batch stays a rename.
+
 From time to time a repository may also migrate a batch of files, or the whole repository, to GFM deliberately, in a dedicated change with no unrelated edits, after the converter's dry run, verification and decisions on exceptions. Where a construct has no GFM equivalent, such as a block reference, a transclusion or a plugin query, the author decides its replacement or records an approved exception; it is never dropped silently.
 
 [Back to contents](#contents)
@@ -221,6 +223,8 @@ Do not use a callout for ordinary explanatory prose, a required procedural step,
 ```
 
 GitHub alerts are an intentional GitHub-flavoured Markdown extension. Use ordinary prose when the rendered target does not support them.
+
+These rules apply to a callout written fresh or in a file being touched. A legacy custom callout, such as an Obsidian callout with its own label or title, is tolerated in a file left otherwise untouched, and converts when the file migrates under [4.2](#42-markdown-flavour).
 
 [Back to contents](#contents)
 

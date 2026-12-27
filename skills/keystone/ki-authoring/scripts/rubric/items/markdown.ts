@@ -141,10 +141,10 @@ const MD_CALLOUT: RubricItem<MarkdownRubricContext> = {
   code: 'MD-callout',
   title: 'callouts use a supported GitHub alert deliberately',
   description:
-    'A callout uses the concise GitHub alert form with one supported label (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, or `CAUTION`) and only for a contextual aside, not ordinary prose or a required instruction.',
+    'A callout written or touched in a change uses the concise GitHub alert form with one supported label (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, or `CAUTION`) and only for a contextual aside, not ordinary prose or a required instruction. A legacy custom callout in a file not otherwise touched is tolerated until the file migrates.',
   sources: ['standard-markdown.md#47-callouts'],
   judgment: {
-    scope: 'Every authored Markdown callout.',
+    scope: 'Every callout in a fresh or touched Markdown file; legacy callouts in untouched files are out of scope.',
     prompt:
       'Assess whether callouts use supported GitHub alerts, remain concise, and are reserved for genuine contextual asides.',
     outcomes: ['conforming', 'rewrite required', 'remove required'],
