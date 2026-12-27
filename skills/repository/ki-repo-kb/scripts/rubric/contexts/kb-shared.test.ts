@@ -1,5 +1,6 @@
-import { afterEach, expect, test } from 'bun:test'
+import { afterEach, expect, spyOn, test } from 'bun:test'
 import { createHash } from 'node:crypto'
+import * as fs from 'node:fs'
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -132,6 +133,23 @@ test('a declared shared store is read through its links, each rule counted under
   expect(findings.filter((finding) => finding.level === 'FAIL')).toEqual([
     expect.objectContaining({ code: 'LINK-1', message: expect.stringContaining('pillars/Day.md: [[Duplicate]].') })
   ])
+})
+
+test('the findings read the same whatever order the file system lists a folder in', () => {
+  const { host } = fixture(['notes', 'shared', 'sources'])
+  const messages = (): string[] => collectKbAuditEvidence(host).map((finding) => `${finding.code} ${finding.message}`)
+  const listed = messages()
+  // Every listing comes back reversed, as a file system with another directory order would give it.
+  const original = fs.readdirSync
+  const reversed = spyOn(fs, 'readdirSync').mockImplementation(((...args: Parameters<typeof original>) =>
+    [...original(...args)].reverse()) as typeof original)
+  try {
+    const reread = messages()
+    expect(reversed).toHaveBeenCalled()
+    expect(reread).toEqual(listed)
+  } finally {
+    reversed.mockRestore()
+  }
 })
 
 test('host links into a shared store resolve, and host ambiguity it causes warns apart', () => {

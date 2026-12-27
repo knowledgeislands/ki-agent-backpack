@@ -88,6 +88,9 @@ export const digestReadme = {
     '# Session digests\n\nThis directory holds temporary session digests while `ki-repo-kb` is declared. Digests are produced outputs awaiting extraction or routing; delete a digest after its useful content reaches the proper owner. This README remains as the capability boundary.\n'
 } as const
 
+/** Code-unit order, the same on every file system and under every locale. */
+const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
+
 /**
  * The session-digest folder's name in the outbound zone: `_digests`, or the spelling a base not yet renamed keeps, as
  * `_DIGESTS`, so a case-sensitive file system reads the same folder a case-insensitive one does. `ki-repo`'s FOLDER-1
@@ -97,7 +100,8 @@ const digestFolderName = (outbound: string, blocked: HeldGuard): string => {
   if (blocked(outbound)) return '_digests'
   let names: string[]
   try {
-    names = readdirSync(outbound)
+    // Sorted, so that where several spellings stand, the same one is chosen on every file system.
+    names = readdirSync(outbound).sort(compareNames)
   } catch {
     return '_digests'
   }
@@ -204,7 +208,10 @@ const isGraphFolderOnDisk = (path: string): boolean => {
 const graphFolders = (root: string, blocked: HeldGuard, folder = ''): string[] => {
   const found: string[] = []
   if (blocked(join(root, folder))) return found
-  const entries = readdirSync(join(root, folder), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
+  // Code-unit order, not locale order, so the graph folders list the same under every locale.
+  const entries = readdirSync(join(root, folder), { withFileTypes: true }).sort((left, right) =>
+    compareNames(left.name, right.name)
+  )
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue
     if (!folder && (entry.name === OLD_STREAMS || entry.name === 'tmp')) continue
@@ -376,7 +383,12 @@ const markdownFiles = (
   shared?: SharedWalk
 ): string[] => {
   if (blocked(directory)) return files
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+  // Sorted, because directory order differs between file systems and every finding built from this walk must read the
+  // same everywhere.
+  const entries = readdirSync(directory, { withFileTypes: true }).sort((left, right) =>
+    compareNames(left.name, right.name)
+  )
+  for (const entry of entries) {
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
     if (top && entry.name === OLD_STREAMS) continue
     const path = join(directory, entry.name)
@@ -393,7 +405,10 @@ const markdownFiles = (
   return files
 }
 
-/** One warning per rule for the findings in a shared store: its count, then each note on a line beneath. */
+/**
+ * One warning per rule for the findings in a shared store: its count, then each note on a line beneath, sorted by path
+ * in code-unit order, so the message does not depend on the order the walk or the checks met the notes in.
+ */
 const sharedSummary = (lead: string, entries: readonly string[]): string => {
   const notes = new Map<string, string[]>()
   for (const entry of entries) {
@@ -401,6 +416,7 @@ const sharedSummary = (lead: string, entries: readonly string[]): string => {
     notes.set(note, [...(notes.get(note) ?? []), ...(detail ? [detail] : [])])
   }
   return `In the shared store, read only, ${lead}: ${notes.size}.\n${[...notes]
+    .sort(([left], [right]) => compareNames(left, right))
     .map(([note, details]) => `${note}${details.length ? `: ${details.join('; ')}` : ''}`)
     .join('\n')}`
 }
@@ -456,8 +472,6 @@ const childrenOf = (
     }))
     .sort((left, right) => compareNames(left.name, right.name))
 }
-
-const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
 
 const frontmatter = (
   text: string
