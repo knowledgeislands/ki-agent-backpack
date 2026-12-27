@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 1392 2296" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="width: 1392px; height: 2296px; min-width: 0px;" width="1392" height="2296" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 1392 2212" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="width: 1392px; height: 2212px; min-width: 0px;" width="1392" height="2212" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -583,7 +583,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
 svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --text-heading: color-mix(in srgb, #5b6474 70%, #111827); --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --sigil-fill-mix: 11%; --sigil-stroke-mix: 88%; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --frontend-card-fill: color-mix(in srgb, #0891b2 6%, #ffffff); --backend-card-fill: color-mix(in srgb, #059669 6%, #ffffff); --database-card-fill: color-mix(in srgb, #7c3aed 5%, #ffffff); --cloud-card-fill: color-mix(in srgb, #d97706 5%, #ffffff); --security-card-fill: color-mix(in srgb, #e11d48 5%, #ffffff); --messagebus-card-fill: color-mix(in srgb, #ea580c 6%, #ffffff); --external-card-fill: color-mix(in srgb, #64748b 6%, #ffffff); --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --text-heading: color-mix(in srgb, #94a3b8 70%, #ffffff); --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --sigil-fill-mix: 25%; --sigil-stroke-mix: 95%; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --frontend-card-fill: rgba(8, 51, 68, 0.4); --backend-card-fill: rgba(6, 78, 59, 0.4); --database-card-fill: rgba(76, 29, 149, 0.4); --cloud-card-fill: rgba(120, 53, 15, 0.3); --security-card-fill: rgba(136, 19, 55, 0.4); --messagebus-card-fill: rgba(251, 146, 60, 0.3); --external-card-fill: rgba(30, 41, 59, 0.5); --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="1392" height="2296" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="1392" height="2212" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1039,15 +1039,15 @@ opened. The complete license is preserved in
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="9" data-composition-frame-label="Records and code · Code" x="702" y="320" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="10" data-composition-frame-label="Repository types · Websites" x="702" y="460" width="636" height="188" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="10" data-composition-frame-label="Repository types · Websites" x="702" y="460" width="428" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="11" data-composition-frame-label="Repository types · Knowledge bases" x="702" y="684" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="11" data-composition-frame-label="Repository types · Knowledge bases" x="702" y="600" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="12" data-composition-frame-label="Repository types · Dated items" x="702" y="824" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="12" data-composition-frame-label="Repository types · Dated items" x="702" y="740" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="13" data-composition-frame-label="Repository types · Single-type repositories" x="702" y="964" width="636" height="188" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="13" data-composition-frame-label="Repository types · Single-type repositories" x="702" y="880" width="636" height="188" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="14" data-composition-frame-label="Repository · 13 skills" x="688" y="22" width="664" height="1130" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="14" data-composition-frame-label="Repository · 11 skills" x="688" y="22" width="664" height="1046" rx="12" class="c-region" stroke-width="1"/>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="15" data-composition-frame-label="Coordination · Delegation and programme" x="22" y="912" width="636" height="188" rx="12" class="c-region" stroke-width="1"/>
 
@@ -1055,13 +1055,13 @@ opened. The complete license is preserved in
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="17" data-composition-frame-label="Work · 5 skills" x="8" y="894" width="664" height="346" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="18" data-composition-frame-label="Coordination · Delegation and programme" x="697.9264399129032" y="1220" width="228.14712017419353" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="18" data-composition-frame-label="Coordination · Delegation and programme" x="697.9264399129032" y="1136" width="228.14712017419353" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="19" data-composition-frame-label="Agentic ecosystems" x="702" y="1360" width="428" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="19" data-composition-frame-label="Agentic ecosystems" x="702" y="1276" width="428" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="20" data-composition-frame-label="Signals" x="702" y="1500" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="20" data-composition-frame-label="Signals" x="702" y="1416" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="21" data-composition-frame-label="Agentic Ecosystems · 4 skills" x="688" y="1202" width="456" height="402" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="21" data-composition-frame-label="Agentic Ecosystems · 4 skills" x="688" y="1118" width="456" height="402" rx="12" class="c-region" stroke-width="1"/>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="22" data-composition-frame-label="Acquire · 1 skill" x="8" y="1308" width="248" height="104" rx="12" class="c-region" stroke-width="1"/>
 
@@ -1073,15 +1073,15 @@ opened. The complete license is preserved in
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="26" data-composition-frame-label="Environment · 4 skills" x="8" y="1462" width="456" height="402" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="27" data-composition-frame-label="Design · 2 skills" x="688" y="1672" width="456" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="27" data-composition-frame-label="Design · 2 skills" x="688" y="1588" width="456" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="28" data-composition-frame-label="Fundamentals · Repository and writing" x="702" y="1844" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="28" data-composition-frame-label="Fundamentals · Repository and writing" x="702" y="1760" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="29" data-composition-frame-label="Records and code · Records" x="702" y="1984" width="636" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="29" data-composition-frame-label="Records and code · Records" x="702" y="1900" width="636" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="30" data-composition-frame-label="Acquire" x="702" y="2124" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="30" data-composition-frame-label="Acquire" x="702" y="2040" width="220" height="104" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="31" data-composition-frame-label="Authoring · 5 skills" x="688" y="1826" width="664" height="402" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="31" data-composition-frame-label="Authoring · 5 skills" x="688" y="1742" width="664" height="402" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
 
@@ -1204,8 +1204,8 @@ opened. The complete license is preserved in
           <text x="38" y="806" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="188">acquire + signals · opt-in</text>
         </g>
 
-        <g id="node-ki-git" data-node-id="ki-git" data-node-label="ki-git" tabindex="0" role="button" aria-label="Focus ki-git, fundamentals · opt-in, Repository · 13 skills › Fundamentals · Repository and writing" aria-pressed="false" data-node-kind="database" data-node-sublabel="fundamentals · opt-in" data-node-context="Repository · 13 skills › Fundamentals · Repository and writing" data-node-card="">
-          <title>ki-git · fundamentals · opt-in · Repository · 13 skills › Fundamentals · Repository and writing</title>
+        <g id="node-ki-git" data-node-id="ki-git" data-node-label="ki-git" tabindex="0" role="button" aria-label="Focus ki-git, fundamentals · opt-in, Repository · 11 skills › Fundamentals · Repository and writing" aria-pressed="false" data-node-kind="database" data-node-sublabel="fundamentals · opt-in" data-node-context="Repository · 11 skills › Fundamentals · Repository and writing" data-node-card="">
+          <title>ki-git · fundamentals · opt-in · Repository · 11 skills › Fundamentals · Repository and writing</title>
           <rect x="712" y="64" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="712" y="64" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 10;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 88) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1216,8 +1216,8 @@ opened. The complete license is preserved in
           <text x="741" y="106" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">fundamentals · opt-in</text>
         </g>
 
-        <g id="node-ki-repo-backpack" data-node-id="ki-repo-backpack" data-node-label="ki-repo-backpack" tabindex="0" role="button" aria-label="Focus ki-repo-backpack, fundamentals + repo types · opt-in, Repository · 13 skills › Fundamentals · Skills and backpack" aria-pressed="false" data-node-kind="database" data-node-sublabel="fundamentals + repo types · opt-in" data-node-context="Repository · 13 skills › Fundamentals · Skills and backpack" data-node-card="">
-          <title>ki-repo-backpack · fundamentals + repo types · opt-in · Repository · 13 skills › Fundamentals · Skills and backpack</title>
+        <g id="node-ki-repo-backpack" data-node-id="ki-repo-backpack" data-node-label="ki-repo-backpack" tabindex="0" role="button" aria-label="Focus ki-repo-backpack, fundamentals + repo types · opt-in, Repository · 11 skills › Fundamentals · Skills and backpack" aria-pressed="false" data-node-kind="database" data-node-sublabel="fundamentals + repo types · opt-in" data-node-context="Repository · 11 skills › Fundamentals · Skills and backpack" data-node-card="">
+          <title>ki-repo-backpack · fundamentals + repo types · opt-in · Repository · 11 skills › Fundamentals · Skills and backpack</title>
           <rect x="712" y="204" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="712" y="204" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 11;" stroke-width="1.5"/>
           <g data-sigil-anchor=""><g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 213) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1228,8 +1228,8 @@ opened. The complete license is preserved in
           <text x="718" y="246" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="188"><tspan x="718" dy="-6.5">fundamentals + </tspan><tspan x="718" dy="13">repo types · opt-in</tspan></text>
         </g>
 
-        <g id="node-ki-engineering" data-node-id="ki-engineering" data-node-label="ki-engineering" tabindex="0" role="button" aria-label="Focus ki-engineering, records · automatic, Repository · 13 skills › Records and code · Code" aria-pressed="false" data-node-kind="backend" data-node-sublabel="records · automatic" data-node-context="Repository · 13 skills › Records and code · Code" data-node-card="">
-          <title>ki-engineering · records · automatic · Repository · 13 skills › Records and code · Code</title>
+        <g id="node-ki-engineering" data-node-id="ki-engineering" data-node-label="ki-engineering" tabindex="0" role="button" aria-label="Focus ki-engineering, records · automatic, Repository · 11 skills › Records and code · Code" aria-pressed="false" data-node-kind="backend" data-node-sublabel="records · automatic" data-node-context="Repository · 11 skills › Records and code · Code" data-node-card="">
+          <title>ki-engineering · records · automatic · Repository · 11 skills › Records and code · Code</title>
           <rect x="712" y="344" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="712" y="344" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 368) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1239,8 +1239,8 @@ opened. The complete license is preserved in
           <text x="741" y="386" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
         </g>
 
-        <g id="node-ki-repo-website" data-node-id="ki-repo-website" data-node-label="ki-repo-website" tabindex="0" role="button" aria-label="Focus ki-repo-website, repo types · automatic, Repository · 13 skills › Repository types · Websites" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 13 skills › Repository types · Websites" data-node-card="">
-          <title>ki-repo-website · repo types · automatic · Repository · 13 skills › Repository types · Websites</title>
+        <g id="node-ki-repo-website" data-node-id="ki-repo-website" data-node-label="ki-repo-website" tabindex="0" role="button" aria-label="Focus ki-repo-website, repo types · automatic, Repository · 11 skills › Repository types · Websites" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 11 skills › Repository types · Websites" data-node-card="">
+          <title>ki-repo-website · repo types · automatic · Repository · 11 skills › Repository types · Websites</title>
           <rect x="712" y="484" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="712" y="484" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 508) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1250,8 +1250,8 @@ opened. The complete license is preserved in
           <text x="741" y="526" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
         </g>
 
-        <g id="node-ki-repo-website-cloudflare" data-node-id="ki-repo-website-cloudflare" data-node-label="ki-repo-website-cloudflare" tabindex="0" role="button" aria-label="Focus ki-repo-website-cloudflare, repo types · automatic, Repository · 13 skills › Repository types · Websites" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 13 skills › Repository types · Websites" data-node-card="">
-          <title>ki-repo-website-cloudflare · repo types · automatic · Repository · 13 skills › Repository types · Websites</title>
+        <g id="node-ki-repo-website-cloudflare" data-node-id="ki-repo-website-cloudflare" data-node-label="ki-repo-website-cloudflare" tabindex="0" role="button" aria-label="Focus ki-repo-website-cloudflare, repo types · automatic, Repository · 11 skills › Repository types · Websites" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 11 skills › Repository types · Websites" data-node-card="">
+          <title>ki-repo-website-cloudflare · repo types · automatic · Repository · 11 skills › Repository types · Websites</title>
           <rect x="920" y="484" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="920" y="484" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(929 508) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1261,94 +1261,72 @@ opened. The complete license is preserved in
           <text x="949" y="526" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
         </g>
 
-        <g id="node-ki-repo-website-content" data-node-id="ki-repo-website-content" data-node-label="ki-repo-website-content" tabindex="0" role="button" aria-label="Focus ki-repo-website-content, repo types · automatic, Repository · 13 skills › Repository types · Websites" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 13 skills › Repository types · Websites" data-node-card="">
-          <title>ki-repo-website-content · repo types · automatic · Repository · 13 skills › Repository types · Websites</title>
-          <rect x="1128" y="484" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="1128" y="484" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1137 508) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+        <g id="node-ki-repo-kb" data-node-id="ki-repo-kb" data-node-label="ki-repo-kb" tabindex="0" role="button" aria-label="Focus ki-repo-kb, repo types · automatic, Repository · 11 skills › Repository types · Knowledge bases" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 11 skills › Repository types · Knowledge bases" data-node-card="">
+          <title>ki-repo-kb · repo types · automatic · Repository · 11 skills › Repository types · Knowledge bases</title>
+          <rect x="712" y="624" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="624" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 648) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="1157" y="509.5" class="t-primary" font-size="11.7" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-website-content</text>
-          <text x="1157" y="526" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
+          <text data-node-label="" x="741" y="649.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-kb</text>
+          <text x="741" y="666" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
         </g>
 
-        <g id="node-ki-repo-website-interactive" data-node-id="ki-repo-website-interactive" data-node-label="ki-repo-website-interactive" tabindex="0" role="button" aria-label="Focus ki-repo-website-interactive, repo types · automatic, Repository · 13 skills › Repository types · Websites" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 13 skills › Repository types · Websites" data-node-card="">
-          <title>ki-repo-website-interactive · repo types · automatic · Repository · 13 skills › Repository types · Websites</title>
-          <rect x="712" y="568" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="568" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 592) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="741" y="593.5" class="t-primary" font-size="10" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-website-interactive</text>
-          <text x="741" y="610" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
-        </g>
-
-        <g id="node-ki-repo-kb" data-node-id="ki-repo-kb" data-node-label="ki-repo-kb" tabindex="0" role="button" aria-label="Focus ki-repo-kb, repo types · automatic, Repository · 13 skills › Repository types · Knowledge bases" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 13 skills › Repository types · Knowledge bases" data-node-card="">
-          <title>ki-repo-kb · repo types · automatic · Repository · 13 skills › Repository types · Knowledge bases</title>
-          <rect x="712" y="708" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="708" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 732) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="741" y="733.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-kb</text>
-          <text x="741" y="750" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
-        </g>
-
-        <g id="node-ki-calendars" data-node-id="ki-calendars" data-node-label="ki-calendars" tabindex="0" role="button" aria-label="Focus ki-calendars, repo types · opt-in, Repository · 13 skills › Repository types · Dated items" aria-pressed="false" data-node-kind="database" data-node-sublabel="repo types · opt-in" data-node-context="Repository · 13 skills › Repository types · Dated items" data-node-card="">
-          <title>ki-calendars · repo types · opt-in · Repository · 13 skills › Repository types · Dated items</title>
-          <rect x="712" y="848" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="848" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 872) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+        <g id="node-ki-calendars" data-node-id="ki-calendars" data-node-label="ki-calendars" tabindex="0" role="button" aria-label="Focus ki-calendars, repo types · opt-in, Repository · 11 skills › Repository types · Dated items" aria-pressed="false" data-node-kind="database" data-node-sublabel="repo types · opt-in" data-node-context="Repository · 11 skills › Repository types · Dated items" data-node-card="">
+          <title>ki-calendars · repo types · opt-in · Repository · 11 skills › Repository types · Dated items</title>
+          <rect x="712" y="764" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="764" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 788) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="741" y="873.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-calendars</text>
-          <text x="741" y="890" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · opt-in</text>
+          <text data-node-label="" x="741" y="789.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-calendars</text>
+          <text x="741" y="806" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · opt-in</text>
         </g>
 
-        <g id="node-ki-repo-mcp" data-node-id="ki-repo-mcp" data-node-label="ki-repo-mcp" tabindex="0" role="button" aria-label="Focus ki-repo-mcp, repo types · automatic, Repository · 13 skills › Repository types · Single-type repositories" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 13 skills › Repository types · Single-type repositories" data-node-card="">
-          <title>ki-repo-mcp · repo types · automatic · Repository · 13 skills › Repository types · Single-type repositories</title>
+        <g id="node-ki-repo-mcp" data-node-id="ki-repo-mcp" data-node-label="ki-repo-mcp" tabindex="0" role="button" aria-label="Focus ki-repo-mcp, repo types · automatic, Repository · 11 skills › Repository types · Single-type repositories" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 11 skills › Repository types · Single-type repositories" data-node-card="">
+          <title>ki-repo-mcp · repo types · automatic · Repository · 11 skills › Repository types · Single-type repositories</title>
+          <rect x="712" y="904" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="904" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 928) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="741" y="929.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-mcp</text>
+          <text x="741" y="946" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
+        </g>
+
+        <g id="node-ki-repo-packages" data-node-id="ki-repo-packages" data-node-label="ki-repo-packages" tabindex="0" role="button" aria-label="Focus ki-repo-packages, repo types · automatic, Repository · 11 skills › Repository types · Single-type repositories" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 11 skills › Repository types · Single-type repositories" data-node-card="">
+          <title>ki-repo-packages · repo types · automatic · Repository · 11 skills › Repository types · Single-type repositories</title>
+          <rect x="920" y="904" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="920" y="904" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(929 928) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="949" y="929.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-packages</text>
+          <text x="949" y="946" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
+        </g>
+
+        <g id="node-ki-repo-tools" data-node-id="ki-repo-tools" data-node-label="ki-repo-tools" tabindex="0" role="button" aria-label="Focus ki-repo-tools, repo types · automatic, Repository · 11 skills › Repository types · Single-type repositories" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 11 skills › Repository types · Single-type repositories" data-node-card="">
+          <title>ki-repo-tools · repo types · automatic · Repository · 11 skills › Repository types · Single-type repositories</title>
+          <rect x="1128" y="904" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="1128" y="904" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1137 928) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="1157" y="929.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-tools</text>
+          <text x="1157" y="946" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
+        </g>
+
+        <g id="node-ki-repo-dotfiles-chezmoi" data-node-id="ki-repo-dotfiles-chezmoi" data-node-label="ki-repo-dotfiles-chezmoi" tabindex="0" role="button" aria-label="Focus ki-repo-dotfiles-chezmoi, repo types · opt-in, Repository · 11 skills › Repository types · Single-type repositories" aria-pressed="false" data-node-kind="database" data-node-sublabel="repo types · opt-in" data-node-context="Repository · 11 skills › Repository types · Single-type repositories" data-node-card="">
+          <title>ki-repo-dotfiles-chezmoi · repo types · opt-in · Repository · 11 skills › Repository types · Single-type repositories</title>
           <rect x="712" y="988" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="988" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 1012) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="741" y="1013.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-mcp</text>
-          <text x="741" y="1030" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
-        </g>
-
-        <g id="node-ki-repo-packages" data-node-id="ki-repo-packages" data-node-label="ki-repo-packages" tabindex="0" role="button" aria-label="Focus ki-repo-packages, repo types · automatic, Repository · 13 skills › Repository types · Single-type repositories" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 13 skills › Repository types · Single-type repositories" data-node-card="">
-          <title>ki-repo-packages · repo types · automatic · Repository · 13 skills › Repository types · Single-type repositories</title>
-          <rect x="920" y="988" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="920" y="988" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(929 1012) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="949" y="1013.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-packages</text>
-          <text x="949" y="1030" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
-        </g>
-
-        <g id="node-ki-repo-tools" data-node-id="ki-repo-tools" data-node-label="ki-repo-tools" tabindex="0" role="button" aria-label="Focus ki-repo-tools, repo types · automatic, Repository · 13 skills › Repository types · Single-type repositories" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repo types · automatic" data-node-context="Repository · 13 skills › Repository types · Single-type repositories" data-node-card="">
-          <title>ki-repo-tools · repo types · automatic · Repository · 13 skills › Repository types · Single-type repositories</title>
-          <rect x="1128" y="988" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="1128" y="988" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1137 1012) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="1157" y="1013.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-tools</text>
-          <text x="1157" y="1030" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · automatic</text>
-        </g>
-
-        <g id="node-ki-repo-dotfiles-chezmoi" data-node-id="ki-repo-dotfiles-chezmoi" data-node-label="ki-repo-dotfiles-chezmoi" tabindex="0" role="button" aria-label="Focus ki-repo-dotfiles-chezmoi, repo types · opt-in, Repository · 13 skills › Repository types · Single-type repositories" aria-pressed="false" data-node-kind="database" data-node-sublabel="repo types · opt-in" data-node-context="Repository · 13 skills › Repository types · Single-type repositories" data-node-card="">
-          <title>ki-repo-dotfiles-chezmoi · repo types · opt-in · Repository · 13 skills › Repository types · Single-type repositories</title>
-          <rect x="712" y="1072" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="1072" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1096) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="712" y="988" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1012) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="741" y="1097.5" class="t-primary" font-size="11.2" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-dotfiles-chezmoi</text>
-          <text x="741" y="1114" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · opt-in</text>
+          <text data-node-label="" x="741" y="1013.5" class="t-primary" font-size="11.2" font-weight="600" text-anchor="start" data-card-width="165">ki-repo-dotfiles-chezmoi</text>
+          <text x="741" y="1030" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">repo types · opt-in</text>
         </g>
 
         <g id="node-ki-work-package" data-node-id="ki-work-package" data-node-label="ki-work-package" tabindex="0" role="button" aria-label="Focus ki-work-package, coordination · automatic, Work · 5 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="backend" data-node-sublabel="coordination · automatic" data-node-context="Work · 5 skills › Coordination · Delegation and programme" data-node-card="">
@@ -1416,51 +1394,51 @@ opened. The complete license is preserved in
 
         <g id="node-ki-delegation" data-node-id="ki-delegation" data-node-label="ki-delegation" tabindex="0" role="button" aria-label="Focus ki-delegation, coordination · opt-in, Agentic Ecosystems · 4 skills › Coordination · Delegation and programme" aria-pressed="false" data-node-kind="database" data-node-sublabel="coordination · opt-in" data-node-context="Agentic Ecosystems · 4 skills › Coordination · Delegation and programme" data-node-card="">
           <title>ki-delegation · coordination · opt-in · Agentic Ecosystems · 4 skills › Coordination · Delegation and programme</title>
-          <rect x="712" y="1244" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="1244" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1268) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="712" y="1160" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="1160" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1184) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="741" y="1269.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-delegation</text>
-          <text x="741" y="1286" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">coordination · opt-in</text>
+          <text data-node-label="" x="741" y="1185.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-delegation</text>
+          <text x="741" y="1202" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">coordination · opt-in</text>
         </g>
 
         <g id="node-ki-subagents" data-node-id="ki-subagents" data-node-label="ki-subagents" tabindex="0" role="button" aria-label="Focus ki-subagents, agentic · automatic, Agentic Ecosystems · 4 skills › Agentic ecosystems" aria-pressed="false" data-node-kind="backend" data-node-sublabel="agentic · automatic" data-node-context="Agentic Ecosystems · 4 skills › Agentic ecosystems" data-node-card="">
           <title>ki-subagents · agentic · automatic · Agentic Ecosystems · 4 skills › Agentic ecosystems</title>
-          <rect x="712" y="1384" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="1384" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 1408) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="712" y="1300" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="1300" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 1324) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="741" y="1409.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-subagents</text>
-          <text x="741" y="1426" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">agentic · automatic</text>
+          <text data-node-label="" x="741" y="1325.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-subagents</text>
+          <text x="741" y="1342" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">agentic · automatic</text>
         </g>
 
         <g id="node-ki-agentic-bots" data-node-id="ki-agentic-bots" data-node-label="ki-agentic-bots" tabindex="0" role="button" aria-label="Focus ki-agentic-bots, agentic · command, Agentic Ecosystems · 4 skills › Agentic ecosystems" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="agentic · command" data-node-context="Agentic Ecosystems · 4 skills › Agentic ecosystems" data-node-card="">
           <title>ki-agentic-bots · agentic · command · Agentic Ecosystems · 4 skills › Agentic ecosystems</title>
-          <rect x="920" y="1384" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="920" y="1384" width="200" height="60" rx="8" class="c-frontend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(929 1408) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="920" y="1300" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="920" y="1300" width="200" height="60" rx="8" class="c-frontend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(929 1324) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="949" y="1409.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-agentic-bots</text>
-          <text x="949" y="1426" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">agentic · command</text>
+          <text data-node-label="" x="949" y="1325.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-agentic-bots</text>
+          <text x="949" y="1342" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">agentic · command</text>
         </g>
 
         <g id="node-ki-radar" data-node-id="ki-radar" data-node-label="ki-radar" tabindex="0" role="button" aria-label="Focus ki-radar, signals · opt-in, Agentic Ecosystems · 4 skills › Signals" aria-pressed="false" data-node-kind="database" data-node-sublabel="signals · opt-in" data-node-context="Agentic Ecosystems · 4 skills › Signals" data-node-card="">
           <title>ki-radar · signals · opt-in · Agentic Ecosystems · 4 skills › Signals</title>
-          <rect x="712" y="1524" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="1524" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1548) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="712" y="1440" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="1440" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1464) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="741" y="1549.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-radar</text>
-          <text x="741" y="1566" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">signals · opt-in</text>
+          <text data-node-label="" x="741" y="1465.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-radar</text>
+          <text x="741" y="1482" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">signals · opt-in</text>
         </g>
 
         <g id="node-ki-dodecakrisis" data-node-id="ki-dodecakrisis" data-node-label="ki-dodecakrisis" tabindex="0" role="button" aria-label="Focus ki-dodecakrisis, acquire · opt-in, Acquire · 1 skill" aria-pressed="false" data-node-kind="database" data-node-sublabel="acquire · opt-in" data-node-context="Acquire · 1 skill" data-node-card="">
@@ -1525,85 +1503,85 @@ opened. The complete license is preserved in
 
         <g id="node-ki-design-system" data-node-id="ki-design-system" data-node-label="ki-design-system" tabindex="0" role="button" aria-label="Focus ki-design-system, design · opt-in, Design · 2 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="design · opt-in" data-node-context="Design · 2 skills" data-node-card="">
           <title>ki-design-system · design · opt-in · Design · 2 skills</title>
-          <rect x="712" y="1696" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="1696" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1720) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="712" y="1612" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="1612" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1636) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="741" y="1721.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-design-system</text>
-          <text x="741" y="1738" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">design · opt-in</text>
+          <text data-node-label="" x="741" y="1637.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-design-system</text>
+          <text x="741" y="1654" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">design · opt-in</text>
         </g>
 
         <g id="node-ki-design-inspiration" data-node-id="ki-design-inspiration" data-node-label="ki-design-inspiration" tabindex="0" role="button" aria-label="Focus ki-design-inspiration, design · command, Design · 2 skills" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="design · command" data-node-context="Design · 2 skills" data-node-card="">
           <title>ki-design-inspiration · design · command · Design · 2 skills</title>
-          <rect x="920" y="1696" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="920" y="1696" width="200" height="60" rx="8" class="c-frontend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(929 1720) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="920" y="1612" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="920" y="1612" width="200" height="60" rx="8" class="c-frontend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(929 1636) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="949" y="1721.5" class="t-primary" font-size="12.8" font-weight="600" text-anchor="start" data-card-width="165">ki-design-inspiration</text>
-          <text x="949" y="1738" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">design · command</text>
+          <text data-node-label="" x="949" y="1637.5" class="t-primary" font-size="12.8" font-weight="600" text-anchor="start" data-card-width="165">ki-design-inspiration</text>
+          <text x="949" y="1654" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">design · command</text>
         </g>
 
         <g id="node-ki-diagrams" data-node-id="ki-diagrams" data-node-label="ki-diagrams" tabindex="0" role="button" aria-label="Focus ki-diagrams, fundamentals + records · opt-in, Authoring · 5 skills › Fundamentals · Repository and writing" aria-pressed="false" data-node-kind="database" data-node-sublabel="fundamentals + records · opt-in" data-node-context="Authoring · 5 skills › Fundamentals · Repository and writing" data-node-card="">
           <title>ki-diagrams · fundamentals + records · opt-in · Authoring · 5 skills › Fundamentals · Repository and writing</title>
-          <rect x="712" y="1868" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="1868" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g data-sigil-anchor=""><g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1877) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="712" y="1784" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="1784" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g data-sigil-anchor=""><g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 1793) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g></g>
-          <text data-node-label="" x="741" y="1887" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-diagrams</text>
-          <text x="718" y="1910" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="188"><tspan x="718" dy="-6.5">fundamentals + </tspan><tspan x="718" dy="13">records · opt-in</tspan></text>
+          <text data-node-label="" x="741" y="1803" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-diagrams</text>
+          <text x="718" y="1826" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="188"><tspan x="718" dy="-6.5">fundamentals + </tspan><tspan x="718" dy="13">records · opt-in</tspan></text>
         </g>
 
         <g id="node-ki-decision-records" data-node-id="ki-decision-records" data-node-label="ki-decision-records" tabindex="0" role="button" aria-label="Focus ki-decision-records, records · automatic, Authoring · 5 skills › Records and code · Records" aria-pressed="false" data-node-kind="backend" data-node-sublabel="records · automatic" data-node-context="Authoring · 5 skills › Records and code · Records" data-node-card="">
           <title>ki-decision-records · records · automatic · Authoring · 5 skills › Records and code · Records</title>
-          <rect x="712" y="2008" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="2008" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 2032) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="712" y="1924" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(721 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="741" y="2033.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-decision-records</text>
-          <text x="741" y="2050" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
+          <text data-node-label="" x="741" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-decision-records</text>
+          <text x="741" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
         </g>
 
         <g id="node-ki-guides" data-node-id="ki-guides" data-node-label="ki-guides" tabindex="0" role="button" aria-label="Focus ki-guides, records · automatic, Authoring · 5 skills › Records and code · Records" aria-pressed="false" data-node-kind="backend" data-node-sublabel="records · automatic" data-node-context="Authoring · 5 skills › Records and code · Records" data-node-card="">
           <title>ki-guides · records · automatic · Authoring · 5 skills › Records and code · Records</title>
-          <rect x="920" y="2008" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="920" y="2008" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(929 2032) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="920" y="1924" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="920" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(929 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="949" y="2033.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-guides</text>
-          <text x="949" y="2050" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
+          <text data-node-label="" x="949" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-guides</text>
+          <text x="949" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
         </g>
 
         <g id="node-ki-specs" data-node-id="ki-specs" data-node-label="ki-specs" tabindex="0" role="button" aria-label="Focus ki-specs, records · automatic, Authoring · 5 skills › Records and code · Records" aria-pressed="false" data-node-kind="backend" data-node-sublabel="records · automatic" data-node-context="Authoring · 5 skills › Records and code · Records" data-node-card="">
           <title>ki-specs · records · automatic · Authoring · 5 skills › Records and code · Records</title>
-          <rect x="1128" y="2008" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="1128" y="2008" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1137 2032) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="1128" y="1924" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="1128" y="1924" width="200" height="60" rx="8" class="c-backend" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(1137 1948) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="1157" y="2033.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-specs</text>
-          <text x="1157" y="2050" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
+          <text data-node-label="" x="1157" y="1949.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-specs</text>
+          <text x="1157" y="1966" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">records · automatic</text>
         </g>
 
         <g id="node-ki-exchange-dynamics" data-node-id="ki-exchange-dynamics" data-node-label="ki-exchange-dynamics" tabindex="0" role="button" aria-label="Focus ki-exchange-dynamics, acquire · opt-in, Authoring · 5 skills › Acquire" aria-pressed="false" data-node-kind="database" data-node-sublabel="acquire · opt-in" data-node-context="Authoring · 5 skills › Acquire" data-node-card="">
           <title>ki-exchange-dynamics · acquire · opt-in · Authoring · 5 skills › Acquire</title>
-          <rect x="712" y="2148" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="712" y="2148" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 2172) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="712" y="2064" width="200" height="60" rx="8" class="c-mask"/>
+          <rect x="712" y="2064" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(721 2088) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="741" y="2173.5" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="165">ki-exchange-dynamics</text>
-          <text x="741" y="2190" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
+          <text data-node-label="" x="741" y="2089.5" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="165">ki-exchange-dynamics</text>
+          <text x="741" y="2106" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
         </g>
 
         <!-- Connection labels -->
@@ -1666,23 +1644,23 @@ opened. The complete license is preserved in
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="11" data-composition-frame-kind="region" data-composition-frame-label="Repository types · Knowledge bases">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="688" width="193.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="701" class="t-cloud" font-size="9" font-weight="600">Repository types · Knowledge bases</text>
+          <rect data-graph-role="structural-frame-label-mask" x="706" y="604" width="193.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="710" y="617" class="t-cloud" font-size="9" font-weight="600">Repository types · Knowledge bases</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="12" data-composition-frame-kind="region" data-composition-frame-label="Repository types · Dated items">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="828" width="172" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="841" class="t-cloud" font-size="9" font-weight="600">Repository types · Dated items</text>
+          <rect data-graph-role="structural-frame-label-mask" x="706" y="744" width="172" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="710" y="757" class="t-cloud" font-size="9" font-weight="600">Repository types · Dated items</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="13" data-composition-frame-kind="region" data-composition-frame-label="Repository types · Single-type repositories">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="968" width="242.2" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="981" class="t-cloud" font-size="9" font-weight="600">Repository types · Single-type repositories</text>
+          <rect data-graph-role="structural-frame-label-mask" x="706" y="884" width="242.2" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="710" y="897" class="t-cloud" font-size="9" font-weight="600">Repository types · Single-type repositories</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="14" data-composition-frame-kind="region" data-composition-frame-label="Repository · 13 skills">
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="14" data-composition-frame-kind="region" data-composition-frame-label="Repository · 11 skills">
           <rect data-graph-role="structural-frame-label-mask" x="692" y="26" width="128.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="696" y="39" class="t-cloud" font-size="9" font-weight="600">Repository · 13 skills</text>
+          <text data-boundary-label="" x="696" y="39" class="t-cloud" font-size="9" font-weight="600">Repository · 11 skills</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="15" data-composition-frame-kind="region" data-composition-frame-label="Coordination · Delegation and programme">
@@ -1701,23 +1679,23 @@ opened. The complete license is preserved in
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="18" data-composition-frame-kind="region" data-composition-frame-label="Coordination · Delegation and programme">
-          <rect data-graph-role="structural-frame-label-mask" x="701.9264399129032" y="1224" width="220.14712017419353" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="705.9264399129032" y="1236.9806461612902" class="t-cloud" font-size="8.980646161290322" font-weight="600">Coordination · Delegation and programme</text>
+          <rect data-graph-role="structural-frame-label-mask" x="701.9264399129032" y="1140" width="220.14712017419353" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="705.9264399129032" y="1152.9806461612902" class="t-cloud" font-size="8.980646161290322" font-weight="600">Coordination · Delegation and programme</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="19" data-composition-frame-kind="region" data-composition-frame-label="Agentic ecosystems">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="1364" width="107.2" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="1377" class="t-cloud" font-size="9" font-weight="600">Agentic ecosystems</text>
+          <rect data-graph-role="structural-frame-label-mask" x="706" y="1280" width="107.2" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="710" y="1293" class="t-cloud" font-size="9" font-weight="600">Agentic ecosystems</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="20" data-composition-frame-kind="region" data-composition-frame-label="Signals">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="1504" width="47.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="1517" class="t-cloud" font-size="9" font-weight="600">Signals</text>
+          <rect data-graph-role="structural-frame-label-mask" x="706" y="1420" width="47.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="710" y="1433" class="t-cloud" font-size="9" font-weight="600">Signals</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="21" data-composition-frame-kind="region" data-composition-frame-label="Agentic Ecosystems · 4 skills">
-          <rect data-graph-role="structural-frame-label-mask" x="692" y="1206" width="166.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="696" y="1219" class="t-cloud" font-size="9" font-weight="600">Agentic Ecosystems · 4 skills</text>
+          <rect data-graph-role="structural-frame-label-mask" x="692" y="1122" width="166.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="696" y="1135" class="t-cloud" font-size="9" font-weight="600">Agentic Ecosystems · 4 skills</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="22" data-composition-frame-kind="region" data-composition-frame-label="Acquire · 1 skill">
@@ -1746,52 +1724,52 @@ opened. The complete license is preserved in
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="27" data-composition-frame-kind="region" data-composition-frame-label="Design · 2 skills">
-          <rect data-graph-role="structural-frame-label-mask" x="692" y="1676" width="101.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="696" y="1689" class="t-cloud" font-size="9" font-weight="600">Design · 2 skills</text>
+          <rect data-graph-role="structural-frame-label-mask" x="692" y="1592" width="101.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="696" y="1605" class="t-cloud" font-size="9" font-weight="600">Design · 2 skills</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="28" data-composition-frame-kind="region" data-composition-frame-label="Fundamentals · Repository and writing">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="1848" width="209.79999999999998" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="1861" class="t-cloud" font-size="9" font-weight="600">Fundamentals · Repository and writing</text>
+          <rect data-graph-role="structural-frame-label-mask" x="706" y="1764" width="209.79999999999998" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="710" y="1777" class="t-cloud" font-size="9" font-weight="600">Fundamentals · Repository and writing</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="29" data-composition-frame-kind="region" data-composition-frame-label="Records and code · Records">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="1988" width="150.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="2001" class="t-cloud" font-size="9" font-weight="600">Records and code · Records</text>
+          <rect data-graph-role="structural-frame-label-mask" x="706" y="1904" width="150.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="710" y="1917" class="t-cloud" font-size="9" font-weight="600">Records and code · Records</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="30" data-composition-frame-kind="region" data-composition-frame-label="Acquire">
-          <rect data-graph-role="structural-frame-label-mask" x="706" y="2128" width="47.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="710" y="2141" class="t-cloud" font-size="9" font-weight="600">Acquire</text>
+          <rect data-graph-role="structural-frame-label-mask" x="706" y="2044" width="47.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="710" y="2057" class="t-cloud" font-size="9" font-weight="600">Acquire</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="31" data-composition-frame-kind="region" data-composition-frame-label="Authoring · 5 skills">
-          <rect data-graph-role="structural-frame-label-mask" x="692" y="1830" width="118" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="696" y="1843" class="t-cloud" font-size="9" font-weight="600">Authoring · 5 skills</text>
+          <rect data-graph-role="structural-frame-label-mask" x="692" y="1746" width="118" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="696" y="1759" class="t-cloud" font-size="9" font-weight="600">Authoring · 5 skills</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="2260" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="frontend" data-legend-x="40" data-legend-baseline="2280" data-legend-width="149">
-            <rect x="40" y="2271" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="2280" class="t-muted" font-size="10" font-weight="500">Process · command</text>
+          <text x="40" y="2176" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="frontend" data-legend-x="40" data-legend-baseline="2196" data-legend-width="149">
+            <rect x="40" y="2187" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="2196" class="t-muted" font-size="10" font-weight="500">Process · command</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-x="211" data-legend-baseline="2280" data-legend-width="180">
-            <rect x="211" y="2271" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="233" y="2280" class="t-muted" font-size="10" font-weight="500">Governance · automatic</text>
+          <g data-legend-semantic-kind="backend" data-legend-x="211" data-legend-baseline="2196" data-legend-width="180">
+            <rect x="211" y="2187" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="233" y="2196" class="t-muted" font-size="10" font-weight="500">Governance · automatic</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-x="413" data-legend-baseline="2280" data-legend-width="161">
-            <rect x="413" y="2271" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="435" y="2280" class="t-muted" font-size="10" font-weight="500">Governance · opt-in</text>
+          <g data-legend-semantic-kind="database" data-legend-x="413" data-legend-baseline="2196" data-legend-width="161">
+            <rect x="413" y="2187" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="435" y="2196" class="t-muted" font-size="10" font-weight="500">Governance · opt-in</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-x="596" data-legend-baseline="2280" data-legend-width="180">
-            <rect x="596" y="2271" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="618" y="2280" class="t-muted" font-size="10" font-weight="500">Knowledge · on request</text>
+          <g data-legend-semantic-kind="cloud" data-legend-x="596" data-legend-baseline="2196" data-legend-width="180">
+            <rect x="596" y="2187" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="618" y="2196" class="t-muted" font-size="10" font-weight="500">Knowledge · on request</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-x="798" data-legend-baseline="2280" data-legend-width="180">
-            <rect x="798" y="2271" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="820" y="2280" class="t-muted" font-size="10" font-weight="500">Governance · always on</text>
+          <g data-legend-semantic-kind="security" data-legend-x="798" data-legend-baseline="2196" data-legend-width="180">
+            <rect x="798" y="2187" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="820" y="2196" class="t-muted" font-size="10" font-weight="500">Governance · always on</text>
           </g>
         </g>
       </svg>

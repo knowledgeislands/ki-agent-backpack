@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "42fb0fae768d727d17dc149ed95500ac71afbb60"
+      "revision": "db1a60528d636a414ad90617bdc1137b69841e48"
     },
     "legend": {
       "mode": "auto",
@@ -318,44 +318,6 @@
       ]
     },
     {
-      "id": "ki-repo-website-content",
-      "type": "backend",
-      "label": "ki-repo-website-content",
-      "sublabel": "repo types · automatic",
-      "sources": [
-        {
-          "path": "skills/repository/ki-repo-website-content/SKILL.md"
-        }
-      ],
-      "pos": [
-        1128,
-        484
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
-      "id": "ki-repo-website-interactive",
-      "type": "backend",
-      "label": "ki-repo-website-interactive",
-      "sublabel": "repo types · automatic",
-      "sources": [
-        {
-          "path": "skills/repository/ki-repo-website-interactive/SKILL.md"
-        }
-      ],
-      "pos": [
-        712,
-        568
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-repo-kb",
       "type": "backend",
       "label": "ki-repo-kb",
@@ -367,7 +329,7 @@
       ],
       "pos": [
         712,
-        708
+        624
       ],
       "size": [
         200,
@@ -386,7 +348,7 @@
       ],
       "pos": [
         712,
-        848
+        764
       ],
       "size": [
         200,
@@ -405,7 +367,7 @@
       ],
       "pos": [
         712,
-        988
+        904
       ],
       "size": [
         200,
@@ -424,7 +386,7 @@
       ],
       "pos": [
         920,
-        988
+        904
       ],
       "size": [
         200,
@@ -443,7 +405,7 @@
       ],
       "pos": [
         1128,
-        988
+        904
       ],
       "size": [
         200,
@@ -462,7 +424,7 @@
       ],
       "pos": [
         712,
-        1072
+        988
       ],
       "size": [
         200,
@@ -576,7 +538,7 @@
       ],
       "pos": [
         712,
-        1244
+        1160
       ],
       "size": [
         200,
@@ -595,7 +557,7 @@
       ],
       "pos": [
         712,
-        1384
+        1300
       ],
       "size": [
         200,
@@ -614,7 +576,7 @@
       ],
       "pos": [
         920,
-        1384
+        1300
       ],
       "size": [
         200,
@@ -633,7 +595,7 @@
       ],
       "pos": [
         712,
-        1524
+        1440
       ],
       "size": [
         200,
@@ -747,7 +709,7 @@
       ],
       "pos": [
         712,
-        1696
+        1612
       ],
       "size": [
         200,
@@ -766,7 +728,7 @@
       ],
       "pos": [
         920,
-        1696
+        1612
       ],
       "size": [
         200,
@@ -785,7 +747,7 @@
       ],
       "pos": [
         712,
-        1868
+        1784
       ],
       "size": [
         200,
@@ -804,7 +766,7 @@
       ],
       "pos": [
         712,
-        2008
+        1924
       ],
       "size": [
         200,
@@ -823,7 +785,7 @@
       ],
       "pos": [
         920,
-        2008
+        1924
       ],
       "size": [
         200,
@@ -842,7 +804,7 @@
       ],
       "pos": [
         1128,
-        2008
+        1924
       ],
       "size": [
         200,
@@ -861,7 +823,7 @@
       ],
       "pos": [
         712,
-        2148
+        2064
       ],
       "size": [
         200,
@@ -968,9 +930,7 @@
       "label": "Repository types · Websites",
       "wraps": [
         "ki-repo-website",
-        "ki-repo-website-cloudflare",
-        "ki-repo-website-content",
-        "ki-repo-website-interactive"
+        "ki-repo-website-cloudflare"
       ],
       "pad": 10
     },
@@ -1003,15 +963,13 @@
     },
     {
       "kind": "region",
-      "label": "Repository · 13 skills",
+      "label": "Repository · 11 skills",
       "wraps": [
         "ki-git",
         "ki-repo-backpack",
         "ki-engineering",
         "ki-repo-website",
         "ki-repo-website-cloudflare",
-        "ki-repo-website-content",
-        "ki-repo-website-interactive",
         "ki-repo-kb",
         "ki-calendars",
         "ki-repo-mcp",
@@ -1196,7 +1154,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "44 skills in 8 concerns and 10 functional areas: 3 always on, 16 automatic, 20 opt-in, 5 commands.",
+        "42 skills in 8 concerns and 10 functional areas: 3 always on, 14 automatic, 20 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

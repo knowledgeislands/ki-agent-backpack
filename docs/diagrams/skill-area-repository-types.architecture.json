@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "42fb0fae768d727d17dc149ed95500ac71afbb60"
+      "revision": "db1a60528d636a414ad90617bdc1137b69841e48"
     },
     "legend": {
       "mode": "auto",
@@ -85,7 +85,7 @@
       "tag": "R28 · CL · F4",
       "pos": [
         588,
-        580
+        456
       ],
       "size": [
         208,
@@ -105,7 +105,7 @@
       "tag": "R9 · CM · F3",
       "pos": [
         844,
-        580
+        456
       ],
       "size": [
         208,
@@ -125,7 +125,7 @@
       "tag": "R69 · CL · F22",
       "pos": [
         44,
-        580
+        456
       ],
       "size": [
         208,
@@ -145,7 +145,7 @@
       "tag": "R14 · CL · F10",
       "pos": [
         332,
-        704
+        580
       ],
       "size": [
         208,
@@ -165,7 +165,7 @@
       "tag": "R19 · CL · F9",
       "pos": [
         332,
-        580
+        456
       ],
       "size": [
         208,
@@ -185,7 +185,7 @@
       "tag": "R11 · CL · F12",
       "pos": [
         588,
-        704
+        580
       ],
       "size": [
         208,
@@ -202,7 +202,7 @@
           "path": "skills/repository/ki-repo-website/SKILL.md"
         }
       ],
-      "tag": "R9 · CM · F7",
+      "tag": "R63 · CL · F10",
       "pos": [
         44,
         268
@@ -223,46 +223,6 @@
         }
       ],
       "tag": "R21 · CL · F8",
-      "pos": [
-        44,
-        392
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-repo-website-content",
-      "type": "backend",
-      "label": "ki-repo-website-content",
-      "sublabel": "repository · automatic",
-      "sources": [
-        {
-          "path": "skills/repository/ki-repo-website-content/SKILL.md"
-        }
-      ],
-      "tag": "R44 · CL · F8",
-      "pos": [
-        300,
-        392
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-repo-website-interactive",
-      "type": "backend",
-      "label": "ki-repo-website-interactive",
-      "sublabel": "repository · automatic",
-      "sources": [
-        {
-          "path": "skills/repository/ki-repo-website-interactive/SKILL.md"
-        }
-      ],
-      "tag": "R12 · CM · F7",
       "pos": [
         300,
         268
@@ -285,7 +245,7 @@
       "tag": "R36 · CL · F9",
       "pos": [
         44,
-        908
+        784
       ],
       "size": [
         208,
@@ -305,7 +265,7 @@
       "tag": "R13 · CL · F18",
       "pos": [
         364,
-        908
+        784
       ],
       "size": [
         208,
@@ -325,7 +285,7 @@
       "tag": "R67 · CL · F4",
       "pos": [
         684,
-        908
+        784
       ],
       "size": [
         208,
@@ -345,7 +305,7 @@
       "tag": "R4 · CL · F18",
       "pos": [
         1004,
-        908
+        784
       ],
       "size": [
         208,
@@ -399,8 +359,6 @@
       "label": "Websites",
       "wraps": [
         "ki-repo-website",
-        "ki-repo-website-content",
-        "ki-repo-website-interactive",
         "ki-repo-website-cloudflare"
       ],
       "pad": 28
@@ -435,11 +393,9 @@
     },
     {
       "kind": "region",
-      "label": "Repository types · 11 skills",
+      "label": "Repository types · 9 skills",
       "wraps": [
         "ki-repo-website",
-        "ki-repo-website-content",
-        "ki-repo-website-interactive",
         "ki-repo-website-cloudflare",
         "ki-repo-kb",
         "ki-calendars",
@@ -488,18 +444,6 @@
       "from": "ki-repo-website-cloudflare",
       "to": "ki-repo-website",
       "variant": "default"
-    },
-    {
-      "id": "ki-repo-website-content--ki-repo-website",
-      "from": "ki-repo-website-content",
-      "to": "ki-repo-website",
-      "variant": "default"
-    },
-    {
-      "id": "ki-repo-website-interactive--ki-repo-website",
-      "from": "ki-repo-website-interactive",
-      "to": "ki-repo-website",
-      "variant": "default"
     }
   ],
   "cards": [
@@ -517,7 +461,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "11 skills, 4 outside prerequisites, 1 outside dependent, 6 composition and 2 optional edges, read from SKILL.md frontmatter.",
+        "9 skills, 4 outside prerequisites, 1 outside dependent, 4 composition and 2 optional edges, read from SKILL.md frontmatter.",
         "Home in another area: ki-repo-backpack; only edges within this area are drawn for them here, and their home area's diagram draws the rest.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]

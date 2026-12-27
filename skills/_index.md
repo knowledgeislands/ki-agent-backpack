@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 44 skills: 39 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 42 skills: 37 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -276,7 +276,7 @@ Lead the Repository guild and audit or conform the universal KI repository contr
 - **Kind:** Governance
 - **Leads:** Repository
 - **Applicability:** Baseline
-- **Detects:** `ki-decision-records`, `ki-design`, `ki-engineering`, `ki-guides`, `ki-repo-kb`, `ki-repo-mcp`, `ki-repo-packages`, `ki-repo-tools`, `ki-repo-website`, `ki-repo-website-cloudflare`, `ki-repo-website-content`, `ki-repo-website-interactive`, `ki-skills`, `ki-specs`, `ki-subagents`, `ki-work-package`
+- **Detects:** `ki-decision-records`, `ki-design`, `ki-engineering`, `ki-guides`, `ki-repo-kb`, `ki-repo-mcp`, `ki-repo-packages`, `ki-repo-tools`, `ki-repo-website`, `ki-repo-website-cloudflare`, `ki-skills`, `ki-specs`, `ki-subagents`, `ki-work-package`
 - **Arguments:** `audit | conform <repo> | educate <repo> | help | refresh | review [scope] | review close <REV-NNN>`
 - **Dependencies:** `ki-authoring`, `ki-git`
 - **Runtime:** Runtime-bound; supported runtimes are resolved by its host contract
@@ -396,7 +396,7 @@ Audit or scaffold a KI `tools-*` repository containing one CLI, installer, relea
 
 #### `ki-repo-website`
 
-Govern the generator-neutral KI website seam: source root, reproducible `dist/`, and `ki:site:build`, `ki:site:dev`, and `ki:site:clean`. Use before choosing `ki-repo-website-content` or `ki-repo-website-interactive`; hosting is independent.
+Govern KI websites: the generator-neutral seam (site root, portable `dist/`, `ki:site:*` aliases) and its one implementation, an Eleventy 3 content site (Markdown or data, Nunjucks, Tailwind 4 tokens) for documentation, publication or marketing pages, or a React/Vite interactive app for a dashboard or SPA. Use to scaffold, audit or conform a site; choose hosting separately with `ki-repo-website-cloudflare`.
 
 - **Kind:** Governance
 - **Applicability:** Detected
@@ -411,26 +411,6 @@ Govern Cloudflare Workers Static Assets hosting—not Pages—for either KI webs
 - **Kind:** Governance
 - **Applicability:** Detected
 - **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
-- **Dependencies:** `ki-repo-website`
-- **Runtime:** Portable
-
-#### `ki-repo-website-content`
-
-Govern KI content sites built with Eleventy 3, Markdown or data, Nunjucks, Tailwind 4 tokens, and portable `dist/`. Use for documentation, publication, or marketing pages; use `ki-repo-website-interactive` for a React/Vite SPA and choose hosting separately.
-
-- **Kind:** Governance
-- **Applicability:** Detected
-- **Arguments:** `audit <repo> | conform <repo> | help | educate <repo> | refresh`
-- **Dependencies:** `ki-repo-website`
-- **Runtime:** Portable
-
-#### `ki-repo-website-interactive`
-
-Govern the KI interactive website implementation: one client-side React application bundled by Vite to `dist/`. Use for dashboards or single SPAs; select it instead of `ki-repo-website-content`, with `ki-repo-website` owning the neutral site lifecycle and hosting handled separately.
-
-- **Kind:** Governance
-- **Applicability:** Detected
-- **Arguments:** `audit <repo> | conform <repo> | help | educate <repo> | refresh`
 - **Dependencies:** `ki-repo-website`
 - **Runtime:** Portable
 
