@@ -1,6 +1,6 @@
 import { afterAll, afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { tempDir } from '#temp-dir'
 
@@ -28,11 +28,18 @@ const executable = (path: string, body: string): void => {
 
 executable(join(stubBin, 'ki'), 'exit 0')
 
+// The fixture repositories hold no provenance-added-lines.ts, so the hooks' no-history check runs it from the installed
+// backpack. This one stands in for it, so the result depends on neither the host's install nor its absence.
+const installedData = tempDir('ki-git-hook-data-')
+afterAll(() => rmSync(installedData, { recursive: true, force: true }))
+mkdirSync(join(installedData, 'ki', 'backpacks', 'knowledgeislands'), { recursive: true })
+symlinkSync(repositoryRoot, join(installedData, 'ki', 'backpacks', 'knowledgeislands', 'ki-agent-backpack'))
+
 const git = (cwd: string, ...args: string[]) =>
   spawnSync('git', args, {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, ...identity, PATH: `${stubBin}:${process.env.PATH ?? ''}` }
+    env: { ...process.env, ...identity, XDG_DATA_HOME: installedData, PATH: `${stubBin}:${process.env.PATH ?? ''}` }
   })
 
 // A primary checkout carrying the committed hooks, bound the way `prepare` binds it, plus a
@@ -98,7 +105,12 @@ test('a working tree without ki on PATH still commits: the gate is check-only an
   const result = spawnSync('git', ['commit', '-m', 'chore: change'], {
     cwd: worktree,
     encoding: 'utf8',
-    env: { ...process.env, ...identity, PATH: `${join(worktree, 'node_modules', '.bin')}:${dirname(process.execPath)}:/usr/bin:/bin` }
+    env: {
+      ...process.env,
+      ...identity,
+      XDG_DATA_HOME: installedData,
+      PATH: `${join(worktree, 'node_modules', '.bin')}:${dirname(process.execPath)}:/usr/bin:/bin`
+    }
   })
 
   expect(result.status, result.stderr).toBe(0)

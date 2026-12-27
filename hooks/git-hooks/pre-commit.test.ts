@@ -1,6 +1,6 @@
-import { afterEach, expect, test } from 'bun:test'
+import { afterAll, afterEach, expect, test } from 'bun:test'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { tempDir } from '#temp-dir'
 
@@ -11,6 +11,13 @@ const hook = join(repositoryRoot, '.githooks', 'pre-commit')
 afterEach(() => {
   for (const directory of temporaryDirectories.splice(0)) rmSync(directory, { recursive: true, force: true })
 })
+
+// The fixture repositories hold no provenance-added-lines.ts, so the hook's no-history check runs it from the installed
+// backpack. This one stands in for it, so the result depends on neither the host's install nor its absence.
+const installedData = tempDir('ki-pre-commit-data-')
+afterAll(() => rmSync(installedData, { recursive: true, force: true }))
+mkdirSync(join(installedData, 'ki', 'backpacks', 'knowledgeislands'), { recursive: true })
+symlinkSync(repositoryRoot, join(installedData, 'ki', 'backpacks', 'knowledgeislands', 'ki-agent-backpack'))
 
 const write = (repository: string, path: string, content: string): void => {
   const target = join(repository, path)
@@ -24,8 +31,8 @@ const executable = (repository: string, path: string, body: string): void => {
 }
 
 // The hook refuses unless its package tools sit in node_modules/.bin, so each fixture installs
-// stand-ins that record their arguments. Nothing else is needed: the gate is check-only and
-// never calls `ki`; the full audit runs in CI.
+// stand-ins that record their arguments. Beyond the installed backpack above, nothing else is needed: the gate is
+// check-only and never calls `ki`; the full audit runs in CI.
 const fixture = (lintExit = 0) => {
   const repository = tempDir('ki-pre-commit-')
   temporaryDirectories.push(repository)
@@ -40,7 +47,11 @@ const fixture = (lintExit = 0) => {
   execFileSync('git', ['init', '-q'], { cwd: repository })
   execFileSync('git', ['add', '.gitignore'], { cwd: repository })
   const run = (path = `${dirname(process.execPath)}:/usr/bin:/bin`) =>
-    spawnSync('/bin/sh', [hook], { cwd: repository, encoding: 'utf8', env: { ...process.env, PATH: path } })
+    spawnSync('/bin/sh', [hook], {
+      cwd: repository,
+      encoding: 'utf8',
+      env: { ...process.env, XDG_DATA_HOME: installedData, PATH: path }
+    })
   const calls = (): string[] => readFileSync(capture, 'utf8').trim().split('\n')
   return { repository, run, calls }
 }
