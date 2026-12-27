@@ -227,7 +227,7 @@ A citation that rests only on the owner's word is an owner-direction citation. I
 
 #### 4.8.4 The nightly sourcing check
 
-A graph is checked every night by a general sourcing check that any territory can run over any graph, found by its `_graph.md`. For each graph it reads, it reports:
+A territory may check its graphs every night with a general sourcing check that any territory can run over any graph, found by its `_graph.md`. The check is optional. Where it runs, for each graph it reads, it reports:
 
 - the cards that have no citation;
 - the owner-direction citations, so the claims that still rest on direction alone are known and can be replaced by documents.

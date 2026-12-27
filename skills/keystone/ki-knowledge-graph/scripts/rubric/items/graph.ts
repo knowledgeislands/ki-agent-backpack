@@ -158,12 +158,12 @@ export const GRAPH = {
     },
     {
       code: 'GRAPH-9',
-      title: 'a nightly sourcing check reports uncited cards and owner directions',
+      title: 'an optional nightly sourcing check reports uncited cards and owner directions',
       description:
-        'A graph is covered by a nightly sourcing check that reports its cards with no citation and its owner-direction citations, and changes nothing.',
+        'Where a territory runs the optional nightly sourcing check over a graph, it reports the cards with no citation and the owner-direction citations, and changes nothing.',
       sources: ['standard-knowledge-graph.md#484-the-nightly-sourcing-check'],
       judgment: judgment(
-        'Does a nightly sourcing check cover the graph, and does its latest report list uncited cards and owner-direction citations with no uncited card left unaddressed?'
+        'Where a nightly sourcing check covers the graph, does its latest report list uncited cards and owner-direction citations with no uncited card left unaddressed?'
       ),
       verdict: 'judgment'
     },
