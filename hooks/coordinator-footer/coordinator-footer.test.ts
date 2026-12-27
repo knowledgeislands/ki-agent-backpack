@@ -594,7 +594,8 @@ test('a bare NO_REPLY is the whole reply, whitespace aside, and nothing else pas
   for (const reply of ['NO_REPLY.', '**NO_REPLY**', 'NO_REPLY, noted', 'Noted. NO_REPLY', 'Noted.\nNO_REPLY']) {
     expect(run(stop(reply, asked)).reason).toBe(held(lost))
   }
-  expect(run(stop('**Reply 10:51**\n\nNO_REPLY', asked, coordinating, {}, true)).reason).toContain('Reply id check')
+  // A fixed clock far from the id, so the reply id check speaks whatever the real time is.
+  expect(run(stop('**Reply 10:51**\n\nNO_REPLY', asked, coordinating, {}, true), at('14:00')).reason).toContain('Reply id check')
 })
 
 test('a reply closing its footer before NO_REPLY still makes the session a coordinating one', () => {
