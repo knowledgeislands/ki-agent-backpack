@@ -7,12 +7,13 @@ ki-component: agentic-ecosystems
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T11:56:00Z
+ki-updated-at: 2026-12-27T20:00:07Z
 ---
 
 # Delegation rule gaps
@@ -34,6 +35,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 `ki-delegation`'s tiers, grants, footer assets, waking rule and brief wording on rebasing, `ki-coordination`'s watcher wording, `ki-git`'s rule for a run's private worktree, and the deploy-confirmation step in `ki-repo-website-cloudflare`. The confidential and posting rules stay above every footer and grant.
+
+## Cancelled
+
+Cancelled on 27 December 2026 with Kris's agreement, in the Knowledge Islands roadmap cut: it is rule tidying, and nothing is failing. It leaves no outstanding change.
 
 ## Discussion
 

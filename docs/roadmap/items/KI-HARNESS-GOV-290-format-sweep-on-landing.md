@@ -7,12 +7,13 @@ ki-component: authoring
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-27T13:20:00Z
+ki-updated-at: 2026-12-27T20:00:07Z
 ---
 
 # Reviews of landed builds
@@ -36,6 +37,10 @@ Each other build record carries the owner's review of its own build once that bu
 ## Boundary
 
 The owner's review of the builds listed above, with any finding taken as a fix in the skill it concerns. No new rule.
+
+## Cancelled
+
+Cancelled on 27 December 2026 with Kris's agreement, in the Knowledge Islands roadmap cut: the builds are landed and in use, and reviewing them is upkeep. It leaves no outstanding change.
 
 ## Discussion
 

@@ -6,12 +6,13 @@ ki-theme: foundations
 ki-priority: medium
 ki-size: l
 ki-assignee: work/ki.apex
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:16:49Z
-ki-updated-at: 2026-12-27T16:20:41Z
+ki-updated-at: 2026-12-27T20:00:07Z
 ---
 
 # Skills review leftovers
@@ -36,6 +37,10 @@ Handed over by the Cairn summit's keeper from its Held, reviewed on 2 December 2
 ## Boundary
 
 The items and questions named above only. It does not reopen any guild's decisions, change a skill's rules beyond what each item names, or answer the open questions without Kris.
+
+## Cancelled
+
+Cancelled on 27 December 2026 with Kris's agreement, in the Knowledge Islands roadmap cut: the leftovers are polish, not a fault. It leaves no outstanding change.
 
 ## Discussion
 

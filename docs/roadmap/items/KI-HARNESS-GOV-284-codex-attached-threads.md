@@ -7,12 +7,13 @@ ki-component: environment
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T16:20:41Z
+ki-updated-at: 2026-12-27T20:00:07Z
 ---
 
 # Housekeeping inventory gaps
@@ -28,6 +29,10 @@ The `chatgpt` adapter's protocol fingerprint names only `initialize`, `thread/li
 ## Boundary
 
 One guard in the deletion path of `ki-env-housekeeping`'s [`chatgpt` runtime reference](../../../skills/environment/ki-env-housekeeping/references/standard-runtime-chatgpt.md), with its adapter and fixtures: before `thread/delete`, read the candidate's attachments, and refuse the deletion while it has any and the reach of deleting it is unknown. It does not widen the inventory, list attached threads in the review artifact, or change how the `claude` runtime finds a project directory. Deletion otherwise stays exactly as approved per candidate.
+
+## Cancelled
+
+Cancelled on 27 December 2026 with Kris's agreement, in the Knowledge Islands roadmap cut: nobody is going to delete Codex threads soon. It leaves no outstanding change.
 
 ## Discussion
 

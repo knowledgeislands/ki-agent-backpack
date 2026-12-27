@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: medium
 ki-size: l
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-26T19:49:40Z
-ki-updated-at: 2026-12-27T13:50:00Z
+ki-updated-at: 2026-12-27T20:00:07Z
 ---
 
 # Rules into owning skills
@@ -42,6 +43,10 @@ HNR's material comes through Moss, HNR's lead, and only its general rule moves: 
 ## Pull
 
 Taken up after the held skill merges land, since some target skills change in them. Each absorption is a rule change and goes to Kris before it lands. When a rule from HNR's Capital lands in its skill, Moss is told by mail, so the local note can be marked ready to remove; removing it is Kris's decision.
+
+## Cancelled
+
+Cancelled on 27 December 2026 with Kris's agreement, in the Knowledge Islands roadmap cut: it is a large reshuffle of rules, and nothing is broken. It leaves no outstanding change.
 
 ## Discussion
 

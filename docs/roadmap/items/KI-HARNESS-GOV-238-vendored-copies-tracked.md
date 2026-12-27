@@ -8,13 +8,13 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-horizon: next
-ki-status: draft
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T07:01:00Z
-ki-updated-at: 2026-12-03T08:15:00Z
+ki-updated-at: 2026-12-27T20:00:07Z
 ---
 
 # Vendored copies tracked
@@ -60,6 +60,10 @@ ki-agent-backpack (`skills/keystone/ki-repo`: the repository and configuration s
 ### Package
 
 A new package under `work/ki.guilds`, kept by the Repository guild.
+
+## Cancelled
+
+Cancelled on 27 December 2026 with Kris's agreement, in the Knowledge Islands roadmap cut: it is standards upkeep that the guild never took up. It leaves no outstanding change.
 
 ## Discussion
 

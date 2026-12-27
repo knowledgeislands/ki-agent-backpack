@@ -7,12 +7,13 @@ ki-component: repository
 ki-priority: medium
 ki-size: l
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: returned
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T13:50:00Z
+ki-updated-at: 2026-12-27T20:00:07Z
 ---
 
 # Website hosting gaps
@@ -35,6 +36,10 @@ The rest of the WEBSITE-SKILL line has landed: `ki:site:preview`, Worker preview
 ## Boundary
 
 The wrangler shape, WCF checks, the zone settings, the Access section and its branch-preview calls in `ki-repo-website-cloudflare`, with its exemplars, EDUCATE output and sources, and the nested 404 and demo-credentials topics as each below bounds them. Applying them to each site is owner work in that site. Each site's own Workers Builds connection is held by ki.summit, and checking the two sites' dashboard preview setups against the opt-in rule stays with ki.summit and goes onto the sites' roadmaps when this record is taken up.
+
+## Cancelled
+
+Returned to ideas on 27 December 2026 with Kris's agreement, in the Knowledge Islands roadmap cut: Kris's own two asks are undated. Its idea now waits in Knowledge Islands Principal's ideas, as `docs/ideas/website-hosting-gaps.md` in ki-principal, cut to those two asks: the account id in the wrangler configuration and Always Use HTTPS on every own-domain zone. The record's other parts, public paths inside an Access-protected site, the Builds API preview setup, nested 404 links and demo credentials behind Access, were not carried over; Git keeps them in this record's history. It leaves no outstanding change.
 
 ## Discussion
 
