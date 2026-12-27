@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-26T22:00:00Z
+ki-revised: 2026-12-27T11:30:00Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -36,7 +36,7 @@ The house's canonical source, then the outside specifications.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| SRC — Canonical XDG `mcp-servers.yaml` | House-owned portable location, closed schema, and client targeting | 2026-08-12 |
+| SRC — Canonical XDG `mcp-servers.yaml` | House-owned portable location, closed schema, and client targeting | 2026-12-27 |
 | CREDS — the chezmoi source's credential helpers, `~/bin/chezmoi/op-cache`, `chezmoi-op` and `~/bin/cf-token` | The readers the credential access standard names, their call forms and cache | 2026-11-22 |
 
 [Back to contents](#contents)
@@ -45,8 +45,9 @@ The house's canonical source, then the outside specifications.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| MCP — [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) | Protocol transport vocabulary | 2026-08-12 |
-| MCPORTER — [mcporter configuration](https://github.com/openclaw/mcporter/blob/main/docs/config.md) | Explicit config selection, merged target caveat, and definition representation | 2026-08-12 |
+| MCP — [MCP transports](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) | Protocol transport vocabulary | 2026-12-27 |
+| MCP-2026 — [MCP transports, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports) | The same vocabulary in the current revision | 2026-12-27 |
+| MCPORTER — [mcporter configuration](https://github.com/openclaw/mcporter/blob/main/docs/config.md) | Explicit config selection, merged target caveat, and definition representation | 2026-12-27 |
 
 [Back to contents](#contents)
 
@@ -84,7 +85,9 @@ The claude.ai connector documentation behind the [connector reference](standard-
 
 ## 3. Last review
 
-The latest review, on 22 November 2026, checked the in-house credential helpers against the [credential access standard](standard-credential-access.md), with no criterion changed. The canonical source, MCP transports and mcporter's configuration were last reviewed on 12 August 2026.
+The latest review, on 27 December 2026, re-read the three sources past the quarterly cadence, with no criterion changed. The canonical source still fits [4.1](standard-cross-surface-binding.md#41-the-canonical-source): `$KI_MCP_SOURCE` overrides the XDG path, and every entry carries only portable fields, recognised client tokens and exactly one definition. MCP's transports page, in revision 2025-11-25 and in the current revision 2026-07-28, now listed beside it, still defines stdio and Streamable HTTP as the standard transports, with HTTP+SSE reached only through backward compatibility, so the `http`, `sse` and `streamable_http` client tokens stand. mcporter's configuration still selects one layer with `--config` or `MCPORTER_CONFIG`, an explicit layer can still import editor servers, and its entries still carry `command`, `args`, `env`, `url`, `headers`, `auth: "oauth"` and `lifecycle`; its further `refreshable_bearer` auth and `protocolVersion` field are outside the portable schema and change no rule.
+
+The review of 22 November 2026 checked the in-house credential helpers against the [credential access standard](standard-credential-access.md), with no criterion changed.
 
 The `claude` family's sources were last re-read on 22 November 2026. Claude Code's MCP configuration still matches [the `claude` runtime reference](standard-runtime-claude.md#412-claude-code-and-claude-desktop): a stdio entry may omit `type`, a URL entry without `type` is an error, and the project `.mcp.json` and the scopes stand, while its `ws` transport, `streamable-http` alias and deprecated SSE change no rule. [The connector reference](standard-runtime-claude-connectors.md) follows the current connector articles and managed-MCP page.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T09:01:13Z
+ki-revised: 2026-12-27T11:30:00Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -138,7 +138,7 @@ The vendors' own documentation and the specifications the cards follow, checked 
 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
-| **[ST]** The earlier local terms study of 4 November 2026, in the Cairn store's legacy work | which words sessions already used loosely, such as launcher, harness and host | 2026-11-12 |
+| **[ST]** The earlier local terms study of 4 November 2026, in the Cairn store's legacy work, now kept in the store's Git history | which words sessions already used loosely, such as launcher, harness and host | 2026-12-27 |
 | **[RD]** The [`ki-radar`](../../../agentic-ecosystems/ki-radar/SKILL.md) skill's sources, for AHP adoption by agent host | the standards cards | 2026-11-23 |
 
 [Back to contents](#contents)
@@ -148,6 +148,8 @@ The vendors' own documentation and the specifications the cards follow, checked 
 On 23 November 2026 the monthly refresh re-read every outside source but the legacy terms study [ST], 94 of 95, repointed seven moved pages to the addresses they now redirect to, and added [ACP13] and [S2]. The cards still follow their sources: Anthropic, Google and Microsoft name the layer an agent harness and OpenAI the Codex harness, session is the majority's word, all four vendors say subagent, and all four build their skills on the Agent Skills specification. [OR1] was rechecked on a paired machine at Orca 1.4.269. What has moved is listed under Watching and proposed for the cards, not written.
 
 On 2 December 2026 the cards took the fixes proposed on 23 November, each source re-read that day. OpenAI's models page still leads with GPT-6.2 Astra and GPT-6.2 Sol, added in the Codex CLI 0.171.0 of 20 November, and confirms that GPT-5.5, GPT-5.4 and GPT-5.4 mini left Codex for ChatGPT sign-in while staying in the API ([O1], [O2], [O9]). Google lists Gemini 4 Neon and Hydrogen beside Carbon and Argon, and Gemini 3.8 Flash as stable ([G1]); its release notes record all four Gemini 4 models as generally available, Argon from 13 October and Carbon, Hydrogen and Neon from 10, 12 and 18 November ([G11]). ACP's version 2 is in preview since 20 November ([ACP13]), and its latest release is now that of 23 November: schema v1.35.0, v2.0.0-beta.4 and Rust crate v1.22.0 ([ACP8]). The Agent Skills card names its home in the Agentic AI Foundation ([S2]). The cards' links now use the addresses above, the old ones still redirecting there, and [M7]'s page names the older experience Copilot cloud agent plus Copilot Chat; that the cloud agent was once the Copilot coding agent rests on [M6] alone.
+
+On 27 December 2026 a REFRESH re-read only the legacy terms study [ST], the one source past the monthly cadence; the other 97 were not re-read, and their 23 November and 2 December dates stand. A later tidy removed the study from the Cairn store's tree, so it was read from the store's Git history. It still says what the cards take from it: it proposed host as the one new word, in MCP's and AHP's sense of the application that holds sessions, listed the clashes over client, server, session and thread, message, channel and task, and read Codex's thread as our session. Launcher and harness appear loosely in the working notes that sat beside it, not in the study's own table. No card or criterion changed.
 
 **Watching:**
 
