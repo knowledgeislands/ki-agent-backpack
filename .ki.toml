@@ -109,10 +109,6 @@ private_names.roots = [
 [skills.ki-env-housekeeping]
 auto_memory = "disabled"
 
-[skills.ki-acquire-chatgpt]
-
-[skills.ki-acquire-granola]
-
 [skills.ki-env-tokenomics]
 headroom = "recommended"
 # Cross-skill governance benefits from the higher-reasoning project default.

@@ -14,6 +14,8 @@ export const createAcquisitionSession = ({
     subjects: [
       { families: ['CONFIG'], context: () => context },
       { families: ['ACQUIRE'], context: () => context },
+      { families: ['GRANOLA'], context: () => context },
+      { families: ['CHATGPT'], context: () => context },
       { families: ['RUBRIC'], context: () => context }
     ],
     proposal: () => ({ writes: [] })

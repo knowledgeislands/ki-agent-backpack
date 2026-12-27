@@ -23,7 +23,7 @@ ki-updated-at: 2026-12-03T02:58:24Z
 
 ## Context
 
-From hnr.prj.5g-emerge-phase3 in November 2026: an incremental document-library sync makes a manifest-first check, fetches changed files only, keeps one previous copy and takes allowlisted columns only. No acquire skill covers a document library today; `ki-acquire-granola`'s manifest is a different, manual-release manifest.
+From hnr.prj.5g-emerge-phase3 in November 2026: an incremental document-library sync makes a manifest-first check, fetches changed files only, keeps one previous copy and takes allowlisted columns only. No acquire skill covers a document library today; the manifest in `ki-acquire`'s [Granola provider reference](../../../skills/keystone/ki-acquire/references/standard-provider-granola.md#419-source-retirement) is a different, manual-release manifest.
 
 Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 Loreward settled that one read-only run checks the legacy's harvest items, feedback lines and parked queries against the backpack, drops what has landed and files the rest as triage records, each keeping its parked recommendation (GUILD-HARVEST). Kris released ki.guilds on 2 December 2026, and that day's run found this still open on backpack `main` at `927c5cc0c`. The item is in the [legacy harvest list](https://github.com/krisb/ki-cairn-store/blob/52f61601eaa0cb3cadc635c31207050579c5ef65/work-legacy/batch-01-initial/ki/ki.reg.guilds/skills/harvest.md), naming `ki-acquire` as its owner.
 

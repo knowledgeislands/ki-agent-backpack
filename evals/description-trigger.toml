@@ -159,10 +159,15 @@ yes = [
   "Scan public sources for what changed this week and triage the signals",
   "What are the common rules for acquiring knowledge from a source?",
   "Stage the captured package in a port with honest coverage",
-]
-no = [
   "Import my Granola meetings for last week",
   "Capture the ChatGPT conversation as a digest",
+  "Audit the Granola import: were all date windows complete and every meeting UUID captured once?",
+  "Route Granola meetings by folder and keep their transcripts and screenshots",
+  "Capture the new part of this ChatGPT thread after the end point in the digest's README front matter",
+  "Should this ChatGPT project's conversation get a full-thread snapshot or a digest?",
+]
+no = [
+  "Sort my mailbox before Deposit",
 ]
 
 [ki-radar]

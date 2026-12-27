@@ -1,10 +1,10 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:34:20Z
+ki-revised: 2026-12-27T12:00:00Z
 ki-status: in force
 ---
 
-# Granola acquisition standard
+# Provider standard: Granola
 
 ## Contents
 
@@ -14,21 +14,23 @@ ki-status: in force
   - [2.2 Out of scope](#22-out-of-scope)
 - [3. Terms and definitions](#3-terms-and-definitions)
 - [4. Rules](#4-rules)
-  - [4.1 Owned notes and source boundary](#41-owned-notes-and-source-boundary)
-  - [4.2 Complete identity enumeration](#42-complete-identity-enumeration)
-  - [4.3 Folder routing](#43-folder-routing)
-  - [4.4 Capture packages](#44-capture-packages)
-  - [4.5 Repeat runs and amendments](#45-repeat-runs-and-amendments)
-  - [4.6 Acquisition fidelity](#46-acquisition-fidelity)
-  - [4.7 Acquired marker](#47-acquired-marker)
-  - [4.8 Triaged-to-Captured moves](#48-triaged-to-captured-moves)
-  - [4.9 Source retirement](#49-source-retirement)
+  - [4.1 Granola](#41-granola)
+    - [4.1.1 Owned notes and source boundary](#411-owned-notes-and-source-boundary)
+    - [4.1.2 Complete identity enumeration](#412-complete-identity-enumeration)
+    - [4.1.3 Folder routing](#413-folder-routing)
+    - [4.1.4 Capture packages](#414-capture-packages)
+    - [4.1.5 Repeat runs and amendments](#415-repeat-runs-and-amendments)
+    - [4.1.6 Acquisition fidelity](#416-acquisition-fidelity)
+    - [4.1.7 Acquired marker](#417-acquired-marker)
+    - [4.1.8 Triaged-to-Captured moves](#418-triaged-to-captured-moves)
+    - [4.1.9 Source retirement](#419-source-retirement)
+    - [4.1.10 Execution and modes](#4110-execution-and-modes)
 - [5. Reference](#5-reference)
   - [5.1 The capture_moves table](#51-the-capture_moves-table)
 
 ## 1. Introduction
 
-This standard adds Granola's completeness and capability rules to the `ki-acquire` common contract. It governs read-only import, the separately confirmed additive Acquired marker and the separately confirmed Triaged-to-Captured move. Harbour's `ki-muninn` executes them as `granola import`, `mark` and `images`, reading the receiving repository's `[muninn.granola]` settings, and its README and Harbour's Granola operator guide own commands, flags and defaults; `ki-acquire` owns the provider-neutral common contract.
+The provider reference of `ki-acquire` for Granola: it adds Granola's completeness and capability rules to the [common acquisition standard](standard-acquisition.md), and loads only for that provider. It governs read-only import, the separately confirmed additive Acquired marker and the separately confirmed Triaged-to-Captured move. Harbour's `ki-muninn` executes them as `granola import`, `mark` and `images`, reading the receiving repository's `[muninn.granola]` settings, and its README and Harbour's Granola operator guide own commands, flags and defaults; the common acquisition standard owns the provider-neutral common contract.
 
 Acquisition keeps no ledger, checkpoint, journal or flagged-identity file. The committed capture is the only record: its front matter carries the source identity, account binding, hashes and folder memberships, and Git history holds earlier bytes. An interrupted run is simply repeated.
 
@@ -55,9 +57,10 @@ What this provider standard adds to the common contract, and what it leaves to o
 
 ### 2.2 Out of scope
 
-- The source-independent capture contract, curation and dispatch: `ki-acquire`'s common acquisition standard.
+- The source-independent capture contract, curation and dispatch: the [common acquisition standard](standard-acquisition.md).
+- The `chatgpt` provider: its [provider reference](standard-provider-chatgpt.md).
 - Commands, flags and defaults: Harbour's `ki-muninn` README and its Granola operator guide.
-- The durable lifecycle and its rationale: Knowledge Islands' Acquisition Process, named in `ki-acquire`'s sources.
+- The durable lifecycle and its rationale: Knowledge Islands' Acquisition Process, named in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -65,11 +68,11 @@ What this provider standard adds to the common contract, and what it leaves to o
 
 | Term | Definition |
 | --- | --- |
-| **Owned note** | A meeting note of the connected principal's own; a note shared by someone else is out of scope. **Standard:** this one, [4.1](#41-owned-notes-and-source-boundary) |
-| **Global UUID set** | The reconciled set of owned-note UUIDs over every date window and live folder; the coverage authority. **Standard:** this one, [4.2](#42-complete-identity-enumeration) |
-| **Acquired folder** | An owner-controlled private folder whose membership marks a meeting as dealt with. **Standard:** this one, [4.7](#47-acquired-marker) |
-| **Captured folder** | A territory's private folder paired with its Triaged folder in `capture_moves`; membership counts as done. **Standard:** this one, [4.8](#48-triaged-to-captured-moves) |
-| **Manual-release manifest** | The exact list of meetings a human may delete in Granola, with account, UUIDs and source-version hashes. **Standard:** this one, [4.9](#49-source-retirement) |
+| **Owned note** | A meeting note of the connected principal's own; a note shared by someone else is out of scope. **Standard:** this one, [4.1.1](#411-owned-notes-and-source-boundary) |
+| **Global UUID set** | The reconciled set of owned-note UUIDs over every date window and live folder; the coverage authority. **Standard:** this one, [4.1.2](#412-complete-identity-enumeration) |
+| **Acquired folder** | An owner-controlled private folder whose membership marks a meeting as dealt with. **Standard:** this one, [4.1.7](#417-acquired-marker) |
+| **Captured folder** | A territory's private folder paired with its Triaged folder in `capture_moves`; membership counts as done. **Standard:** this one, [4.1.8](#418-triaged-to-captured-moves) |
+| **Manual-release manifest** | The exact list of meetings a human may delete in Granola, with account, UUIDs and source-version hashes. **Standard:** this one, [4.1.9](#419-source-retirement) |
 
 [Back to contents](#contents)
 
@@ -77,9 +80,13 @@ What this provider standard adds to the common contract, and what it leaves to o
 
 The rules, part by part.
 
+### 4.1 Granola
+
+The Granola provider's rules, part by part.
+
 [Back to contents](#contents)
 
-### 4.1 Owned notes and source boundary
+#### 4.1.1 Owned notes and source boundary
 
 Acquisition covers the connected principal's own meeting notes.
 
@@ -99,7 +106,7 @@ The official remote MCP is the source, and its read tools are the only reads.
 
 [Back to contents](#contents)
 
-### 4.2 Complete identity enumeration
+#### 4.1.2 Complete identity enumeration
 
 Complete history is a reconciled set, not one response, because a single page or window can be short, empty or saturated while more remains. Browse the global population with `search_meetings` over explicit ISO-date windows:
 
@@ -113,13 +120,13 @@ Complete history is a reconciled set, not one response, because a single page or
 What does and does not belong to the set:
 
 - Windows end no later than today, and an `upcoming_meetings` block, with its `evt_` calendar IDs, is never part of the set.
-- Granola groups the captures of one event under one result: a UUID named only in its `duplicate_recordings.other_ids` joins the set once the principal's ownership of it is established, and is otherwise excluded under [4.1](#41-owned-notes-and-source-boundary) and reported.
+- Granola groups the captures of one event under one result: a UUID named only in its `duplicate_recordings.other_ids` joins the set once the principal's ownership of it is established, and is otherwise excluded under [4.1.1](#411-owned-notes-and-source-boundary) and reported.
 
 Load on the provider: keep to at most two concurrent `search_meetings` calls across the account, and retry only a failed call, one at a time, as its rate-limit error directs.
 
 [Back to contents](#contents)
 
-### 4.3 Folder routing
+#### 4.1.3 Folder routing
 
 The global UUID set is the coverage authority; complete folder-scoped sets supply routing evidence. A UUID absent from every complete folder set is unfoldered.
 
@@ -138,7 +145,7 @@ The global UUID set is the coverage authority; complete folder-scoped sets suppl
 
 [Back to contents](#contents)
 
-### 4.4 Capture packages
+#### 4.1.4 Capture packages
 
 Captures land in the receiving repository's capture root, one package for each meeting, under its territory.
 
@@ -147,11 +154,11 @@ Captures land in the receiving repository's capture root, one package for each m
 - A meeting whose folders map to several territories, or to an unmapped folder, goes under the repository's top-level `_held/granola/`, or `_held/<territory>/granola/`, beside `<capture_root>`, for owner routing.
 - Without `capture_root`, nothing is captured: the run reports the missing setting.
 
-What a capture holds: front matter carries identity, provenance, every folder membership, territory routes, hashes and omissions; the body has the title, attendees, normalised notes and a readable transcript, kept as captured. The capture root is excluded from the Markdown linter, as `ki-acquire`'s [capture package](../../../keystone/ki-acquire/references/standard-acquisition.md#41-the-capture-package) sets for captured packages, so the body is not held to lint.
+What a capture holds: front matter carries identity, provenance, every folder membership, territory routes, hashes and omissions; the body has the title, attendees, normalised notes and a readable transcript, kept as captured. The capture root is excluded from the Markdown linter, as the common standard's [capture package](standard-acquisition.md#41-the-capture-package) sets for captured packages, so the body is not held to lint.
 
 [Back to contents](#contents)
 
-### 4.5 Repeat runs and amendments
+#### 4.1.5 Repeat runs and amendments
 
 An ordinary repeat run must not redo or overwrite work already done, and must not treat a skip as a claim about the source. The exceptions are a recent-changes read and a deliberate refreshing import, which may rewrite an existing capture as the rules below set out.
 
@@ -166,7 +173,7 @@ Before filing a Slack huddle canvas, check whether Granola already holds the sam
 
 [Back to contents](#contents)
 
-### 4.6 Acquisition fidelity
+#### 4.1.6 Acquisition fidelity
 
 Each capture preserves what the MCP faithfully returns: privacy-minimised account and workspace provenance, meeting UUID, title, date, participants, folder evidence, notes, the complete transcript with returned speakers, request and content hashes, and explicit omissions. Current omissions are source URL, creation and update timestamps, tags, audio, content version and deletion tombstone. The readable rendering is a working document, not Granola's internal record.
 
@@ -178,9 +185,9 @@ Screenshots are attachments:
 
 [Back to contents](#contents)
 
-### 4.7 Acquired marker
+#### 4.1.7 Acquired marker
 
-The optional `acquired_folder_id` names an owner-controlled private folder, distinct from every territory selector. Its membership marks a meeting as dealt with. A repository declares either `acquired_folder_id` or [`capture_moves`](#48-triaged-to-captured-moves), never both. No import marks implicitly.
+The optional `acquired_folder_id` names an owner-controlled private folder, distinct from every territory selector. Its membership marks a meeting as dealt with. A repository declares either `acquired_folder_id` or [`capture_moves`](#418-triaged-to-captured-moves), never both. No import marks implicitly.
 
 Marking, `ki-muninn granola mark`, previews an exact window and optional UUID set; only an explicit confirmation invokes `add_note_to_folder`.
 
@@ -190,7 +197,7 @@ Marking, `ki-muninn granola mark`, previews an exact window and optional UUID se
 
 [Back to contents](#contents)
 
-### 4.8 Triaged-to-Captured moves
+#### 4.1.8 Triaged-to-Captured moves
 
 Instead of `acquired_folder_id`, a repository may declare `capture_moves`, a table pairing each territory's Triaged folder ID with that territory's private Captured folder ID ([5.1](#51-the-capture_moves-table)).
 
@@ -205,7 +212,7 @@ Captured membership counts as done, as Acquired membership does: import skips th
 How a move runs:
 
 - Marking previews; only an explicit confirmation writes. Before any write, Granola must advertise both `add_note_to_folder` and `remove_note_from_folder`.
-- Each meeting first passes the same verification as the [Acquired marker](#47-acquired-marker).
+- Each meeting first passes the same verification as the [Acquired marker](#417-acquired-marker).
 - The move then adds the meeting to Captured and reads back exactly its original memberships plus Captured; only then does it remove the meeting from Triaged and read back exactly its original memberships without Triaged and with Captured.
 - If the addition fails or does not show, the meeting stays in Triaged. If the removal fails or does not show, the meeting stays in both folders. Either way it is reported, never left in neither folder, and independent successes continue.
 
@@ -213,7 +220,7 @@ Marking never rewrites captures, so a capture's front matter keeps the Triaged f
 
 [Back to contents](#contents)
 
-### 4.9 Source retirement
+#### 4.1.9 Source retirement
 
 Retirement is separate from acquisition and marking, and Granola exposes no safe archive or delete API. The executor may only produce an exact manual-release manifest and stop; a human deletes the listed meetings in Granola. Browser automation is not a substitute.
 
@@ -228,13 +235,26 @@ The manifest names one account, each UUID and its source-version hash, and needs
 
 [Back to contents](#contents)
 
+#### 4.1.10 Execution and modes
+
+Granola's official remote MCP is the source adapter. Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs `granola import`, `mark` and `images` from the receiving repository's `[muninn.granola]` settings, and owns the commands, settings, routing execution and capture writes; its README and Harbour's Granola operator guide own the commands, flags, defaults and settings. This reference keeps the provider method.
+
+- HELP explains without reading meeting content or changing Granola or repository state.
+- AUDIT reviews supplied run evidence for complete window enumeration, routing, transcripts, screenshots, omissions and absence of unapproved mutation. Do not contact Granola merely to complete an audit; missing evidence stays a named gap.
+- CONFORM may publish the generated rubric but cannot invent folder mappings, choose a receiver, contact Granola or grant retirement.
+- EDUCATE explains window splitting, folder routing and flags, one capture per UUID, the Acquired marker or Triaged-to-Captured move and in-place refresh, explicit omissions and the manual retirement gate, and points to muninn for the commands. It does not acquire or mutate anything.
+- REFRESH reads [the sources](sources.md), re-fetches the official Granola MCP documentation, inspects a separately approved read-only live schema, and updates this reference, the rubric and the review date together. It retains no meeting content or credentials.
+- Granola account administration and connector management stay outside this skill.
+
+[Back to contents](#contents)
+
 ## 5. Reference
 
 Precise detail that the rules in section 4 point to. It adds no rule; each part is read with the rule that cites it.
 
 ### 5.1 The capture_moves table
 
-The declaration of [4.8](#48-triaged-to-captured-moves), pairing a Triaged folder ID with its Captured folder ID.
+The declaration of [4.1.8](#418-triaged-to-captured-moves), pairing a Triaged folder ID with its Captured folder ID.
 
 ```toml
 [muninn.granola.capture_moves]

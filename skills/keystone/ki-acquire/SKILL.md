@@ -8,10 +8,12 @@ ki-leads: acquire
 ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
-  Lead the Acquire guild and govern source-independent knowledge capture: supplied scope, honest coverage, faithful
-  preservation, verified destinations and staging in a port. Use for common acquisition rules, and for `pulse`: capture
-  a submitted link, scan bounded public sources for what changed, or triage signals; `ki-acquire-chatgpt` and
-  `ki-acquire-granola` own their providers' contracts.
+  Lead the Acquire guild and govern knowledge capture: supplied scope, honest coverage, faithful preservation, verified
+  destinations and staging in a port. Use for common acquisition rules; to import or audit Granola meetings (read-only
+  MCP, complete date windows, folder routing, transcripts, one capture per meeting UUID); to capture
+  ChatGPT conversations (digest or full-thread, end point in README front matter) or Claude and Codex sessions; and for
+  `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals. Harbour's
+  `ki-muninn` runs importers; marking or retirement needs separate approval.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | pulse capture <source> | pulse scan <query> | pulse triage | refresh'
 ---
 
@@ -19,9 +21,11 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | pulse ca
 
 Read [the common acquisition standard](references/standard-acquisition.md), then the receiving repository's capture entry point and only the applicable source route. Keep capture simple: establish scope, find any existing capture, route, preserve, verify and report. Curating captures into cards, and dispatch, belong to Harbour (cairn.harbour).
 
-This skill owns the common capture contract and leads the Acquire guild, which brings knowledge in from outside; provider skills add source completeness and capability rules, repository guides supply local paths, publication authority and environment steps, and Knowledge Islands owns the durable lifecycle and rationale. The [generated rubric](references/rubric.md) holds the review criteria. This skill accepts no repository configuration properties.
+This skill owns the common capture contract and leads the Acquire guild, which brings knowledge in from outside; its provider references add source completeness and capability rules, repository guides supply local paths, publication authority and environment steps, and Knowledge Islands owns the durable lifecycle and rationale. The [generated rubric](references/rubric.md) holds the review criteria. This skill accepts no repository configuration properties.
 
-Guild members: [`ki-acquire-chatgpt`](../../acquire/ki-acquire-chatgpt/SKILL.md) and [`ki-acquire-granola`](../../acquire/ki-acquire-granola/SKILL.md) for each provider's capture contract, and [`ki-dodecakrisis`](../../acquire/ki-dodecakrisis/SKILL.md) for sorting a mailbox before Deposit. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the provider acquisitions.
+Guild members: [`ki-dodecakrisis`](../../acquire/ki-dodecakrisis/SKILL.md) for sorting a mailbox before Deposit. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the provider acquisitions.
+
+Each provider's capture contract is a reference loaded only for that provider, after the common standard: [the Granola provider reference](references/standard-provider-granola.md) for Granola meetings, and [the `chatgpt` provider reference](references/standard-provider-chatgpt.md) for readable conversations from that provider. Each closes with its execution and mode notes, which add to the modes below.
 
 For owner-selected Claude or Codex full-session capture, read [the agent-session acquisition guidance](references/standard-agent-session-acquisition.md), which owns exception-based session import; [`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md) retains inventory, memory and cleanup.
 
@@ -31,7 +35,7 @@ For `help`, `-h`, `?` or no recognised mode, explain the contract, modes and pro
 
 ### Mode AUDIT
 
-Run `ki repo audit --skill ki-acquire --repo <repo>`, then review supplied capture evidence against the standard. The mechanical audit does not prove fidelity; missing evidence stays a named gap. Do not contact a provider merely to complete an audit.
+Run `ki repo audit --skill ki-acquire --repo <repo>`, then review supplied capture evidence against the standard and, for a provider capture, its provider reference and rubric family. The mechanical audit does not prove fidelity; missing evidence stays a named gap. Do not contact a provider merely to complete an audit.
 
 ### Mode CONFORM
 
@@ -39,7 +43,7 @@ Run AUDIT, then `ki repo conform --skill ki-acquire --repo <repo> --dry-run`. Th
 
 ### Mode EDUCATE
 
-Explain the common workflow and the repository's capture entry point, and route provider-specific completeness to its skill. Do not acquire content to demonstrate the contract.
+Explain the common workflow and the repository's capture entry point, and provider-specific completeness from its provider reference. Do not acquire content to demonstrate the contract.
 
 ### Mode PULSE
 
@@ -47,4 +51,4 @@ Explain the common workflow and the repository's capture entry point, and route 
 
 ### Mode REFRESH
 
-REFRESH writes only in the canonical `ki-agent-backpack` repository; from an installed copy, stop and redirect there. Read [the sources](references/sources.md), compare the durable acquisition model and actual capture practice, then make and verify the smallest correction. Provider capability refresh stays with its provider skill.
+REFRESH writes only in the canonical `ki-agent-backpack` repository; from an installed copy, stop and redirect there. Read [the sources](references/sources.md), compare the durable acquisition model and actual capture practice, then make and verify the smallest correction. Provider capability refresh follows each provider reference's REFRESH note and its sources' quarterly cadence.

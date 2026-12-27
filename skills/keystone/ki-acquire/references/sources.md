@@ -1,7 +1,7 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-05T22:17:00Z
-ki-refresh: canonical · on-change
+ki-revised: 2026-12-27T12:00:00Z
+ki-refresh: external-spec · quarterly
 ---
 
 # Sources — where the acquisition standards come from
@@ -11,20 +11,27 @@ ki-refresh: canonical · on-change
 - [1. Introduction](#1-introduction)
 - [2. Outside sources](#2-outside-sources)
   - [2.1 Authoritative](#21-authoritative)
+    - [2.1.1 In-house](#211-in-house)
+    - [2.1.2 The Granola provider](#212-the-granola-provider)
+    - [2.1.3 The `chatgpt` provider](#213-the-chatgpt-provider)
   - [2.2 Advisory](#22-advisory)
 - [3. Last review](#3-last-review)
 
 ## 1. Introduction
 
-The sources behind [the common acquisition standard](standard-acquisition.md), [the agent-session acquisition standard](standard-agent-session-acquisition.md), [the Pulse standard](standard-pulse.md) and the generated [rubric](rubric.md). The skill is canonical: review it alongside material changes to the common capture contract. The [`ki-acquire-chatgpt`](../../../acquire/ki-acquire-chatgpt/SKILL.md) and [`ki-acquire-granola`](../../../acquire/ki-acquire-granola/SKILL.md) standards own provider fidelity, capability limits and separately authorised mutations, and are reviewed with their own skills.
+The sources behind [the common acquisition standard](standard-acquisition.md), [the agent-session acquisition standard](standard-agent-session-acquisition.md), [the Pulse standard](standard-pulse.md), the provider references for [Granola](standard-provider-granola.md) and [ChatGPT](standard-provider-chatgpt.md), and the generated [rubric](rubric.md). Review the common standards alongside material changes to the common capture contract. The provider references own provider fidelity, capability limits and separately authorised mutations; their official surfaces are volatile, so REFRESH re-reads them on the quarterly cadence.
+
+For the ChatGPT provider, REFRESH must inspect only privacy-minimised schemas and capability documentation. Never retain account identifiers, project identifiers, conversation identifiers, conversation text, files, credentials, or private URLs in this skill.
 
 [Back to contents](#contents)
 
 ## 2. Outside sources
 
-The Knowledge Islands model and the in-house repositories whose published text the standards follow.
+The Knowledge Islands model and the in-house repositories whose published text the standards follow, then each provider's published documentation and the in-house adapters and clients the provider references rely on.
 
 ### 2.1 Authoritative
+
+#### 2.1.1 In-house
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
@@ -34,21 +41,61 @@ The Knowledge Islands model and the in-house repositories whose published text t
 
 [Back to contents](#contents)
 
+#### 2.1.2 The Granola provider
+
+| Source | Governs | Last reviewed |
+| --- | --- | --- |
+| [Granola MCP documentation][granola-mcp] | Official endpoint, OAuth, scopes, current tool descriptions | 2026-11-23 |
+| [Shared-screen snapshots][granola-snapshots] | Source image capture and Images stack | 2026-11-23 |
+| [Historical export][granola-export] | CSV export contents and limits | 2026-11-23 |
+
+[Back to contents](#contents)
+
+#### 2.1.3 The `chatgpt` provider
+
+| Source | Governs | Last reviewed |
+| --- | --- | --- |
+| [Projects in ChatGPT][chatgpt-projects] | Official project grouping, chats, files, and instructions | 2026-11-23 |
+| [Exporting ChatGPT history and data][chatgpt-export] | Official readable export and its delivery boundary | 2026-11-23 |
+
+[Back to contents](#contents)
+
 ### 2.2 Advisory
 
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
 | TOOLS-KI — tools-ki commit `26c754f3`, and its acquisition specification | The Granola ledger's removal, and the capture as the only record | Not recorded |
 | TOOLS-KI-ACQUIRE — tools-ki commit `4faf9724` | `ki acquire` removed from tools-ki on 5 November 2026, its acquisition moving to `ki-muninn` | 2026-11-05 |
+| [mcporter configuration][mcporter-config] | The Granola provider: HTTP transport, OAuth credential boundary, schema and CLI access | 2026-11-23 |
+| [ChatGPT housekeeping adapter][housekeeping-adapter] | The ChatGPT provider: opaque local-store evidence, never conversation content | 2026-11-23 |
 
 [Back to contents](#contents)
 
 ## 3. Last review
 
-On 23 November 2026 the review confirmed that the standards and the rubric still follow the acquisition model and the in-house text behind them. The outside sources were last refreshed on 5 November 2026; Acquire's own text was last compared with the standards on 1 November 2026.
+On 23 November 2026 the review confirmed that the common standards and the rubric still follow the acquisition model and the in-house text behind them. The outside sources were last refreshed on 5 November 2026; Acquire's own text was last compared with the standards on 1 November 2026.
+
+The Granola provider: Granola is withdrawing `list_meetings`, so enumeration uses `search_meetings`. Its live schema, read on the local bridge without calling any Granola tool, marks `list_meetings` deprecated in favour of `search_meetings` without keywords, and gives what [4.1.2](standard-provider-granola.md#412-complete-identity-enumeration) relies on: browsing newest first without a query, `captured_by_me_only`, a page cap of 100, cursor paging that may return short or empty pages, a `completion_status` of `incomplete` when continuation is unavailable, cursors that expire after 15 minutes, grouped duplicate recordings, `folder_id` taking in nested folders, and at most two concurrent calls. Folder routing in [4.1.3](standard-provider-granola.md#413-folder-routing) names folders by `fol_` IDs beside legacy UUIDs. The outside documentation was not re-read. The review before that, on 23 November 2026, re-read all four of the provider's outside sources and changed no rule.
+
+The ChatGPT provider: the review on 23 November 2026 re-read all three of its sources and changed no rule: Projects in ChatGPT offers no dedicated project export; the export page gives delivery within seven days and a 24-hour link, and mentions neither projects nor an incremental or API export; the housekeeping adapter stays read-only, treating local `*.data` records as opaque bytes.
 
 **Watching:**
 
-- `ki muninn`: tools-ki is to run Harbour's muninn as `ki muninn` once its `ki-<name>` extension mechanism, KI-TOOL-KI-CLI-176, lands; the provider skills' how-to pointers follow it then.
+- `ki muninn`: tools-ki is to run Harbour's muninn as `ki muninn` once its `ki-<name>` extension mechanism, KI-TOOL-KI-CLI-176, lands; the provider references' how-to pointers follow it then.
+- Granola: the MCP's advertised tools: thirteen at the last live inspection, on 16 October 2026, and 23 names on the local bridge on 23 November 2026, two more than the documentation and both mutations acquisition does not allowlist; and any change of shape in the reads acquisition allowlists.
+- Granola: whether `search_meetings` keeps the browse shape complete enumeration in [4.1.2](standard-provider-granola.md#412-complete-identity-enumeration) relies on: owned-only filtering, cursor paging to the end and an honest `completion_status`; and when legacy folder UUIDs stop resolving beside `fol_` IDs.
+- Granola: the current omissions, among them source URL, creation and update timestamps, tags, audio, content version and a deletion tombstone, should the MCP come to return them.
+- ChatGPT: a supported incremental conversation-read interface, which would settle incremental readable acquisition, still an unresolved dependency.
+- ChatGPT: whether an account export comes to expose complete project membership, write-ups, assets and stable project identifiers.
+- ChatGPT: the Enterprise and Edu Compliance API, which exposes project data but lies outside a personal account; relevant only if an organisation-managed workspace is acquired.
+- ChatGPT: the housekeeping adapter's README still routes staging to `ki acquire import`, which `tools-ki` has since removed; that is the adapter repository's own drift to fix, not this skill's.
 
 [Back to contents](#contents)
+
+[chatgpt-export]: https://help.openai.com/en/articles/7260999
+[chatgpt-projects]: https://help.openai.com/en/articles/10169521-projects-in-chatgpt
+[granola-export]: https://docs.granola.ai/help-center/sharing/exporting-notes
+[granola-mcp]: https://docs.granola.ai/help-center/sharing/integrations/mcp
+[granola-snapshots]: https://docs.granola.ai/help-center/taking-notes/capture-shared-screens
+[housekeeping-adapter]: https://github.com/knowledgeislands/mcp-housekeeping-chatgpt
+[mcporter-config]: https://github.com/openclaw/mcporter/blob/main/docs/config.md

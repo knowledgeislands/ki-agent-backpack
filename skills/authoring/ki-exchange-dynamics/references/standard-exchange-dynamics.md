@@ -49,7 +49,7 @@ The method serves any exchange whose dynamics matter: messaging and chat threads
 
 ### 2.2 Out of scope
 
-- Capture, coverage and originals are the `ki-acquire` skill's and its provider skills'.
+- Capture, coverage and originals are the `ki-acquire` skill's and its provider references'.
 - Where a private original is stored is the territory's source store's.
 - Diagrams of systems are the [`ki-diagrams`](../../ki-diagrams/SKILL.md) skill's.
 - Drawing is delegated to the renderers named in the rendering standard, which add no analysis of their own.
