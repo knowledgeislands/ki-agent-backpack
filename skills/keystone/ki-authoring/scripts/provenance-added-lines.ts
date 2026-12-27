@@ -27,9 +27,12 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import {
+  type DecisionCodeExceptionIssue,
   decisionCodeHits,
   decisionCodeScope,
   declaredDecisionCodeExceptions,
+  exceptionIssueMessage,
+  wholeFileCandidates,
   wholeFileDecisionCodeHits
 } from './rubric/contexts/decision-codes.ts'
 import {
@@ -241,14 +244,15 @@ export const repositoryPaths = (root: string, cwd: string, values: readonly stri
  * PROV-codes, so a lead can list what a repository still has to clear. The folders `decision_code_exceptions` declares
  * with a reason are skipped, as the audit skips them. Changelogs are not read whole.
  */
-export const checkAllSource = (root: string, only: readonly string[] = []): readonly ProvenanceTagHit[] => {
+export const checkAllSource = (
+  root: string,
+  only: readonly string[] = []
+): { hits: readonly ProvenanceTagHit[]; issues: readonly DecisionCodeExceptionIssue[] } => {
   const chronology = declaredChronology(root)
   const held = readHeldPaths(root)
-  const { honoured } = declaredDecisionCodeExceptions(authoringTable(root).decision_code_exceptions, root, held)
-  const paths = git('-C', root, '-c', 'core.quotepath=false', 'ls-files', '-z')
-    .split('\0')
-    .filter((path) => path !== '' && within(path, only))
-  return wholeFileDecisionCodeHits(root, paths, { chronology, held, exceptions: honoured })
+  const { honoured, issues } = declaredDecisionCodeExceptions(authoringTable(root).decision_code_exceptions, root, held)
+  const paths = (wholeFileCandidates(root, held) ?? []).filter((path) => within(path, only))
+  return { hits: wholeFileDecisionCodeHits(root, paths, { chronology, held, exceptions: honoured }), issues }
 }
 
 const USAGE =
@@ -279,15 +283,16 @@ const main = (argv: readonly string[]): number => {
   )
   const all = argv.includes('--all')
   let hits: readonly ProvenanceTagHit[]
+  let issues: readonly DecisionCodeExceptionIssue[] = []
   try {
-    hits = all
-      ? checkAllSource(root, only)
-      : checkRepository(root, range >= 0 ? (argv[range + 1] ?? '') : undefined, only)
+    if (all) ({ hits, issues } = checkAllSource(root, only))
+    else hits = checkRepository(root, range >= 0 ? (argv[range + 1] ?? '') : undefined, only)
   } catch (error) {
     console.error(`provenance check could not run: ${error instanceof Error ? error.message : String(error)}`)
     return 2
   }
   const where = all ? 'in a comment or test name' : 'on an added line'
+  for (const issue of issues) console.error(`.ki.toml: ${exceptionIssueMessage(issue)}`)
   for (const hit of hits) {
     const what = provenanceInScope(hit.path) ? 'history' : 'decision code'
     console.error(`${hit.path}:${hit.line}: ${what} ${where}: ${hit.text}`)
@@ -296,7 +301,7 @@ const main = (argv: readonly string[]): number => {
     console.error(
       'Write the result in plain words where it applies; tags, option letters, dates and deciders stay out of documents, source comments, test names and changelogs (standard-authoring.md 4.9).'
     )
-  return hits.length > 0 ? 1 : 0
+  return hits.length + issues.length > 0 ? 1 : 0
 }
 
 if (import.meta.main) process.exit(main(process.argv.slice(2)))

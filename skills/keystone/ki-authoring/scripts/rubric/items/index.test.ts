@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
@@ -1266,9 +1266,10 @@ test('CHG-cite warns on a durable file that links to or names a numbered change 
   ])
 })
 
-/** Runs PROV-codes over a repository holding a design board whose stylesheet comment carries a decision code. */
-const codesRun = (configuration: Record<string, unknown>) => {
+/** A repository in a fresh Git work tree holding a design board whose stylesheet comment carries a decision code. */
+const codesRepository = (git = true) => {
   const repository = temporaryRepository()
+  if (git) spawnSync('git', ['init', '-q'], { cwd: repository })
   mkdirSync(join(repository, 'docs', 'design'), { recursive: true })
   mkdirSync(join(repository, 'src'), { recursive: true })
   writeFileSync(
@@ -1276,6 +1277,11 @@ const codesRun = (configuration: Record<string, unknown>) => {
     '<style>\n/* OPEN-COUNT a: the deferred beside a do count. */\n</style>\n'
   )
   writeFileSync(join(repository, 'src', 'count.ts'), '// Counts the open questions.\nexport const count = 1\n')
+  return repository
+}
+
+/** Runs PROV-codes over a repository with the given `[skills.ki-authoring]` table. */
+const codesRun = (configuration: Record<string, unknown>, repository = codesRepository()) => {
   const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration }, () => ({
     clean: true
   }))
@@ -1286,21 +1292,20 @@ const codesRun = (configuration: Record<string, unknown>) => {
   return codes?.mechanical?.audit.run(context.provenance) ?? []
 }
 
+const BOARD_HIT = {
+  status: 'VIOLATION' as const,
+  message: 'line 2: /* OPEN-COUNT a: the deferred beside a do count. */',
+  subject: 'docs/design/board.html'
+}
+const issue = (message: string) => ({ status: 'VIOLATION' as const, message, subject: 'decision_code_exceptions' })
+const REASON = 'Design boards kept as the record of the design.'
+
 test('PROV-codes reads source comments whole and fails the decision code in a design board', () => {
-  expect(codesRun({})).toEqual([
-    {
-      status: 'VIOLATION',
-      message: 'line 2: /* OPEN-COUNT a: the deferred beside a do count. */',
-      subject: 'docs/design/board.html'
-    }
-  ])
+  expect(codesRun({})).toEqual([BOARD_HIT])
 })
 
 test('PROV-codes honours a declared exception with its reason and reports nothing but a pass', () => {
-  const outcomes = codesRun({
-    decision_code_exceptions: [{ path: 'docs/design/', reason: 'Design boards kept as the record of the design.' }]
-  })
-  expect(outcomes).toEqual([
+  expect(codesRun({ decision_code_exceptions: [{ path: 'docs/design/', reason: REASON }] })).toEqual([
     {
       status: 'PASS',
       message: 'no source comment or test name carries a decision code; declared exceptions skipped: docs/design'
@@ -1310,53 +1315,78 @@ test('PROV-codes honours a declared exception with its reason and reports nothin
 
 test('PROV-codes finds an exception with no reason and still reads its folder', () => {
   expect(codesRun({ decision_code_exceptions: [{ path: 'docs/design' }] })).toEqual([
+    issue('decision_code_exceptions entry "docs/design" must give its reason in `reason`'),
+    BOARD_HIT
+  ])
+})
+
+test('PROV-codes finds an exception whose path is missing, a file, outside, untidy, miscased or through a link', () => {
+  const repository = codesRepository()
+  mkdirSync(join(repository, 'real', 'inner'), { recursive: true })
+  symlinkSync(join(repository, 'real'), join(repository, 'linked'))
+  const entries = ['docs/boards', 'src/count.ts', '../elsewhere', 'docs//design', 'docs/./design', 'Docs/design']
+  expect(
+    codesRun(
+      {
+        decision_code_exceptions: [
+          ...entries.map((path) => ({ path, reason: REASON })),
+          { path: 'linked/inner', reason: REASON },
+          'docs/design',
+          7,
+          { reason: REASON }
+        ]
+      },
+      repository
+    )
+  ).toEqual([
+    issue('decision_code_exceptions entry "docs/boards" must name an existing folder'),
+    issue('decision_code_exceptions entry "src/count.ts" must name a folder, not a file'),
+    ...['../elsewhere', 'docs//design', 'docs/./design'].map((path) =>
+      issue(
+        `decision_code_exceptions entry "${path}" must be one tidy folder path inside the repository: no glob, no leading \`/\`, and no empty, \`.\` or \`..\` part`
+      )
+    ),
+    issue('decision_code_exceptions entry "Docs/design" must match the folder\'s name exactly, case included'),
+    issue('decision_code_exceptions entry "linked/inner" must not pass through a symbolic link'),
+    issue(
+      'decision_code_exceptions entry "docs/design" is a bare path with no reason: write it as `{ path = "<folder>", reason = "<why>" }`'
+    ),
+    issue('decision_code_exceptions entry "7" is not a `{ path = "<folder>", reason = "<why>" }` table'),
+    issue('decision_code_exceptions has an entry with no folder in `path`'),
+    BOARD_HIT
+  ])
+})
+
+test('PROV-codes says plainly when the declaration is not an array', () => {
+  expect(codesRun({ decision_code_exceptions: 'docs/design' })).toEqual([
+    issue('decision_code_exceptions must be an array of `{ path = "<folder>", reason = "<why>" }` tables'),
+    BOARD_HIT
+  ])
+})
+
+test('PROV-codes does not run outside a Git work tree', () => {
+  expect(codesRun({}, codesRepository(false))).toEqual([
     {
-      status: 'VIOLATION',
-      message: 'decision_code_exceptions["docs/design"] must give its reason in `reason`',
-      subject: 'decision_code_exceptions'
-    },
-    {
-      status: 'VIOLATION',
-      message: 'line 2: /* OPEN-COUNT a: the deferred beside a do count. */',
-      subject: 'docs/design/board.html'
+      status: 'NOT_APPLICABLE',
+      message: 'not a Git work tree: the whole-file reading takes its file list from Git, so it did not run'
     }
   ])
 })
 
-test('PROV-codes finds an exception whose path names no existing folder, a file or the outside', () => {
-  const outcomes = codesRun({
-    decision_code_exceptions: [
-      { path: 'docs/boards', reason: 'Missing.' },
-      { path: 'src/count.ts', reason: 'A file.' },
-      { path: '../elsewhere', reason: 'Outside.' },
-      'docs/design',
-      { path: 'docs/design', reason: 'Design boards kept as the record of the design.' }
-    ]
-  })
-  expect(outcomes).toEqual([
-    {
-      status: 'VIOLATION',
-      message:
-        'decision_code_exceptions["docs/boards"] must name an existing folder, not a file, a link or a missing path',
-      subject: 'decision_code_exceptions'
-    },
-    {
-      status: 'VIOLATION',
-      message:
-        'decision_code_exceptions["src/count.ts"] must name an existing folder, not a file, a link or a missing path',
-      subject: 'decision_code_exceptions'
-    },
-    {
-      status: 'VIOLATION',
-      message:
-        'decision_code_exceptions["../elsewhere"] must name one folder inside the repository, not a glob, the root or an outside path',
-      subject: 'decision_code_exceptions'
-    },
-    {
-      status: 'VIOLATION',
-      message:
-        'decision_code_exceptions["docs/design"] must be an array of `{ path = "<folder>", reason = "<why>" }` tables under [skills.ki-authoring]',
-      subject: 'decision_code_exceptions'
-    }
-  ])
+test('PROV-codes skips an unreadable file, a file over the size limit and an extensionless file with no interpreter', () => {
+  const repository = codesRepository()
+  writeFileSync(join(repository, 'src', 'locked.ts'), '// LOCKED-PICK a\n')
+  chmodSync(join(repository, 'src', 'locked.ts'), 0o000)
+  writeFileSync(join(repository, 'src', 'report.html'), `<!-- REPORT-PICK a -->\n${'x'.repeat(300 * 1024)}\n`)
+  writeFileSync(join(repository, 'src', 'notes'), 'plain text\n# NOTES-PICK a\n')
+  writeFileSync(join(repository, 'src', 'run'), '#!/bin/sh\n# RUN-PICK b\n')
+  try {
+    expect(
+      codesRun({ decision_code_exceptions: [{ path: 'docs/design', reason: REASON }] }, repository).map(
+        ({ subject }) => subject
+      )
+    ).toEqual(['src/run'])
+  } finally {
+    chmodSync(join(repository, 'src', 'locked.ts'), 0o644)
+  }
 })

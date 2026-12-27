@@ -5,7 +5,8 @@
  * title no test, inline code, letters that list fixtures, test identifiers that end in a number, single-word tags, the
  * paths 4.9 exempts, declared chronology paths, and the check's own source and tests, whose examples are its subject.
  */
-import { lstatSync, readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { closeSync, lstatSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs'
 import { join } from 'node:path'
 import { isHeld } from '../../shared/held-paths.ts'
 import { changelogPath, DATE, exemptPath, type ProvenanceOptions, type ProvenanceTagHit } from './provenance.ts'
@@ -102,15 +103,47 @@ export type DecisionCodeExceptions = {
   issues: readonly DecisionCodeExceptionIssue[]
 }
 
-const EXCEPTION_SHAPE =
-  'must be an array of `{ path = "<folder>", reason = "<why>" }` tables under [skills.ki-authoring]'
+const TABLE_FORM = '`{ path = "<folder>", reason = "<why>" }`'
 const GLOB = /[*?[\]{}!]/
+/** Files larger than this are not read whole: a generated report or bundle, never hand-written source. */
+export const WHOLE_FILE_LIMIT = 256 * 1024
+
+/**
+ * Why a declared folder cannot be honoured, or undefined: each part from the repository down must be a real folder
+ * whose directory entry has exactly the declared name, case included, and none may be a symbolic link.
+ */
+const folderIssue = (repository: string, folder: string): string | undefined => {
+  let at = repository
+  for (const part of folder.split('/')) {
+    let names: readonly string[]
+    try {
+      names = readdirSync(at)
+    } catch {
+      return 'must name an existing folder'
+    }
+    if (!names.includes(part))
+      return names.some((name) => name.toLowerCase() === part.toLowerCase())
+        ? "must match the folder's name exactly, case included"
+        : 'must name an existing folder'
+    at = join(at, part)
+    let metadata: ReturnType<typeof lstatSync>
+    try {
+      metadata = lstatSync(at)
+    } catch {
+      return 'must name an existing folder'
+    }
+    if (metadata.isSymbolicLink()) return 'must not pass through a symbolic link'
+    if (!metadata.isDirectory()) return 'must name a folder, not a file'
+  }
+  return undefined
+}
 
 /**
  * Reads `decision_code_exceptions` under `[skills.ki-authoring]`: the folders the whole-file reading of source comments
- * and test names skips, each with its reason. An entry with no reason, a path that is not one existing folder inside the
- * repository, or a malformed entry is an issue and is not honoured, so the folder is still read. A held folder is
- * honoured without being looked at, since held scope is never opened.
+ * and test names skips, each with its reason. An entry with no reason, a path that is not tidy, not inside the repository,
+ * not an existing folder named with its exact case, or that passes through a link, and a malformed entry, is an issue and
+ * is not honoured, so the folder is still read. A held folder is honoured without being looked at, since held scope is
+ * never opened. An issue with an empty `entry` concerns the declaration as a whole or an entry with no path.
  */
 export const declaredDecisionCodeExceptions = (
   declared: unknown,
@@ -119,47 +152,45 @@ export const declaredDecisionCodeExceptions = (
 ): DecisionCodeExceptions => {
   if (declared === undefined) return { honoured: [], issues: [] }
   if (!Array.isArray(declared))
-    return { honoured: [], issues: [{ entry: 'decision_code_exceptions', issue: EXCEPTION_SHAPE }] }
+    return { honoured: [], issues: [{ entry: '', issue: `must be an array of ${TABLE_FORM} tables` }] }
   const honoured: DecisionCodeException[] = []
   const issues: DecisionCodeExceptionIssue[] = []
   for (const entry of declared) {
+    if (typeof entry === 'string') {
+      issues.push({ entry, issue: `is a bare path with no reason: write it as ${TABLE_FORM}` })
+      continue
+    }
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
-      issues.push({ entry: String(entry), issue: EXCEPTION_SHAPE })
+      issues.push({ entry: String(entry), issue: `is not a ${TABLE_FORM} table` })
       continue
     }
     const { path, reason } = entry as { path?: unknown; reason?: unknown }
     if (typeof path !== 'string' || path.trim() === '') {
-      issues.push({ entry: 'decision_code_exceptions', issue: 'has an entry with no folder in `path`' })
+      issues.push({ entry: '', issue: 'has an entry with no folder in `path`' })
       continue
     }
-    const folder = path.replace(/^(?:\.\/)+/, '').replace(/\/+$/, '')
     if (typeof reason !== 'string' || reason.trim() === '') {
       issues.push({ entry: path, issue: 'must give its reason in `reason`' })
       continue
     }
+    const folder = path.replace(/\/$/, '')
+    const parts = folder.split('/')
     if (
-      folder === '' ||
-      folder === '.' ||
       folder.startsWith('/') ||
-      folder.split('/').includes('..') ||
-      GLOB.test(folder)
+      GLOB.test(folder) ||
+      parts.some((part) => part === '' || part === '.' || part === '..')
     ) {
       issues.push({
         entry: path,
-        issue: 'must name one folder inside the repository, not a glob, the root or an outside path'
+        issue:
+          'must be one tidy folder path inside the repository: no glob, no leading `/`, and no empty, `.` or `..` part'
       })
       continue
     }
     if (!isHeld(held, folder)) {
-      let folderExists = false
-      try {
-        const metadata = lstatSync(join(repository, folder))
-        folderExists = metadata.isDirectory() && !metadata.isSymbolicLink()
-      } catch {
-        folderExists = false
-      }
-      if (!folderExists) {
-        issues.push({ entry: path, issue: 'must name an existing folder, not a file, a link or a missing path' })
+      const issue = folderIssue(repository, folder)
+      if (issue !== undefined) {
+        issues.push({ entry: path, issue })
         continue
       }
     }
@@ -168,14 +199,66 @@ export const declaredDecisionCodeExceptions = (
   return { honoured, issues }
 }
 
+/** How an issue reads in a finding: the key, then the entry it concerns when there is one. */
+export const exceptionIssueMessage = ({ entry, issue }: DecisionCodeExceptionIssue): string =>
+  entry === '' ? `decision_code_exceptions ${issue}` : `decision_code_exceptions entry "${entry}" ${issue}`
+
 /** Whether a repository-relative path is inside one of the honoured exception folders. */
 const excepted = (path: string, exceptions: readonly DecisionCodeException[]): boolean =>
   exceptions.some(({ path: folder }) => path === folder || path.startsWith(`${folder}/`))
 
 /**
+ * The files the whole-file reading considers, relative to the target: Git's list of tracked and unignored files, asked
+ * from the target, so a subfolder of a work tree reads the same files its repository does and an ignored tree such as
+ * `.venv/` or `build/` is never read. A held path is left out by pathspec before Git lists it. Outside a Git work tree
+ * the reading does not run, and this is undefined.
+ */
+export const wholeFileCandidates = (target: string, held: readonly string[] = []): readonly string[] | undefined => {
+  if (isHeld(held, '.')) return []
+  const pathspec = ['--', '.', ...held.map((path) => `:(exclude,icase,literal)${path}`)]
+  try {
+    return execFileSync(
+      'git',
+      [
+        '-C',
+        target,
+        '-c',
+        'core.quotepath=false',
+        'ls-files',
+        '--cached',
+        '--others',
+        '--exclude-standard',
+        '-z',
+        ...pathspec
+      ],
+      { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }
+    )
+      .split('\0')
+      .filter((path) => path !== '' && !isHeld(held, path))
+      .sort()
+  } catch {
+    return undefined
+  }
+}
+
+/** The first line of a file, read without reading the rest. */
+const firstLine = (file: string): string => {
+  const descriptor = openSync(file, 'r')
+  try {
+    const buffer = Buffer.alloc(256)
+    const length = readSync(descriptor, buffer, 0, buffer.length, 0)
+    return buffer.subarray(0, length).toString('utf8').split('\n', 1)[0] ?? ''
+  } finally {
+    closeSync(descriptor)
+  }
+}
+
+/**
  * The decision codes in the comments and test names of the listed source files, each read whole: the audit's reading and
  * the on-demand `--all` reading. A held path, a declared exception folder, a link and anything that is not a regular file
- * are passed over unopened; a file whose name is no source language is not opened either. Changelogs are not read whole.
+ * are passed over unopened, as are a file whose name is no source language and a file over {@link WHOLE_FILE_LIMIT}; a
+ * file with no extension is opened for its first line only, and read whole only when that line names an interpreter. A
+ * file that cannot be read is skipped. Changelogs are not read whole.
  */
 export const wholeFileDecisionCodeHits = (
   root: string,
@@ -188,13 +271,15 @@ export const wholeFileDecisionCodeHits = (
     if (isHeld(held, path) || excepted(path, exceptions)) return []
     const named = /\.[^/.]+$/.test(path.split('/').pop() ?? '')
     if (named && decisionCodeScope(path, '', options) !== 'source') return []
+    const file = join(root, path)
     try {
-      const metadata = lstatSync(join(root, path))
-      if (!metadata.isFile() || metadata.isSymbolicLink()) return []
+      const metadata = lstatSync(file)
+      if (!metadata.isFile() || metadata.isSymbolicLink() || metadata.size > WHOLE_FILE_LIMIT) return []
+      if (!named && decisionCodeScope(path, firstLine(file), options) !== 'source') return []
+      const content = readFileSync(file, 'utf8')
+      return decisionCodeScope(path, content, options) === 'source' ? decisionCodeHits(path, content, options) : []
     } catch {
       return []
     }
-    const content = readFileSync(join(root, path), 'utf8')
-    return decisionCodeScope(path, content, options) === 'source' ? decisionCodeHits(path, content, options) : []
   })
 }

@@ -18,6 +18,7 @@ import {
   type DecisionCodeException,
   type DecisionCodeExceptionIssue,
   declaredDecisionCodeExceptions,
+  wholeFileCandidates,
   wholeFileDecisionCodeHits
 } from './decision-codes.ts'
 import { MARKDOWN_FILE, pathIssue, verifierIssue } from './exclusions.ts'
@@ -268,6 +269,8 @@ export type ProvenanceRubricContext = {
   hits: readonly ProvenanceTagHit[]
   /** Each line of a source file's comments or test names, read whole, that carries a decision code. */
   codes: readonly ProvenanceTagHit[]
+  /** False outside a Git work tree, where the whole-file reading has no file list and does not run. */
+  codesRead: boolean
   /** The folders `decision_code_exceptions` declares and the whole-file reading skips, each with its reason. */
   codeExceptions: readonly DecisionCodeException[]
   /** Declared exceptions that are not honoured: no reason, no such folder, or a malformed entry. */
@@ -488,26 +491,6 @@ const unignoredFiles = (repository: string, held: readonly string[]): ReadonlySe
   } catch {
     return undefined
   }
-}
-
-// The files the whole-file decision-code reading considers: in a Git work tree its tracked and unignored files, so a
-// vendored clone or build output is another tree's; elsewhere every file below the root but `.git`, `dist` and
-// `node_modules`. A held path is never listed below, opened or read.
-const sourceFiles = (repository: string, held: readonly string[]): readonly string[] => {
-  if (isHeld(held, '.')) return []
-  const listed = unignoredFiles(repository, held)
-  return listed ? [...listed].filter((path) => !isHeld(held, path)).sort() : walkFiles(repository, held)
-}
-
-const walkFiles = (repository: string, held: readonly string[], directory = '', files: string[] = []): string[] => {
-  for (const entry of readdirSync(join(repository, directory), { withFileTypes: true })) {
-    const path = directory ? `${directory}/${entry.name}` : entry.name
-    if (isHeld(held, path)) continue
-    if (entry.isDirectory()) {
-      if (!FRONTMATTER_IGNORED_DIRECTORIES.has(entry.name)) walkFiles(repository, held, path, files)
-    } else if (entry.isFile()) files.push(path)
-  }
-  return files.sort()
 }
 
 // The Markdown files a check reads: gitignored paths, such as a vendored clone, are another tree's and are skipped,
@@ -1231,6 +1214,7 @@ export const createAuthoringSession = (
     targetExists && !heldRepository
       ? declaredDecisionCodeExceptions(configuration.decision_code_exceptions, target, held)
       : { honoured: [], issues: [] }
+  const codeCandidates = targetExists && !heldRepository ? wholeFileCandidates(target, held) : []
   const context: AuthoringRubricContext = {
     rubric: { publication },
     formats: {
@@ -1249,13 +1233,14 @@ export const createAuthoringSession = (
           )
         : [],
       codes:
-        targetExists && !heldRepository
-          ? wholeFileDecisionCodeHits(target, sourceFiles(target, held), {
+        codeCandidates === undefined
+          ? []
+          : wholeFileDecisionCodeHits(target, codeCandidates, {
               chronology: declaredChronology(configuration),
               held,
               exceptions: codeExceptions.honoured
-            })
-          : [],
+            }),
+      codesRead: codeCandidates !== undefined,
       codeExceptions: codeExceptions.honoured,
       codeExceptionIssues: codeExceptions.issues,
       held

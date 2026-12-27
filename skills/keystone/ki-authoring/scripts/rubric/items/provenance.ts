@@ -1,5 +1,6 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { AuthoringRubricContext, ProvenanceRubricContext } from '../contexts/authoring.ts'
+import { exceptionIssueMessage } from '../contexts/decision-codes.ts'
 import type { ProvenanceKind } from '../contexts/provenance.ts'
 
 const SOURCE = 'standard-authoring.md#49-no-history-in-documents'
@@ -47,7 +48,7 @@ const codes: RubricItem<ProvenanceRubricContext> = {
   code: 'PROV-codes',
   title: CODES_TITLE,
   description:
-    'No source file carries a decision code, a hyphenated tag with its option letter, decider or dated decision, in its comments or test names, read whole. Read: the source files 4.9 names, tracked or unignored, except the exemptions it lists and the folders `decision_code_exceptions` under `[skills.ki-authoring]` declares, each `{ path, reason }`. A declared folder reports nothing; an entry with no reason, or whose path is not one existing folder inside the repository, is a finding and is not honoured. The check fails, never warns; `provenance-added-lines.ts --all` runs the same reading on demand. Changelogs are read on added lines only.',
+    'No source file carries a decision code, a hyphenated tag with its option letter, decider or dated decision, in its comments or test names, read whole. Read: the source files 4.9 names that Git tracks or does not ignore, up to 256 KB each, except the exemptions it lists and the folders `decision_code_exceptions` under `[skills.ki-authoring]` declares, each `{ path, reason }`. A declared folder reports nothing; an entry with no reason, or whose path is not one tidy existing folder inside the repository, named with its exact case and through no link, is a finding and is not honoured. Outside a Git work tree it does not run. The check fails, never warns; `provenance-added-lines.ts --all` runs the same reading on demand. Changelogs are read on added lines only.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -58,10 +59,10 @@ const codes: RubricItem<ProvenanceRubricContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ codes: hits, codeExceptions, codeExceptionIssues }) => {
+      run: ({ codes: hits, codesRead, codeExceptions, codeExceptionIssues }) => {
         const issues = codeExceptionIssues.map((issue) => ({
           status: 'VIOLATION' as const,
-          message: `decision_code_exceptions["${issue.entry}"] ${issue.issue}`,
+          message: exceptionIssueMessage(issue),
           subject: 'decision_code_exceptions'
         }))
         const found = hits.map((hit) => ({
@@ -70,6 +71,13 @@ const codes: RubricItem<ProvenanceRubricContext> = {
           subject: hit.path
         }))
         if (issues.length + found.length > 0) return [...issues, ...found]
+        if (!codesRead)
+          return [
+            {
+              status: 'NOT_APPLICABLE',
+              message: 'not a Git work tree: the whole-file reading takes its file list from Git, so it did not run'
+            }
+          ]
         const skipped = codeExceptions.map(({ path }) => path).join(', ')
         return [
           { status: 'PASS', message: skipped ? `${CODES_TITLE}; declared exceptions skipped: ${skipped}` : CODES_TITLE }

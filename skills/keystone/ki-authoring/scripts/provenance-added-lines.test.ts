@@ -240,25 +240,36 @@ describe('the commit-time decision-code check on source files and changelogs', (
       'CHANGELOG.md'
     ])
     expect(repositoryPaths(root, root, ['.'])).toEqual([''])
-    expect(checkAllSource(root, repositoryPaths(root, join(root, 'src'), ['.'])).map((hit) => hit.path)).toEqual([
+    expect(checkAllSource(root, repositoryPaths(root, join(root, 'src'), ['.'])).hits.map((hit) => hit.path)).toEqual([
       'src/old.ts'
     ])
   })
 
   test('reads every tracked source file whole on demand, but no changelog', () => {
     const { root } = repository()
-    expect(checkAllSource(root).map((hit) => [hit.path, hit.line])).toEqual([['src/old.ts', 1]])
-    expect(checkAllSource(root, ['docs'])).toEqual([])
-    expect(checkAllSource(root, ['src/'])).toHaveLength(1)
+    expect(checkAllSource(root).hits.map((hit) => [hit.path, hit.line])).toEqual([['src/old.ts', 1]])
+    expect(checkAllSource(root, ['docs']).hits).toEqual([])
+    expect(checkAllSource(root, ['src/']).hits).toHaveLength(1)
   })
 
-  test('skips on demand a folder declared with its reason, and reads one declared without', () => {
+  test('skips on demand a folder declared with its reason, and reports and reads one declared without', () => {
     const { root } = repository()
     const declare = (entry: string) =>
       writeFileSync(join(root, '.ki.toml'), `[skills.ki-authoring]\ndecision_code_exceptions = [\n  ${entry},\n]\n`)
     declare('{ path = "src", reason = "Older source kept as it is." }')
-    expect(checkAllSource(root)).toEqual([])
+    expect(checkAllSource(root)).toEqual({ hits: [], issues: [] })
     declare('{ path = "src" }')
-    expect(checkAllSource(root)).toHaveLength(1)
+    const { hits, issues } = checkAllSource(root)
+    expect(hits).toHaveLength(1)
+    expect(issues).toEqual([{ entry: 'src', issue: 'must give its reason in `reason`' }])
+  })
+
+  test('reads untracked, unignored source as the audit does, and leaves ignored trees unread', () => {
+    const { root } = repository()
+    writeFileSync(join(root, '.gitignore'), '.venv/\n')
+    mkdirSync(join(root, '.venv'), { recursive: true })
+    writeFileSync(join(root, '.venv', 'lib.py'), '# VENV-PICK a\n')
+    writeFileSync(join(root, 'src', 'fresh.ts'), '// FRESH-PICK b\n')
+    expect(checkAllSource(root).hits.map((hit) => hit.path)).toEqual(['src/fresh.ts', 'src/old.ts'])
   })
 })
