@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:31:37Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-status: in force
 ---
 
@@ -32,7 +32,7 @@ Full-session capture of agent sessions.
 ### 2.1 In scope
 
 - Selecting a session for full-session import, as an exception.
-- Reading a selected session through the read-only session-source adapters, and preserving it faithfully.
+- Reading a selected session directly and read-only from the agent host's own session files, and preserving it faithfully.
 - Verifying the capture and recording its disposition.
 
 [Back to contents](#contents)
@@ -42,7 +42,7 @@ Full-session capture of agent sessions.
 - Scope, fidelity, verification, dispatch and receiver-local triage in general: [the common acquisition standard](standard-acquisition.md).
 - Local memory and storage hygiene, content-minimised inventory and cleanup: [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md), in its Claude and ChatGPT runtime references.
 - Readable chat conversations, as against agent sessions: the [`chatgpt` provider reference](standard-provider-chatgpt.md).
-- Executable importers and the adapters' own code: their owning repositories.
+- Executable importers: their owning repositories.
 
 [Back to contents](#contents)
 
@@ -51,8 +51,8 @@ Full-session capture of agent sessions.
 | Term | Definition |
 | --- | --- |
 | **Full-session import** | Capturing a complete agent session for a named need for source evidence, explicitly selected by the owner or an authorised receiving work; an exception, never routine. **Standard:** this one, [4.1](#41-selection) |
-| **Session-source adapter** | A shared read-only surface, `mcp-housekeeping-claude` or `mcp-housekeeping-chatgpt`, that establishes session identity and provenance and reads a selected payload; it writes no capture. **Standard:** this one, [4.2](#42-source-and-capture) |
-| **Checkpoint** | Source-change evidence from an adapter, never a capture, harvest or retirement receipt. **Standard:** this one, [4.2](#42-source-and-capture) |
+| **Session source** | The agent host's own session files, read directly and read-only to establish session identity and provenance and to read a selected payload; reading writes no capture. **Standard:** this one, [4.2](#42-source-and-capture) |
+| **Checkpoint** | Source-change evidence, such as a file's size, modification time or hash, never a capture, harvest or retirement receipt. **Standard:** this one, [4.2](#42-source-and-capture) |
 
 [Back to contents](#contents)
 
@@ -68,9 +68,12 @@ Use durable repository guidance and reviewed knowledge to carry ordinary learnin
 
 ### 4.2 Source and capture
 
-Use the existing `mcp-housekeeping-claude` and `mcp-housekeeping-chatgpt` session-source surfaces as shared read-only adapters.
+Read the session files directly and read-only, at the locations [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md)'s runtime references name: for Claude, Claude Code's `~/.claude/projects/`, Claude Desktop and Cowork's `~/Library/Application Support/Claude/` and VSCode's `workspaceStorage/<id>/chatSessions/`; for Codex, the selected Codex home's session files, identified by that skill's exact-repository thread inventory; for ChatGPT, the installed app's local store, whose `*.data` records stay opaque.
 
-- Discovery and lists establish identity and provenance; they are not faithful transcript exports.
+- Never write, move, rename or delete a session file, and never decrypt a private format.
+- Keep to the authorised date window and the selected sessions; one session id yields one capture.
+- Mask any secret or credential a session carries before it enters a capture.
+- File listings establish identity and provenance; they are not faithful transcript exports.
 - A checkpoint is source-change evidence, never a capture, harvest or retirement receipt.
 - Keep opaque ChatGPT store evidence separate from readable Codex or Claude content.
 
@@ -80,7 +83,7 @@ For an authorised full-session exception, read the selected complete payload thr
 - Include required descendants and material assets where the selected provider contract requires them, or retain an explicit incomplete obligation.
 - Unavailable or unreadable source stays unavailable; it is not an empty successful capture.
 
-The read-only adapter does not write capture packages or KI checkpoints.
+Reading a session file writes no capture package or KI checkpoint.
 
 - Executable importers live in their owning repository, none in the backpack: establish the current supported adapter and coverage before advertising or invoking it.
 - Where no complete route is proven, report the limitation rather than inventing an importer or weakening the promised scope.
@@ -89,12 +92,7 @@ The read-only adapter does not write capture packages or KI checkpoints.
 
 ### 4.3 Runtime binding: Claude session reads
 
-For Claude, `claude_code_session_read` has two forms:
-
-- the repository/session form provides the faithful full-session source payload;
-- the legacy project/session form provides only a bounded preview.
-
-Select the repository/session form and establish its current schema and completeness from the available read-only adapter before capture; do not treat a successful preview as a complete session.
+For Claude Code, a session's faithful payload is its whole transcript file under the selected repository's project folder in `~/.claude/projects/`, named by its session id. Establish the file's current format and completeness before capture; a preview, a summary or part of the file is not a complete session.
 
 [Back to contents](#contents)
 
