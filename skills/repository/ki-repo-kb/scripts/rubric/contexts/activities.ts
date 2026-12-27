@@ -188,10 +188,8 @@ const configuredString = (configuration: Readonly<Record<string, unknown>>, key:
   return typeof value === 'string' && value.trim() ? value.trim() : undefined
 }
 
-const indexEntry = (note: ActivityNote): string => {
-  const target = /\s/.test(note.indexLink) ? `<${note.indexLink}>` : note.indexLink
-  return `- [${note.title}](${target})`
-}
+/** One index line in the house link form: a descriptive link with its destination always in angle brackets. */
+const indexEntry = (note: ActivityNote): string => `- [${note.title}](<${note.indexLink}>)`
 
 /** The session of a collection that is held: nothing is opened, no note is read and no draft is proposed. */
 const heldSession = (
