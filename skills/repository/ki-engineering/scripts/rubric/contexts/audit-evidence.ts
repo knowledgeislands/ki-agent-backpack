@@ -852,9 +852,9 @@ export const inspectScriptExclusions = (
 // ── DEPS-1: leading-edge dependency freshness ─────────────────────────────────
 // Two clocks. A release may be installed once it is 7 days old: `bunfig.toml` sets
 // `install.minimumReleaseAge` to that release age. A repository is late only when the
-// NEXT version after the installed one — the first release it has not adopted — is
-// more than 28 days old, so a fast-shipping upstream cannot reset the clock by
-// publishing again. Between the two an available update is information only. DEPS-1
+// first release it has not adopted — the earliest-published one newer than the installed
+// version — is more than 28 days old, so neither a fast-shipping upstream nor a later
+// backport can reset the clock. Between the two an available update is information only. DEPS-1
 // names as the target the newest release at least 7 days old, the one a plain update
 // then takes.
 export const MINIMUM_RELEASE_AGE_DAYS = 7
@@ -940,7 +940,7 @@ export const inspectBunfig = (source: string | undefined): Pick<EngineeringEvide
   if (age === TOLERATED_RELEASE_AGE_SECONDS)
     return {
       level: 'INFO',
-      message: `bunfig.toml sets install.minimumReleaseAge = ${TOLERATED_RELEASE_AGE_SECONDS}, stricter than the standard ${MINIMUM_RELEASE_AGE_SECONDS} (${MINIMUM_RELEASE_AGE_DAYS} days) and accepted; \`ki repo conform\` updates it`
+      message: `bunfig.toml sets install.minimumReleaseAge = ${TOLERATED_RELEASE_AGE_SECONDS}, stricter than the standard ${MINIMUM_RELEASE_AGE_SECONDS} (${MINIMUM_RELEASE_AGE_DAYS} days) and accepted`
     }
   return {
     level: 'WARN',
@@ -951,10 +951,11 @@ export const inspectBunfig = (source: string | undefined): Pick<EngineeringEvide
 /**
  * The `bunfig.toml` source with `[install] minimumReleaseAge` set to the release age, or
  * `undefined` when the source is not valid TOML, already holds it, or cannot be edited safely.
- * Other keys, tables and comments are kept; a wrong value is replaced in place and a missing
- * one is added. The edit works on the `[install]` table header alone, so a source that writes
- * `install` as a dotted key or an inline table would come out invalid or still wrong; the
- * result is parsed and checked again, and such a file is left for a manual fix.
+ * Other keys, tables and comments are kept, and so are the file's CRLF line endings; a wrong
+ * value is replaced in place and a missing one is added. The edit works on the `[install]` table
+ * header, so a source that writes `install` as a dotted key or an inline table is rewritten only
+ * when it holds the accepted stricter value, which is replaced where it stands; the result is
+ * parsed and checked again, and any other such file is left for a manual fix.
  */
 export const withReleaseAge = (source: string): string | undefined => {
   const result = rewriteReleaseAge(source)
@@ -972,7 +973,16 @@ export const inspectBunfigForRepair = (
   source: string | undefined
 ): Pick<EngineeringEvidenceFinding, 'level' | 'message'> => {
   const finding = inspectBunfig(source)
-  if (finding.level !== 'WARN' || source === undefined || withReleaseAge(source) !== undefined) return finding
+  if (source === undefined || (finding.level !== 'WARN' && finding.level !== 'INFO')) return finding
+  const rewritable = withReleaseAge(source) !== undefined
+  if (finding.level === 'INFO')
+    return {
+      ...finding,
+      message: rewritable
+        ? `${finding.message}; \`ki repo conform\` updates it`
+        : `${finding.message}; CONFORM cannot rewrite this file safely, so set ${MINIMUM_RELEASE_AGE_SECONDS} by hand`
+    }
+  if (rewritable) return finding
   return { ...finding, message: `${finding.message}; CONFORM cannot rewrite this file safely, so fix it by hand` }
 }
 
@@ -983,7 +993,18 @@ const rewriteReleaseAge = (source: string): string | undefined => {
   } catch {
     return undefined
   }
-  if (bunfigReleaseAge(parsed) === MINIMUM_RELEASE_AGE_SECONDS) return undefined
+  const age = bunfigReleaseAge(parsed)
+  if (age === MINIMUM_RELEASE_AGE_SECONDS) return undefined
+  // A file whose every line ends in CRLF is edited as LF and given its CRLF back.
+  const crlf = /\r\n/.test(source) && !/(?<!\r)\n/.test(source)
+  const result = rewriteReleaseAgeLf(crlf ? source.replace(/\r\n/g, '\n') : source, age)
+  return crlf && result !== undefined ? result.replace(/\n/g, '\r\n') : result
+}
+
+// The accepted stricter value written as a dotted key or in an inline table, with its own comment.
+const TOLERATED_VALUE = /(minimumReleaseAge\s*=\s*)1_?209_?600\b(\s*#\s*14 days, in seconds)?/g
+
+const rewriteReleaseAgeLf = (source: string, age: unknown): string | undefined => {
   const line = RELEASE_AGE_LINE
   const standardHeader = BUNFIG_TOML.slice(0, BUNFIG_TOML.indexOf('[install]'))
   const lines = (
@@ -992,6 +1013,15 @@ const rewriteReleaseAge = (source: string): string | undefined => {
     .replace(/\n*$/, '')
     .split('\n')
   const header = lines.findIndex((text) => /^\s*\[install\]\s*(?:#.*)?$/.test(text))
+  if (header === -1 && age === TOLERATED_RELEASE_AGE_SECONDS) {
+    const joined = `${lines.join('\n')}\n`
+    if ((joined.match(TOLERATED_VALUE) ?? []).length !== 1) return undefined
+    return joined.replace(TOLERATED_VALUE, (_, key: string, comment?: string) =>
+      comment
+        ? `${key}${MINIMUM_RELEASE_AGE_SECONDS} # ${MINIMUM_RELEASE_AGE_DAYS} days, in seconds`
+        : `${key}${MINIMUM_RELEASE_AGE_SECONDS}`
+    )
+  }
   if (header === -1) return `${lines.join('\n')}${lines.join('').trim() ? '\n\n' : ''}[install]\n${line}\n`
   const next = lines.findIndex((text, index) => index > header && /^\s*\[/.test(text))
   const end = next === -1 ? lines.length : next
@@ -1076,7 +1106,7 @@ const parseRelease = (raw: string): readonly [number, number, number] | undefine
 const compareRelease = (a: readonly [number, number, number], b: readonly [number, number, number]): number =>
   a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 
-/** The next release after `current` — the first one the repo has not adopted. */
+/** The lowest release above `current`, by version number: whether any newer release exists. */
 export const nextVersionAfter = (current: string, versions: readonly string[]): string | undefined => {
   const installed = parseRelease(current)
   if (!installed) return undefined
@@ -1109,9 +1139,29 @@ export const newestReleasePastWindow = (
   return newest?.raw
 }
 
+/**
+ * The first release `current` has not taken: the earliest-published dated release newer than it, so a
+ * backport published later on an older line cannot reset the clock, and an undated release is skipped.
+ */
+export const firstUntakenRelease = (
+  current: string,
+  times: ReadonlyMap<string, string>
+): { version: string; published: number } | undefined => {
+  const installed = parseRelease(current)
+  if (!installed) return undefined
+  let first: { version: string; published: number } | undefined
+  for (const [raw, date] of times) {
+    const release = parseRelease(raw)
+    const published = Date.parse(date)
+    if (!release || Number.isNaN(published) || compareRelease(release, installed) <= 0) continue
+    if (!first || published < first.published) first = { version: raw, published }
+  }
+  return first
+}
+
 export type DependencyFreshness =
   | { state: 'stale'; name: string; current: string; next: string; ageDays: number; target: string }
-  | { state: 'fresh'; name: string; current: string; next: string; ageDays: number }
+  | { state: 'fresh'; name: string; current: string; next: string; ageDays: number; target?: string }
   | { state: 'held'; name: string; current: string; reason: string }
   | { state: 'unknown'; name: string; current: string }
 
@@ -1125,15 +1175,15 @@ export const gradeDependencyFreshness = (
     const reason = holds.get(name)
     if (reason !== undefined) return { state: 'held', name, current, reason }
     const times = publishTimes.get(name)
-    const next = times ? nextVersionAfter(current, [...times.keys()]) : undefined
-    const published = next && times ? Date.parse(times.get(next) ?? '') : Number.NaN
-    if (!next || Number.isNaN(published)) return { state: 'unknown', name, current }
+    const first = times ? firstUntakenRelease(current, times) : undefined
+    if (!times || !first) return { state: 'unknown', name, current }
+    const { version: next, published } = first
     const ageDays = Math.floor((now.getTime() - published) / 86_400_000)
-    const target = times ? newestReleasePastWindow(current, times, now) : undefined
+    const target = newestReleasePastWindow(current, times, now)
     // Late only once the next release is more than the window old, not on its last day.
     if (now.getTime() - published > DEPENDENCY_ADOPTION_WINDOW_DAYS * 86_400_000 && target)
       return { state: 'stale', name, current, next, ageDays, target }
-    return { state: 'fresh', name, current, next, ageDays }
+    return { state: 'fresh', name, current, next, ageDays, ...(target ? { target } : {}) }
   })
 
 // The Bun runtime is graded as one more dependency under this name, so it shares the
@@ -1265,7 +1315,7 @@ export const dependencyFreshnessFindings = ({
         `beyond the ${DEPENDENCY_ADOPTION_WINDOW_DAYS}-day adoption window: ${stale
           .map(
             (g) =>
-              `${label(g.name)} ${g.current} → ${g.target} (${g.target === g.next ? '' : `newest at least ${MINIMUM_RELEASE_AGE_DAYS} days old; next ${g.next} `}available ${g.ageDays} days)`
+              `${label(g.name)} ${g.current} → ${g.target} (${g.target === g.next ? '' : `newest at least ${MINIMUM_RELEASE_AGE_DAYS} days old; next ${g.next} `}available ${g.ageDays > DEPENDENCY_ADOPTION_WINDOW_DAYS ? g.ageDays : `more than ${DEPENDENCY_ADOPTION_WINDOW_DAYS}`} days)`
           )
           .join(', ')} — adopt the update or record a dependency hold${runtimeMove(stale)}`
       )
@@ -1274,7 +1324,15 @@ export const dependencyFreshnessFindings = ({
         'INFO',
         `within the ${DEPENDENCY_ADOPTION_WINDOW_DAYS}-day adoption window: ${fresh
           .map(
-            (g) => `${label(g.name)} ${g.current} → ${g.next} (available ${g.ageDays} day${g.ageDays === 1 ? '' : 's'})`
+            // Each entry ends `(available N days)`, the form tools-ki's dependency sweep reads.
+            (g) =>
+              `${label(g.name)} ${g.current} → ${
+                g.target === undefined
+                  ? `none ${MINIMUM_RELEASE_AGE_DAYS} days old yet, next ${g.next}`
+                  : g.target === g.next
+                    ? g.target
+                    : `${g.target}, next ${g.next}`
+              } (available ${g.ageDays} day${g.ageDays === 1 ? '' : 's'})`
           )
           .join(', ')}`
       )
@@ -1880,7 +1938,7 @@ export const collectAuditEvidence = async (
       )
     : add('PASS', 'MISE-3', 'no legacy pin files (.node-version / .nvmrc / .bun-version)', STD)
 
-  // ── core: bunfig.toml release age — Bun takes no release inside the adoption window ──
+  // ── core: bunfig.toml release age — Bun takes no release younger than the release age ──
   const bunfig = inspectBunfigForRepair(has('bunfig.toml') ? read('bunfig.toml') : undefined)
   add(bunfig.level, 'BUN-3', bunfig.message, STD, 'bunfig.toml')
 

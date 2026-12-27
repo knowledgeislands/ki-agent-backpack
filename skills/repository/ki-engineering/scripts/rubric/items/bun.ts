@@ -44,7 +44,7 @@ export const BUN: RubricFamily<EngineeringRubricContext, BunRubricContext> = {
     },
     {
       code: 'BUN-3',
-      title: 'Bun release age is seven days',
+      title: 'Bun release age is 7 days',
       description:
         'The root `bunfig.toml` sets `minimumReleaseAge = 604800` (7 days, in seconds) under `[install]`, so Bun takes no release younger than 7 days; the stricter 1209600 (14 days) is accepted and reported as information for `ki repo conform` to update.',
       sources: ['standard-engineering.md'],

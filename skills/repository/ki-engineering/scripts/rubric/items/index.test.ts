@@ -19,6 +19,7 @@ import {
   dependencyFreshnessFindings,
   engineeringCheckExempt,
   findRelativeNodeModulesScriptUses,
+  firstUntakenRelease,
   gradeDependencyFreshness,
   inspectBunfig,
   inspectBunfigForRepair,
@@ -164,11 +165,33 @@ test('BUN-3 accepts the stricter 14-day release age as information, never a warn
   const strict = '[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n'
   expect(inspectBunfig(strict)).toEqual({
     level: 'INFO',
-    message: expect.stringContaining(
-      'stricter than the standard 604800 (7 days) and accepted; `ki repo conform` updates it'
-    )
+    message: expect.stringContaining('stricter than the standard 604800 (7 days) and accepted')
   })
-  expect(inspectBunfigForRepair(strict).level).toBe('INFO')
+  expect(inspectBunfigForRepair(strict)).toEqual({
+    level: 'INFO',
+    message: expect.stringContaining('and accepted; `ki repo conform` updates it')
+  })
+  // The dotted-key and inline-table forms are rewritten where they stand.
+  expect(withReleaseAge('install.minimumReleaseAge = 1209600 # 14 days, in seconds\n')).toBe(
+    'install.minimumReleaseAge = 604800 # 7 days, in seconds\n'
+  )
+  expect(withReleaseAge('install = { minimumReleaseAge = 1209600, exact = true }\n')).toBe(
+    'install = { minimumReleaseAge = 604800, exact = true }\n'
+  )
+  expect(inspectBunfigForRepair('install = { minimumReleaseAge = 1209600 }\n').message).toContain(
+    '`ki repo conform` updates it'
+  )
+  // A form CONFORM cannot rewrite safely names the hand fix instead.
+  const twice = 'install = { minimumReleaseAge = 1209600 }\n[other]\nminimumReleaseAge = 1209600\n'
+  expect(withReleaseAge(twice)).toBeUndefined()
+  expect(inspectBunfigForRepair(twice)).toEqual({
+    level: 'INFO',
+    message: expect.stringContaining('CONFORM cannot rewrite this file safely, so set 604800 by hand')
+  })
+  // A CRLF file keeps its line endings, its header comment rewritten with the value.
+  const crlf =
+    '# Bun configuration for this repo. The release age is the ki-engineering\r\n# adoption window: Bun takes no release younger than 14 days.\r\n[install]\r\nminimumReleaseAge = 1209600 # 14 days, in seconds\r\n'
+  expect(withReleaseAge(crlf)).toBe(BUNFIG_TOML.replace(/\n/g, '\r\n'))
   expect(inspectBunfig('[install]\nminimumReleaseAge = 2419200\n').level).toBe('WARN')
   expect(withReleaseAge(strict)).toBe('[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\n')
   // The 14-day scaffold's header comment moves with the value, and the rest of the file stays.
@@ -1588,6 +1611,41 @@ test('the adoption clock is set by the next unadopted release, never the latest'
   expect(nextVersionAfter('not-a-version', ['1.0.0'])).toBeUndefined()
 })
 
+test('a backport published later never resets the adoption clock', () => {
+  const times = new Map([
+    ['2.0.0', '2026-08-01T00:00:00Z'],
+    ['1.0.1', '2026-09-01T00:00:00Z']
+  ])
+  expect(firstUntakenRelease('1.0.0', times)).toEqual({
+    version: '2.0.0',
+    published: Date.parse('2026-08-01T00:00:00Z')
+  })
+  expect(
+    gradeDependencyFreshness(
+      [{ name: 'lib', current: '1.0.0' }],
+      new Map([['lib', times]]),
+      new Map(),
+      new Date('2026-09-03T00:00:00Z')
+    )
+  ).toEqual([{ state: 'stale', name: 'lib', current: '1.0.0', next: '2.0.0', ageDays: 33, target: '2.0.0' }])
+})
+
+test('an undated next release never hides a dated one past the window', () => {
+  const times = new Map([
+    ['1.1.0', ''],
+    ['1.2.0', '2026-08-01T00:00:00Z']
+  ])
+  expect(
+    gradeDependencyFreshness(
+      [{ name: 'lib', current: '1.0.0' }],
+      new Map([['lib', times]]),
+      new Map(),
+      new Date('2026-09-03T00:00:00Z')
+    )
+  ).toEqual([{ state: 'stale', name: 'lib', current: '1.0.0', next: '1.2.0', ageDays: 33, target: '1.2.0' }])
+  expect(firstUntakenRelease('1.0.0', new Map([['1.1.0', '']]))).toBeUndefined()
+})
+
 test('a release is installable at 7 days and late after 28, and DEPS-1 names the newest installable one', () => {
   expect(MINIMUM_RELEASE_AGE_SECONDS).toBe(604_800)
   const times = new Map([
@@ -1613,7 +1671,17 @@ test('a release is installable at 7 days and late after 28, and DEPS-1 names the
   ])
   // Between 7 and 28 days an update is installable and information only, never a warning.
   expect(finding(new Date('2026-08-20T00:00:00Z'))).toEqual([
-    'INFO: within the 28-day adoption window: lib 1.0.0 → 1.1.0 (available 19 days)'
+    'INFO: within the 28-day adoption window: lib 1.0.0 → 1.2.0, next 1.1.0 (available 19 days)'
+  ])
+  expect(finding(new Date('2026-08-04T00:00:00Z'))).toEqual([
+    'INFO: within the 28-day adoption window: lib 1.0.0 → none 7 days old yet, next 1.1.0 (available 3 days)'
+  ])
+  expect(finding(new Date('2026-08-09T00:00:00Z'))).toEqual([
+    'INFO: within the 28-day adoption window: lib 1.0.0 → 1.1.0 (available 8 days)'
+  ])
+  // Just past the window the age reads as beyond it, never as 28 days.
+  expect(finding(new Date('2026-08-29T06:00:00Z'))).toEqual([
+    'FAIL: beyond the 28-day adoption window: lib 1.0.0 → 1.2.0 (newest at least 7 days old; next 1.1.0 available more than 28 days) — adopt the update or record a dependency hold'
   ])
   expect(newestReleasePastWindow('1.0.0', times, new Date('2026-08-20T00:00:00Z'))).toBe('1.2.0')
   expect(newestReleasePastWindow('1.0.0', times, new Date('2026-08-04T00:00:00Z'))).toBeUndefined()
@@ -1656,7 +1724,7 @@ test('a behind Bun runtime shares the adoption window and the dependency hold ro
     { state: 'fresh', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 4 }
   ])
   expect(gradeDependencyFreshness(runtime, publishTimes, new Map(), new Date('2026-09-20T00:00:00Z'))).toEqual([
-    { state: 'fresh', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 14 }
+    { state: 'fresh', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 14, target: '1.4.2' }
   ])
   const { holds, messages } = inspectDependencyHolds(
     '[skills.ki-engineering]\ndependency_holds = ["bun — awaiting a Bun regression fix"]\n',
@@ -1760,7 +1828,7 @@ test('freshness grades FAIL beyond the 28-day window, INFO within it, held and u
   expect(graded).toEqual([
     { state: 'stale', name: 'stale-lib', current: '1.0.0', next: '1.1.0', ageDays: 33, target: '1.1.0' },
     { state: 'fresh', name: 'fresh-lib', current: '1.0.0', next: '1.1.0', ageDays: 4 },
-    { state: 'fresh', name: 'mid-lib', current: '1.0.0', next: '1.1.0', ageDays: 24 },
+    { state: 'fresh', name: 'mid-lib', current: '1.0.0', next: '1.1.0', ageDays: 24, target: '1.1.0' },
     { state: 'held', name: 'typescript', current: '5.9.3', reason: 'vendored packages still target TS 5' },
     { state: 'unknown', name: 'unknown-lib', current: '1.0.0' }
   ])

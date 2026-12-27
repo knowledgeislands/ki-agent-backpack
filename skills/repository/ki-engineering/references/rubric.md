@@ -134,7 +134,7 @@ Environment loading remains equivalent when built output runs under Node, author
   - _Conforming guidance:_ Add the guarded Node parity call, record a named Gap, or record an explicit capability exclusion.
 - **BUN-2 [M] — Authored scripts and configuration are TypeScript-first** — Tracked repository scripts and tool configuration avoid `.mjs`, outside a vendored copy a verified, well-formed root `<package>-lock.json` declares; Bun executes authored TypeScript directly while Node remains the compiled consumer runtime. (standard-engineering.md)
   - _Remediation:_ diagnostic — Rename each tracked `.mjs` source or configuration file to `.ts`, update its callers to use Bun, and verify the consuming tool supports TypeScript.
-- **BUN-3 [M] — Bun release age is seven days** — The root `bunfig.toml` sets `minimumReleaseAge = 604800` (7 days, in seconds) under `[install]`, so Bun takes no release younger than 7 days; the stricter 1209600 (14 days) is accepted and reported as information for `ki repo conform` to update. (standard-engineering.md)
+- **BUN-3 [M] — Bun release age is 7 days** — The root `bunfig.toml` sets `minimumReleaseAge = 604800` (7 days, in seconds) under `[install]`, so Bun takes no release younger than 7 days; the stricter 1209600 (14 days) is accepted and reported as information for `ki repo conform` to update. (standard-engineering.md)
   - _Remediation:_ automatic
 
 ## TSC — TypeScript
