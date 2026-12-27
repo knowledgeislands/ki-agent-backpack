@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-278
 ki-area: GOV
-title: Standing steers and edit discipline
+title: Standing steers, edit discipline
 ki-theme: foundations
 ki-component: work
 ki-priority: low
@@ -12,10 +12,10 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T13:10:00Z
+ki-updated-at: 2026-12-27T13:26:18Z
 ---
 
-# Standing steers and edit discipline
+# Standing steers, edit discipline
 
 ## Goal
 
