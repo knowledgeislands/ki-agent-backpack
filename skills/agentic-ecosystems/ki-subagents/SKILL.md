@@ -25,10 +25,10 @@ It is a family lead: each runtime's projection is a runtime reference in this sk
 
 ## Runtime binding
 
-Each runtime's own sense of a subagent is on its vendor card: Anthropic's [subagent card](../../keystone/ki-agentic-ecosystems/knowledge/vendors/anthropic/anthropic.subagent.md) and OpenAI's [subagent card](../../keystone/ki-agentic-ecosystems/knowledge/vendors/openai/openai.subagent.md).
+Each runtime's text, its vendor's subagent card included, is in its runtime reference, loaded only for that runtime:
 
-- **Claude Code.** The backpack currently preserves candidate Claude source files under `subagents/`, but the host does not publish them to `.claude/agents` or consume its advertised `subagents` path. A clean audit therefore proves only a repository-owned source payload. Installation, selection precedence, activation, effective permissions, and execution are unavailable without a host and authorised runtime evidence path. The CLAUDE checks audit Claude source definitions only, never portable semantics, skills or effective runtime state.
-- **Codex.** Codex reads custom agent files from `.codex/agents/` or `~/.codex/agents/`, but the `ki` host has no Codex subagent capability/path or generic publisher. Only an authorised candidate source payload may be inspected; publication, installation, activation, effective model/profile/MCP state, and execution are unavailable and must be routed to a future host/runtime integration. Do not write `.codex/agents/`, user-home configuration, or host payload paths; no publisher currently exists.
+- **Claude Code** → the [`claude` runtime reference](references/standard-runtime-claude.md#414-source-discovery-and-host-boundary): Markdown/YAML sources under `subagents/` and the host boundary.
+- **Codex** → the [`chatgpt` runtime reference](references/standard-runtime-chatgpt.md#414-host-boundary): TOML sources under `.codex/agents/` and the host boundary.
 
 Roles reach either runtime only through the install run in [register and install](references/standard-portable-subagents.md#45-register-and-install); no `ki` tool surface is to be added for them.
 
@@ -42,7 +42,7 @@ The universal four **AUDIT · CONFORM · EDUCATE · REFRESH**, with HELP; EDUCAT
 2. Review the core instructions for a bounded lane, grounding-before-action, explicit hand-offs, and intended orchestration.
 3. Record evidence from representative work that the role was selected appropriately and improved the result. Source shape alone is not outcome evidence.
 4. Check that every role source is registered (REGISTER-1): the backpack's `subagents/_index.md` links each one, so the install run picks every one up.
-5. Run `ki repo audit --skill ki-subagents --repo <path>`. Besides REGISTER-1, it checks the native source of each runtime the repository's `supported_runtimes` names, under that runtime's reference: CLAUDE for Markdown/YAML under `subagents/`, CODEX for TOML under `.codex/agents/`. A runtime's checks also run where its sources are found or the table sets its key, `claude_sources` or `chatgpt_sources`, and wherever `supported_runtimes` cannot be read; otherwise they are not applicable. Audit results concern only physical candidate source files: report source evidence separately from all runtime claims, since a pass never establishes that a runtime discovered, selected, or ran an agent.
+5. Run `ki repo audit --skill ki-subagents --repo <path>`. Besides REGISTER-1, it checks the native source of each runtime the repository's `supported_runtimes` names, under that runtime's reference: CLAUDE for Markdown/YAML under `subagents/`, CODEX for TOML under `.codex/agents/`. A runtime's checks also run where its sources are found, and wherever `supported_runtimes` cannot be read; otherwise they are not applicable. Audit results concern only physical candidate source files: report source evidence separately from all runtime claims, since a pass never establishes that a runtime discovered, selected, or ran an agent.
 6. Installation is the install run's, from the register, under [register and install](references/standard-portable-subagents.md#45-register-and-install); route activation, effective configuration, and execution to an authorised host/runtime evidence owner.
 
 ### Mode CONFORM

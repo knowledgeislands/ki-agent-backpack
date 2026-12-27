@@ -47,12 +47,12 @@ test('the claude-code runtime reference owns its native source mechanics', () =>
   ])
 })
 
-const claudeSubjects = (repository: string, configuration: Record<string, unknown> = {}) =>
+const claudeSubjects = (repository: string) =>
   catalogue
-    .createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration })
+    .createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
     .subjects.filter((subject) => subject.families.includes('CLAUDE'))
 
-test('without the claude-code runtime, its sources or claude_sources, every CLAUDE criterion is not applicable', () => {
+test('without the claude-code runtime or its sources, every CLAUDE criterion is not applicable', () => {
   const repository = fixture('"chatgpt-codex"')
   rmSync(join(repository, 'subagents'), { recursive: true, force: true })
   const subjects = claudeSubjects(repository)
@@ -63,15 +63,12 @@ test('without the claude-code runtime, its sources or claude_sources, every CLAU
     expect(candidate.mechanical?.audit.run(context)[0]?.status).toBe('NOT_APPLICABLE')
 })
 
-test('CLAUDE checks run where sources are found, claude_sources is set, or supported_runtimes cannot be read', () => {
+test('CLAUDE checks run where the runtime is named, sources are found, or supported_runtimes cannot be read', () => {
   const found = fixture('"chatgpt-codex"')
   expect(claudeSubjects(found).map((subject) => subject.subject)).toEqual(['subagents/reviewer.md'])
-  const optedIn = fixture('"chatgpt-codex"')
-  rmSync(join(optedIn, 'subagents'), { recursive: true, force: true })
-  const context = CLAUDE.selectContext(
-    claudeSubjects(optedIn, { claude_sources: true })[0]?.context() as SubagentsContext
-  )
-  expect(context.declared).toBe(true)
+  const named = fixture()
+  rmSync(join(named, 'subagents'), { recursive: true, force: true })
+  expect(CLAUDE.selectContext(claudeSubjects(named)[0]?.context() as SubagentsContext).declared).toBe(true)
   const unreadable = fixture()
   writeFileSync(join(unreadable, '.ki.toml'), 'not = [toml\n')
   rmSync(join(unreadable, 'subagents'), { recursive: true, force: true })

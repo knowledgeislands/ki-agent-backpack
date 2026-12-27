@@ -70,7 +70,7 @@ Every role source is registered, so the install run picks every one up.
 
 → [standard](standard-runtime-claude.md)
 
-Where the repository declares the `claude-code` runtime, holds its sources or sets `claude_sources`, native Markdown/YAML source shape only; no host publication or activation assurance.
+Where the repository declares the `claude-code` runtime or holds its sources, native Markdown/YAML source shape only; no host publication or activation assurance.
 
 - **CLAUDE-1 [M] — Markdown and parseable YAML** — Each candidate is a physical Markdown file with a parseable mapping frontmatter block. (standard-runtime-claude.md#411-source-format, CC)
   - _Remediation:_ diagnostic — Repair the `claude-code` source payload through its owner; do not publish it from this audit.
@@ -87,7 +87,7 @@ Where the repository declares the `claude-code` runtime, holds its sources or se
 
 → [standard](standard-runtime-chatgpt.md)
 
-Where the repository declares the `chatgpt-codex` runtime, holds its sources or sets `chatgpt_sources`, native TOML source shape only; no host publication or activation assurance.
+Where the repository declares the `chatgpt-codex` runtime or holds its sources, native TOML source shape only; no host publication or activation assurance.
 
 - **CODEX-1 [M] — Parseable physical TOML** — Each candidate is a physical TOML file with a parseable root table. (standard-runtime-chatgpt.md#411-source-format, CODEX)
   - _Remediation:_ diagnostic — Repair the candidate source through its owner; do not publish it from this audit.

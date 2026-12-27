@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T12:00:00Z
+ki-revised: 2026-12-27T09:56:32Z
 ki-status: in force
 ---
 
@@ -57,7 +57,7 @@ The `chatgpt-codex` runtime binding of a portable subagent role.
 
 ## 4. Rules
 
-The runtime delta sits under its Runtime binding heading, as `ki-skills`' [guilds standard](../../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. Its mechanical criteria apply where the repository's `supported_runtimes` names `chatgpt-codex`, where a candidate source is found under `.codex/agents/`, or where its `[skills.ki-subagents]` table sets `chatgpt_sources = true`, and, failing closed, wherever `supported_runtimes` cannot be read; otherwise they are not applicable.
+The runtime delta sits under its Runtime binding heading, as `ki-skills`' [guilds standard](../../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. Its mechanical criteria apply where the repository's `supported_runtimes` names `chatgpt-codex`, or where a candidate source is found under `.codex/agents/`, and, failing closed, wherever `supported_runtimes` cannot be read; otherwise they are not applicable.
 
 ### 4.1 Runtime binding
 
@@ -88,6 +88,8 @@ Other session settings, such as `sandbox_mode`, `approval_policy`, `model_provid
 
 #### 4.1.4 Host boundary
 
-Candidate source conformance does not establish discovery, publication, installation, activation, effective model/profile/MCP configuration, permissions, or execution. The current `ki` host publishes Codex skills only and has neither a Codex subagent capability/path nor a generic publisher. Route activation evidence to a future authorised host/runtime owner. No such capability is to be added: a Codex projection, once authored, is placed by the install run under the portable standard's [register and install](standard-portable-subagents.md#45-register-and-install) rule.
+Codex's own sense of a subagent is on OpenAI's [subagent card](../../../keystone/ki-agentic-ecosystems/knowledge/vendors/openai/openai.subagent.md).
+
+Candidate source conformance does not establish discovery, publication, installation, activation, effective model/profile/MCP configuration, permissions, or execution. The current `ki` host publishes Codex skills only and has neither a Codex subagent capability/path nor a generic publisher. Route activation evidence to a future authorised host/runtime owner. No such capability is to be added: a Codex projection, once authored, is placed by the install run under the portable standard's [register and install](standard-portable-subagents.md#45-register-and-install) rule, and nothing else writes `.codex/agents/`, user-home configuration or host payload paths.
 
 [Back to contents](#contents)

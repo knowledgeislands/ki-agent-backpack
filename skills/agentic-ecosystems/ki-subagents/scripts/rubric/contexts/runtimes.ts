@@ -37,34 +37,26 @@ export const readRuntimeDeclaration = (repository: string): RuntimeDeclaration =
   }
 }
 
-/** The `[skills.ki-subagents]` key that turns the `claude` runtime reference's checks on. */
-export const CLAUDE_KEY = 'claude_sources'
-/** The `[skills.ki-subagents]` key that turns the `chatgpt` runtime reference's checks on. */
-export const CODEX_KEY = 'chatgpt_sources'
-
 /** Whether the declaration names any of the runtimes a runtime reference serves. */
 export const declaresAny = (declaration: RuntimeDeclaration, runtimes: readonly string[]): boolean =>
   declaration !== null && runtimes.some((runtime) => declaration.includes(runtime))
 
 /**
  * Whether a runtime reference's checks run: where `supported_runtimes` names one of its runtimes, where its sources
- * are found, where the repository sets its key to true on the `[skills.ki-subagents]` table, and, failing closed,
- * wherever `supported_runtimes` cannot be read.
+ * are found, and, failing closed, wherever `supported_runtimes` cannot be read.
  */
 export const runtimeChecksRun = (
   declaration: RuntimeDeclaration,
   runtimes: readonly string[],
-  sourcesFound: boolean,
-  optedIn: boolean
-): boolean => declaration === null || declaresAny(declaration, runtimes) || sourcesFound || optedIn
+  sourcesFound: boolean
+): boolean => declaration === null || declaresAny(declaration, runtimes) || sourcesFound
 
 /** The not-applicable outcome for a runtime reference's criterion where its checks do not run. */
 export const undeclaredRuntime = (
   runtime: string,
-  key: string,
   subject: string
 ): { status: 'NOT_APPLICABLE'; message: string; subject: string } => ({
   status: 'NOT_APPLICABLE',
-  message: `The repository declares no ${runtime} runtime in supported_runtimes, holds no ${runtime} sources and sets no ${key} key, so ${runtime} sources were not checked.`,
+  message: `The repository declares no ${runtime} runtime in supported_runtimes and holds no ${runtime} sources, so ${runtime} sources were not checked.`,
   subject
 })

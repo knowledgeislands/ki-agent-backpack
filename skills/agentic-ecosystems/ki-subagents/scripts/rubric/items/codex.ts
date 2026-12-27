@@ -1,6 +1,6 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { CodexContext, CodexDefinition } from '../contexts/codex.ts'
-import { CODEX_KEY, undeclaredRuntime } from '../contexts/runtimes.ts'
+import { undeclaredRuntime } from '../contexts/runtimes.ts'
 import type { SubagentsContext } from '../contexts/session.ts'
 
 const STANDARD = 'standard-runtime-chatgpt.md'
@@ -30,7 +30,7 @@ const unsupportedKeys = (values: ReadonlyMap<string, unknown>): string[] =>
       .map((child) => `${key}.${child}`)
   })
 const blocked = (context: CodexContext): readonly AuditOutcome[] | null => {
-  if (!context.declared) return [undeclaredRuntime('chatgpt-codex', CODEX_KEY, '.codex/agents')]
+  if (!context.declared) return [undeclaredRuntime('chatgpt-codex', '.codex/agents')]
   if (context.unsafePath)
     return [
       {
@@ -189,7 +189,7 @@ export const CODEX: RubricFamily<SubagentsContext, CodexContext> = {
   code: 'CODEX',
   title: '`chatgpt-codex` runtime binding',
   description:
-    'Where the repository declares the `chatgpt-codex` runtime, holds its sources or sets `chatgpt_sources`, native TOML source shape only; no host publication or activation assurance.',
+    'Where the repository declares the `chatgpt-codex` runtime or holds its sources, native TOML source shape only; no host publication or activation assurance.',
   standard: STANDARD,
   selectContext: ({ codex }) => codex,
   items: [CODEX_1, CODEX_2, CODEX_3, CODEX_4]

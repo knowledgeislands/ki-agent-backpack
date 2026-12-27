@@ -38,11 +38,7 @@ export type CodexSubject = { readonly subject: string; readonly context: CodexCo
  * Reads the candidate `chatgpt-codex` source payload under `.codex/agents/`. Where the checks do not run, as
  * `runtimeChecksRun` sets, one subject carries the not-applicable context.
  */
-export const inspectCodexSources = (
-  repository: string,
-  runtimes: RuntimeDeclaration,
-  optedIn = false
-): readonly CodexSubject[] => {
+export const inspectCodexSources = (repository: string, runtimes: RuntimeDeclaration): readonly CodexSubject[] => {
   const root = resolve(repository)
   const agentRoot = join(root, '.codex', 'agents')
   const raw = state(agentRoot)
@@ -71,7 +67,7 @@ export const inspectCodexSources = (
   }
   if (rootState === 'physical') walk(agentRoot, 0)
   else if (rootState === 'unsafe') unsafe.push('.codex/agents')
-  const declared = runtimeChecksRun(runtimes, CODEX_RUNTIMES, files.length > 0 || unsafe.length > 0, optedIn)
+  const declared = runtimeChecksRun(runtimes, CODEX_RUNTIMES, files.length > 0 || unsafe.length > 0)
   const context = (
     definition: CodexDefinition | null,
     unsafePath: string | null,

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T12:00:00Z
+ki-revised: 2026-12-27T09:56:32Z
 ki-status: in force
 ---
 
@@ -59,7 +59,7 @@ The `claude-code` runtime binding of a portable subagent role, the designated pr
 
 ## 4. Rules
 
-The runtime delta sits under its Runtime binding heading, as `ki-skills`' [guilds standard](../../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. Its mechanical criteria apply where the repository's `supported_runtimes` names `claude-code`, where a candidate source is found under `subagents/`, or where its `[skills.ki-subagents]` table sets `claude_sources = true`, and, failing closed, wherever `supported_runtimes` cannot be read; otherwise they are not applicable.
+The runtime delta sits under its Runtime binding heading, as `ki-skills`' [guilds standard](../../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. Its mechanical criteria apply where the repository's `supported_runtimes` names `claude-code`, or where a candidate source is found under `subagents/`, and, failing closed, wherever `supported_runtimes` cannot be read; otherwise they are not applicable.
 
 ### 4.1 Runtime binding
 
@@ -87,7 +87,9 @@ This reference checks that a candidate source uses only this set. It does not in
 
 #### 4.1.4 Source discovery and host boundary
 
-Within the candidate source tree, declared names must be unique. This is source-payload evidence only. The `ki` host advertises Claude subagent path metadata but has no generic publisher that consumes it, so publication, installation, activation, effective settings, and execution are all unavailable. A future authorised host integration must supply those claims and evidence. Placing roles is the install run's work under the portable standard's [register and install](standard-portable-subagents.md#45-register-and-install) rule, from the backpack's register; its report, and the host listing the role, are the installation evidence.
+Claude Code's own sense of a subagent is on Anthropic's [subagent card](../../../keystone/ki-agentic-ecosystems/knowledge/vendors/anthropic/anthropic.subagent.md).
+
+Within the candidate source tree, declared names must be unique. This is source-payload evidence only, and the CLAUDE checks audit Claude source definitions only, never portable semantics, skills or effective runtime state. The `ki` host advertises Claude subagent path metadata but has no generic publisher that consumes it and does not publish sources to `.claude/agents`, so publication, installation, activation, effective settings, and execution are all unavailable. A future authorised host integration must supply those claims and evidence. Placing roles is the install run's work under the portable standard's [register and install](standard-portable-subagents.md#45-register-and-install) rule, from the backpack's register; its report, and the host listing the role, are the installation evidence.
 
 [Back to contents](#contents)
 

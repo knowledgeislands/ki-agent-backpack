@@ -38,11 +38,11 @@ const item = (code: string) =>
   items.find((candidate) => candidate.code === code) as RubricItem<CodexContext> | undefined
 test('the chatgpt-codex runtime reference owns its TOML mechanics', () =>
   expect(CODEX.items.map((candidate) => candidate.code)).toEqual(['CODEX-1', 'CODEX-2', 'CODEX-3', 'CODEX-4']))
-const codexSubjects = (repository: string, configuration: Record<string, unknown> = {}) =>
+const codexSubjects = (repository: string) =>
   catalogue
-    .createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration })
+    .createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
     .subjects.filter((subject) => subject.families.includes('CODEX'))
-test('without the chatgpt-codex runtime, its sources or chatgpt_sources, every CODEX criterion is not applicable', () => {
+test('without the chatgpt-codex runtime or its sources, every CODEX criterion is not applicable', () => {
   const repository = fixture('"claude-code"')
   rmSync(join(repository, '.codex'), { recursive: true, force: true })
   const subjects = codexSubjects(repository)
@@ -52,14 +52,12 @@ test('without the chatgpt-codex runtime, its sources or chatgpt_sources, every C
   for (const candidate of CODEX.items)
     expect(candidate.mechanical?.audit.run(context)[0]?.status).toBe('NOT_APPLICABLE')
 })
-test('CODEX checks run where sources are found, chatgpt_sources is set, or supported_runtimes cannot be read', () => {
+test('CODEX checks run where the runtime is named, sources are found, or supported_runtimes cannot be read', () => {
   const found = fixture('"claude-code"')
   expect(codexSubjects(found).map((subject) => subject.subject)).toEqual(['.codex/agents/reviewer.toml'])
-  const optedIn = fixture('"claude-code"')
-  rmSync(join(optedIn, '.codex'), { recursive: true, force: true })
-  expect(
-    CODEX.selectContext(codexSubjects(optedIn, { chatgpt_sources: true })[0]?.context() as SubagentsContext).declared
-  ).toBe(true)
+  const named = fixture()
+  rmSync(join(named, '.codex'), { recursive: true, force: true })
+  expect(CODEX.selectContext(codexSubjects(named)[0]?.context() as SubagentsContext).declared).toBe(true)
   const unreadable = fixture()
   writeFileSync(join(unreadable, '.ki.toml'), 'not = [toml\n')
   rmSync(join(unreadable, '.codex'), { recursive: true, force: true })

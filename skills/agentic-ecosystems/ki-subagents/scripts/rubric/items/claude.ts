@@ -1,6 +1,6 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { ClaudeContext, ClaudeDefinition } from '../contexts/claude.ts'
-import { CLAUDE_KEY, undeclaredRuntime } from '../contexts/runtimes.ts'
+import { undeclaredRuntime } from '../contexts/runtimes.ts'
 import type { SubagentsContext } from '../contexts/session.ts'
 
 const STANDARD = 'standard-runtime-claude.md'
@@ -30,7 +30,7 @@ const fields = new Set([
 const validName = (name: unknown): boolean =>
   typeof name === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) && name.length <= 256
 const unavailable = (context: ClaudeContext): readonly AuditOutcome[] | null => {
-  if (!context.declared) return [undeclaredRuntime('claude-code', CLAUDE_KEY, 'subagents/')]
+  if (!context.declared) return [undeclaredRuntime('claude-code', 'subagents/')]
   if (context.unsafePath)
     return [
       {
@@ -221,7 +221,7 @@ export const CLAUDE: RubricFamily<SubagentsContext, ClaudeContext> = {
   code: 'CLAUDE',
   title: '`claude-code` runtime binding',
   description:
-    'Where the repository declares the `claude-code` runtime, holds its sources or sets `claude_sources`, native Markdown/YAML source shape only; no host publication or activation assurance.',
+    'Where the repository declares the `claude-code` runtime or holds its sources, native Markdown/YAML source shape only; no host publication or activation assurance.',
   standard: STANDARD,
   selectContext: ({ claude }) => claude,
   items: [CLAUDE_1, CLAUDE_2, CLAUDE_3, CLAUDE_4, CLAUDE_5]

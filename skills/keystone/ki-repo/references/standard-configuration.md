@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T12:00:00Z
+ki-revised: 2026-12-27T09:56:32Z
 ki-status: in force
 ---
 
@@ -357,7 +357,7 @@ For the work model's tolerance window the old `+/_CHECKPOINTS/` subarea still sa
 
 This is the **one place** `ki-repo` reads across skill tables. It normally reads only table **presence**; app discovery also consumes the core-owned `site-root` solely to locate the selected Vite config and package manifest. The website core still owns and validates that value, preserving _validate down, ignore across_ for its contents. It is an **audit-time enforcement** run by `repo`'s auditor, not behaviour baked into the regular use of each skill. A repo opts out of a single signal with a `coverage-<skill> = false` entry under `[skills.ki-repo.checks]`; the auditor emits an informational note so that deliberate non-activation remains explicit. Website keys are independent: `coverage-website`, `coverage-website-content`, `coverage-website-app`, and `coverage-website-cloudflare` do not disable one another.
 
-No marker table is decorative — each is read by code. Most are read by their **owning** skill's auditor too (`-engineering`/`-kb`/`-website`/`-website-cloudflare`/`-mcp` each read their own table when run). `ki-skills` and `ki-subagents` are the documented exception: their checkers lint artifact sets (`SKILL.md` files or native agent projections), not a repo's config, so their opt-in tables are read only by `ki-repo`'s coverage check.
+No marker table is decorative — each is read by code. Most are read by their **owning** skill's auditor too (`-engineering`/`-kb`/`-website`/`-website-cloudflare`/`-mcp` each read their own table when run). `ki-skills` and `ki-subagents` are the documented exception: their checkers lint artifact sets (`SKILL.md` files or native agent projections), not a repo's config, so their opt-in tables are read only by `ki-repo`'s coverage check and carry no keys. `ki-subagents` reads one value across, `supported_runtimes` under `[skills.ki-repo]`, solely to decide which runtime reference's checks apply, leaving its validation to `ki-repo`.
 
 [Back to contents](#contents)
 

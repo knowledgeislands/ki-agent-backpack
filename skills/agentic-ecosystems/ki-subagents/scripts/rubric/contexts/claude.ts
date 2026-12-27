@@ -81,11 +81,7 @@ export type ClaudeSubject = { readonly subject: string; readonly context: Claude
  * Reads the candidate `claude-code` source payload under `subagents/`. Where the checks do not run, as
  * `runtimeChecksRun` sets, one subject carries the not-applicable context.
  */
-export const inspectClaudeSources = (
-  repository: string,
-  runtimes: RuntimeDeclaration,
-  optedIn = false
-): readonly ClaudeSubject[] => {
+export const inspectClaudeSources = (repository: string, runtimes: RuntimeDeclaration): readonly ClaudeSubject[] => {
   const root = resolve(repository)
   const sourceRoot = join(root, 'subagents')
   const rawState = state(sourceRoot)
@@ -115,7 +111,7 @@ export const inspectClaudeSources = (
   }
   if (rootState === 'physical') walk(sourceRoot, 0)
   else if (rootState === 'unsafe') unsafe.push('subagents')
-  const declared = runtimeChecksRun(runtimes, CLAUDE_RUNTIMES, files.length > 0 || unsafe.length > 0, optedIn)
+  const declared = runtimeChecksRun(runtimes, CLAUDE_RUNTIMES, files.length > 0 || unsafe.length > 0)
   const context = (
     definition: ClaudeDefinition | null,
     unsafePath: string | null,
