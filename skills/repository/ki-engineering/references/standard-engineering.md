@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T17:19:29Z
+ki-revised: 2026-12-27T19:45:00Z
 ki-status: in force
 ---
 
@@ -607,7 +607,7 @@ Coverage is evidence of supported behaviour, not a reason to introduce an implem
 
 **A test that starts a headless browser proves it left none.** It follows the headless-browser rule in [4.2.6](#426-the-users-working-environment) (throwaway profile, pid recorded, closed in `afterAll` and on exit and signals, dying with its parent, profile deleted), and the suite carries a test, or a final step, that lists the processes it started and fails if any is still running or any profile directory remains, including after a failing test. A leak found in a suite is fixed in the suite, not left to the housekeepers' reaper.
 
-**Tests never touch the real home or runtime state.** A test runs against a temporary home and fixtures it creates and passes in, never the user's real home folder, agent state such as `~/.claude`, `~/.codex` or editor storage, or any other live store; and a suite clears the runtime environment variables it inherits, such as `CLAUDECODE`, `CLAUDE_CONFIG_DIR` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY`, before each test and restores them after, so a run inside an agent session behaves as it does in CI.
+**Tests never touch the real home or runtime state.** A test runs against a temporary home and fixtures it creates and passes in, never the user's real home folder, agent state such as `~/.claude`, `~/.codex` or editor storage, or any other live store; and a suite clears the runtime environment variables it inherits, such as `CLAUDECODE`, `CLAUDE_CONFIG_DIR`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY` and `CODEX_HOME`, before each test and restores them after, so a run inside an agent session behaves as it does in CI.
 
 **A gate that reports machine load as failure is not a gate.** A suite that drives a real transport, process, or filesystem needs a timeout allowance above the runner's default, set once in the runner configuration rather than scattered per test. Keep it bounded — generous enough that a loaded machine passes, short enough that a genuine hang still fails — and state the reason beside it.
 

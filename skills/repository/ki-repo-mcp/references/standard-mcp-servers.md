@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T18:10:00Z
+ki-revised: 2026-12-27T19:45:00Z
 ki-status: in force
 ---
 
@@ -121,7 +121,7 @@ Configuration is read once, at the edge, and handed inward as a plain value. Thi
 - `loadConfig(env = process.env): Config` hydrates `process.env` from the package's `.env*` files by calling `process.loadEnvFile()` inside a try/catch, then parses the environment into a plain, immutable `Config`. Bun has no such API and throws `TypeError`, which the catch swallows, because Bun auto-loads `.env*` itself.
   - Resolve each file from the module's own location (`import.meta.url`), **not** `process.cwd()`. The compiled server is launched as `node /abs/path/dist/…` from an arbitrary working directory, so a `./`-relative path silently misses.
   - Load highest precedence first: `.env.local`, then `.env.${NODE_ENV}` (when `NODE_ENV` is set), then `.env`. `loadEnvFile` never overwrites an already-set variable, so the launcher's environment always wins over a file.
-- **No module-level singleton.** Nothing reads `process.env` at import time outside `config/index.ts`. `main/` and `utils/` receive config as their first argument. Tests build a literal `Config` and pass it; they never mutate the environment and never call `loadConfig()`. Isolation from the real home and inherited runtime variables follows `ki-engineering`'s [testing rule](../../ki-engineering/references/standard-engineering.md#410-testing-capability-the-repo-ships-tests).
+- **No module-level singleton.** Nothing reads `process.env` at import time outside `config/index.ts`. `main/` and `utils/` receive config as their first argument. Tests build a literal `Config` and pass it, never setting environment variables to configure the server, and never call `loadConfig()`. The one change a suite makes to the environment is the one `ki-engineering`'s [testing rule](../../ki-engineering/references/standard-engineering.md#410-testing-capability-the-repo-ships-tests) asks for: it clears the runtime variables it inherits before each test and restores them after, and it stays off the real home.
 - `config/index.ts` exports what [5.2](#52-config-exports-and-fields) lists.
 - `Config` always includes `accessLevel`, `auditLogMode`, `auditLogPath`, `auditLogMaxBytes` (default 10 MiB) and `auditLogKeep` (default 5), plus domain fields (`safeRoots`, `rootPath`, `auth`, …).
 - **Divergence:** gsuite/m365 export `SERVER_NAME`/`SERVER_VERSION` from `config/index.ts`; others hard-code the name in `mcp-server` or `audit-log.ts`.

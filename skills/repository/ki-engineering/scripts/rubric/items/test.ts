@@ -139,13 +139,13 @@ export const TEST: RubricFamily<EngineeringRubricContext, TestRubricContext> = {
       code: 'TEST-9',
       title: 'Tests are isolated from the real home and runtime state',
       description:
-        'Tests run against a temporary home and fixtures they create and pass in, never the real home folder, agent state such as `~/.claude` or `~/.codex`, editor storage or any other live store, and the suite clears inherited runtime environment variables such as `CLAUDECODE` and `CLAUDE_CONFIG_DIR` before each test and restores them after.',
+        'Tests run against a temporary home and fixtures they create and pass in, never the real home folder, agent state such as `~/.claude` or `~/.codex`, editor storage or any other live store, and the suite clears inherited runtime environment variables such as `CLAUDECODE`, `CLAUDE_CONFIG_DIR` and `CODEX_HOME` before each test and restores them after.',
       sources: ['standard-engineering.md#410-testing-capability-the-repo-ships-tests'],
       judgment: {
         scope:
           'Tests and their helpers that read or write a home, agent state or editor storage (search for `homedir`, `HOME`, `~/.claude`, `~/.codex` and `workspaceStorage`), and the test preload or setup that handles inherited environment variables.',
         prompt:
-          'Does every test that touches a home or agent store use a temporary home and fixtures it creates and passes in, never the real home or a live store? Does the suite, ideally in one preload, clear the runtime environment variables it inherits, such as `CLAUDECODE`, `CLAUDE_CONFIG_DIR` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY`, before each test and restore them after, so a run inside an agent session behaves as it does in CI?',
+          'Does every test that touches a home or agent store use a temporary home and fixtures it creates and passes in, never the real home or a live store? Does the suite, ideally in one preload, clear the runtime environment variables it inherits, such as `CLAUDECODE`, `CLAUDE_CONFIG_DIR`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY` and `CODEX_HOME`, before each test and restore them after, so a run inside an agent session behaves as it does in CI?',
         outcomes: ['conforming', 'touches the real home', 'inherits runtime variables'],
         guidance:
           'Point the test at a temporary home it creates and passes in, and clear and restore the inherited runtime variables once in the suite’s preload or setup rather than in each test file.'
