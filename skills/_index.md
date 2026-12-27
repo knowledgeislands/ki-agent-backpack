@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 45 skills: 40 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 44 skills: 39 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -293,7 +293,7 @@ Create, audit, review, extract, or optimise Agent Skills. Use for SKILL.md scope
 
 #### `ki-work`
 
-Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide what comes next, `plan` to ready selected work, `implement` to deliver a pulled record to review, `accept` to close or cancel records, `recap` for a session recap or handoff, `design` to shape a new Project; also audit, choose or configure a repository's forward-work adapter: the local roadmap, or Linear's team, lifecycle mapping, hierarchy, dependencies, closure and remote-write safety.
+Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide what comes next, `plan` to ready selected work, `implement` to deliver a pulled record to review, `accept` to close or cancel records, `recap` for a session recap or handoff, `design` to shape a new Project; also audit, choose or configure a repository's forward-work adapter: the local roadmap, or Linear's team, lifecycle mapping, hierarchy, dependencies, closure and remote-write safety; govern recurring work: template identity, cadence, due-run reservation and successful-run evidence for Project templates and opted-in KB Activities; `ki-repo-kb` owns Activity notes.
 
 - **Kind:** Governance
 - **Leads:** Work
@@ -473,16 +473,6 @@ Own the work package of one piece of work, `work/<territory>/<id>/` in the Cairn
 - **Kind:** Governance
 - **Applicability:** Detected
 - **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh | remove <id> | resume <id> | update <id>`
-- **Dependencies:** None
-- **Runtime:** Portable
-
-#### `ki-work-recurring`
-
-Govern recurring-work identity, cadence, due-run reservation, and successful-run evidence for Project templates and opted-in KB Activities. Use for recurring maintenance; `ki-repo-kb` owns Activity notes and `ki-env-housekeeping`'s runtime references own runtime cleanup.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
 - **Dependencies:** None
 - **Runtime:** Portable
 

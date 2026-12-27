@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 952 760" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 6.909s; width: 952px; height: 760px; min-width: 0px;" width="952" height="760" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 952 636" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 7.347s; width: 952px; height: 636px; min-width: 0px;" width="952" height="636" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -561,110 +561,104 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-ripple { 
   0% { r: 2px; opacity: var(--flow-peak, 0.6); }
-  19.737%, 100% { r: 20px; opacity: 0; }
+  18.56%, 100% { r: 20px; opacity: 0; }
 }
 @keyframes archify-relay-comet-0 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  3.158% { opacity: var(--flow-peak, 0.9); }
-  23.684% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  27.895%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.263% { opacity: var(--flow-peak, 0.9); }
+  11.313% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  15.272%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-0 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  23.684% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  47.368%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.313% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  33.584%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-1 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.406% { opacity: var(--flow-peak, 0.9); }
-  12.03% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  16.241%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.263% { opacity: var(--flow-peak, 0.9); }
+  11.313% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  15.272%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-1 { 
-  0%, 3.609% { opacity: 0; }
-  12.03% { opacity: var(--flow-peak, 0.3); }
-  35.714%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 3.394% { opacity: 0; }
+  11.313% { opacity: var(--flow-peak, 0.3); }
+  33.584%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-2 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.406% { opacity: var(--flow-peak, 0.9); }
-  12.03% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  16.241%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.97% { opacity: var(--flow-peak, 0.9); }
+  17.983% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  21.943%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-2 { 
-  0%, 3.609% { opacity: 0; }
-  12.03% { opacity: var(--flow-peak, 0.3); }
-  35.714%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 5.395% { opacity: 0; }
+  17.983% { opacity: var(--flow-peak, 0.3); }
+  40.255%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-3 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  3.158% { opacity: var(--flow-peak, 0.9); }
-  39.474% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  43.684%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.263% { opacity: var(--flow-peak, 0.9); }
+  11.313% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  15.272%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-3 { 
-  0%, 11.842% { opacity: 0; }
-  39.474% { opacity: var(--flow-peak, 0.3); }
-  63.158%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 3.394% { opacity: 0; }
+  11.313% { opacity: var(--flow-peak, 0.3); }
+  33.584%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-4 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  3.158% { opacity: var(--flow-peak, 0.9); }
-  39.474% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  43.684%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.97% { opacity: var(--flow-peak, 0.9); }
+  29.296% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  33.255%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-4 { 
-  0%, 11.842% { opacity: 0; }
-  39.474% { opacity: var(--flow-peak, 0.3); }
-  63.158%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 8.789% { opacity: 0; }
+  29.296% { opacity: var(--flow-peak, 0.3); }
+  51.568%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
-  3.158%, 11.053% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  31.579% { filter: var(--ambient-node-base-filter, none); }
+  2.97%, 10.393% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  29.696% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-1 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
-  3.158%, 11.053% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  31.579% { filter: var(--ambient-node-base-filter, none); }
+  2.97%, 10.393% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  29.696% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-2 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  0% { filter: var(--ambient-node-base-filter, none); }
-  3.158%, 11.053% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  31.579% { filter: var(--ambient-node-base-filter, none); }
+  11.313% { filter: var(--ambient-node-base-filter, none); }
+  14.282%, 21.706% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  41.008% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-3 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  23.684% { filter: var(--ambient-node-base-filter, none); }
-  26.842%, 34.737% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  55.263% { filter: var(--ambient-node-base-filter, none); }
+  11.313% { filter: var(--ambient-node-base-filter, none); }
+  14.282%, 21.706% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  41.008% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-4 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  12.03% { filter: var(--ambient-node-base-filter, none); }
-  15.188%, 23.083% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  43.609% { filter: var(--ambient-node-base-filter, none); }
+  31.771% { filter: var(--ambient-node-base-filter, none); }
+  34.74%, 42.164% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  61.466% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-5 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  12.03% { filter: var(--ambient-node-base-filter, none); }
-  15.188%, 23.083% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  43.609% { filter: var(--ambient-node-base-filter, none); }
+  25.1% { filter: var(--ambient-node-base-filter, none); }
+  28.069%, 35.493% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  54.796% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-6 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  39.474% { filter: var(--ambient-node-base-filter, none); }
-  42.632%, 50.526% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  71.053% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-7 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  39.474% { filter: var(--ambient-node-base-filter, none); }
-  42.632%, 50.526% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  71.053% { filter: var(--ambient-node-base-filter, none); }
+  43.083% { filter: var(--ambient-node-base-filter, none); }
+  46.053%, 53.477% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  72.779% { filter: var(--ambient-node-base-filter, none); }
 }
 svg[data-node-ui] [data-node-id] &gt; rect:not(.c-mask) { stroke-width: 1.25px; }
 :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] &gt; rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
@@ -690,7 +684,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
 svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --text-heading: color-mix(in srgb, #5b6474 70%, #111827); --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --sigil-fill-mix: 11%; --sigil-stroke-mix: 88%; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --frontend-card-fill: color-mix(in srgb, #0891b2 6%, #ffffff); --backend-card-fill: color-mix(in srgb, #059669 6%, #ffffff); --database-card-fill: color-mix(in srgb, #7c3aed 5%, #ffffff); --cloud-card-fill: color-mix(in srgb, #d97706 5%, #ffffff); --security-card-fill: color-mix(in srgb, #e11d48 5%, #ffffff); --messagebus-card-fill: color-mix(in srgb, #ea580c 6%, #ffffff); --external-card-fill: color-mix(in srgb, #64748b 6%, #ffffff); --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --text-heading: color-mix(in srgb, #94a3b8 70%, #ffffff); --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --sigil-fill-mix: 25%; --sigil-stroke-mix: 95%; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --frontend-card-fill: rgba(8, 51, 68, 0.4); --backend-card-fill: rgba(6, 78, 59, 0.4); --database-card-fill: rgba(76, 29, 149, 0.4); --cloud-card-fill: rgba(120, 53, 15, 0.3); --security-card-fill: rgba(136, 19, 55, 0.4); --messagebus-card-fill: rgba(251, 146, 60, 0.3); --external-card-fill: rgba(30, 41, 59, 0.5); --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="952" height="760" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="952" height="636" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1126,141 +1120,128 @@ opened. The complete license is preserved in
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Repository types · Knowledge bases" x="0" y="32" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Fundamentals · Skills and backpack" x="0" y="32" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Fundamentals · Skills and backpack" x="320" y="32" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Repository types · Knowledge bases" x="320" y="32" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Fundamentals · Repository and writing" x="0" y="564" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Fundamentals · Repository and writing" x="0" y="440" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="3" data-composition-frame-label="Records and code · Records" x="320" y="564" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="3" data-composition-frame-label="Records and code · Records" x="320" y="440" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="4" data-composition-frame-label="Coordination · 1 skill" x="640" y="564" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="4" data-composition-frame-label="Coordination · 1 skill" x="640" y="440" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="5" data-composition-frame-label="Work and delivery · 3 skills" x="0" y="236" width="528" height="252" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="5" data-composition-frame-label="Work and delivery · 2 skills" x="0" y="236" width="528" height="128" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 456 140 L 456 392" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-repo-backpack" data-edge-to="ki-work-roadmap" data-edge-key="0" data-edge-id="ki-repo-backpack--ki-work-roadmap" data-composition-points="456,140;456,392" data-composition-crossover="halo" data-composition-independent="true" d="M 456 140 L 456 392" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 136 140 L 136 268" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ki-repo-backpack" data-edge-to="ki-work-roadmap" data-edge-key="0" data-edge-id="ki-repo-backpack--ki-work-roadmap" data-composition-points="136,140;136,268" data-composition-crossover="halo" data-composition-independent="true" d="M 136 140 L 136 268" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 136 140 L 136 268" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-repo-kb" data-edge-to="ki-work-recurring" data-edge-key="1" data-edge-id="ki-repo-kb--ki-work-recurring" data-composition-points="136,140;136,268" data-composition-crossover="halo" data-composition-independent="true" d="M 136 140 L 136 268" class="a-dashed" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 456 140 L 456 268" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ki-repo-kb" data-edge-to="ki-work" data-edge-key="1" data-edge-id="ki-repo-kb--ki-work" data-composition-points="456,140;456,268" data-composition-crossover="halo" data-composition-independent="true" d="M 456 140 L 456 268" class="a-dashed" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 122 468 L 122 596" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-work" data-edge-to="ki-authoring" data-edge-key="2" data-edge-id="ki-work--ki-authoring" data-composition-points="122,468;122,596" data-composition-crossover="halo" data-composition-independent="true" d="M 122 468 L 122 596" class="a-dashed" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 304 344 L 304 476 Q 304 488 292 488 L 240 488" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ki-work" data-edge-to="ki-authoring" data-edge-key="2" data-edge-id="ki-work--ki-authoring" data-composition-points="304,344;304,488;240,488" data-composition-crossover="halo" data-composition-independent="true" d="M 304 344 L 304 476 Q 304 488 292 488 L 240 488" class="a-dashed" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 136 468 L 136 520 Q 136 532 148 532 L 444 532 Q 456 532 456 544 L 456 596" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-work" data-edge-to="ki-decision-records" data-edge-key="3" data-edge-id="ki-work--ki-decision-records" data-composition-points="136,468;136,532;456,532;456,596" data-composition-crossover="halo" data-composition-independent="true" d="M 136 468 L 136 520 Q 136 532 148 532 L 444 532 Q 456 532 456 544 L 456 596" class="a-dashed" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 385 344 L 385 472" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ki-work" data-edge-to="ki-decision-records" data-edge-key="3" data-edge-id="ki-work--ki-decision-records" data-composition-points="385,344;385,472" data-composition-crossover="halo" data-composition-independent="true" d="M 385 344 L 385 472" class="a-dashed" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 150 468 L 150 472.16 Q 150 476 153.84 476 L 764 476 Q 776 476 776 488 L 776 596" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-work" data-edge-to="ki-delegation" data-edge-key="4" data-edge-id="ki-work--ki-delegation" data-composition-points="150,468;150,476;776,476;776,596" data-composition-crossover="halo" data-composition-independent="true" d="M 150 468 L 150 472.16 Q 150 476 153.84 476 L 764 476 Q 776 476 776 488 L 776 596" class="a-dashed" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 496 328 L 676 328 Q 688 328 688 340 L 688 472" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ki-work" data-edge-to="ki-delegation" data-edge-key="4" data-edge-id="ki-work--ki-delegation" data-composition-points="496,328;688,328;688,472" data-composition-crossover="halo" data-composition-independent="true" d="M 496 328 L 676 328 Q 688 328 688 340 L 688 472" class="a-dashed" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-ki-repo-kb" data-node-id="ki-repo-kb" data-node-label="ki-repo-kb" tabindex="0" role="button" aria-label="Focus ki-repo-kb, repository · automatic, Repository types · Knowledge bases" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repository · automatic" data-node-tag="R69 · CL · F22" data-node-context="Repository types · Knowledge bases" data-node-card="">
-          <title>ki-repo-kb · repository · automatic · Repository types · Knowledge bases · R69 · CL · F22</title>
-          <rect x="32" y="64" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="32" y="64" width="208" height="76" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(41 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" x="61" y="90" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-repo-kb</text>
-          <text x="61" y="106.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">repository · automatic</text>
-          <text x="61" y="121" class="t-backend" font-size="10" text-anchor="start" data-card-width="173">R69 · CL · F22</text>
-        </g>
-
         <g id="node-ki-repo-backpack" data-node-id="ki-repo-backpack" data-node-label="ki-repo-backpack" tabindex="0" role="button" aria-label="Focus ki-repo-backpack, repository · opt-in, Fundamentals · Skills and backpack" aria-pressed="false" data-node-kind="database" data-node-sublabel="repository · opt-in" data-node-tag="R28 · CL · F4" data-node-context="Fundamentals · Skills and backpack" data-node-card="">
           <title>ki-repo-backpack · repository · opt-in · Fundamentals · Skills and backpack · R28 · CL · F4</title>
+          <rect x="32" y="64" width="208" height="76" rx="8" class="c-mask"/>
+          <rect x="32" y="64" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" x="61" y="90" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-repo-backpack</text>
+          <text x="61" y="106.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">repository · opt-in</text>
+          <text x="61" y="121" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R28 · CL · F4</text>
+        </g>
+
+        <g id="node-ki-repo-kb" data-node-id="ki-repo-kb" data-node-label="ki-repo-kb" tabindex="0" role="button" aria-label="Focus ki-repo-kb, repository · automatic, Repository types · Knowledge bases" aria-pressed="false" data-node-kind="backend" data-node-sublabel="repository · automatic" data-node-tag="R69 · CL · F22" data-node-context="Repository types · Knowledge bases" data-node-card="">
+          <title>ki-repo-kb · repository · automatic · Repository types · Knowledge bases · R69 · CL · F22</title>
           <rect x="352" y="64" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="352" y="64" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(361 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="352" y="64" width="208" height="76" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(361 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="381" y="90" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-repo-kb</text>
+          <text x="381" y="106.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">repository · automatic</text>
+          <text x="381" y="121" class="t-backend" font-size="10" text-anchor="start" data-card-width="173">R69 · CL · F22</text>
+        </g>
+
+        <g id="node-ki-work" data-node-id="ki-work" data-node-label="ki-work" tabindex="0" role="button" aria-label="Focus ki-work, keystone · opt-in, Work and delivery · 2 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="keystone · opt-in" data-node-tag="R13 · CL · F18" data-node-context="Work and delivery · 2 skills" data-node-card="">
+          <title>ki-work · keystone · opt-in · Work and delivery · 2 skills · R13 · CL · F18</title>
+          <rect x="288" y="268" width="208" height="76" rx="8" class="c-mask"/>
+          <rect x="288" y="268" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(297 300) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="381" y="90" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-repo-backpack</text>
-          <text x="381" y="106.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">repository · opt-in</text>
-          <text x="381" y="121" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R28 · CL · F4</text>
+          <text data-node-label="" x="317" y="294" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-work</text>
+          <text x="317" y="310.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">keystone · opt-in</text>
+          <text x="317" y="325" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R13 · CL · F18</text>
         </g>
 
-        <g id="node-ki-work" data-node-id="ki-work" data-node-label="ki-work" tabindex="0" role="button" aria-label="Focus ki-work, keystone · opt-in, Work and delivery · 3 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="keystone · opt-in" data-node-tag="R11 · CL · F17" data-node-context="Work and delivery · 3 skills" data-node-card="">
-          <title>ki-work · keystone · opt-in · Work and delivery · 3 skills · R11 · CL · F17</title>
-          <rect x="32" y="392" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="32" y="392" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 424) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="61" y="418" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-work</text>
-          <text x="61" y="434.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">keystone · opt-in</text>
-          <text x="61" y="449" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R11 · CL · F17</text>
-        </g>
-
-        <g id="node-ki-work-recurring" data-node-id="ki-work-recurring" data-node-label="ki-work-recurring" tabindex="0" role="button" aria-label="Focus ki-work-recurring, work · opt-in, Work and delivery · 3 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="work · opt-in" data-node-tag="R2 · CM · F3" data-node-context="Work and delivery · 3 skills" data-node-card="">
-          <title>ki-work-recurring · work · opt-in · Work and delivery · 3 skills · R2 · CM · F3</title>
+        <g id="node-ki-work-roadmap" data-node-id="ki-work-roadmap" data-node-label="ki-work-roadmap" tabindex="0" role="button" aria-label="Focus ki-work-roadmap, work · opt-in, Work and delivery · 2 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="work · opt-in" data-node-tag="R27 · CL · F4" data-node-context="Work and delivery · 2 skills" data-node-card="">
+          <title>ki-work-roadmap · work · opt-in · Work and delivery · 2 skills · R27 · CL · F4</title>
           <rect x="32" y="268" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="32" y="268" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <rect x="32" y="268" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 300) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="61" y="294" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-work-recurring</text>
+          <text data-node-label="" x="61" y="294" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-work-roadmap</text>
           <text x="61" y="310.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">work · opt-in</text>
-          <text x="61" y="325" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R2 · CM · F3</text>
-        </g>
-
-        <g id="node-ki-work-roadmap" data-node-id="ki-work-roadmap" data-node-label="ki-work-roadmap" tabindex="0" role="button" aria-label="Focus ki-work-roadmap, work · opt-in, Work and delivery · 3 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="work · opt-in" data-node-tag="R27 · CL · F4" data-node-context="Work and delivery · 3 skills" data-node-card="">
-          <title>ki-work-roadmap · work · opt-in · Work and delivery · 3 skills · R27 · CL · F4</title>
-          <rect x="288" y="392" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="288" y="392" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(297 424) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="317" y="418" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-work-roadmap</text>
-          <text x="317" y="434.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">work · opt-in</text>
-          <text x="317" y="449" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R27 · CL · F4</text>
+          <text x="61" y="325" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R27 · CL · F4</text>
         </g>
 
         <g id="node-ki-authoring" data-node-id="ki-authoring" data-node-label="ki-authoring" tabindex="0" role="button" aria-label="Focus ki-authoring, keystone · always on, Fundamentals · Repository and writing" aria-pressed="false" data-node-kind="security" data-node-sublabel="keystone · always on" data-node-tag="R4 · CL · F18" data-node-context="Fundamentals · Repository and writing" data-node-card="">
           <title>ki-authoring · keystone · always on · Fundamentals · Repository and writing · R4 · CL · F18</title>
-          <rect x="32" y="596" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="32" y="596" width="208" height="76" rx="8" class="c-security" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(41 628) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="32" y="472" width="208" height="76" rx="8" class="c-mask"/>
+          <rect x="32" y="472" width="208" height="76" rx="8" class="c-security" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(41 504) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="61" y="622" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-authoring</text>
-          <text x="61" y="638.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">keystone · always on</text>
-          <text x="61" y="653" class="t-security" font-size="10" text-anchor="start" data-card-width="173">R4 · CL · F18</text>
+          <text data-node-label="" x="61" y="498" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-authoring</text>
+          <text x="61" y="514.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">keystone · always on</text>
+          <text x="61" y="529" class="t-security" font-size="10" text-anchor="start" data-card-width="173">R4 · CL · F18</text>
         </g>
 
         <g id="node-ki-decision-records" data-node-id="ki-decision-records" data-node-label="ki-decision-records" tabindex="0" role="button" aria-label="Focus ki-decision-records, authoring · automatic, Records and code · Records" aria-pressed="false" data-node-kind="backend" data-node-sublabel="authoring · automatic" data-node-tag="R36 · CL · F9" data-node-context="Records and code · Records" data-node-card="">
           <title>ki-decision-records · authoring · automatic · Records and code · Records · R36 · CL · F9</title>
-          <rect x="352" y="596" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="352" y="596" width="208" height="76" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(361 628) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="352" y="472" width="208" height="76" rx="8" class="c-mask"/>
+          <rect x="352" y="472" width="208" height="76" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(361 504) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="381" y="622" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-decision-records</text>
-          <text x="381" y="638.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">authoring · automatic</text>
-          <text x="381" y="653" class="t-backend" font-size="10" text-anchor="start" data-card-width="173">R36 · CL · F9</text>
+          <text data-node-label="" x="381" y="498" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-decision-records</text>
+          <text x="381" y="514.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">authoring · automatic</text>
+          <text x="381" y="529" class="t-backend" font-size="10" text-anchor="start" data-card-width="173">R36 · CL · F9</text>
         </g>
 
         <g id="node-ki-delegation" data-node-id="ki-delegation" data-node-label="ki-delegation" tabindex="0" role="button" aria-label="Focus ki-delegation, agentic ecosystems · opt-in, Coordination · 1 skill" aria-pressed="false" data-node-kind="database" data-node-sublabel="agentic ecosystems · opt-in" data-node-tag="R9 · CM · F4" data-node-context="Coordination · 1 skill" data-node-card="">
           <title>ki-delegation · agentic ecosystems · opt-in · Coordination · 1 skill · R9 · CM · F4</title>
-          <rect x="672" y="596" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="672" y="596" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(681 628) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="672" y="472" width="208" height="76" rx="8" class="c-mask"/>
+          <rect x="672" y="472" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(681 504) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="701" y="622" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-delegation</text>
-          <text x="701" y="638.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">agentic ecosystems · opt-in</text>
-          <text x="701" y="653" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R9 · CM · F4</text>
+          <text data-node-label="" x="701" y="498" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-delegation</text>
+          <text x="701" y="514.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">agentic ecosystems · opt-in</text>
+          <text x="701" y="529" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R9 · CM · F4</text>
         </g>
 
         <!-- Connection labels -->
@@ -1271,50 +1252,50 @@ opened. The complete license is preserved in
 
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Repository types · Knowledge bases">
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Fundamentals · Skills and backpack">
           <rect data-graph-role="structural-frame-label-mask" x="4" y="44" width="193.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="8" y="57" class="t-cloud" font-size="9" font-weight="600">Repository types · Knowledge bases</text>
+          <text data-boundary-label="" x="8" y="57" class="t-cloud" font-size="9" font-weight="600">Fundamentals · Skills and backpack</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Fundamentals · Skills and backpack">
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Repository types · Knowledge bases">
           <rect data-graph-role="structural-frame-label-mask" x="324" y="44" width="193.6" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="328" y="57" class="t-cloud" font-size="9" font-weight="600">Fundamentals · Skills and backpack</text>
+          <text data-boundary-label="" x="328" y="57" class="t-cloud" font-size="9" font-weight="600">Repository types · Knowledge bases</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="Fundamentals · Repository and writing">
-          <rect data-graph-role="structural-frame-label-mask" x="4" y="674" width="209.79999999999998" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="8" y="687" class="t-cloud" font-size="9" font-weight="600">Fundamentals · Repository and writing</text>
+          <rect data-graph-role="structural-frame-label-mask" x="4" y="452" width="209.79999999999998" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="8" y="465" class="t-cloud" font-size="9" font-weight="600">Fundamentals · Repository and writing</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="3" data-composition-frame-kind="region" data-composition-frame-label="Records and code · Records">
-          <rect data-graph-role="structural-frame-label-mask" x="324" y="674" width="150.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="328" y="687" class="t-cloud" font-size="9" font-weight="600">Records and code · Records</text>
+          <rect data-graph-role="structural-frame-label-mask" x="393" y="452" width="150.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="397" y="465" class="t-cloud" font-size="9" font-weight="600">Records and code · Records</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="4" data-composition-frame-kind="region" data-composition-frame-label="Coordination · 1 skill">
-          <rect data-graph-role="structural-frame-label-mask" x="644" y="674" width="128.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="648" y="687" class="t-cloud" font-size="9" font-weight="600">Coordination · 1 skill</text>
+          <rect data-graph-role="structural-frame-label-mask" x="696" y="452" width="128.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="700" y="465" class="t-cloud" font-size="9" font-weight="600">Coordination · 1 skill</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="5" data-composition-frame-kind="region" data-composition-frame-label="Work and delivery · 3 skills">
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="5" data-composition-frame-kind="region" data-composition-frame-label="Work and delivery · 2 skills">
           <rect data-graph-role="structural-frame-label-mask" x="144" y="248" width="161.2" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="148" y="261" class="t-cloud" font-size="9" font-weight="600">Work and delivery · 3 skills</text>
+          <text data-boundary-label="" x="148" y="261" class="t-cloud" font-size="9" font-weight="600">Work and delivery · 2 skills</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="724" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="backend" data-legend-x="40" data-legend-baseline="744" data-legend-width="180">
-            <rect x="40" y="735" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="62" y="744" class="t-muted" font-size="10" font-weight="500">Governance · automatic</text>
+          <text x="40" y="600" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="backend" data-legend-x="40" data-legend-baseline="620" data-legend-width="180">
+            <rect x="40" y="611" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="62" y="620" class="t-muted" font-size="10" font-weight="500">Governance · automatic</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-x="242" data-legend-baseline="744" data-legend-width="161">
-            <rect x="242" y="735" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="264" y="744" class="t-muted" font-size="10" font-weight="500">Governance · opt-in</text>
+          <g data-legend-semantic-kind="database" data-legend-x="242" data-legend-baseline="620" data-legend-width="161">
+            <rect x="242" y="611" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="264" y="620" class="t-muted" font-size="10" font-weight="500">Governance · opt-in</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-x="425" data-legend-baseline="744" data-legend-width="180">
-            <rect x="425" y="735" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="447" y="744" class="t-muted" font-size="10" font-weight="500">Governance · always on</text>
+          <g data-legend-semantic-kind="security" data-legend-x="425" data-legend-baseline="620" data-legend-width="180">
+            <rect x="425" y="611" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="447" y="620" class="t-muted" font-size="10" font-weight="500">Governance · always on</text>
           </g>
         </g>
       </svg>

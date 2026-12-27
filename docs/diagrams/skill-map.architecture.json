@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "3854c3bd49d19d7c66fe674959b889a0af3a6c15"
+      "revision": "42fb0fae768d727d17dc149ed95500ac71afbb60"
     },
     "legend": {
       "mode": "auto",
@@ -546,25 +546,6 @@
       ]
     },
     {
-      "id": "ki-work-recurring",
-      "type": "database",
-      "label": "ki-work-recurring",
-      "sublabel": "work · opt-in",
-      "sources": [
-        {
-          "path": "skills/work/ki-work-recurring/SKILL.md"
-        }
-      ],
-      "pos": [
-        32,
-        1160
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-work-roadmap",
       "type": "database",
       "label": "ki-work-roadmap",
@@ -575,7 +556,7 @@
         }
       ],
       "pos": [
-        240,
+        32,
         1160
       ],
       "size": [
@@ -1055,20 +1036,18 @@
       "kind": "region",
       "label": "Work and delivery · Work items",
       "wraps": [
-        "ki-work-recurring",
         "ki-work-roadmap"
       ],
       "pad": 10
     },
     {
       "kind": "region",
-      "label": "Work · 6 skills",
+      "label": "Work · 5 skills",
       "wraps": [
         "ki-work-package",
         "ki-coordination",
         "ki-meeting",
         "ki-work-forge",
-        "ki-work-recurring",
         "ki-work-roadmap"
       ],
       "pad": 24
@@ -1217,7 +1196,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "45 skills in 8 concerns and 10 functional areas: 3 always on, 16 automatic, 21 opt-in, 5 commands.",
+        "44 skills in 8 concerns and 10 functional areas: 3 always on, 16 automatic, 20 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

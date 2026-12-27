@@ -11,7 +11,7 @@ afterEach(() => {
   for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true })
 })
 
-test('one session carries adapter selection, the Project registry and recurring-work templates', () => {
+test('one session carries adapter selection, the Linear adapter, the Project registry and recurring-work templates', () => {
   const repository = tempDir('ki-work-session-')
   directories.push(repository)
   writeFileSync(
@@ -19,7 +19,7 @@ test('one session carries adapter selection, the Project registry and recurring-
     '[skills.ki-repo]\nrepo_type = "project"\n[skills.ki-work]\nadapter = "roadmap"\n'
   )
   const session = createWorkSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
-  expect(session.subjects.map((subject) => subject.families)).toEqual([['SELECT', 'PROJ'], ['HOUSE']])
+  expect(session.subjects.map((subject) => subject.families)).toEqual([['SELECT', 'LINEAR', 'PROJ'], ['HOUSE']])
   for (const subject of session.subjects) {
     const context = subject.context()
     expect(context.selection.outcomes.length).toBeGreaterThan(0)

@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "d35e0452baa9a8072b01a5fe890cd4cc842e279c"
+      "revision": "42fb0fae768d727d17dc149ed95500ac71afbb60"
     },
     "legend": {
       "mode": "auto",
@@ -33,26 +33,6 @@
   },
   "components": [
     {
-      "id": "ki-repo-kb",
-      "type": "backend",
-      "label": "ki-repo-kb",
-      "sublabel": "repository · automatic",
-      "sources": [
-        {
-          "path": "skills/repository/ki-repo-kb/SKILL.md"
-        }
-      ],
-      "tag": "R69 · CL · F22",
-      "pos": [
-        32,
-        64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
       "id": "ki-repo-backpack",
       "type": "database",
       "label": "ki-repo-backpack",
@@ -63,6 +43,26 @@
         }
       ],
       "tag": "R28 · CL · F4",
+      "pos": [
+        32,
+        64
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
+      "id": "ki-repo-kb",
+      "type": "backend",
+      "label": "ki-repo-kb",
+      "sublabel": "repository · automatic",
+      "sources": [
+        {
+          "path": "skills/repository/ki-repo-kb/SKILL.md"
+        }
+      ],
+      "tag": "R69 · CL · F22",
       "pos": [
         352,
         64
@@ -82,29 +82,9 @@
           "path": "skills/keystone/ki-work/SKILL.md"
         }
       ],
-      "tag": "R11 · CL · F17",
+      "tag": "R13 · CL · F18",
       "pos": [
-        32,
-        392
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-work-recurring",
-      "type": "database",
-      "label": "ki-work-recurring",
-      "sublabel": "work · opt-in",
-      "sources": [
-        {
-          "path": "skills/work/ki-work-recurring/SKILL.md"
-        }
-      ],
-      "tag": "R2 · CM · F3",
-      "pos": [
-        32,
+        288,
         268
       ],
       "size": [
@@ -124,8 +104,8 @@
       ],
       "tag": "R27 · CL · F4",
       "pos": [
-        288,
-        392
+        32,
+        268
       ],
       "size": [
         208,
@@ -145,7 +125,7 @@
       "tag": "R4 · CL · F18",
       "pos": [
         32,
-        596
+        472
       ],
       "size": [
         208,
@@ -165,7 +145,7 @@
       "tag": "R36 · CL · F9",
       "pos": [
         352,
-        596
+        472
       ],
       "size": [
         208,
@@ -185,7 +165,7 @@
       "tag": "R9 · CM · F4",
       "pos": [
         672,
-        596
+        472
       ],
       "size": [
         208,
@@ -196,17 +176,17 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "Repository types · Knowledge bases",
+      "label": "Fundamentals · Skills and backpack",
       "wraps": [
-        "ki-repo-kb"
+        "ki-repo-backpack"
       ],
       "pad": 32
     },
     {
       "kind": "region",
-      "label": "Fundamentals · Skills and backpack",
+      "label": "Repository types · Knowledge bases",
       "wraps": [
-        "ki-repo-backpack"
+        "ki-repo-kb"
       ],
       "pad": 32
     },
@@ -236,11 +216,10 @@
     },
     {
       "kind": "region",
-      "label": "Work and delivery · 3 skills",
+      "label": "Work and delivery · 2 skills",
       "wraps": [
         "ki-work",
-        "ki-work-roadmap",
-        "ki-work-recurring"
+        "ki-work-roadmap"
       ],
       "pad": 32
     }
@@ -253,9 +232,9 @@
       "variant": "default"
     },
     {
-      "id": "ki-repo-kb--ki-work-recurring",
+      "id": "ki-repo-kb--ki-work",
       "from": "ki-repo-kb",
-      "to": "ki-work-recurring",
+      "to": "ki-work",
       "variant": "dashed"
     },
     {
@@ -292,7 +271,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "3 skills, 3 outside prerequisites, 2 outside dependents, 1 composition and 4 optional edges, read from SKILL.md frontmatter.",
+        "2 skills, 3 outside prerequisites, 2 outside dependents, 1 composition and 4 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }
