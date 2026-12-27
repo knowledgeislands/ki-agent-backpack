@@ -318,13 +318,14 @@ test('index and MEMORY actions aggregate safe creates behind one session proposa
   for (const code of ['ZONE-2', 'ZONE-3'])
     zone?.items.find((item) => item.code === code)?.mechanical?.conform?.run(zoneContext)
 
+  // In code-unit order, so `MEMORY.md` comes before `_index.md` under every locale.
   expect(session.proposal().writes).toEqual([
-    { path: 'admin/_index.md', content: '# Admin\n', create: true },
     {
       path: 'admin/MEMORY.md',
       content: '# MEMORY\n\n## Active Pillars\n\n<!-- list active Pillars here -->\n',
       create: true
     },
+    { path: 'admin/_index.md', content: '# Admin\n', create: true },
     { path: 'journal/_index.md', content: '# Journal\n', create: true },
     { path: 'pillars/_index.md', content: '# Pillars\n', create: true },
     { path: 'resources/_index.md', content: '# Resources\n', create: true }

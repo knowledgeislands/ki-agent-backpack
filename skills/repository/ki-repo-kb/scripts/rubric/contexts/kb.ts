@@ -31,6 +31,7 @@ import {
   ADMIN_FOLDERS,
   absentEntryPointMessage,
   bothFormsMessage,
+  compareNames,
   entryPointForms as entryPointFormsOnDisk,
   exactFile as exactFileOnDisk,
   OLD_ZONE_NAMES,
@@ -87,9 +88,6 @@ export const digestReadme = {
   content:
     '# Session digests\n\nThis directory holds temporary session digests while `ki-repo-kb` is declared. Digests are produced outputs awaiting extraction or routing; delete a digest after its useful content reaches the proper owner. This README remains as the capability boundary.\n'
 } as const
-
-/** Code-unit order, the same on every file system and under every locale. */
-const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
 
 /**
  * The session-digest folder's name in the outbound zone: `_digests`, or the spelling a base not yet renamed keeps, as
@@ -1460,7 +1458,7 @@ const createKbDraft = (repository: string): KbDraft | undefined => {
     },
     proposal: () => ({
       writes: [...creates]
-        .sort(([left], [right]) => left.localeCompare(right))
+        .sort(([left], [right]) => compareNames(left, right))
         .map(([path, content]) => ({ path, content, create: !exists(join(root, path)) }))
     })
   }

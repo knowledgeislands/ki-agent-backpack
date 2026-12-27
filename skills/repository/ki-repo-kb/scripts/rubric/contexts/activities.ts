@@ -9,7 +9,7 @@ import type {
 } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
 import { type HeldGuard, type HeldScope, heldGuard, heldScope, NOT_HELD } from './held.ts'
-import { exactFile, spelledPath } from './layout.ts'
+import { compareNames, exactFile, spelledPath } from './layout.ts'
 
 const DEFAULT_ACTIVITIES_DIRECTORY = 'admin/operations/activities'
 const ACTIVITIES_INDEX = FOLDER_PAGE
@@ -169,7 +169,11 @@ export const indexLinkTargets = (text: string): ReadonlySet<string> => {
 /** The collection's Markdown files; a held folder or file is skipped before it is listed, stat-ed or read. */
 const walkMarkdown = (directory: string, blocked: HeldGuard, results: string[] = []): string[] => {
   if (blocked(directory) || !isDirectory(directory)) return results
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+  // Sorted, because directory order differs between file systems and findings must read the same everywhere.
+  const entries = readdirSync(directory, { withFileTypes: true }).sort((left, right) =>
+    compareNames(left.name, right.name)
+  )
+  for (const entry of entries) {
     const path = join(directory, entry.name)
     if (blocked(path)) continue
     if (entry.isDirectory()) walkMarkdown(path, blocked, results)

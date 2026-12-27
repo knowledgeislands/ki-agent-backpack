@@ -4,6 +4,12 @@ import type { HeldGuard } from './held.ts'
 
 const NEVER_HELD: HeldGuard = () => false
 
+/**
+ * Code-unit order, the same on every file system and under every locale. A folder's listing is sorted by it before
+ * anything is chosen from it or reported, because directory order differs between file systems.
+ */
+export const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
+
 /** The four zones, lowercase, at a base's top level and never inside a wrapper folder. */
 export const ZONES = ['admin', 'journal', 'pillars', 'resources'] as const
 export type Zone = (typeof ZONES)[number]
@@ -39,7 +45,7 @@ export const spelledChild = (directory: string, name: string, blocked: HeldGuard
   if (blocked(directory)) return undefined
   let names: string[]
   try {
-    names = readdirSync(directory)
+    names = readdirSync(directory).sort(compareNames)
   } catch {
     return undefined
   }
@@ -133,7 +139,9 @@ export const oldPageName = (directory: string, blocked: HeldGuard = NEVER_HELD):
   if (blocked(directory)) return undefined
   const wanted = `${basename(directory).toLowerCase()}.md`
   try {
-    return readdirSync(directory).find((entry) => entry.toLowerCase().replaceAll(' ', '-') === wanted)
+    return readdirSync(directory)
+      .sort(compareNames)
+      .find((entry) => entry.toLowerCase().replaceAll(' ', '-') === wanted)
   } catch {
     return undefined
   }

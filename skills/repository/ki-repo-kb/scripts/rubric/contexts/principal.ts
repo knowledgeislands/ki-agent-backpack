@@ -4,7 +4,7 @@ import { readHeldPaths } from '../../shared/held-paths.ts'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { FOLDER_PAGE } from './fields.ts'
 import { type HeldGuard, type HeldScope, heldGuard, heldScope } from './held.ts'
-import { entryPointForms, oldPageName, spelledPath } from './layout.ts'
+import { compareNames, entryPointForms, oldPageName, spelledPath } from './layout.ts'
 
 /**
  * A folder directly in `+/` or `-/` a Capital no longer keeps: any underscore folder other than the two managed ones,
@@ -65,6 +65,7 @@ const oldHarbour = (root: string, blocked: HeldGuard): string[] => {
           (entry.name.toLowerCase() === '_harbour' && entry.name !== '_harbour'))
     )
     .map((entry) => `+/${entry.name}/`)
+    .sort(compareNames)
 }
 
 const DELIVERY = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/

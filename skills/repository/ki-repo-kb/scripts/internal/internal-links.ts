@@ -1,6 +1,9 @@
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
 
+/** Code-unit order, the same on every file system and under every locale. */
+const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
+
 const prose = (text: string): string =>
   text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '').replace(/`[^`\n]*`|<!--[\s\S]*?-->/g, '')
 
@@ -66,7 +69,11 @@ export const unresolvedInternalLinks = (
     const directory = realpathSync(join(root, folder))
     if (!contained(store ?? canonicalRoot, directory) || ancestors.has(directory)) return
     const visited = new Set([...ancestors, directory])
-    for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+    // Sorted, because directory order differs between file systems and the inventory must read the same everywhere.
+    const entries = readdirSync(join(root, folder), { withFileTypes: true }).sort((left, right) =>
+      compareNames(left.name, right.name)
+    )
+    for (const entry of entries) {
       if (entry.name === '.git' || entry.name === 'node_modules') continue
       const path = posix.join(folder, entry.name)
       // A held path is never listed, resolved or stat-ed, and so is never part of the inventory a link resolves to.
