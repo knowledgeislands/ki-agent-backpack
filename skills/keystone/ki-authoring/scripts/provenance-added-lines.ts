@@ -210,7 +210,7 @@ const main = (argv: readonly string[]): number => {
   }
   if (hits.length > 0)
     console.error(
-      'Write the result in plain words where it applies; tags, option letters, dates and deciders stay out of documents (standard-authoring.md 4.9).'
+      'Write the result in plain words where it applies; tags, option letters, dates and deciders stay out of documents, source comments, test names and changelogs (standard-authoring.md 4.9).'
     )
   return hits.length > 0 ? 1 : 0
 }
