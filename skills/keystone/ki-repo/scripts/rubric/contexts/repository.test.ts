@@ -18,7 +18,6 @@ import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { FILES } from '../items/files.ts'
 import definition from '../items/index.ts'
 import { RUNTIMES } from '../items/runtimes.ts'
-import { STRUCT } from '../items/structure.ts'
 import { WORK } from '../items/working-areas.ts'
 import {
   COVERAGE_REQUIRED_BY,
@@ -993,38 +992,15 @@ describe('repository kind and Knowledge Base stores', () => {
     ).toContain('a Project primary_shape')
   })
 
-  test('warns on a retired Knowledge Base satellite table and needs none for shared roadmap configuration', async () => {
+  test('needs no Knowledge Base satellite table for shared roadmap configuration', async () => {
     const root = repository()
     const roadmap = '[skills.ki-work-roadmap]\nareas.KM = "knowledge-management"\n'
-    const cases = [
-      { configuration: kb, retired: [] },
-      { configuration: kb + roadmap, retired: [] },
-      {
-        configuration: `${kb}[skills.ki-repo-kb-streams]\n${roadmap}`,
-        retired: [{ skill: 'ki-repo-kb-streams', successor: 'ki-repo-kb' }]
-      },
-      {
-        configuration: `${kb}[skills.ki-repo-kb-activities]\nactivities_dir = "Admin"\n`,
-        retired: [{ skill: 'ki-repo-kb-activities', successor: 'ki-repo-kb' }]
-      }
-    ]
-    for (const fixture of cases) {
-      writeFileSync(join(root, '.ki.toml'), fixture.configuration)
-      const findings = (await collectAuditFindings([root], undefined, fixture.retired)).findings
+    for (const configuration of [kb, kb + roadmap]) {
+      writeFileSync(join(root, '.ki.toml'), configuration)
+      const findings = (await collectAuditFindings([root])).findings
       expect(findings.filter((finding) => finding.code === 'KIND-2')).toEqual([])
-      expect(findings.filter((finding) => finding.code === 'STRUCT-2')).toEqual(
-        fixture.retired.map(({ skill }) =>
-          expect.objectContaining({
-            level: 'WARN',
-            message: expect.stringContaining(
-              `declares the retired [skills.${skill}], whose settings belong to ki-repo-kb — remove it, moving any setting it needs under [skills.ki-repo-kb] (process_note`
-            )
-          })
-        )
-      )
     }
   }, 10_000)
-
   test('requires KB notes stores and allows a Project the sources role alone', () => {
     expect(parseRepositoryConfiguration(kb).issue).toBeUndefined()
     expect(
@@ -1079,108 +1055,6 @@ describe('repository kind and Knowledge Base stores', () => {
       )
     }
   }, 10_000)
-
-  test('warns on a leftover ki-trades table as retired', async () => {
-    const root = repository()
-    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-trades]\n\n[skills.ki-trades.territory]\nmode = "x"\n`)
-    expect(
-      (await collectAuditFindings([root], undefined, [{ skill: 'ki-trades', successor: null }])).findings.filter(
-        (finding) => finding.code === 'STRUCT-2'
-      )
-    ).toEqual([
-      expect.objectContaining({
-        level: 'WARN',
-        message: expect.stringContaining(
-          'declares the retired [skills.ki-trades], whose settings no skill takes in — remove it and its child tables; no repository keeps a trades area'
-        )
-      })
-    ])
-  })
-
-  test('maps a leftover tokenomics adapter table to its family evidence key', async () => {
-    const root = repository()
-    for (const [family, runtime] of [
-      ['claude', 'claude-code'],
-      ['chatgpt', 'chatgpt-codex']
-    ] as const) {
-      const skill = `ki-env-tokenomics-${family}`
-      writeFileSync(join(root, '.ki.toml'), `${project}[skills.${skill}]\n`)
-      expect(
-        (await collectAuditFindings([root], undefined, [{ skill, successor: 'ki-env-tokenomics' }])).findings.filter(
-          (finding) => finding.code === 'STRUCT-2'
-        )
-      ).toEqual([
-        expect.objectContaining({
-          level: 'WARN',
-          message: expect.stringContaining(
-            `declares the retired [skills.${skill}], whose settings belong to ki-env-tokenomics — remove it, moving any setting it needs under [skills.ki-env-tokenomics]; where supported_runtimes does not declare ${runtime}, set ${family}_evidence = true there instead`
-          )
-        })
-      ])
-    }
-  })
-
-  test('warns on a leftover ki-work-linear table, naming the linear_ prefix and the lifecycle table', async () => {
-    const root = repository()
-    writeFileSync(
-      join(root, '.ki.toml'),
-      `${project}[skills.ki-work-linear]\nteam = "KI"\n\n[skills.ki-work-linear.lifecycle]\nready = "Todo"\n`
-    )
-    expect(
-      (
-        await collectAuditFindings([root], undefined, [{ skill: 'ki-work-linear', successor: 'ki-work' }])
-      ).findings.filter((finding) => finding.code === 'STRUCT-2')
-    ).toEqual([
-      expect.objectContaining({
-        level: 'WARN',
-        message:
-          'declares the retired [skills.ki-work-linear], whose settings belong to ki-work — remove it, moving any setting it needs under [skills.ki-work], giving each setting the linear_ prefix and moving its lifecycle table to [skills.ki-work.linear_lifecycle]'
-      })
-    ])
-  })
-
-  test('warns on a retired skill table the ki command skipped, naming the skill that takes its settings', async () => {
-    const root = repository()
-    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)
-    expect(
-      (
-        await collectAuditFindings([root], undefined, [{ skill: 'ki-old-widget', successor: 'ki-widget' }])
-      ).findings.filter((finding) => finding.code === 'STRUCT-2')
-    ).toEqual([
-      expect.objectContaining({
-        level: 'WARN',
-        message:
-          'declares the retired [skills.ki-old-widget], whose settings belong to ki-widget — remove it, moving any setting it needs under [skills.ki-widget]'
-      })
-    ])
-  })
-
-  test('draws no retired-skill warning without a retired-skill input from the ki command', async () => {
-    const root = repository()
-    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n[skills.ki-trades]\n`)
-    expect((await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'STRUCT-2')).toEqual([])
-  })
-
-  test('passes the ki command retired-skill input from the session through to STRUCT-2', async () => {
-    const root = repository()
-    writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)
-    const struct2 = async (retiredSkills?: RubricContextOptions['retiredSkills']) => {
-      const session = await createRepoSession({ ...options(root, 'audit'), retiredSkills })
-      const subject = session.subjects.find(({ families }) => families.includes('STRUCT'))
-      if (!subject) throw new Error('ki-repo session did not expose its structure subject')
-      const item = STRUCT.items.find(({ code }) => code === 'STRUCT-2')
-      return item?.mechanical?.audit?.run(STRUCT.selectContext(subject.context())) ?? []
-    }
-    expect(await struct2([{ skill: 'ki-old-widget', successor: 'ki-widget' }])).toEqual([
-      expect.objectContaining({
-        status: 'VIOLATION',
-        message: expect.stringContaining(
-          'declares the retired [skills.ki-old-widget], whose settings belong to ki-widget — remove it, moving any setting it needs under [skills.ki-widget]'
-        )
-      })
-    ])
-    expect((await struct2()).filter(({ status }) => status === 'VIOLATION')).toEqual([])
-  })
 
   test('rejects declarations outside the owning table', () => {
     for (const field of ['repo_type = "kb"', 'primary_shape = "ki-repo-tools"'])
@@ -1602,49 +1476,6 @@ coverage-guides = false
       )
       expect(findings.filter((finding) => finding.code === 'CHECKS-1')).toEqual([])
     }
-  })
-
-  test('guides a retired website implementation table to the core implementation key', async () => {
-    const root = repository()
-    writeFileSync(
-      join(root, '.ki.toml'),
-      '[skills.ki-repo]\n\n[skills.ki-repo-website-content]\nsites = ["apex"]\n\n[skills.ki-repo-website-interactive]\n'
-    )
-    const findings = (
-      await collectAuditFindings([root], undefined, [
-        { skill: 'ki-repo-website-content', successor: 'ki-repo-website' },
-        { skill: 'ki-repo-website-interactive', successor: 'ki-repo-website' }
-      ])
-    ).findings.filter((finding) => finding.code === 'STRUCT-2')
-    expect(findings).toContainEqual(
-      expect.objectContaining({
-        message: expect.stringContaining(
-          'set implementation = "content" under [skills.ki-repo-website], and move any sites subset there as implementation-sites'
-        )
-      })
-    )
-    expect(findings).toContainEqual(
-      expect.objectContaining({
-        message: expect.stringContaining('set implementation = "interactive" under [skills.ki-repo-website]')
-      })
-    )
-  })
-
-  test('guides a retired chezmoi binding table to the dotfiles render declaration', async () => {
-    const root = repository()
-    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-env-binding-chezmoi]\n')
-    const findings = (
-      await collectAuditFindings([root], undefined, [
-        { skill: 'ki-env-binding-chezmoi', successor: 'ki-repo-dotfiles-chezmoi' }
-      ])
-    ).findings.filter((finding) => finding.code === 'STRUCT-2')
-    expect(findings).toContainEqual(
-      expect.objectContaining({
-        message: expect.stringContaining(
-          'where the repository renders MCP servers, set mcp_render = true under [skills.ki-repo-dotfiles-chezmoi]'
-        )
-      })
-    )
   })
 
   test('accepts a declared static stack as the website implementation', async () => {

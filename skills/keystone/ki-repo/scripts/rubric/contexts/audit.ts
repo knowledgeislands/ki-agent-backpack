@@ -116,7 +116,6 @@ const CHECK_DEFAULTS: Record<string, boolean> = {
   topics: true, //              (public) carries the standard topic set
   'secret-scanning': true, //   (public) secret scanning on
   'push-protection': true, //   (public) secret-scanning push protection on
-  structure: true, //           carries no retired shape-skill table
   'all-runtimes': true //       declares every recognised runtime
 }
 const KI_CONFIG = '.ki.toml'
@@ -995,39 +994,6 @@ const LEGACY_WORKING_AREAS = ['+/_CHECKPOINTS/', '+/_THREADS/'] as const
 const EARLIER_PACKAGE_AREA = '+/_WORK/'
 const COVERAGE_SKILLS = new Set(COVERAGE.map((c) => c.skill))
 export const detectedCoverageSkills = (): readonly string[] => [...new Set(COVERAGE.map((entry) => entry.table))].sort()
-/** A declared table for a retired skill the host skipped, with the skill that takes in its settings. */
-export type RetiredSkillTable = { readonly skill: string; readonly successor: string | null }
-// The retired skill tables the `ki` command skipped for this run. Its retired list is the one source of these
-// names; this audit only reports what it hands over.
-let retiredSkillTables: readonly RetiredSkillTable[] = []
-// The settings a retired Knowledge Base satellite's table may carry, each kept under [skills.ki-repo-kb].
-const KB_SETTINGS = ' (process_note, activities_dir, backpack, artifacts_dir or sync_threshold_hours)'
-// Extra remediation for a retired table whose settings need more than a move under the successor's table.
-const RETIRED_TABLE_GUIDANCE: Readonly<Record<string, string>> = {
-  'ki-repo-project': '; primary_shape alone selects the structure',
-  'ki-repo-homebrew-tap': '; primary_shape alone selects the structure',
-  'ki-repo-specifications': '; primary_shape alone selects the structure',
-  'ki-repo-kb-activities': KB_SETTINGS,
-  'ki-repo-kb-live-artifacts': KB_SETTINGS,
-  'ki-repo-kb-principal': KB_SETTINGS,
-  'ki-repo-kb-streams': KB_SETTINGS,
-  'ki-trades': '; no repository keeps a trades area',
-  'ki-env-binding-chezmoi':
-    '; where the repository renders MCP servers, set mcp_render = true under [skills.ki-repo-dotfiles-chezmoi]',
-  'ki-env-tokenomics-claude':
-    '; where supported_runtimes does not declare claude-code, set claude_evidence = true there instead',
-  'ki-env-tokenomics-chatgpt':
-    '; where supported_runtimes does not declare chatgpt-codex, set chatgpt_evidence = true there instead',
-  'ki-work-linear':
-    ', giving each setting the linear_ prefix and moving its lifecycle table to [skills.ki-work.linear_lifecycle]',
-  'ki-repo-website-content':
-    '; set implementation = "content" under [skills.ki-repo-website], and move any sites subset there as implementation-sites',
-  'ki-repo-website-interactive': '; set implementation = "interactive" under [skills.ki-repo-website]'
-}
-const retiredTableMessage = ({ skill, successor }: RetiredSkillTable): string =>
-  successor === null
-    ? `declares the retired [skills.${skill}], whose settings no skill takes in — remove it and its child tables${RETIRED_TABLE_GUIDANCE[skill] ?? ''}`
-    : `declares the retired [skills.${skill}], whose settings belong to ${successor} — remove it, moving any setting it needs under [skills.${successor}]${RETIRED_TABLE_GUIDANCE[skill] ?? ''}`
 // The purpose-specific implementations a website core selects with its `implementation` key.
 const WEBSITE_IMPLEMENTATIONS: readonly unknown[] = ['content', 'interactive']
 type MultilineDelimiter = '"""' | "'''"
@@ -1418,7 +1384,6 @@ async function auditRepo(
     topics: 'TOPICS-1',
     'secret-scanning': 'SEC-1',
     'push-protection': 'SEC-1',
-    structure: 'STRUCT-2',
     'all-runtimes': 'RUNTIMES-7'
   }
   for (const [id, v] of Object.entries(ki?.checks ?? {})) {
@@ -1497,7 +1462,7 @@ async function auditRepo(
         `${EARLIER_PACKAGE_AREA} holds an earlier copy of a work package and is out of place — a package lives in the Cairn store's work/<territory>/<id>/`
       )
 
-    // ── primary structure ── STRUCT-1/2
+    // ── primary structure ── STRUCT-1
     // Project and KB are mutually exclusive primaries: a Project declares no Knowledge Base
     // structure. Repository specialisations compose with either primary and do not count.
     const declaredKind = parseRepositoryConfiguration(text).repositoryType
@@ -1511,10 +1476,6 @@ async function auditRepo(
         'STRUCT-1',
         'repo_type = "kb" declares the Project structure [skills.ki-repo-project] — choose Project or Knowledge Base, not both'
       )
-    // A table for a retired skill the host skipped is stale; the host's retired list names it and its successor.
-    if (enforced('structure'))
-      for (const retired of retiredSkillTables)
-        if (declaresTable(text, retired.skill)) warn('STRUCT-2', retiredTableMessage(retired))
 
     // ── website implementation ── STRUCT-3/4
     // A website selects one purpose-specific implementation with the core's `implementation` key.
@@ -2153,7 +2114,6 @@ const CONTENT_AREAS = new Set([
   'CHECKS-2',
   'COV-1',
   'STRUCT-1',
-  'STRUCT-2',
   'STRUCT-3',
   'STRUCT-4'
 ])
@@ -2214,16 +2174,13 @@ const auditLocalContent = async (nwo: string, content: ContentEvidence): Promise
 // ── evidence collection ───────────────────────────────────────────────────
 export const collectAuditFindings = async (
   argv: readonly string[],
-  emit?: RubricEmitter,
-  retiredSkills: readonly RetiredSkillTable[] = []
+  emit?: RubricEmitter
 ): Promise<RepoAuditCollection> => {
   ghEmit = emit
-  retiredSkillTables = retiredSkills
   try {
     return await collect(argv)
   } finally {
     ghEmit = undefined
-    retiredSkillTables = []
   }
 }
 

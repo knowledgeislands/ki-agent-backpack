@@ -40,13 +40,6 @@ export const STRUCT: RubricFamily<RepoRubricContext, StructureRubricContext> = {
       (context) => context.structure1
     ),
     item(
-      'STRUCT-2',
-      'No retired skill table',
-      "No table for a skill merged away or retired remains. The `ki` command's retired list is the one source of those names, each with the skill that takes in its settings; a skill merged away or retired joins it in a release by tools-ki's owner. Each table the `ki` command skipped as retired WARNs, naming the skill that takes in its settings or saying that none does.",
-      'WARN',
-      (context) => context.structure2
-    ),
-    item(
       'STRUCT-3',
       'Single website implementation',
       'The `implementation` key of a website core names one of the two mutually exclusive implementations, `content` or `interactive`.',

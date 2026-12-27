@@ -157,7 +157,7 @@ A tap MAY carry a `.github/workflows/` job running [`brew test-bot`][testbot] â€
 
 ### 4.9 Config marker
 
-The tap declares `primary_shape = "ki-repo-homebrew-tap"` under `[skills.ki-repo]` and a keyless `[skills.ki-repo-tools]` table _(shape)_. The shape value gives the tap its own canonical hooks. The table is **validate-down** under `CONFIG-1`: a tap sets no delivery profile, so any key under it is unknown (the tap's shape is fixed by Homebrew, so there is nothing to tune). A `[skills.ki-repo-homebrew-tap]` table is stale, and `ki-repo` `STRUCT-2` warns until it is removed.
+The tap declares `primary_shape = "ki-repo-homebrew-tap"` under `[skills.ki-repo]` and a keyless `[skills.ki-repo-tools]` table _(shape)_. The shape value gives the tap its own canonical hooks. The table is **validate-down** under `CONFIG-1`: a tap sets no delivery profile, so any key under it is unknown (the tap's shape is fixed by Homebrew, so there is nothing to tune). A `[skills.ki-repo-homebrew-tap]` table names a skill no backpack provides, so the `ki` command stops on it until it is removed.
 
 [Back to contents](#contents)
 

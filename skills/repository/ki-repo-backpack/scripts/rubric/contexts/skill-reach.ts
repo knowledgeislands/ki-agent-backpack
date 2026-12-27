@@ -31,10 +31,7 @@
  * on any home finding. Separately, where the store still holds the rule map, it reads it (a BOTS.md rule applies to
  * every bot, a soul rule to the actor named in its source cell) and reports each rule target outside the computed set
  * of a bot the rule applies to; a store without the rule map has no rule targets to check. An actor with rules but no
- * home on this machine is reported, not failed: it may live on another machine. Given the `ki` command's retired-skill
- * list, a retired name the shared backpack no longer provides that a set names or a home links is neither missing,
- * unresolved nor drift: it is a warning naming its successor. A retired name the shared backpack still provides, and
- * every name without the list, is judged like any other.
+ * home on this machine is reported, not failed: it may live on another machine.
  *
  * Binding topic files, `bindings/*.md`, hold the local detail a bot reads by path when its job touches the topic. Each
  * opens with front matter: `ki-read-when` and `ki-binding-ids` (required), `ki-triggers` and `ki-skills`. A topic file
@@ -48,7 +45,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
-import type { AuditOutcome, RetiredSkillTable } from '../../shared/rubric.ts'
+import type { AuditOutcome } from '../../shared/rubric.ts'
 
 export const CORE = ['ki-agentic-bots', 'ki-work-package', 'ki-authoring', 'ki-git'] as const
 export const RULEMAP_PATH = 'work/cairn/cairn.apex/86-converge-bot-rules-into-skills.rulemaps.md'
@@ -123,10 +120,6 @@ type BotReach = {
   drift: string[]
   /** Set members found in no backpack and no repository skills folder. */
   unresolved: string[]
-  /** Retired skills the set names, each with its successor; never missing, drift or unresolved. */
-  retired: RetiredSkillTable[]
-  /** Retired skills the home still links, each with its successor; never drift. */
-  retiredLinks: RetiredSkillTable[]
 }
 
 type RuleTargetGap = {
@@ -540,12 +533,6 @@ export type CheckOptions = {
   core?: string
   /** A core bindings file read in place of the store's `BINDINGS.md`, such as a candidate core. */
   bindings?: string
-  /**
-   * Retired skill names, each with its successor (null where none). A set member or home link with one of these names
-   * that the shared backpack does not provide is reported as retired, naming its successor, rather than as missing,
-   * unresolved or drift; a name the shared backpack still provides is judged like any other.
-   */
-  retired?: readonly RetiredSkillTable[]
 }
 
 /** The core file to read: the named one, else the store's `BOTS.md` where it exists. */
@@ -717,13 +704,6 @@ export function check(store: string, home: string, registry: Registry, options: 
     ...(coreFile ? { core: coreFile } : {}),
     ...(bindingsFile ? { bindings: bindingsFile } : {})
   })
-  // A retired name the shared backpack still provides is a live skill until its folder goes, as `ki` skips only a
-  // retired name no backpack provides.
-  const retiredNames = new Map(
-    (options.retired ?? []).filter((entry) => !shared.has(entry.skill)).map((entry) => [entry.skill, entry.successor])
-  )
-  const asRetired = (names: Iterable<string>): RetiredSkillTable[] =>
-    [...new Set(names)].sort().map((skill) => ({ skill, successor: retiredNames.get(skill) ?? null }))
   const bots: BotReach[] = []
   const warnings: string[] = [...(core?.warnings ?? [])]
   const homeFindings: string[] = []
@@ -742,7 +722,7 @@ export function check(store: string, home: string, registry: Registry, options: 
     for (const [name, dir] of core?.skills ?? []) computed.sources[name] ??= dir
     // A core link no shared or store skill answers may still resolve through this bot's own packages.
     const unresolved = [...new Set([...computed.unresolved, ...(core?.unresolved ?? [])])]
-      .filter((name) => !computed.sources[name] && !retiredNames.has(name))
+      .filter((name) => !computed.sources[name])
       .sort()
     const required = [
       ...new Set<string>([
@@ -754,16 +734,13 @@ export function check(store: string, home: string, registry: Registry, options: 
     ].sort()
     const loaded = loadedSkills(home, botHome, agent)
     const drift = new Set<string>()
-    const retiredLinks = new Set<string>()
     for (const folder of new Set(
       ['.claude/skills', '.agents/skills']
         .map((s) => join(botHome, s))
         .filter((d) => existsSync(d))
         .map((d) => realpathSync(d))
     ))
-      for (const name of managedLinks(folder, registry))
-        if (retiredNames.has(name)) retiredLinks.add(name)
-        else if (!required.includes(name)) drift.add(name)
+      for (const name of managedLinks(folder, registry)) if (!required.includes(name)) drift.add(name)
     bots.push({
       bot,
       actor,
@@ -775,11 +752,9 @@ export function check(store: string, home: string, registry: Registry, options: 
       sources: computed.sources,
       loaded,
       required,
-      missing: required.filter((s) => !loaded.includes(s) && !unresolved.includes(s) && !retiredNames.has(s)),
+      missing: required.filter((s) => !loaded.includes(s) && !unresolved.includes(s)),
       drift: [...drift].sort(),
-      unresolved,
-      retired: asRetired(required.filter((s) => retiredNames.has(s))),
-      retiredLinks: asRetired(retiredLinks)
+      unresolved
     })
   }
   const byActor = new Map<string, string[]>()
@@ -844,30 +819,6 @@ export function check(store: string, home: string, registry: Registry, options: 
 
 const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`
 
-const successorNote = (entry: RetiredSkillTable): string =>
-  entry.successor ? `successor ${entry.successor}` : 'no successor'
-
-/**
- * One warning per bot that still names or links a retired skill, naming each successor; the check command prints the
- * same lines.
- */
-export function retiredWarnings(report: Report): string[] {
-  const warnings: string[] = []
-  for (const b of report.bots) {
-    const named = b.retired.map((entry) => {
-      const by = b.packageSkills[entry.skill]
-      return `${entry.skill} (${successorNote(entry)}; ${by && by.length > 0 ? `declared by ${by.join(', ')}` : 'named by the core'})`
-    })
-    const linked = b.retiredLinks.map((entry) => `${entry.skill} (${successorNote(entry)})`)
-    const parts = [
-      named.length > 0 ? `names retired ${named.join(', ')} in its skill set` : '',
-      linked.length > 0 ? `links retired ${linked.join(', ')} in its home` : ''
-    ].filter(Boolean)
-    if (parts.length > 0) warnings.push(`bot ${b.matched ? b.actor : `home ${b.bot}`} ${parts.join('; ')}`)
-  }
-  return warnings
-}
-
 /** The audit outcomes for one report: one finding per bot with a gap and per rule target outside a set. */
 export function reachOutcomes(report: Report): AuditOutcome[] {
   const outcomes: AuditOutcome[] = []
@@ -887,7 +838,6 @@ export function reachOutcomes(report: Report): AuditOutcome[] {
       status: 'PASS',
       message: `every bot holds exactly its computed skill set (${count(report.bots.length, 'bot')})`
     })
-  for (const message of retiredWarnings(report)) outcomes.push({ status: 'VIOLATION', level: 'WARN', message })
   for (const g of report.ruleTargetsOutside)
     outcomes.push({
       status: 'VIOLATION',
@@ -933,11 +883,6 @@ type SkillReachOptions = {
   repository: string
   userHome: string
   environment?: NodeJS.ProcessEnv
-  /**
-   * The `ki` command's whole retired-skill list. A retired name in a bot's set or home links is a warning naming its
-   * successor; without the list such a name is judged like any other.
-   */
-  retiredSkillNames?: readonly RetiredSkillTable[]
 }
 
 /**
@@ -948,8 +893,7 @@ type SkillReachOptions = {
 export function inspectSkillReach({
   repository,
   userHome,
-  environment = process.env,
-  retiredSkillNames
+  environment = process.env
 }: SkillReachOptions): AuditOutcome[] {
   const registry = readRegistry(registryPath(environment, userHome))
   const shared = registry.get(SHARED_BACKPACK)
@@ -975,7 +919,7 @@ export function inspectSkillReach({
   if (!existsSync(join(userHome, '.orca', 'bots')))
     return [{ status: 'NOT_APPLICABLE', message: 'this machine has no Orca bot homes' }]
   try {
-    return reachOutcomes(check(store, userHome, registry, retiredSkillNames ? { retired: retiredSkillNames } : {}))
+    return reachOutcomes(check(store, userHome, registry))
   } catch (error) {
     return [{ status: 'VIOLATION', message: `the bot skill reach could not be read: ${(error as Error).message}` }]
   }

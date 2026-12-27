@@ -195,9 +195,6 @@ export type RepositorySkillActivation = {
   propose: (names: readonly string[]) => void
 }
 
-/** A declared table for a retired skill the host skipped, with the skill that takes in its settings. */
-export type RetiredSkillTable = { readonly skill: string; readonly successor: string | null }
-
 export type RubricContextOptions = {
   mode: RubricMode
   repository: string
@@ -215,18 +212,6 @@ export type RubricContextOptions = {
   publication?: RubricPublication
   /** Host-resolved repository-skill activation evidence and native proposal capability. */
   repositorySkills?: RepositorySkillActivation
-  /**
-   * The repository's declared tables for retired skills that no declared backpack provides, which the host skipped
-   * rather than resolved, each with the skill that takes in its settings (null where none does). The `ki` command's
-   * retired list is the one source of these names.
-   */
-  retiredSkills?: readonly RetiredSkillTable[]
-  /**
-   * The `ki` command's whole retired-skill list, every retired name with the skill that takes in its settings (null
-   * where none does), whatever this repository declares. A rubric that reads other repositories' declarations uses it
-   * to tell a retired name from a missing one.
-   */
-  retiredSkillNames?: readonly RetiredSkillTable[]
 }
 
 export type PackageScriptClaim = {

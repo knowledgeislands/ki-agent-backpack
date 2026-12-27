@@ -211,9 +211,6 @@ const DATA_MAPS = new Set([
   'ki-work-roadmap.areas'
 ])
 
-/** A retired skill's leftover tables are STRUCT-2's to report, so the layout rule does not read them. */
-const RETIRED_OWNERS = new Set(['ki-trades', 'ki-work-linear'])
-
 const KEY = String.raw`(?:"([^"\\]+)"|'([^']+)'|([A-Za-z0-9_-]+))`
 // Array-of-tables headings declare records, not fixed-field grouping subtables.
 const SUBTABLE = new RegExp(String.raw`^\[\s*skills\s*\.\s*${KEY}\s*\.\s*${KEY}`)
@@ -224,7 +221,7 @@ const subtableIssue = ({ code, line }: SourceLine): string | undefined => {
   const owner = match[1] ?? match[2] ?? match[3]
   const key = match[4] ?? match[5] ?? match[6]
   const path = `${owner}.${key}`
-  if (DATA_MAPS.has(path) || DATA_MAPS.has(`${owner}.*`) || RETIRED_OWNERS.has(owner ?? '')) return undefined
+  if (DATA_MAPS.has(path) || DATA_MAPS.has(`${owner}.*`)) return undefined
   return `line ${line}: [skills.${path}] groups fields in a subtable; use a subtable only for a data map, and put fixed keys in [skills.${owner}]`
 }
 

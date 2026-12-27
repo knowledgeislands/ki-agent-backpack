@@ -298,7 +298,7 @@ Skill prerequisites are the required edges declared in `ki-depends-on`, evaluate
 
 #### 4.2.3 General Project
 
-A Project with no specialised responsibility selects `primary_shape = "ki-repo-project"`, the general Project shape. `ki-repo` owns it whole: its declaration is that value alone, and a leftover `[skills.ki-repo-project]` table is stale (`STRUCT-2`). Its commit gate is check-only, under [4.5](#45-commit-gate) and `HOOK-6`.
+A Project with no specialised responsibility selects `primary_shape = "ki-repo-project"`, the general Project shape. `ki-repo` owns it whole: its declaration is that value alone, and a leftover `[skills.ki-repo-project]` table names a skill no backpack provides, so the `ki` command stops on it. Its commit gate is check-only, under [4.5](#45-commit-gate) and `HOOK-6`.
 
 Every Project repository inherits the `ki-repo` baseline. A specialised structure may add layout, toolchain, deployment, or publication rules, but it must not silently redefine the primary classification or install a second change tracker. A Project does not select a work tracker: `[skills.ki-work]` separately selects `roadmap` or `linear`.
 
@@ -553,13 +553,10 @@ An override records a departure the owner chose, never a way to make a failing c
 | `topics`            | on          | _(public)_ non-empty topics, synced with keywords †. |
 | `secret-scanning`   | on          | _(public)_ secret scanning enabled.                 |
 | `push-protection`   | on          | _(public)_ secret-scanning push protection enabled. |
-| `structure`         | on          | Declares at least one repo-structure table §.       |
 
 † `topics` requires a non-empty topic set that agrees with `package.json` `"keywords"` (modulo GitHub normalisation) where keywords exist — see the topics rule above.
 
 ‡ When enforced, `branch-protection` requires: a PR (0 approvals), the `build` status check, linear history; no force-push/deletion; admins not enforced.
-
-§ `structure` WARNs (never FAILs) — see the cardinality rule below. Set `structure = false` for a repo that genuinely carries no repo-structure table (e.g. a dotfiles/config repo).
 
 - "Org default **on**" means the check fails unless satisfied — the standard's normal behaviour — and a repo sets the key `false` to step out of it (e.g. `wiki = false` to keep a Wiki). `branch-protection` is the one check that's **off** by default; a repo sets it `true` to protect `main`.
 - The required status check for `branch-protection` is **`build`** — the single job in each repo's `.github/workflows/ci.yml` (workflow "CI"). A repo that turns it on but lacks that job can't satisfy the check; add the CI job first.
@@ -584,7 +581,7 @@ A repo that is **not** a ki-repo (no `.ki.toml`) is never coverage-checked — i
 
 The cascade's companion is a **primary-structure** rule: Project and Knowledge Base are mutually exclusive structures matching the explicitly declared repository kind, so a Project declares no `[skills.ki-repo-kb]` and a Knowledge Base no `[skills.ki-repo-project]`. Either FAILs (`STRUCT-1`, bedrock — not overridable). The remaining `ki-repo-*` standards are composable specialisations and do not count.
 
-`primary_shape` alone selects the structure, and a table left from a skill merged away or retired is stale. The `ki` command's retired list in tools-ki is the one source of those names, each with the skill that takes in its settings, or none; a skill merged away or retired joins it in a release by tools-ki's owner. The `ki` command resolves every declared skill table before `ki-repo` runs, stops on a name no declared backpack provides unless the name is on that list, and skips such a retired table, handing it and its successor to the audit. `STRUCT-2` (check `structure`) WARNs on each table skipped this way, naming the skill that takes in its settings or saying that none does, until the table and its child tables are removed. A retired name that a declared backpack still provides resolves as an ordinary skill and never warns.
+`primary_shape` alone selects the structure. A table for a skill merged away or retired names a skill no declared backpack provides, so the `ki` command stops on it, as on any unknown name, when it resolves the declared skill tables before `ki-repo` runs.
 
 Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation with its `implementation` key, `content` or `interactive` ([`ki-repo-website`](../../../repository/ki-repo-website/SKILL.md)). An `implementation` naming neither FAILs; declaring the core without one WARNs, unless it declares `stack = "static"` for a plain static site (no Eleventy, no Tailwind), which selects neither and WARNs if an `implementation` is declared beside it. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
 

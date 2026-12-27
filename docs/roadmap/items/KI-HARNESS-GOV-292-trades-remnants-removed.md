@@ -27,7 +27,7 @@ It lands after the Repository guild's runs. The rule: "one landing removes what 
 
 ## Boundary
 
-The trades references in `ki-authoring` and `ki-repo-kb`, and one landing across the estate of the empty `_TRADES` READMEs and `_BATCHES` scaffolds, each repository's part through its owner. A folder holding content is reported, not deleted. `ki-repo`'s STRUCT-2, which already reports a leftover `[skills.ki-trades]` table, is not changed.
+The trades references in `ki-authoring` and `ki-repo-kb`, and one landing across the estate of the empty `_TRADES` READMEs and `_BATCHES` scaffolds, each repository's part through its owner. A folder holding content is reported, not deleted. A leftover `[skills.ki-trades]` table names a skill no backpack provides, so the `ki` command stops on it.
 
 ## Discussion
 

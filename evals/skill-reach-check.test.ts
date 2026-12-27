@@ -21,15 +21,7 @@ import {
   registryPath,
   resolveRepo
 } from '../skills/repository/ki-repo-backpack/scripts/rubric/contexts/skill-reach.ts'
-import {
-  formatTable,
-  parseRetiredList,
-  RETIRED_COMMAND,
-  type RunCommand,
-  readRetiredList,
-  routeTopics,
-  syncLinks
-} from './skill-reach-check.ts'
+import { formatTable, routeTopics, syncLinks } from './skill-reach-check.ts'
 
 const link = (name: string) => `[${name}](https://example.org/skills/work/${name}/SKILL.md)`
 
@@ -714,73 +706,5 @@ describe('binding topics', () => {
       '"boil the kettle for steam" is a near miss for kettles but ranks it first'
     ])
     expect(failing.ok).toBe(false)
-  })
-})
-
-describe('retired-skill list', () => {
-  const LIST =
-    '[{ "skill": "ki-undeclared-anywhere", "successor": "ki-repo" }, { "skill": "ki-trades", "successor": null }]'
-
-  test("parses ki's plain array of skills and successors, and refuses any other shape", () => {
-    expect(parseRetiredList(LIST)).toEqual([
-      { skill: 'ki-undeclared-anywhere', successor: 'ki-repo' },
-      { skill: 'ki-trades', successor: null }
-    ])
-    expect(parseRetiredList('[]')).toEqual([])
-    expect(() => parseRetiredList('{ "retired": [] }')).toThrow('not an array')
-    expect(() => parseRetiredList('[{ "skill": "ki-x" }]')).toThrow('entry 0')
-    expect(() => parseRetiredList('[{ "skill": "", "successor": null }]')).toThrow('entry 0')
-  })
-
-  test('reads the list through the injected command, and a retired name warns in the table instead of failing', () => {
-    const calls: (readonly string[])[] = []
-    const run: RunCommand = (command) => {
-      calls.push(command)
-      return { exitCode: 0, stdout: LIST, stderr: '' }
-    }
-    const list = readRetiredList(run)
-    expect(calls).toEqual([RETIRED_COMMAND])
-    expect(list.problem).toBeUndefined()
-    const { store, home, registry } = fixture()
-    roster(store, { alpha: undefined, beta: undefined })
-    const report = check(store, home, registry, { retired: list.retired ?? [] })
-    expect(report.bots.find((b) => b.bot === 'alpha')?.unresolved).toEqual([])
-    expect(formatTable(report)).toContain(
-      'warning: bot alpha names retired ki-undeclared-anywhere (successor ki-repo; declared by fo/app) in its skill set'
-    )
-  })
-
-  test('falls back without the list when ki is missing, fails or prints an unreadable list', () => {
-    const missing = readRetiredList(() => {
-      throw new Error('Executable not found in $PATH: "ki"')
-    })
-    expect(missing).toEqual({
-      problem: '`ki skill retired --format json` could not run (Executable not found in $PATH: "ki")'
-    })
-    const failed = readRetiredList(() => ({ exitCode: 1, stdout: '', stderr: 'unknown command retired\nmore' }))
-    expect(failed.problem).toBe('`ki skill retired --format json` failed (unknown command retired)')
-    const garbled = readRetiredList(() => ({ exitCode: 0, stdout: 'not json', stderr: '' }))
-    expect(garbled.retired).toBeUndefined()
-    expect(garbled.problem).toContain('printed an unreadable list')
-    const { store, home, registry } = fixture()
-    roster(store, { alpha: undefined, beta: undefined })
-    const report = check(store, home, registry, garbled.retired ? { retired: garbled.retired } : {})
-    expect(report.bots.find((b) => b.bot === 'alpha')?.unresolved).toEqual(['ki-undeclared-anywhere'])
-    expect(formatTable(report)).not.toContain('names retired')
-  })
-
-  test('the command says plainly that ki is missing and still runs the check', () => {
-    const { root, store, home, registry } = fixture()
-    roster(store, { alpha: undefined, beta: undefined })
-    const file = join(root, 'registry.toml')
-    writeFileSync(file, [...registry].map(([name, path]) => `[repositories."${name}"]\npath = "${path}"\n`).join('\n'))
-    const run = Bun.spawnSync(
-      [process.execPath, join(import.meta.dir, 'skill-reach-check.ts'), store, '--home', home, '--registry', file],
-      { stderr: 'pipe', env: { ...process.env, PATH: join(root, 'no-bin') } }
-    )
-    expect(run.stderr.toString()).toContain('running without the retired-skill list')
-    expect(run.stdout.toString()).toContain('2 bots, 2 with gaps: FAIL')
-    expect(run.stdout.toString()).not.toContain('names retired')
-    expect(run.exitCode).toBe(1)
   })
 })

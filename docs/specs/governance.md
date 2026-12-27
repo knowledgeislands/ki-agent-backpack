@@ -66,7 +66,7 @@ A Knowledge Islands repo MUST have exactly one primary structure, selected by `r
 
 _Conformance:_ conforming
 
-_Verify:_ `ki-repo`'s rubric emits a FAIL (`STRUCT-1`) when a kind declares the other kind's structure table, and a WARN (`STRUCT-2`) for a table left from a retired shape skill; composable specialisations are excluded.
+_Verify:_ `ki-repo`'s rubric emits a FAIL (`STRUCT-1`) when a kind declares the other kind's structure table; composable specialisations are excluded.
 
 _Evidence:_ `ki-repo`'s rubric emits a FAIL (`repo-structure`) when both primary tables are declared; composable specialisations are excluded from the count.
 

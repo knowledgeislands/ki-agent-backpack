@@ -28,11 +28,6 @@
  * relinks it. It prints per bot the skills added and removed and the loaded count before and after. It writes outside
  * the repository, so it is never a rubric conform action.
  *
- * The retired-skill list comes from `ki skill retired --format json`, the list `ki` hands every rubric, so a retired
- * name the shared backpack no longer provides, in a bot's set or home links, is a warning naming its successor, as in
- * `REACH-1`. Where `ki` is missing or the command fails, the command says so on standard error and runs without the
- * list, judging such a name like any other.
- *
  * Exit 0 on pass, 1 on any failure, 2 on an unreadable input.
  */
 import { existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, unlinkSync } from 'node:fs'
@@ -58,58 +53,11 @@ import {
   readRegistry,
   registryPath,
   resolveRepo,
-  retiredWarnings,
   skillsIn,
   skillsSub,
   type Topic,
   withStore
 } from '../skills/repository/ki-repo-backpack/scripts/rubric/contexts/skill-reach.ts'
-import type { RetiredSkillTable } from '../skills/repository/ki-repo-backpack/scripts/shared/rubric.ts'
-
-/** The command that prints `ki`'s retired-skill list. */
-export const RETIRED_COMMAND = ['ki', 'skill', 'retired', '--format', 'json'] as const
-
-/** Runs a command and returns its exit code and output; injectable so tests need no `ki`. */
-export type RunCommand = (command: readonly string[]) => { exitCode: number | null; stdout: string; stderr: string }
-
-const runCommand: RunCommand = (command) => {
-  const result = Bun.spawnSync([...command], { stdout: 'pipe', stderr: 'pipe' })
-  return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() }
-}
-
-/** Parses the retired-skill list: a plain array of `{ skill, successor }`, the successor a name or null. */
-export function parseRetiredList(text: string): RetiredSkillTable[] {
-  const value: unknown = JSON.parse(text)
-  if (!Array.isArray(value)) throw new Error('the list is not an array')
-  return value.map((entry, index) => {
-    const { skill, successor } = (entry ?? {}) as Record<string, unknown>
-    if (typeof skill !== 'string' || skill === '' || !(successor === null || typeof successor === 'string'))
-      throw new Error(`entry ${index} is not { skill, successor }`)
-    return { skill, successor }
-  })
-}
-
-/** The retired-skill list, or why it could not be read; a failure never stops the check. */
-export function readRetiredList(
-  run: RunCommand = runCommand
-): { retired: RetiredSkillTable[]; problem?: undefined } | { retired?: undefined; problem: string } {
-  const command = RETIRED_COMMAND.join(' ')
-  let result: ReturnType<RunCommand>
-  try {
-    result = run(RETIRED_COMMAND)
-  } catch (error) {
-    return { problem: `\`${command}\` could not run (${(error as Error).message})` }
-  }
-  if (result.exitCode !== 0) {
-    const detail = result.stderr.trim().split('\n')[0] || `exit ${result.exitCode}`
-    return { problem: `\`${command}\` failed (${detail})` }
-  }
-  try {
-    return { retired: parseRetiredList(result.stdout) }
-  } catch (error) {
-    return { problem: `\`${command}\` printed an unreadable list (${(error as Error).message})` }
-  }
-}
 
 /** The store's topic-routing cases, beside the topic files. */
 export const TOPIC_TRIGGERS_PATH = `${BINDINGS_DIR}/_triggers.toml`
@@ -257,7 +205,6 @@ export function formatTable(report: Report, routing?: TopicRouting): string {
       : []),
     ...formatTopics(report, routing),
     ...report.warnings.map((w) => `warning: ${w}`),
-    ...retiredWarnings(report).map((w) => `warning: ${w}`),
     '',
     report.ok && (routing?.ok ?? true) ? 'PASS' : 'FAIL'
   ].join('\n')
@@ -299,18 +246,12 @@ if (import.meta.main) {
     process.exit(2)
   }
   const registry = withStore(registered, store)
-  const retiredList = readRetiredList()
-  if (retiredList.problem)
-    console.error(
-      `skill-reach-check: ${retiredList.problem}; running without the retired-skill list, so a retired skill a bot still names or links is judged like any other`
-    )
-  const options = { ...checkOptions, ...(retiredList.retired ? { retired: retiredList.retired } : {}) }
   try {
-    let report = check(store, home, registry, options)
+    let report = check(store, home, registry, checkOptions)
     if (args.includes('--sync')) {
       const before = new Map(report.bots.map((b) => [b.bot, b.loaded.length]))
       const results = syncLinks(report, home, registry)
-      report = check(store, home, registry, options)
+      report = check(store, home, registry, checkOptions)
       for (const r of results) {
         if (r.skipped) {
           console.log(`${r.bot}: skipped, matched no roster actor`)
@@ -326,11 +267,7 @@ if (import.meta.main) {
     const routing = routeTopics(store, report.topics)
     console.log(
       json
-        ? JSON.stringify(
-            { ...report, retiredWarnings: retiredWarnings(report), routing },
-            (k, v) => (k === 'sources' ? undefined : v),
-            2
-          )
+        ? JSON.stringify({ ...report, routing }, (k, v) => (k === 'sources' ? undefined : v), 2)
         : formatTable(report, routing)
     )
     process.exit(report.ok && routing.ok ? 0 : 1)

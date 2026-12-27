@@ -253,8 +253,7 @@ export const createBackpackSession = ({
   mode,
   repository,
   userHome,
-  publication,
-  retiredSkillNames
+  publication
 }: RubricContextOptions): RubricSession<BackpackRubricContext> => {
   const root = resolve(repository)
   const state = repositoryState(root)
@@ -455,11 +454,7 @@ export const createBackpackSession = ({
     },
     reach: {
       outcomes: () => {
-        reachOutcomes ??= inspectSkillReach({
-          repository: root,
-          userHome,
-          ...(retiredSkillNames ? { retiredSkillNames } : {})
-        })
+        reachOutcomes ??= inspectSkillReach({ repository: root, userHome })
         return reachOutcomes
       }
     }

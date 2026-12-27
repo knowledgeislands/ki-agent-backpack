@@ -107,7 +107,6 @@ const GITHUB_CODES = new Set([
   'CHECKS-1',
   'COV-1',
   'STRUCT-1',
-  'STRUCT-2',
   'STRUCT-3',
   'STRUCT-4'
 ])
@@ -147,7 +146,6 @@ export type GhRubricContext = {
 
 export type StructureRubricContext = {
   structure1: readonly RepoEvidenceFinding[]
-  structure2: readonly RepoEvidenceFinding[]
   structure3: readonly RepoEvidenceFinding[]
   structure4: readonly RepoEvidenceFinding[]
 }
@@ -1065,8 +1063,8 @@ const heldRepositoryContext = (): RepoRubricContext => {
 }
 
 export const createRepoSession = async (
-  { mode, repository, userHome, publication, emit, repositorySkills, retiredSkills }: RubricContextOptions,
-  inspect: RepoEvidenceInspector = (target, report) => collectAuditFindings([target], report, retiredSkills ?? [])
+  { mode, repository, userHome, publication, emit, repositorySkills }: RubricContextOptions,
+  inspect: RepoEvidenceInspector = (target, report) => collectAuditFindings([target], report)
 ): Promise<RubricSession<RepoRubricContext>> => {
   const target = resolve(repository)
   emit?.({ kind: 'stage', edge: 'start', label: 'repository evidence' })
@@ -1208,7 +1206,6 @@ export const createRepoSession = async (
     },
     structure: {
       structure1: evidence('STRUCT-1'),
-      structure2: evidence('STRUCT-2'),
       structure3: evidence('STRUCT-3'),
       structure4: evidence('STRUCT-4')
     },
