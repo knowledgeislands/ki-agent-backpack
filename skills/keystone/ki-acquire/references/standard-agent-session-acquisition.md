@@ -68,13 +68,7 @@ Use durable repository guidance and reviewed knowledge to carry ordinary learnin
 
 ### 4.2 Source and capture
 
-Read the session files directly and read-only, in the narrowest folder that holds the selected sessions, at the locations [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md)'s runtime references name:
-
-- Claude Code: `~/.claude/projects/<selected-project-slug>/`, never the whole `~/.claude/projects/` tree.
-- Claude Desktop and Cowork: `~/Library/Application Support/Claude/local-agent-mode-sessions/<account>/<workspace>/`, never the whole application-support folder.
-- VSCode: `~/Library/Application Support/Code/User/workspaceStorage/<id>/chatSessions/`. Other editors are out of scope, and an absent path is reported unavailable.
-- Codex: the selected Codex home's session files, identified by that skill's exact-repository thread inventory.
-- ChatGPT: the app's local store has no documented location, so it is reported unavailable; never search for it.
+Read the session files directly and read-only, in the narrowest folder that holds the selected sessions, at the locations [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md)'s runtime references name, comparing the runtimes as follows: for Claude Code, `~/.claude/projects/<selected-project-slug>/`, never the whole `~/.claude/projects/` tree; for Claude Desktop and Cowork, `~/Library/Application Support/Claude/local-agent-mode-sessions/<account>/<workspace>/`, never the whole application-support folder; for VSCode, `~/Library/Application Support/Code/User/workspaceStorage/<id>/chatSessions/`, other editors being out of scope and an absent path reported unavailable; for Codex, the selected Codex home's session files, identified by that skill's exact-repository thread inventory; and for ChatGPT, whose app's local store has no documented location, nothing: it is reported unavailable and never searched for.
 
 Every read keeps these bounds:
 

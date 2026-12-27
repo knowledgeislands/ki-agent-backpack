@@ -10,9 +10,9 @@ description: >
   Govern agent-host housekeeping: an explicit native-memory policy, durable learning routed into reviewed guidance,
   read-only session sources, bounded evidence and separately authorised deletion. Covers Claude Desktop, Cowork,
   Claude Code and VSCode state (memory, storage hygiene, plugins, caches, backups), and Codex local memory,
-  repository-scoped Codex sessions and the ChatGPT local store. Use for local agent-host housekeeping,
-  or reviewed Codex thread deletion; `ki-acquire` owns session capture
-  and readable conversations, `ki-repo-kb` KB structure and `ki-env-tokenomics` context budgets.
+  repository-scoped Codex sessions and the ChatGPT local store. Use for local agent-host housekeeping or
+  reviewed thread deletion; `ki-acquire` owns session capture and readable conversations, `ki-repo-kb` KB
+  structure and `ki-env-tokenomics` context budgets.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 ---
 
