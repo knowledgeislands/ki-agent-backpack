@@ -1,4 +1,5 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
+import type { WebsiteRubricContext } from '../contexts/rubric.ts'
 import type { WebsiteCoreContext } from '../contexts/website.ts'
 
 const SOURCE = 'standard-website.md'
@@ -201,12 +202,12 @@ const SITE_8 = item(
   }
 )
 
-export const SITE: RubricFamily<WebsiteCoreContext, WebsiteCoreContext> = {
+export const SITE: RubricFamily<WebsiteRubricContext, WebsiteCoreContext> = {
   code: 'SITE',
   title: 'Website core',
   description: 'Generator-neutral selection, lifecycle, and dist seam.',
   standard: SOURCE,
-  selectContext: (context) => context,
+  selectContext: (context) => context.core,
   items: [
     SITE_1,
     SITE_2,

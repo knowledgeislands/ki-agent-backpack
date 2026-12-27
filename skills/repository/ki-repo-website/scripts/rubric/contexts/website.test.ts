@@ -77,10 +77,7 @@ describe('website core context', () => {
 
   test('rejects unsafe and unknown website configuration without reading outside the repository', () => {
     const repository = root()
-    writeFileSync(
-      join(repository, '.ki.toml'),
-      '[skills.ki-repo-website]\nsite-root = "../site"\nimplementation = "app"\n'
-    )
+    writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nsite-root = "../site"\ngenerator = "app"\n')
 
     const context = createWebsiteCoreSession(options(repository)).subjects[0].context()
     expect(context.siteRootValid).toBe(false)
@@ -92,7 +89,7 @@ describe('website core context', () => {
         .map((outcome) => outcome.message)
     ).toEqual([
       'site-root must be "." or a canonical safe relative path.',
-      'Unknown key under [skills.ki-repo-website]: implementation.'
+      'Unknown key under [skills.ki-repo-website]: generator.'
     ])
   })
 

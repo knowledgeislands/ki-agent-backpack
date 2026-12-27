@@ -65,7 +65,7 @@ How a Knowledge Islands repository keeps the knowledge behind its user interface
 
 - Visual references and inspiration for a new direction: [`ki-design-inspiration`](../../ki-design-inspiration/SKILL.md).
 - The shape of a new Project or cross-cutting model: [`ki-work design`](../../../keystone/ki-work/SKILL.md).
-- How tokens are built into an Eleventy and Tailwind site: [`ki-repo-website-content`](../../../repository/ki-repo-website-content/SKILL.md).
+- How tokens are built into an Eleventy and Tailwind site: [`ki-repo-website`](../../../repository/ki-repo-website/SKILL.md)'s content implementation.
 - How a component library is packaged, shown and shared: [`ki-repo-packages`](../../../repository/ki-repo-packages/SKILL.md).
 - The format of a guide, Specification, Decision Record or record: [`ki-guides`](../../../authoring/ki-guides/SKILL.md), [`ki-specs`](../../../authoring/ki-specs/SKILL.md), [`ki-decision-records`](../../../authoring/ki-decision-records/SKILL.md), [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md).
 - Living diagrams of the system: [`ki-diagrams`](../../../authoring/ki-diagrams/SKILL.md).
@@ -407,7 +407,7 @@ The Atrium part for each control, from Atrium 0.130; the [Atrium README](https:/
 
 A design rule that a machine can check has a check, and the guide's merge section names it. Rules that need a person are listed there as review steps. Checks fall into four groups:
 
-- **Token checks** - contrast for every text and non-text pair in every theme and mode, hue held across modes, every colour mix measured or recorded with a reason, every categorical slot covered, and no theme or mode changing layout, which `ki-repo-website-content` already requires of a content site.
+- **Token checks** - contrast for every text and non-text pair in every theme and mode, hue held across modes, every colour mix measured or recorded with a reason, every categorical slot covered, and no theme or mode changing layout, which `ki-repo-website` already requires of a content site.
 - **Content checks** - the page's facts and links are present without script; a registry and its rendered pages agree.
 - **Behaviour checks** - keyboard operation, focus handling and an automated accessibility scan of each view.
 - **Visual checks** - screenshots of key pages across themes, modes and [supported widths](#481-supported-form-factors), compared on change; evidence for one change is light mode at the width the change is for, and the rest only as the [review standard](../../../keystone/ki-authoring/references/standard-review.md#44-a-findings-shape) sets.

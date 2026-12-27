@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { WEB } from '../items/web.ts'
-import { createWebsiteSession } from './website.ts'
+import { createWebsiteSession } from './content.ts'
 
 const temporaryDirectories: string[] = []
 
@@ -34,7 +34,7 @@ const fixture = (): string => {
   writeFileSync(join(repository, 'apps', 'site', 'eleventy.config.ts'), 'export default function () {}\n')
   writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{"scripts":{},"dependencies":{}}\n')
   writeFileSync(join(repository, 'package.json'), '{"workspaces":["apps/*"]}\n')
-  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\n\n[skills.ki-repo-website-content]\n')
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nimplementation = "content"\n')
   mkdirSync(join(repository, 'apps', 'site', 'src', '_data'), { recursive: true })
   writeFileSync(join(repository, 'apps', 'site', 'src', '_data', 'nav.ts'), 'export default []\n')
   writeFileSync(join(repository, 'apps', 'site', 'src', '_data', 'order.json5'), '{}\n')
@@ -253,10 +253,7 @@ test('a flat content site is located but fails the workspace contract', () => {
   const repository = temporaryDirectory('ki-repo-website-content-flat-')
   writeFileSync(join(repository, 'eleventy.config.ts'), 'export default function () {}\n')
   writeFileSync(join(repository, 'package.json'), '{"scripts":{},"dependencies":{}}\n')
-  writeFileSync(
-    join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "."\n\n[skills.ki-repo-website-content]\n'
-  )
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "."\n')
 
   const session = createWebsiteSession(options(repository, 'audit'))
   const { context } = rootContext(session)
@@ -325,7 +322,7 @@ test('the conventional apps/site shape passes WEB-6 and scopes the dist ignore',
   writeFileSync(join(repository, 'package.json'), '{"workspaces":["apps/*"]}\n')
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "apps/site"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "apps/site"\n'
   )
   writeFileSync(join(repository, '.gitignore'), 'apps/site/dist\n')
   const session = createWebsiteSession(options(repository, 'audit'))
@@ -347,7 +344,7 @@ test('a keyless website core table selects the conventional apps/site default', 
   writeFileSync(join(repository, 'apps', 'site', 'eleventy.config.ts'), 'export default function () {}\n')
   writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{"scripts":{},"dependencies":{}}\n')
   writeFileSync(join(repository, 'package.json'), '{"workspaces":["apps/*"]}\n')
-  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\n\n[skills.ki-repo-website-content]\n')
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nimplementation = "content"\n')
 
   const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
 
@@ -375,7 +372,7 @@ test('dependencies are inspected in the selected site package', () => {
   writeFileSync(join(repository, 'package.json'), '{"scripts":{},"dependencies":{}}\n')
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "apps/site"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "apps/site"\n'
   )
 
   const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
@@ -406,7 +403,7 @@ test('the selected site package owns capability-scoped development scripts', () 
   )
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "apps/site"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "apps/site"\n'
   )
 
   const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
@@ -443,7 +440,7 @@ test('root-owned public aliases do not substitute for site-local scripts', () =>
   )
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "apps/site"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "apps/site"\n'
   )
 
   const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
@@ -461,14 +458,14 @@ test('root-owned public aliases do not substitute for site-local scripts', () =>
   expect(item('WEB-32').audit.run(context)[0]?.status).toBe('VIOLATION')
 })
 
-test('the content table stays keyless and cannot override the core site root', () => {
+test('the content selection narrows only a named registry and cannot override the core site root', () => {
   const repository = temporaryDirectory('ki-repo-website-content-keyless-')
   mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
   writeFileSync(join(repository, 'apps', 'site', 'eleventy.config.ts'), 'export default function () {}\n')
   writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{"scripts":{},"dependencies":{}}\n')
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "apps/site"\n\n[skills.ki-repo-website-content]\nsite-root = "elsewhere"\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nimplementation-sites = ["elsewhere"]\n'
   )
 
   const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
@@ -487,7 +484,7 @@ test('a non-conventional selected site root remains supported', () => {
   writeFileSync(join(repository, 'products', 'docs', 'package.json'), '{"scripts":{},"dependencies":{}}\n')
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "products/docs"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "products/docs"\n'
   )
   const session = createWebsiteSession(options(repository, 'audit'))
   const { context } = rootContext(session)
@@ -509,7 +506,7 @@ test('a symlinked Eleventy marker activates reporting without exposing its conte
   writeFileSync(join(repository, 'apps', 'site', 'package.json'), '{"scripts":{},"dependencies":{}}\n')
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "apps/site"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "apps/site"\n'
   )
   const session = createWebsiteSession(options(repository, 'audit'))
   const { context } = rootContext(session)
@@ -539,7 +536,7 @@ test('rejects the retired bare development family', () => {
   )
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "apps/site"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "apps/site"\n'
   )
 
   const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
@@ -570,7 +567,7 @@ test('rejects unreferenced development fan-out keys', () => {
   )
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nsite-root = "apps/site"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nsite-root = "apps/site"\n'
   )
 
   const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
@@ -591,7 +588,7 @@ test('named registry audits every selected content site and honours a subset', (
   writeFileSync(join(repository, 'package.json'), '{"workspaces":["apps/*"]}\n')
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nprimary-site = "apex"\n\n[skills.ki-repo-website.sites]\napex = "apps/site-apex"\ntower = "apps/site-tower"\n\n[skills.ki-repo-website-content]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nprimary-site = "apex"\n\n[skills.ki-repo-website.sites]\napex = "apps/site-apex"\ntower = "apps/site-tower"\n'
   )
 
   const all = createWebsiteSession(options(repository, 'audit')).subjects.filter((subject) =>
@@ -602,7 +599,7 @@ test('named registry audits every selected content site and honours a subset', (
 
   writeFileSync(
     join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nprimary-site = "apex"\n\n[skills.ki-repo-website.sites]\napex = "apps/site-apex"\ntower = "apps/site-tower"\n\n[skills.ki-repo-website-content]\nsites = ["tower"]\n'
+    '[skills.ki-repo-website]\nimplementation = "content"\nimplementation-sites = ["tower"]\nprimary-site = "apex"\n\n[skills.ki-repo-website.sites]\napex = "apps/site-apex"\ntower = "apps/site-tower"\n'
   )
   const subset = createWebsiteSession(options(repository, 'audit')).subjects.filter((subject) =>
     subject.families.includes('WEB')
@@ -899,10 +896,7 @@ test('a static stack reads its own HTML for metadata, accessibility and security
 
 test('a static stack keeps the shared output checks live and reports the SEO checks it cannot make', () => {
   const repository = fixture()
-  writeFileSync(
-    join(repository, '.ki.toml'),
-    '[skills.ki-repo-website]\nstack = "static"\n\n[skills.ki-repo-website-content]\n'
-  )
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-website]\nstack = "static"\n')
   const run = () => {
     const { context } = rootContext(createWebsiteSession(options(repository, 'audit')))
     return Object.fromEntries(WEB.items.map((entry) => [entry.code, entry.mechanical?.audit.run(context) ?? []]))

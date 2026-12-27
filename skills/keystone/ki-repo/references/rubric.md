@@ -229,9 +229,9 @@ Primary repository structure, with composable specialisations.
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
 - **STRUCT-2 [M] — No retired skill table** — No table for a skill merged away or retired remains. The `ki` command's retired list is the one source of those names, each with the skill that takes in its settings; a skill merged away or retired joins it in a release by tools-ki's owner. Each table the `ki` command skipped as retired WARNs, naming the skill that takes in its settings or saying that none does. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
-- **STRUCT-3 [M] — Single website implementation** — A website declares at most one mutually exclusive content or app implementation. (standard-repository.md)
+- **STRUCT-3 [M] — Single website implementation** — The `implementation` key of a website core names one of the two mutually exclusive implementations, `content` or `interactive`. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
-- **STRUCT-4 [M] — Website implementation presence** — A declared website core selects a content or app implementation, or declares `stack = "static"` for a plain static site. (standard-repository.md)
+- **STRUCT-4 [M] — Website implementation presence** — A declared website core selects a content or interactive implementation with its `implementation` key, or declares `stack = "static"` for a plain static site. (standard-repository.md)
   - _Remediation:_ diagnostic — Align the repository structure declaration with the applicable standard or record an explicit exemption, then rerun the audit.
 
 ## ACCESS — Repository access

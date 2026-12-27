@@ -59,5 +59,5 @@ Stoa's Calendar, in `packages-stoa`, owns the entry and its validation, recurren
 
 - [`ki-repo-packages`](../ki-repo-packages/SKILL.md) governs how Stoa is packaged and vendored.
 - [`ki-repo-kb`](../ki-repo-kb/SKILL.md) owns a knowledge base's `journal/` period notes, which are not dated sets.
-- [`ki-repo-website-content`](../ki-repo-website-content/SKILL.md) owns how a site renders its pages; the site's Calendar Adapter only reads the hand-off.
+- [`ki-repo-website`](../ki-repo-website/SKILL.md) owns how a site renders its pages; the site's Calendar Adapter only reads the hand-off.
 - Booking, inviting, accepting or moving meetings in a provider's calendar stays with the provider and its connectors. Account sync is a later adapter that needs the owner's explicit approval for each repository and each run that calls a provider ([4.11](references/standard-calendars.md#411-later-adapters)).

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:56:32Z
+ki-revised: 2026-12-27T10:34:25Z
 ki-status: in force
 ---
 
@@ -445,9 +445,7 @@ The signals [4.10](#410-coverage-enforcement) describes, each with the opt-in ta
 | `ki-design` | `docs/design/**` | `[skills.ki-design]` |
 | `ki-engineering` | `package.json` present | `[skills.ki-engineering]` |
 | `ki-repo-kb` | canonical zones (`pillars/` + `resources/`, or their old names `Pillars/` + `Resources/`) | `[skills.ki-repo-kb]` |
-| [`ki-repo-website`](../../../repository/ki-repo-website/SKILL.md) | either website implementation signal below | `[skills.ki-repo-website]` |
-| [`ki-repo-website-content`](../../../repository/ki-repo-website-content/SKILL.md) | `eleventy.config.*` | `[skills.ki-repo-website-content]` |
-| [`ki-repo-website-interactive`](../../../repository/ki-repo-website-interactive/SKILL.md) | Vite config plus React and Vite dependencies at the core-selected site root | `[skills.ki-repo-website-interactive]` |
+| [`ki-repo-website`](../../../repository/ki-repo-website/SKILL.md) | either website implementation signal: `eleventy.config.*` for the content implementation, or a Vite config plus React and Vite dependencies at the core-selected site root for the interactive one | `[skills.ki-repo-website]`, its `implementation` key choosing `content` or `interactive` |
 | [`ki-repo-website-cloudflare`](../../../repository/ki-repo-website-cloudflare/SKILL.md) | a `wrangler.*` config, or an existing file named by its `wrangler-configs` | `[skills.ki-repo-website-cloudflare]` |
 | [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md) | `@modelcontextprotocol/sdk` or `@modelcontextprotocol/server` dependency | `[skills.ki-repo-mcp]` |
 | [`ki-repo-tools`](../../../repository/ki-repo-tools/SKILL.md) | `install.sh` + a `bin/<exe>`, or a tap's `Formula/*.rb` | `[skills.ki-repo-tools]` |

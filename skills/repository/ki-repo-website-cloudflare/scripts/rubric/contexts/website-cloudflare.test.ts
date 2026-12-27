@@ -459,7 +459,7 @@ describe('ki-repo-website-cloudflare session', () => {
     mkdirSync(join(repository, 'apps', 'site'), { recursive: true })
     writeFileSync(
       join(repository, '.ki.toml'),
-      '[skills.ki-repo-website]\n\n[skills.ki-repo-website-interactive]\n\n[skills.ki-repo-website-cloudflare]\n'
+      '[skills.ki-repo-website]\nimplementation = "interactive"\n\n[skills.ki-repo-website-cloudflare]\n'
     )
     writeFileSync(join(repository, 'apps', 'site', 'wrangler.jsonc'), '{"assets":{"directory":"./dist"}}\n')
     const context = WCF.selectContext(createWebsiteCloudflareSession(options(repository)).subjects[0].context())
@@ -484,7 +484,7 @@ describe('ki-repo-website-cloudflare session', () => {
         wcf21: WCF.items.find((item) => item.code === 'WCF-21')?.mechanical?.audit.run(context)
       }
     }
-    const app = '[skills.ki-repo-website]\n\n[skills.ki-repo-website-interactive]\n\n'
+    const app = '[skills.ki-repo-website]\nimplementation = "interactive"\n\n'
     const declared = `${app}[skills.ki-repo-website-cloudflare]\nnot-found-handling = "404-page"\n`
 
     const accepted = run(declared, '404-page')

@@ -297,3 +297,15 @@ yes = [
 no = [
   "Write a new SKILL.md with progressive disclosure",
 ]
+
+[ki-repo-website]
+yes = [
+  "Scaffold an Eleventy content site with Nunjucks layouts and Tailwind 4 tokens for our documentation",
+  "Audit our marketing site's Eleventy config and portable dist output",
+  "Set up a React and Vite dashboard as our website's interactive app",
+  "Check the site root and the ki:site:build, ki:site:dev and ki:site:clean aliases",
+]
+no = [
+  "Configure the Cloudflare Workers Static Assets custom domain for our site",
+  "Fix the tsconfig and Biome config",
+]

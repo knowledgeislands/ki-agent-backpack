@@ -49,14 +49,14 @@ export const STRUCT: RubricFamily<RepoRubricContext, StructureRubricContext> = {
     item(
       'STRUCT-3',
       'Single website implementation',
-      'A website declares at most one mutually exclusive content or app implementation.',
+      'The `implementation` key of a website core names one of the two mutually exclusive implementations, `content` or `interactive`.',
       'FAIL',
       (context) => context.structure3
     ),
     item(
       'STRUCT-4',
       'Website implementation presence',
-      'A declared website core selects a content or app implementation, or declares `stack = "static"` for a plain static site.',
+      'A declared website core selects a content or interactive implementation with its `implementation` key, or declares `stack = "static"` for a plain static site.',
       'WARN',
       (context) => context.structure4
     )

@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'bun:test'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { inspectWebsiteOverlay, inspectWebsiteSelection } from './site-selection.ts'
+import { inspectWebsiteImplementation, inspectWebsiteOverlay, inspectWebsiteSelection } from './site-selection.ts'
 
 const roots: string[] = []
 
@@ -72,14 +72,13 @@ test('overlay selection defaults to every site and validates bounded subsets', (
   const root = repository()
   mkdirSync(join(root, 'apps', 'site-apex'), { recursive: true })
   mkdirSync(join(root, 'apps', 'site-tower'), { recursive: true })
-  writeFileSync(
-    join(root, '.ki.toml'),
-    '[skills.ki-repo-website]\nprimary-site = "apex"\n\n[skills.ki-repo-website.sites]\napex = "apps/site-apex"\ntower = "apps/site-tower"\n\n[skills.ki-repo-website-content]\nsites = ["tower"]\n'
-  )
+  const registry =
+    '[skills.ki-repo-website]\nimplementation = "content"\nprimary-site = "apex"\n\n[skills.ki-repo-website.sites]\napex = "apps/site-apex"\ntower = "apps/site-tower"\n\n'
+  writeFileSync(join(root, '.ki.toml'), `${registry}[skills.ki-repo-website-cloudflare]\nsites = ["tower"]\n`)
   const selection = inspectWebsiteSelection(root)
 
-  expect(inspectWebsiteOverlay(root, 'ki-repo-website-cloudflare', selection)).toMatchObject({ applicable: false })
-  expect(inspectWebsiteOverlay(root, 'ki-repo-website-content', selection)).toMatchObject({
+  expect(inspectWebsiteOverlay(root, 'ki-repo-website-other', selection)).toMatchObject({ applicable: false })
+  expect(inspectWebsiteOverlay(root, 'ki-repo-website-cloudflare', selection)).toMatchObject({
     applicable: true,
     violations: [],
     sites: [{ name: 'tower', root: 'apps/site-tower' }]
@@ -87,11 +86,47 @@ test('overlay selection defaults to every site and validates bounded subsets', (
 
   writeFileSync(
     join(root, '.ki.toml'),
-    '[skills.ki-repo-website]\nprimary-site = "apex"\n\n[skills.ki-repo-website.sites]\napex = "apps/site-apex"\ntower = "apps/site-tower"\n\n[skills.ki-repo-website-content]\nsites = ["tower", "tower", "unknown"]\n'
+    `${registry}[skills.ki-repo-website-cloudflare]\nsites = ["tower", "tower", "unknown"]\n`
   )
-  expect(inspectWebsiteOverlay(root, 'ki-repo-website-content', inspectWebsiteSelection(root)).violations).toEqual([
-    '[skills.ki-repo-website-content].sites must not repeat a site name.',
-    '[skills.ki-repo-website-content].sites names unknown site unknown.'
+  expect(inspectWebsiteOverlay(root, 'ki-repo-website-cloudflare', inspectWebsiteSelection(root)).violations).toEqual([
+    '[skills.ki-repo-website-cloudflare].sites must not repeat a site name.',
+    '[skills.ki-repo-website-cloudflare].sites names unknown site unknown.'
+  ])
+})
+
+test('implementation selection applies only to the selected implementation and validates its subset', () => {
+  const root = repository()
+  mkdirSync(join(root, 'apps', 'site-apex'), { recursive: true })
+  mkdirSync(join(root, 'apps', 'site-tower'), { recursive: true })
+  const registry = (extra: string) =>
+    `[skills.ki-repo-website]\nimplementation = "content"\n${extra}primary-site = "apex"\n\n[skills.ki-repo-website.sites]\napex = "apps/site-apex"\ntower = "apps/site-tower"\n`
+  writeFileSync(join(root, '.ki.toml'), registry(''))
+  let selection = inspectWebsiteSelection(root)
+  expect(selection.violations).toEqual([])
+  expect(inspectWebsiteImplementation(root, 'interactive', selection)).toMatchObject({ applicable: false, sites: [] })
+  expect(inspectWebsiteImplementation(root, 'content', selection).sites.map((site) => site.name)).toEqual([
+    'apex',
+    'tower'
+  ])
+
+  writeFileSync(join(root, '.ki.toml'), registry('implementation-sites = ["tower"]\n'))
+  selection = inspectWebsiteSelection(root)
+  expect(inspectWebsiteImplementation(root, 'content', selection)).toMatchObject({
+    applicable: true,
+    violations: [],
+    sites: [{ name: 'tower', root: 'apps/site-tower' }]
+  })
+
+  writeFileSync(join(root, '.ki.toml'), registry('implementation-sites = ["tower", "tower", "unknown"]\n'))
+  expect(inspectWebsiteImplementation(root, 'content', inspectWebsiteSelection(root)).violations).toEqual([
+    '[skills.ki-repo-website].implementation-sites must not repeat a site name.',
+    '[skills.ki-repo-website].implementation-sites names unknown site unknown.'
+  ])
+
+  writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo-website]\nimplementation = "eleventy"\nstack = "static"\n')
+  expect(inspectWebsiteSelection(root).violations).toEqual([
+    'implementation must be "content" or "interactive".',
+    'stack = "static" selects no implementation; remove stack or implementation.'
   ])
 })
 
@@ -104,7 +139,7 @@ test('reads the static stack declaration and rejects any other value', () => {
   writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo-website]\nstack = "static"\n')
   const selection = inspectWebsiteSelection(root)
   expect(selection).toMatchObject({ stack: 'static', violations: [] })
-  expect(inspectWebsiteOverlay(root, 'ki-repo-website-content', selection).stack).toBe('static')
+  expect(inspectWebsiteImplementation(root, 'content', selection).stack).toBe('static')
 
   writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo-website]\nstack = "eleventy"\n')
   expect(inspectWebsiteSelection(root)).toMatchObject({

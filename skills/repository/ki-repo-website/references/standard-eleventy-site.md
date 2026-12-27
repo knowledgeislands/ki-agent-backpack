@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-18T12:00:00Z
+ki-revised: 2026-12-27T09:50:00Z
 ki-status: in force
 ---
 
@@ -54,8 +54,8 @@ The content implementation of the Knowledge Islands website: a collection of pag
 ### 2.2 Out of scope
 
 - The toolchain beneath the site: `ki-engineering`.
-- Selecting the site root and the root `ki:site:*` aliases: `ki-repo-website`.
-- A single interactive application: [`ki-repo-website-interactive`](../../ki-repo-website-interactive/SKILL.md).
+- Selecting the site root and the root `ki:site:*` aliases: [the website core standard](standard-website.md).
+- A single interactive application: [the interactive website standard](standard-app-site.md).
 - Serving `dist/`: a hosting adapter such as [`ki-repo-website-cloudflare`](../../ki-repo-website-cloudflare/SKILL.md).
 
 [Back to contents](#contents)
@@ -79,22 +79,22 @@ The rules, part by part: selection, the stack, layout, configuration, styling, c
 Which sites the content overlay covers:
 
 - It applies to the single core-selected site or, with a named multi-site registry, every registered site by default.
-- `[skills.ki-repo-website-content]` may use only `sites = ["name"]` to select a non-empty subset of known names; it never declares paths.
+- `[skills.ki-repo-website]` may narrow it only with `implementation-sites = ["name"]`, a non-empty subset of known names; it never declares paths.
 - Every selected site receives a separate content audit subject.
-- The existing keyless form remains the complete single-site contract.
+- `implementation = "content"` alone remains the complete single-site contract.
 
 When to use this implementation, and when not:
 
 - Use it when the website is a collection of pages generated from Markdown or structured data.
-- A single interactive SPA is a legitimate non-adoption: select `ki-repo-website-interactive` instead.
+- A single interactive SPA is a legitimate non-adoption: select the interactive implementation ([the interactive website standard](standard-app-site.md)) instead.
 - Eleventy does not bundle React application JavaScript, so combining both implementations would introduce two build systems and is outside the current standard.
 
 How a repository opts in:
 
-- The standard applies only when a repository declares a keyless `[skills.ki-repo-website-content]` table in `.ki.toml`.
-- The content skill consumes the site root selected by `[skills.ki-repo-website].site-root`; it does not declare a second path key.
+- The standard applies only when a repository declares `implementation = "content"` under `[skills.ki-repo-website]` in `.ki.toml`.
+- The content implementation consumes the site root selected by `[skills.ki-repo-website].site-root`; it does not declare a second path key.
 - An `eleventy.config.{ts,js,mjs,cjs}` file is coverage evidence for [`ki-repo`](../../../keystone/ki-repo/SKILL.md), not local selection authority; an undeclared site receives one `NOT_APPLICABLE` result here.
-- A website that declares `stack = "static"` in `[skills.ki-repo-website]` is not an Eleventy site, and `ki-repo` STRUCT-4 warns if the content table is declared beside it ([the website core standard](../../ki-repo-website/references/standard-website.md#45-static-stack)). The items that belong to the Eleventy and Tailwind stack are `NOT_APPLICABLE`. The shared output items still run: `WEB-32`, `WEB-33`, `WEB-35` and `WEB-39`, and the judgment items (`WEB-29`, `WEB-34`, `WEB-36` to `WEB-38`). The page items read the site's own HTML, source pages first and the built `dist/` otherwise, with no Eleventy: `WEB-26` (title and meta description), `WEB-27` (document language and viewport), `WEB-28` (valid robots directives), `WEB-43` (image alternative text) and `WEB-44` (no `http://` resources, safe new-tab links). With no HTML to read they report `INFO` marked "Review required", so a clean overall result never means those areas were covered. Response headers and content-security policy are not read from pages; the hosting adapter owns them.
+- A website that declares `stack = "static"` in `[skills.ki-repo-website]` is not an Eleventy site, and `ki-repo` STRUCT-4 warns if `implementation = "content"` is declared beside it ([the website core standard](standard-website.md#45-static-stack)). The items that belong to the Eleventy and Tailwind stack are `NOT_APPLICABLE`. The shared output items still run: `WEB-32`, `WEB-33`, `WEB-35` and `WEB-39`, and the judgment items (`WEB-29`, `WEB-34`, `WEB-36` to `WEB-38`). The page items read the site's own HTML, source pages first and the built `dist/` otherwise, with no Eleventy: `WEB-26` (title and meta description), `WEB-27` (document language and viewport), `WEB-28` (valid robots directives), `WEB-43` (image alternative text) and `WEB-44` (no `http://` resources, safe new-tab links). With no HTML to read they report `INFO` marked "Review required", so a clean overall result never means those areas were covered. Response headers and content-security policy are not read from pages; the hosting adapter owns them.
 
 [Back to contents](#contents)
 
@@ -115,7 +115,7 @@ Every house 11ty/Cloudflare site repo is a **monorepo** in the `ki-engineering` 
 - The site lives at `<site-root>/` (conventionally `apps/site/`) with its own `eleventy.config.ts`, `src/`, `package.json`, and `tsconfig.json`.
 - The build emits **`./dist`** inside the selected site root (`<site-root>/dist/`; conventionally `apps/site/dist/`). Each application workspace owns its output directory, with no cross-workspace output coupling. A hosting adapter consumes that exact path.
 - The selected site package owns the local scripts `build` and `clean` and the capability-owned `ki:site:dev`, `ki:site:dev:css` and `ki:site:dev:serve` ([4.9](#49-dev-workflow-delta)); they sit outside `ki-engineering`'s root claim aggregation and need no `script_exclusions`.
-- The repository root owns only the public `ki:site:*` aliases, through `ki-repo-website`.
+- The repository root owns only the public `ki:site:*` aliases, through the website core ([the website core standard](standard-website.md#43-build-seam)).
 
 The site root is the directory selected by the website core and containing `eleventy.config.ts`. `ki-engineering` governs the `workspaces` declaration; this standard verifies its content-specific consequences.
 
@@ -198,7 +198,7 @@ The selected site workspace owns these exact bare script names as a package-loca
 - **`build`** — invokes `bun …/@11ty/eleventy/cmd.cjs --config=eleventy.config.ts`; the `eleventy.before` hook compiles Tailwind with `--minify`.
 - **`clean`** — removes `dist/` and `.wrangler/` where present.
 
-TypeScript checking runs inside the registered `ki-engineering` rubric; do not add parallel `types` or `verify` scripts. The root `ki:site:*` aliases delegate to these scripts and belong to `ki-repo-website`.
+TypeScript checking runs inside the registered `ki-engineering` rubric; do not add parallel `types` or `verify` scripts. The root `ki:site:*` aliases delegate to these scripts and belong to the website core.
 
 [Back to contents](#contents)
 
@@ -211,7 +211,7 @@ The build's output, and the **only** thing `ki-repo-website-cloudflare` needs:
 - for a public site, `sitemap.xml` + `robots.txt`;
 - `dist/` is **gitignored** and fully regenerated by the build — never hand-edited. When a source route is removed or renamed, run `ki:site:clean` immediately before the validation build and confirm its former output path is absent: Eleventy does not prune obsolete output itself.
 
-`dist/` sits inside the selected site root ([4.3](#43-repo-layout--the-selected-site-application)), and a selected hosting adapter points at that exact output. **Building `dist/` is this skill; serving it belongs to the hosting adapter.**
+`dist/` sits inside the selected site root ([4.3](#43-repo-layout--the-selected-site-application)), and a selected hosting adapter points at that exact output. **Building `dist/` is this implementation; serving it belongs to the hosting adapter.**
 
 [Back to contents](#contents)
 

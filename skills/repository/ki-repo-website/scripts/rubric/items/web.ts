@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto'
 import { type Dirent, readdirSync } from 'node:fs'
 import { basename, dirname, join, normalize } from 'node:path'
 import type { AuditOutcome, JudgmentVerdict, RubricFamily, RubricItem, ViolationLevel } from '../../shared/rubric.ts'
-import type { WebsiteContext } from '../contexts/website.ts'
+import type { WebsiteContext } from '../contexts/content.ts'
+import type { WebsiteRubricContext } from '../contexts/rubric.ts'
 
 const SOURCE = 'standard-eleventy-site.md'
 
@@ -34,7 +35,7 @@ const inactive = (context: WebsiteContext, scope: ItemScope = 'content'): readon
         {
           status: 'NOT_APPLICABLE',
           message:
-            'ki-repo-website-content is not applicable: its repository declaration is absent. Detected Eleventy shape is handled by ki-repo coverage.'
+            'The content implementation is not selected: [skills.ki-repo-website] does not declare implementation = "content". Detected Eleventy shape is handled by ki-repo coverage.'
         }
       ]
 }
@@ -992,14 +993,14 @@ const WEB_40 = mechanical(
 const WEB_41 = mechanical(
   'WEB-41',
   'Website opt-in',
-  'Applicable sites declare `[skills.ki-repo-website-content]`.',
+  'Applicable sites select the content implementation with `implementation = "content"` under `[skills.ki-repo-website]`.',
   'WARN',
   (context) =>
     inactive(context) ??
     one(
-      Boolean(context.kiWebsiteTable),
-      '[skills.ki-repo-website-content] table present',
-      'no [skills.ki-repo-website-content] table in .ki.toml',
+      context.contentSelected,
+      '[skills.ki-repo-website] declares implementation = "content"',
+      '[skills.ki-repo-website] does not declare implementation = "content"',
       '.ki.toml'
     )
 )
@@ -1007,13 +1008,13 @@ const WEB_41 = mechanical(
 const WEB_42 = mechanical(
   'WEB-42',
   'Website opt-in validation',
-  'The marker table has no unknown keys.',
+  'The content selection is valid: any `implementation-sites` subset names known sites, without repeats.',
   'WARN',
   (context) => {
     const stop = inactive(context)
     if (stop) return stop
-    if (!context.kiWebsiteTable)
-      return [{ status: 'NOT_APPLICABLE', message: '[skills.ki-repo-website-content] table is absent' }]
+    if (!context.contentSelected)
+      return [{ status: 'NOT_APPLICABLE', message: 'The content implementation is not selected' }]
     return context.overlayViolations.length
       ? context.overlayViolations.map((message) => ({
           status: 'VIOLATION' as const,
@@ -1023,7 +1024,7 @@ const WEB_42 = mechanical(
       : [
           {
             status: 'PASS',
-            message: '[skills.ki-repo-website-content] contains no unknown keys',
+            message: 'The content implementation selection is valid',
             subject: '.ki.toml'
           }
         ]
@@ -1071,12 +1072,12 @@ const WEB_44 = mechanical(
   }
 )
 
-export const WEB: RubricFamily<WebsiteContext, WebsiteContext> = {
+export const WEB: RubricFamily<WebsiteRubricContext, WebsiteContext> = {
   code: 'WEB',
   title: 'Eleventy website standard',
   description: 'The static-site stack, workspace layout, generated output, and sustainable operating boundary.',
   standard: SOURCE,
-  selectContext: (context) => context,
+  selectContext: (context) => context.content,
   items: [
     WEB_1,
     WEB_2,

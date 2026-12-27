@@ -1,5 +1,6 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
-import type { WebsiteAppContext } from '../contexts/website-app.ts'
+import type { WebsiteAppContext } from '../contexts/interactive.ts'
+import type { WebsiteRubricContext } from '../contexts/rubric.ts'
 
 const SOURCE = 'standard-app-site.md'
 const remediation = {
@@ -144,26 +145,38 @@ const APP_8 = item('APP-8', 'Dist output', 'Vite emits the shared dist seam.', '
     context.viteConfigPath ?? undefined
   )
 })
-const APP_9 = item('APP-9', 'App opt-in', 'The app implementation table is present.', 'WARN', (context) => {
-  if (!context.available) return [{ status: 'VIOLATION', message: 'Target directory is unavailable.' }]
-  if (context.malformedConfiguration)
-    return [{ status: 'VIOLATION', message: '.ki.toml is malformed or unsafe.', subject: '.ki.toml' }]
-  return context.applicable
-    ? [{ status: 'PASS', message: 'The [skills.ki-repo-website-interactive] table is present.', subject: '.ki.toml' }]
-    : [{ status: 'NOT_APPLICABLE', message: 'The app implementation is not declared.' }]
-})
+const APP_9 = item(
+  'APP-9',
+  'App opt-in',
+  'The website core selects `implementation = "interactive"`.',
+  'WARN',
+  (context) => {
+    if (!context.available) return [{ status: 'VIOLATION', message: 'Target directory is unavailable.' }]
+    if (context.malformedConfiguration)
+      return [{ status: 'VIOLATION', message: '.ki.toml is malformed or unsafe.', subject: '.ki.toml' }]
+    return context.applicable
+      ? [
+          {
+            status: 'PASS',
+            message: '[skills.ki-repo-website] declares implementation = "interactive".',
+            subject: '.ki.toml'
+          }
+        ]
+      : [{ status: 'NOT_APPLICABLE', message: 'The app implementation is not declared.' }]
+  }
+)
 const APP_10 = item(
   'APP-10',
   'App opt-in validation',
-  'The app marker table is keyless.',
+  'The interactive selection builds the one core-selected site, so it names no `implementation-sites` subset.',
   'WARN',
   (context) =>
     inactive(context) ??
     (context.configurationKeys.length === 0
-      ? [{ status: 'PASS', message: 'The app table is keyless.', subject: '.ki.toml' }]
+      ? [{ status: 'PASS', message: 'The interactive selection names no site subset.', subject: '.ki.toml' }]
       : context.configurationKeys.map((key) => ({
           status: 'VIOLATION' as const,
-          message: `Unknown key under [skills.ki-repo-website-interactive]: ${key}.`,
+          message: `The interactive implementation builds the core-selected site; remove ${key} from [skills.ki-repo-website].`,
           subject: '.ki.toml'
         })))
 )
@@ -202,11 +215,11 @@ const APP_11 = item(
   }
 )
 
-export const APP: RubricFamily<WebsiteAppContext, WebsiteAppContext> = {
+export const APP: RubricFamily<WebsiteRubricContext, WebsiteAppContext> = {
   code: 'APP',
   title: 'Interactive website',
   description: 'React/Vite client application implementation.',
   standard: SOURCE,
-  selectContext: (context) => context,
+  selectContext: (context) => context.interactive,
   items: [APP_1, APP_2, APP_3, APP_4, APP_5, APP_6, APP_7, APP_8, APP_9, APP_10, APP_11]
 }

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-18T12:00:00Z
+ki-revised: 2026-12-27T09:50:00Z
 ki-status: in force
 ---
 
@@ -46,7 +46,7 @@ The website core: implementation selection, site selection and the build seam.
 
 ### 2.2 Out of scope
 
-- What the selected package's commands run: `ki-repo-website-content` or [`ki-repo-website-interactive`](../../ki-repo-website-interactive/SKILL.md).
+- What the selected package's commands run: [the Eleventy site standard](standard-eleventy-site.md) for the content implementation or [the interactive website standard](standard-app-site.md) for the interactive one.
 - How `dist/` is published: a hosting adapter such as [`ki-repo-website-cloudflare`](../../ki-repo-website-cloudflare/SKILL.md).
 - Turborepo adoption and the toolchain: [`ki-engineering`](../../ki-engineering/SKILL.md).
 
@@ -56,7 +56,7 @@ The website core: implementation selection, site selection and the build seam.
 
 | Term | Definition |
 | --- | --- |
-| **Purpose-specific implementation** | `ki-repo-website-content` for a page collection or `ki-repo-website-interactive` for one interactive browser application, exactly one of which a website declares. **Standard:** this one, [4.1](#41-selection) |
+| **Purpose-specific implementation** | `content` for a page collection or `interactive` for one interactive browser application, exactly one of which a website declares with its `implementation` key. **Standard:** this one, [4.1](#41-selection) |
 | **Static stack** | A plain static site, declared by `stack = "static"`, that selects no purpose-specific implementation and uses neither Eleventy nor Tailwind. **Standard:** this one, [4.5](#45-static-stack) |
 | **Site root** | The selected site's directory, `apps/site` by default, set by `site-root` or a named registry. **Standard:** this one, [4.2](#42-site-selection) |
 | **Primary site** | The named site, in multi-site mode, that the unqualified `ki:site:*` aliases serve. **Standard:** this one, [4.2](#42-site-selection) |
@@ -70,12 +70,17 @@ The rules, part by part: selection, site selection, the build seam, ownership an
 
 ### 4.1 Selection
 
-Every governed website declares `[skills.ki-repo-website]` and exactly one purpose-specific implementation:
+Every governed website declares `[skills.ki-repo-website]` and exactly one purpose-specific implementation, with its `implementation` key:
 
-- `[skills.ki-repo-website-content]` for a page collection generated from Markdown and data.
-- `[skills.ki-repo-website-interactive]` for one interactive browser application.
+- `implementation = "content"` for a page collection generated from Markdown and data, under [the Eleventy site standard](standard-eleventy-site.md).
+- `implementation = "interactive"` for one interactive browser application, under [the interactive website standard](standard-app-site.md).
 
-The two implementations are mutually exclusive. Hosting is independent and composes with either. A plain static site declares neither: see [4.5](#45-static-stack).
+```toml
+[skills.ki-repo-website]
+implementation = "content"
+```
+
+The two implementations are mutually exclusive. The items of the implementation a website does not select report not applicable. Hosting is independent and composes with either: a hosting adapter is its own skill, such as [`ki-repo-website-cloudflare`](../../ki-repo-website-cloudflare/SKILL.md), chosen apart from the site generator. A plain static site declares neither: see [4.5](#45-static-stack).
 
 [Back to contents](#contents)
 
@@ -83,18 +88,18 @@ The two implementations are mutually exclusive. Hosting is independent and compo
 
 A website builds one site by default, in single-site mode, whose root is set by `site-root`. A repository that builds several sites instead declares a named registry; the two modes are explicit and mutually exclusive.
 
-**Single-site mode.** `[skills.ki-repo-website]` is the single owner of `site-root`, so the implementation and hosting tables stay keyless and consume this selection rather than restating it.
+**Single-site mode.** `[skills.ki-repo-website]` is the single owner of `site-root`, so the implementation selection and the hosting tables consume this selection rather than restating it.
 
 - Omission selects `apps/site`, the canonical application workspace.
 - An explicit `site-root = "."` selects the repository root.
 - Any other override is a canonical safe relative path without empty, current-directory, parent-directory, backslash, drive, or absolute components.
-- Configuration-producing modes MUST keep the `apps/site` default implicit: leave `[skills.ki-repo-website]` keyless and write `site-root` only for an override. Audit diagnoses an explicit `site-root = "apps/site"` as a redundant default and asks the owner to remove the key; omission preserves the same selected root.
+- Configuration-producing modes MUST keep the `apps/site` default implicit: leave `site-root` out of `[skills.ki-repo-website]` and write it only for an override. Audit diagnoses an explicit `site-root = "apps/site"` as a redundant default and asks the owner to remove the key; omission preserves the same selected root.
 
 **Multi-site mode.** Multi-site mode is explicit and mutually exclusive with `site-root`; it declares a `primary-site` and a `[skills.ki-repo-website.sites]` registry mapping each site name to its root, as in the example in [5.1](#51-a-multi-site-registry). The unqualified `ki:site:*` aliases serve the primary site ([4.3](#43-build-seam)).
 
 - Site names use lower-kebab-case.
 - Every root is unique, safe, repository-relative, and a physical directory; `primary-site` names exactly one declared site.
-- Implementation and hosting overlays apply to every named site by default. An overlay may select a non-empty, duplicate-free subset of known names with `sites = ["apex"]`; it never declares paths.
+- The implementation and hosting overlays apply to every named site by default. The content implementation may select a non-empty, duplicate-free subset of known names with `implementation-sites = ["apex"]` under `[skills.ki-repo-website]`, and a hosting overlay with `sites = ["apex"]` in its own table; neither declares paths. The interactive implementation builds the one core-selected site and selects no subset.
 - Every selected site receives its own attributed evidence.
 - Conform never infers or creates a named registry.
 
@@ -122,9 +127,9 @@ The repository root `package.json` exposes public aliases that delegate to the s
 
 A root alias may begin with one or more `bun run self:<package>:verify &&` guards, each naming a vendored package that has a root `<package>-lock.json` and a root `self:<package>:verify` script, and which fail the run on a local edit to a vendored package ([`ki-repo-packages`](../../ki-repo-packages/SKILL.md)); the remainder must still be one of the accepted forms above.
 
-Those three aliases are the complete root capability-owned lifecycle seam. The selected implementation skill validates package-local `ki:site:dev`; content-specific `ki:site:dev:css` and `ki:site:dev:serve` remain inside that package and are not additional root claims.
+Those three aliases are the complete root capability-owned lifecycle seam. The selected implementation's standard validates package-local `ki:site:dev`; content-specific `ki:site:dev:css` and `ki:site:dev:serve` remain inside that package and are not additional root claims.
 
-The implementation skill verifies the selected package's command semantics.
+The selected implementation's standard verifies the selected package's command semantics.
 
 **In multi-site mode,** the unqualified root `ki:site:*` aliases remain the public seam for the primary site. A public alias may contain its exact terminal command or exactly `bun run self:site:<primary>:<verb>` when that repository-owned script contains the exact terminal command. Missing, mismatched, chained, or cyclic forwarding fails. Named `self:site:<site>:<verb>` scripts for secondary sites remain optional repository-owned operations and do not expand the public seam.
 
@@ -148,11 +153,11 @@ stack = "static"
 ```
 
 - `static` is the only value; the Eleventy and Tailwind stack is the default, so leave the key out for it.
-- The declaration stands in for the implementation, so `ki-repo` STRUCT-4 accepts the core without one. Declaring `ki-repo-website-content` or `ki-repo-website-interactive` as well contradicts it, and STRUCT-4 warns.
-- `ki-repo-website-content` reports the items that belong to the Eleventy and Tailwind stack not applicable, and still runs the shared output items (generated-output ignore and tracking, the package manifest, the clean script and the shared judgment items). It also reads the site's own HTML for titles and descriptions, document language and viewport, robots directives, image alternative text and insecure or unsafe references; with no HTML to read those items report information marked "Review required", never a pass. The core's `ki:site:*` seam, the Git-ignored `dist/` and the hosting adapter's checks apply as they do to any site, as do the shared rules for headers and security.
+- The declaration stands in for the implementation, so `ki-repo` STRUCT-4 accepts the core without one. Declaring an `implementation` as well contradicts it, and STRUCT-4 and SITE-2 warn.
+- The content implementation's items report those that belong to the Eleventy and Tailwind stack not applicable, and still runs the shared output items (generated-output ignore and tracking, the package manifest, the clean script and the shared judgment items). It also reads the site's own HTML for titles and descriptions, document language and viewport, robots directives, image alternative text and insecure or unsafe references; with no HTML to read those items report information marked "Review required", never a pass. The core's `ki:site:*` seam, the Git-ignored `dist/` and the hosting adapter's checks apply as they do to any site, as do the shared rules for headers and security.
 - A static declaration on a site that holds an Eleventy or Tailwind configuration file or dependency is wrong, and SITE-8 warns; remove the declaration or the use.
 
-An Eleventy site that styles itself with plain CSS on vendored tokens stays on the default stack: its content items stand down when it has no Tailwind import ([`standard-eleventy-site.md`](../../ki-repo-website-content/references/standard-eleventy-site.md)).
+An Eleventy site that styles itself with plain CSS on vendored tokens stays on the default stack: its content items stand down when it has no Tailwind import ([the Eleventy site standard](standard-eleventy-site.md)).
 
 [Back to contents](#contents)
 

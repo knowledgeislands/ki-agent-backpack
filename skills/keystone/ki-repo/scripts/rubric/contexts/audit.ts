@@ -896,18 +896,6 @@ const COVERAGE: CoverageEntry[] = [
     detect: (s) => hasContentWebsite(s) || hasAppWebsite(s)
   },
   {
-    skill: 'website-content',
-    table: skillTable('ki-repo-website-content'),
-    artifact: 'eleventy.config.*',
-    detect: hasContentWebsite
-  },
-  {
-    skill: 'website-interactive',
-    table: skillTable('ki-repo-website-interactive'),
-    artifact: 'Vite config with React and Vite dependencies',
-    detect: hasAppWebsite
-  },
-  {
     skill: 'website-cloudflare',
     table: skillTable('ki-repo-website-cloudflare'),
     artifact: 'wrangler config',
@@ -966,7 +954,7 @@ const COVERAGE: CoverageEntry[] = [
 export const COVERAGE_REQUIRED_BY: Readonly<Record<string, readonly string[]>> = {
   'ki-decision-records': ['ki-repo-backpack'],
   'ki-engineering': ['ki-repo-mcp'],
-  'ki-repo-website': ['ki-repo-website-cloudflare', 'ki-repo-website-content', 'ki-repo-website-interactive'],
+  'ki-repo-website': ['ki-repo-website-cloudflare'],
   'ki-skills': ['ki-repo-backpack'],
   'ki-subagents': ['ki-repo-backpack'],
   'ki-work-package': ['ki-agentic-bots', 'ki-coordination', 'ki-work-forge']
@@ -1007,7 +995,8 @@ const retiredTableMessage = ({ skill, successor }: RetiredSkillTable): string =>
   successor === null
     ? `declares the retired [skills.${skill}], whose settings no skill takes in — remove it and its child tables${RETIRED_TABLE_GUIDANCE[skill] ?? ''}`
     : `declares the retired [skills.${skill}], whose settings belong to ${successor} — remove it, moving any setting it needs under [skills.${successor}]${RETIRED_TABLE_GUIDANCE[skill] ?? ''}`
-const WEBSITE_IMPLEMENTATION_TABLES = [skillTable('ki-repo-website-content'), skillTable('ki-repo-website-interactive')]
+// The purpose-specific implementations a website core selects with its `implementation` key.
+const WEBSITE_IMPLEMENTATIONS: readonly unknown[] = ['content', 'interactive']
 type MultilineDelimiter = '"""' | "'''"
 function tripleClose(line: string, delimiter: MultilineDelimiter, from: number): number {
   let at = line.indexOf(delimiter, from)
@@ -1061,6 +1050,15 @@ function declaredTables(text: string): Array<{ root: string; exact: boolean }> {
 const declaresTable = (kiText: string, table: string): boolean =>
   declaredTables(kiText).some(({ root }) => root === table)
 /** Whether `[skills.ki-repo-website]` declares `stack = "static"`, a plain static site with no purpose-specific implementation. */
+const declaredWebsiteImplementation = (kiText: string): unknown => {
+  try {
+    const skills = (TOML.parse(kiText) as { skills?: Record<string, unknown> }).skills
+    const website = skills?.['ki-repo-website']
+    return website && typeof website === 'object' ? (website as { implementation?: unknown }).implementation : undefined
+  } catch {
+    return undefined
+  }
+}
 const declaresStaticWebsiteStack = (kiText: string): boolean => {
   try {
     const skills = (TOML.parse(kiText) as { skills?: Record<string, unknown> }).skills
@@ -1478,27 +1476,27 @@ async function auditRepo(
       for (const retired of retiredSkillTables)
         if (declaresTable(text, retired.skill)) warn('STRUCT-2', retiredTableMessage(retired))
 
-    // ── website implementation cardinality ── STRUCT-3/4
-    // A website selects one purpose-specific implementation. Hosting adapters compose
-    // independently and are deliberately excluded from this count.
-    const declaredWebsiteImplementations = WEBSITE_IMPLEMENTATION_TABLES.filter((table) => declaresTable(text, table))
-    if (declaredWebsiteImplementations.length > 1)
-      fail(
-        'STRUCT-3',
-        `declares both website implementations (${declaredWebsiteImplementations.map((table) => `[skills.${table}]`).join(', ')}) — choose content or app, not both`
-      )
-    else if (declaresTable(text, skillTable('ki-repo-website'))) {
+    // ── website implementation ── STRUCT-3/4
+    // A website selects one purpose-specific implementation with the core's `implementation` key.
+    // Hosting adapters compose independently and are deliberately excluded.
+    if (declaresTable(text, skillTable('ki-repo-website'))) {
+      const implementation = declaredWebsiteImplementation(text)
       // `stack = "static"` stands in for the implementation: a plain static site selects neither.
       const staticStack = declaresStaticWebsiteStack(text)
-      if (staticStack && declaredWebsiteImplementations.length > 0)
-        warn(
-          'STRUCT-4',
-          `declares stack = "static" and [skills.${declaredWebsiteImplementations[0]}] — a static site selects no implementation; remove one`
+      if (implementation !== undefined && !WEBSITE_IMPLEMENTATIONS.includes(implementation))
+        fail(
+          'STRUCT-3',
+          `declares implementation = ${JSON.stringify(implementation)} under [skills.ki-repo-website] — choose content or interactive`
         )
-      else if (!staticStack && declaredWebsiteImplementations.length === 0)
+      else if (staticStack && implementation !== undefined)
         warn(
           'STRUCT-4',
-          'declares [skills.ki-repo-website] but no implementation — choose ki-repo-website-content or ki-repo-website-interactive, or declare stack = "static" for a plain static site'
+          `declares stack = "static" and implementation = "${String(implementation)}" — a static site selects no implementation; remove one`
+        )
+      else if (!staticStack && implementation === undefined)
+        warn(
+          'STRUCT-4',
+          'declares [skills.ki-repo-website] but no implementation — set implementation = "content" or "interactive" under it, or declare stack = "static" for a plain static site'
         )
     }
   }

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-23T00:08:58Z
+ki-revised: 2026-12-27T09:50:00Z
 ki-status: in force
 ---
 
@@ -22,7 +22,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The interactive implementation of the Knowledge Islands website: one browser application, currently React with Vite, built into the `dist/` seam that [`ki-repo-website`](../../ki-repo-website/SKILL.md) sets. The sources behind it are in [the sources file](sources.md).
+The interactive implementation of the Knowledge Islands website: one browser application, currently React with Vite, built into the `dist/` seam that [the website core standard](standard-website.md) sets. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -41,8 +41,8 @@ One interactive browser application at the selected site root.
 
 ### 2.2 Out of scope
 
-- Selecting the site root and the root `ki:site:*` aliases: `ki-repo-website`.
-- A page collection generated from Markdown and data: [`ki-repo-website-content`](../../ki-repo-website-content/SKILL.md).
+- Selecting the site root and the root `ki:site:*` aliases: [the website core standard](standard-website.md).
+- A page collection generated from Markdown and data: [the Eleventy site standard](standard-eleventy-site.md).
 - The SPA fallback and other hosting settings: the hosting adapter, such as [`ki-repo-website-cloudflare`](../../ki-repo-website-cloudflare/SKILL.md).
 
 [Back to contents](#contents)
@@ -64,7 +64,7 @@ The rules, part by part: purpose, implementation, publication and the applicatio
 
 ### 4.1 Purpose
 
-Use this implementation for a single interactive browser application such as a dashboard. It is mutually exclusive with the content implementation.
+Use this implementation for a single interactive browser application such as a dashboard. It is mutually exclusive with the content implementation. A repository selects it by declaring `implementation = "interactive"` under `[skills.ki-repo-website]`.
 
 [Back to contents](#contents)
 
@@ -72,7 +72,7 @@ Use this implementation for a single interactive browser application such as a d
 
 The application uses React, React DOM, Vite, and the official React Vite plugin. An `index.html` application entry loads a `src/main.tsx` or `src/main.jsx` module. `vite build` emits `dist/`; Vite's default `build.outDir` is already `dist`.
 
-The selected site's package scripts expose `build` using `vite build` and `ki:site:dev` using `vite`. [`ki-repo-website`](../../ki-repo-website/SKILL.md) alone selects the root and owns the root `ki:site:*` aliases; `[skills.ki-repo-website-interactive]` stays keyless.
+The selected site's package scripts expose `build` using `vite build` and `ki:site:dev` using `vite`. The website core ([the website core standard](standard-website.md)) alone selects the root and owns the root `ki:site:*` aliases; the interactive selection names no `implementation-sites` subset.
 
 Dependencies, Vite configuration, `index.html`, `src/main.*`, scripts, and `dist/` all resolve from that one root. Root-level or sibling manifests and configurations do not satisfy the app contract when another root is selected.
 

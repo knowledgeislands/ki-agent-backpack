@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T21:24:05Z
+ki-revised: 2026-12-27T09:50:00Z
 ki-status: in force
 ---
 
@@ -566,7 +566,7 @@ An override records a departure the owner chose, never a way to make a failing c
 - `topics` / `secret-scanning` / `push-protection` are **public-only** — they don't apply to a private repo regardless of the override, so private repos need say nothing about them.
 - A key under `[…checks]` that names no overridable check (a typo, or a bedrock check) **WARNs** — it would otherwise silently do nothing. The auditor's `CHECK_DEFAULTS` registry is the source of truth for what's overridable.
 - A **redundant** override — one whose value just restates the org default (e.g. `wiki = true`) — does nothing, so the auditor flags it with a `note` advising it be dropped. The aim is that a `.ki.toml` carries only genuine divergences, and a conforming repo's `[…checks]` is empty or absent.
-- `coverage-<skill>` (for example `coverage-website-content = false` for a vendored Eleventy config) is also accepted here — it opts the repo out of **one** coverage signal of the cascade below. It does not disable `coverage-website-interactive` or `coverage-website-cloudflare`. A key naming no coverage skill WARNs, like any unknown check.
+- `coverage-<skill>` (for example `coverage-website = false` for a vendored Eleventy config) is also accepted here — it opts the repo out of **one** coverage signal of the cascade below. It does not disable `coverage-website-cloudflare`. A key naming no coverage skill WARNs, like any unknown check.
 
 [Back to contents](#contents)
 
@@ -586,7 +586,7 @@ The cascade's companion is a **primary-structure** rule: Project and Knowledge B
 
 `primary_shape` alone selects the structure, and a table left from a skill merged away or retired is stale. The `ki` command's retired list in tools-ki is the one source of those names, each with the skill that takes in its settings, or none; a skill merged away or retired joins it in a release by tools-ki's owner. The `ki` command resolves every declared skill table before `ki-repo` runs, stops on a name no declared backpack provides unless the name is on that list, and skips such a retired table, handing it and its successor to the audit. `STRUCT-2` (check `structure`) WARNs on each table skipped this way, naming the skill that takes in its settings or saying that none does, until the table and its child tables are removed. A retired name that a declared backpack still provides resolves as an ordinary skill and never warns.
 
-Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation: [`[skills.ki-repo-website-content]`](../../../repository/ki-repo-website-content/SKILL.md) or [`[skills.ki-repo-website-interactive]`](../../../repository/ki-repo-website-interactive/SKILL.md). Declaring both FAILs; declaring the core without either WARNs, unless it declares `stack = "static"` for a plain static site (no Eleventy, no Tailwind), which selects neither and WARNs if an implementation is declared beside it. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
+Website composition has its own narrower cardinality. A repository declaring `[skills.ki-repo-website]` selects exactly one purpose-specific implementation with its `implementation` key, `content` or `interactive` ([`ki-repo-website`](../../../repository/ki-repo-website/SKILL.md)). An `implementation` naming neither FAILs; declaring the core without one WARNs, unless it declares `stack = "static"` for a plain static site (no Eleventy, no Tailwind), which selects neither and WARNs if an `implementation` is declared beside it. Hosting adapters such as `[skills.ki-repo-website-cloudflare]` are orthogonal and do not participate in this count.
 
 [Back to contents](#contents)
 

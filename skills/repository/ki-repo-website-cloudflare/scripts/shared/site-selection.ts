@@ -15,6 +15,10 @@ export type WebsiteSite = {
 /** `default` is the Eleventy and Tailwind stack; `static` is a plain static site with any build script. */
 export type WebsiteStack = 'default' | 'static'
 
+/** The purpose-specific implementation a website core selects with its `implementation` key. */
+export type WebsiteImplementation = 'content' | 'interactive'
+export const WEBSITE_IMPLEMENTATIONS: readonly WebsiteImplementation[] = ['content', 'interactive']
+
 export type WebsiteSelection = {
   readonly applicable: boolean
   readonly stack: WebsiteStack
@@ -109,11 +113,20 @@ export const inspectWebsiteSelection = (repository: string): WebsiteSelection =>
   const stack: WebsiteStack = website.stack === 'static' ? 'static' : 'default'
   const siteRootConfigured = Object.hasOwn(website, 'site-root')
   const hasMultiKey = Object.hasOwn(website, 'sites') || Object.hasOwn(website, 'primary-site')
-  const unknown = keys.filter((key) => !['site-root', 'sites', 'primary-site', 'stack'].includes(key))
+  const unknown = keys.filter(
+    (key) => !['site-root', 'sites', 'primary-site', 'stack', 'implementation', 'implementation-sites'].includes(key)
+  )
   const unknownViolations = unknown.map((key) => `Unknown key under [skills.ki-repo-website]: ${key}.`)
   const violations: string[] = []
   if (stackConfigured && website.stack !== 'static')
     violations.push('stack must be "static"; the Eleventy and Tailwind stack is the default, so leave the key out.')
+  const implementationConfigured = Object.hasOwn(website, 'implementation')
+  if (implementationConfigured && !WEBSITE_IMPLEMENTATIONS.includes(website.implementation as WebsiteImplementation))
+    violations.push('implementation must be "content" or "interactive".')
+  if (implementationConfigured && stack === 'static')
+    violations.push('stack = "static" selects no implementation; remove stack or implementation.')
+  if (Object.hasOwn(website, 'implementation-sites') && !implementationConfigured)
+    violations.push('implementation-sites requires an implementation.')
 
   if (!hasMultiKey) {
     const candidate = website['site-root']
@@ -178,6 +191,28 @@ export const inspectWebsiteSelection = (repository: string): WebsiteSelection =>
   }
 }
 
+/** Narrows a multi-site selection to the non-empty, duplicate-free subset of known site names a key requests. */
+const selectSites = (
+  label: string,
+  requested: unknown,
+  selection: WebsiteSelection,
+  violations: string[]
+): readonly WebsiteSite[] => {
+  if (selection.mode !== 'multi') violations.push(`${label} requires a named multi-site registry.`)
+  if (!Array.isArray(requested) || requested.length === 0 || requested.some((name) => typeof name !== 'string')) {
+    violations.push(`${label} must be a non-empty array of site names.`)
+    return []
+  }
+  const names = requested as string[]
+  if (new Set(names).size !== names.length) violations.push(`${label} must not repeat a site name.`)
+  const known = new Map(selection.sites.flatMap((site) => (site.name ? [[site.name, site] as const] : [])))
+  for (const name of names) if (!known.has(name)) violations.push(`${label} names unknown site ${name}.`)
+  return names.flatMap((name) => {
+    const site = known.get(name)
+    return site ? [site] : []
+  })
+}
+
 export const inspectWebsiteOverlay = (
   repository: string,
   section: string,
@@ -210,25 +245,40 @@ export const inspectWebsiteOverlay = (
     .map((key) => `Unknown key under [skills.${section}]: ${key}.`)
   const stack = selection.stack
   if (!Object.hasOwn(overlay, 'sites')) return { applicable: true, stack, keys, sites: selection.sites, violations }
-  if (selection.mode !== 'multi') violations.push(`[skills.${section}].sites requires a named multi-site registry.`)
-  const requested = overlay.sites
-  if (!Array.isArray(requested) || requested.length === 0 || requested.some((name) => typeof name !== 'string')) {
-    violations.push(`[skills.${section}].sites must be a non-empty array of site names.`)
-    return { applicable: true, stack, keys, sites: [], violations }
-  }
-  const names = requested as string[]
-  if (new Set(names).size !== names.length) violations.push(`[skills.${section}].sites must not repeat a site name.`)
-  const known = new Map(selection.sites.flatMap((site) => (site.name ? [[site.name, site] as const] : [])))
-  for (const name of names)
-    if (!known.has(name)) violations.push(`[skills.${section}].sites names unknown site ${name}.`)
-  return {
-    applicable: true,
-    stack,
-    keys,
-    sites: names.flatMap((name) => {
-      const site = known.get(name)
-      return site ? [site] : []
-    }),
+  const sites = selectSites(`[skills.${section}].sites`, overlay.sites, selection, violations)
+  return { applicable: true, stack, keys, sites, violations }
+}
+
+/**
+ * The sites one implementation covers: applicable only when `[skills.ki-repo-website]` selects it with
+ * `implementation`, every named site by default or the subset `implementation-sites` names.
+ */
+export const inspectWebsiteImplementation = (
+  repository: string,
+  implementation: WebsiteImplementation,
+  selection: WebsiteSelection
+): WebsiteOverlaySelection => {
+  const parsed = skillsFrom(repository)
+  if (parsed.malformed)
+    return {
+      applicable: true,
+      stack: selection.stack,
+      keys: [],
+      sites: selection.sites,
+      violations: ['.ki.toml is malformed or unsafe.']
+    }
+  const website = table(parsed.skills?.[WEBSITE_SECTION])
+  if (!website || website.implementation !== implementation)
+    return { applicable: false, stack: selection.stack, keys: [], sites: [], violations: [] }
+  const stack = selection.stack
+  if (!Object.hasOwn(website, 'implementation-sites'))
+    return { applicable: true, stack, keys: [], sites: selection.sites, violations: [] }
+  const violations: string[] = []
+  const sites = selectSites(
+    '[skills.ki-repo-website].implementation-sites',
+    website['implementation-sites'],
+    selection,
     violations
-  }
+  )
+  return { applicable: true, stack, keys: ['implementation-sites'], sites, violations }
 }

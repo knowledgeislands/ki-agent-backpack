@@ -966,9 +966,7 @@ describe('repository kind and Knowledge Base stores', () => {
       '[skills.ki-repo]\nrepo_type = "project"\nprimary_shape = "ki-repo-mcp"\n[skills.ki-repo-mcp]\n[skills.ki-repo-tools]\n[skills.ki-engineering]\n'
     expect(parseRepositoryConfiguration(config).primaryShape).toBe('ki-repo-mcp')
     expect(parseRepositoryConfiguration(config).issue).toBeUndefined()
-    const website =
-      config.replaceAll('ki-repo-mcp', 'ki-repo-website') +
-      '[skills.ki-repo-website-interactive]\n[skills.ki-repo-website-cloudflare]\n'
+    const website = `${config.replaceAll('ki-repo-mcp', 'ki-repo-website')}[skills.ki-repo-website-cloudflare]\n`
     expect(parseRepositoryConfiguration(website).primaryShape).toBe('ki-repo-website')
     expect(parseRepositoryConfiguration(website).issue).toBeUndefined()
     expect(parseRepositoryConfiguration(`${project}[skills.ki-repo-tools]\n`).primaryShape).toBe('ki-repo-project')
@@ -1523,18 +1521,20 @@ coverage-guides = false
 
     const coverage = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')
     expect(coverage).toContainEqual(expect.objectContaining({ message: expect.stringContaining('ki-website (') }))
-    expect(coverage).toContainEqual(
-      expect.objectContaining({ message: expect.stringContaining('ki-website-interactive') })
-    )
 
-    writeFileSync(
-      join(root, '.ki.toml'),
-      '[skills.ki-repo]\n\n[skills.ki-repo-website]\n\n[skills.ki-repo-website-content]\n\n[skills.ki-repo-website-interactive]\n'
-    )
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-website]\nimplementation = "eleventy"\n')
     const structure = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'STRUCT-3')
     expect(structure).toContainEqual(
-      expect.objectContaining({ level: 'FAIL', message: expect.stringContaining('choose content or app') })
+      expect.objectContaining({ level: 'FAIL', message: expect.stringContaining('choose content or interactive') })
     )
+    writeFileSync(
+      join(root, '.ki.toml'),
+      '[skills.ki-repo]\n\n[skills.ki-repo-website]\nimplementation = "interactive"\n'
+    )
+    const accepted = (await collectAuditFindings([root])).findings.filter((finding) =>
+      ['STRUCT-3', 'STRUCT-4'].includes(finding.code)
+    )
+    expect(accepted).toEqual([])
   })
 
   test('accepts a declared static stack as the website implementation', async () => {
@@ -1552,7 +1552,7 @@ coverage-guides = false
 
     writeFileSync(
       join(root, '.ki.toml'),
-      '[skills.ki-repo]\n\n[skills.ki-repo-website]\nstack = "static"\n\n[skills.ki-repo-website-content]\n'
+      '[skills.ki-repo]\n\n[skills.ki-repo-website]\nstack = "static"\nimplementation = "content"\n'
     )
     expect(await struct4()).toContainEqual(
       expect.objectContaining({
@@ -1577,9 +1577,6 @@ coverage-guides = false
     writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-repo-website]\nsite-root = "web"\n')
 
     const coverage = (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')
-    expect(coverage).toContainEqual(
-      expect.objectContaining({ message: expect.stringContaining('ki-website-interactive') })
-    )
     expect(coverage).not.toContainEqual(expect.objectContaining({ message: expect.stringContaining('ki-website (') }))
   })
 

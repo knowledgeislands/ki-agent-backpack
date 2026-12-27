@@ -5,7 +5,7 @@ ki-kind: governance
 ki-applicability: baseline
 ki-guild: keystone
 ki-leads: repository
-ki-detects: [ki-decision-records, ki-design, ki-engineering, ki-guides, ki-repo-kb, ki-repo-mcp, ki-repo-packages, ki-repo-tools, ki-repo-website, ki-repo-website-cloudflare, ki-repo-website-content, ki-repo-website-interactive, ki-skills, ki-specs, ki-subagents, ki-work-package]
+ki-detects: [ki-decision-records, ki-design, ki-engineering, ki-guides, ki-repo-kb, ki-repo-mcp, ki-repo-packages, ki-repo-tools, ki-repo-website, ki-repo-website-cloudflare, ki-skills, ki-specs, ki-subagents, ki-work-package]
 ki-runtime-binding: true
 ki-depends-on: [ki-authoring, ki-git]
 ki-shared-dependencies: [ki-skills:rubric, ki-work-roadmap:work-identifiers, ki-authoring:held-paths]
@@ -43,7 +43,7 @@ This skill leads the Repository guild: the repository contract and each kind of 
 
 - **[`ki-git`](../../repository/ki-git/SKILL.md)** for commits and shared-tree safety, and **[`ki-engineering`](../../repository/ki-engineering/SKILL.md)** for TypeScript and Bun engineering and its toolchain.
 - The general Project baseline is `ki-repo`'s own (`primary_shape = "ki-repo-project"`), with the overlay skills for each kind: [`ki-repo-tools`](../../repository/ki-repo-tools/SKILL.md) for a CLI and its Homebrew tap, [`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md) for an MCP server, [`ki-repo-packages`](../../repository/ki-repo-packages/SKILL.md) for vendored packages, [`ki-repo-backpack`](../../repository/ki-repo-backpack/SKILL.md) for a backpack and [`ki-repo-dotfiles-chezmoi`](../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) for a chezmoi source.
-- **[`ki-repo-website`](../../repository/ki-repo-website/SKILL.md)** for a website's generator-neutral seam, with [`ki-repo-website-content`](../../repository/ki-repo-website-content/SKILL.md), [`ki-repo-website-interactive`](../../repository/ki-repo-website-interactive/SKILL.md) and [`ki-repo-website-cloudflare`](../../repository/ki-repo-website-cloudflare/SKILL.md) for its content, application and hosting.
+- **[`ki-repo-website`](../../repository/ki-repo-website/SKILL.md)** for a website's generator-neutral seam and its content or interactive implementation, with [`ki-repo-website-cloudflare`](../../repository/ki-repo-website-cloudflare/SKILL.md) for its hosting.
 - **[`ki-repo-kb`](../../repository/ki-repo-kb/SKILL.md)** for a knowledge base, its zones, Enactment gate, Activities, Live Artifacts and a Capital's principal governance.
 - **[`ki-calendars`](../../repository/ki-calendars/SKILL.md)** for a repository's dated items, a knowledge base's or a site's, kept in one home each and handed to Stoa's Calendar as subscribable calendar sets.
 

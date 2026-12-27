@@ -8,14 +8,13 @@ import type {
   RubricSession
 } from '../../shared/rubric.ts'
 import {
-  inspectWebsiteOverlay,
+  inspectWebsiteImplementation,
   inspectWebsiteSelection,
   type WebsiteOverlaySelection,
   type WebsiteSite
 } from '../../shared/site-selection.ts'
 
 const CONFIG_NAMES = ['eleventy.config.ts', 'eleventy.config.js', 'eleventy.config.mjs', 'eleventy.config.cjs'] as const
-const KI_SECTION = 'ki-repo-website-content'
 
 type Draft = {
   path: string
@@ -54,7 +53,8 @@ export type WebsiteContext = {
   read: (...parts: string[]) => string
   isDir: (...parts: string[]) => boolean
   siteAt: (...parts: string[]) => string
-  kiWebsiteTable: Record<string, unknown> | null
+  /** `[skills.ki-repo-website]` selects the content implementation with `implementation = "content"`. */
+  contentSelected: boolean
   malformedConfig: boolean
   seoMeta: boolean
   /** The first `seo-meta` partial under `_includes/partials/`, by site-relative path, when one is present. */
@@ -158,7 +158,7 @@ const createWebsiteSiteSession = (
   const configRaw = configSafe && configExists ? read('.ki.toml') : ''
   const ki = configSafe ? parseToml(configRaw) : { document: null, malformed: true }
   const skillTables = asTable(ki.document?.skills)
-  const kiWebsiteTable = asTable(skillTables?.[KI_SECTION])
+  const contentSelected = asTable(skillTables?.['ki-repo-website'])?.implementation === 'content'
   const siteRoot = site.root
   const siteAt = (...parts: string[]) => (siteRoot ? join(siteRoot, ...parts) : join(...parts))
   const cfgName = CONFIG_NAMES.find((name) => containedPhysical(root, at(siteAt(name)), 'file')) ?? ''
@@ -364,7 +364,7 @@ const createWebsiteSiteSession = (
     read,
     isDir,
     siteAt,
-    kiWebsiteTable,
+    contentSelected,
     malformedConfig: ki.malformed,
     seoMeta,
     seoMetaPath,
@@ -391,14 +391,14 @@ const createWebsiteSiteSession = (
 
 export const createWebsiteSession = (options: RubricContextOptions): RubricSession<WebsiteContext> => {
   const selection = inspectWebsiteSelection(options.repository)
-  const overlay = inspectWebsiteOverlay(options.repository, KI_SECTION, selection)
+  const overlay = inspectWebsiteImplementation(options.repository, 'content', selection)
   const selectedSites = overlay.sites.length > 0 ? overlay.sites : selection.sites.slice(0, 1)
   const sessions = selectedSites.map((site) => createWebsiteSiteSession(options, site, overlay))
   const contexts = sessions.flatMap((session) =>
     session.subjects.filter((subject) => subject.families.includes('WEB')).map((subject) => subject.context())
   )
   const primary = contexts.find((context) => context.primary) ?? contexts[0]
-  if (!primary) throw new Error('website-content selection produced no site context')
+  if (!primary) throw new Error('website content selection produced no site context')
   return {
     subjects: [
       { families: ['RUBRIC'], context: () => primary },

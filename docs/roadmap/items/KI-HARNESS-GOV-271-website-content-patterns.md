@@ -19,11 +19,11 @@ ki-updated-at: 2026-12-26T20:20:00Z
 
 ## Goal
 
-`ki-repo-website-content` carries three patterns two HNR site projects proved, a publication-boundary build gate, agent access for a static site, and image slots; keeps a site's 404 page working at nested addresses; and asks every site for its own complete icon set.
+`ki-repo-website`'s content implementation carries three patterns two HNR site projects proved, a publication-boundary build gate, agent access for a static site, and image slots; keeps a site's 404 page working at nested addresses; and asks every site for its own complete icon set.
 
 ## Context
 
-None of these is in `skills/repository/ki-repo-website-content/`.
+None of these is in `skills/repository/ki-repo-website/references/standard-eleventy-site.md`.
 
 **Three patterns**, from harvest replies:
 
@@ -38,7 +38,7 @@ None of these is in `skills/repository/ki-repo-website-content/`.
 
 ## Boundary
 
-The three optional patterns, the `explicit-index-links` exemplar, and the head and icon rules in `ki-repo-website-content`, with `ki-repo-website` where it owns the head, and a check only where one is mechanical. No site is changed from here; each site's own icons are owner work.
+The three optional patterns, the `explicit-index-links` exemplar, and the head and icon rules in `ki-repo-website`'s [Eleventy site standard](../../../skills/repository/ki-repo-website/references/standard-eleventy-site.md), with its core standard where it owns the head, and a check only where one is mechanical. No site is changed from here; each site's own icons are owner work.
 
 ## Discussion
 

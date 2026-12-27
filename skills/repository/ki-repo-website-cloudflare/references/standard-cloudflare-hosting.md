@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:24:19Z
+ki-revised: 2026-12-27T09:50:00Z
 ki-status: in force
 ---
 
@@ -130,7 +130,7 @@ Optional when the site has a custom domain; omission is conformant and leaves th
 
 Other `assets` keys (`html_handling`, `not_found_handling`, `binding`, `run_worker_first`, `base_path`) are optional and per-site; do not require them.
 
-For `[skills.ki-repo-website-interactive]`, `assets.not_found_handling` is not optional: set it to `"single-page-application"` so browser navigation to a client-side route returns `index.html`.
+For a website that declares `implementation = "interactive"` under `[skills.ki-repo-website]`, `assets.not_found_handling` is not optional: set it to `"single-page-application"` so browser navigation to a client-side route returns `index.html`.
 
 An interactive app may instead choose a real 404 for unknown addresses, so crawlers and links see a missing page as missing. It records the choice in both places: `assets.not_found_handling = "404-page"` in the site's `wrangler.jsonc`, and `not-found-handling = "404-page"` under `[skills.ki-repo-website-cloudflare]`, whose one other key is `sites`. `WCF-24` then passes; either half alone fails, since a Wrangler value nobody declared is indistinguishable from a mistake. Record the reason in the repository's decision records.
 
@@ -247,7 +247,7 @@ This standard governs **only the site Worker** — the one that serves `dist/`. 
 - **Companion Workers** — a bot, an ingress/webhook receiver, an API, anything with a `main` entry and bindings (R2, Durable Objects and their `migrations`, KV, D1), `triggers.crons`, or `vars`/secrets → the generic `cloudflare` / `wrangler` skills. The audit notes their presence and moves on.
 - **Workers Builds build variables** — not yet a house pattern; record them in the guide when a site sets them.
 - **General Cloudflare/Workers/wrangler usage** (`wrangler dev` mechanics, general Access mechanics, bindings, secrets, deploy flags, runtime APIs) → the `cloudflare` / `wrangler` skills.
-- **Building the `dist/`** → `ki-repo-website` plus exactly one of [`ki-repo-website-content`](../../ki-repo-website-content/SKILL.md) or [`ki-repo-website-interactive`](../../ki-repo-website-interactive/SKILL.md).
+- **Building the `dist/`** → [`ki-repo-website`](../../ki-repo-website/SKILL.md) with exactly one of its content or interactive implementations.
 - **The toolchain** (Bun, lint/deps, tsconfig/biome) → `ki-engineering`.
 
 [Back to contents](#contents)

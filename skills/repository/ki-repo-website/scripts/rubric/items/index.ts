@@ -1,13 +1,15 @@
 import type { SkillRubricDefinition } from '../../shared/rubric.ts'
-import { createWebsiteCoreSession, type WebsiteCoreContext } from '../contexts/website.ts'
+import { createWebsiteRubricSession, type WebsiteRubricContext } from '../contexts/rubric.ts'
+import { APP } from './app.ts'
 import { RUBRIC } from './publication.ts'
 import { SITE } from './site.ts'
+import { WEB } from './web.ts'
 
 export default {
   contract: 1,
   name: 'ki-repo-website',
-  concern: 'generator-neutral website seam',
+  concern: 'KI website: neutral seam, content and interactive implementations',
   packageScripts: ['ki:site:build', 'ki:site:clean', 'ki:site:dev'],
-  createSession: createWebsiteCoreSession,
-  families: [RUBRIC, SITE]
-} satisfies SkillRubricDefinition<WebsiteCoreContext>
+  createSession: createWebsiteRubricSession,
+  families: [RUBRIC, SITE, WEB, APP]
+} satisfies SkillRubricDefinition<WebsiteRubricContext>

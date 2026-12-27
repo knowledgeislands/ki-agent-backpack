@@ -2,7 +2,6 @@ import { existsSync, lstatSync, readFileSync } from 'node:fs'
 import { isAbsolute, join, resolve } from 'node:path'
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 
-const TABLE = 'ki-repo-website-interactive'
 const WEBSITE_TABLE = 'ki-repo-website'
 const DEFAULT_SITE_ROOT = 'apps/site'
 const VITE_CONFIGS = ['vite.config.ts', 'vite.config.js', 'vite.config.mjs', 'vite.config.mts'] as const
@@ -69,25 +68,18 @@ const tableEvidence = (path: string) => {
   try {
     const parsed = Bun.TOML.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
     const skills = parsed.skills as Record<string, unknown> | undefined
-    const value = skills?.[TABLE]
     const website = skills?.[WEBSITE_TABLE]
-    if (value !== undefined && (!value || typeof value !== 'object' || Array.isArray(value)))
-      return {
-        applicable: false,
-        malformed: true,
-        keys: [] as string[],
-        siteRoot: DEFAULT_SITE_ROOT,
-        siteRootValid: true
-      }
-    const rawSiteRoot =
-      website && typeof website === 'object' && !Array.isArray(website)
-        ? (website as Record<string, unknown>)['site-root']
-        : undefined
+    const websiteTable =
+      website && typeof website === 'object' && !Array.isArray(website) ? (website as Record<string, unknown>) : null
+    // `implementation = "interactive"` selects this implementation; it builds the one core-selected site.
+    const selected = websiteTable?.implementation === 'interactive'
+    const rawSiteRoot = websiteTable ? websiteTable['site-root'] : undefined
     const siteRootValid = rawSiteRoot === undefined || safeSiteRoot(rawSiteRoot)
     return {
-      applicable: value !== undefined,
+      applicable: selected,
       malformed: false,
-      keys: value === undefined ? [] : Object.keys(value as Record<string, unknown>),
+      keys:
+        selected && websiteTable && Object.hasOwn(websiteTable, 'implementation-sites') ? ['implementation-sites'] : [],
       siteRoot: siteRootValid && rawSiteRoot !== undefined ? rawSiteRoot : DEFAULT_SITE_ROOT,
       siteRootValid
     }

@@ -26,7 +26,7 @@ The four learnings 5G Emerge Phase 2 sent the guild that are still missing from 
 On 8 November 2026 hnr.prj.5g-emerge-phase2 answered the guild's SKILL-HARVEST call with five learnings and their owners. The fifth, that a push to `main` deploys through Workers Builds, has landed in `ki-repo-website-cloudflare`. The other four are not in today's skills:
 
 - generated data stamped from its source's modification time, and idempotence checked by hashing two runs' output: `ki-engineering`;
-- Nunjucks helpers in Markdown and loop-generated tables: `ki-repo-website-content`, with the conform fix owned by `ki-authoring`;
+- Nunjucks helpers in Markdown and loop-generated tables: `ki-repo-website`'s [Eleventy site standard](../../../skills/repository/ki-repo-website/references/standard-eleventy-site.md), with the conform fix owned by `ki-authoring`;
 - source documents read-only, with a data queries register: `ki-acquire`;
 - rejected checklist items: `ki-authoring`.
 
