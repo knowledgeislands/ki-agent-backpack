@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "49ff04486ff52fa342425b0b37ae3a20d093b029"
+      "revision": "d35e0452baa9a8072b01a5fe890cd4cc842e279c"
     },
     "legend": {
       "mode": "auto",
@@ -42,30 +42,10 @@
           "path": "skills/keystone/ki-design/SKILL.md"
         }
       ],
-      "tag": "R12 · CM · F3",
+      "tag": "R12 · CM · F5",
       "pos": [
         32,
         64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-design-inspiration",
-      "type": "frontend",
-      "label": "ki-design-inspiration",
-      "sublabel": "design · command",
-      "sources": [
-        {
-          "path": "skills/design/ki-design-inspiration/SKILL.md"
-        }
-      ],
-      "tag": "R– · C0 · F1",
-      "pos": [
-        288,
-        188
       ],
       "size": [
         208,
@@ -84,8 +64,8 @@
       ],
       "tag": "R22 · CL · F10",
       "pos": [
-        32,
-        188
+        288,
+        64
       ],
       "size": [
         208,
@@ -96,11 +76,10 @@
   "boundaries": [
     {
       "kind": "region",
-      "label": "Design · 3 skills",
+      "label": "Design · 2 skills",
       "wraps": [
         "ki-design",
-        "ki-design-system",
-        "ki-design-inspiration"
+        "ki-design-system"
       ],
       "pad": 32
     }
@@ -121,7 +100,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "3 skills, 0 outside prerequisites, 0 outside dependents, 0 composition and 0 optional edges, read from SKILL.md frontmatter.",
+        "2 skills, 0 outside prerequisites, 0 outside dependents, 0 composition and 0 optional edges, read from SKILL.md frontmatter.",
         "Home in another area: ki-design; only edges within this area are drawn for them here, and their home area's diagram draws the rest.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T20:44:47Z
+ki-revised: 2026-12-27T09:26:45Z
 ki-status: in force
 ---
 
@@ -126,10 +126,10 @@ A lead discloses its guild the way a skill discloses its references: a little at
 3. **Family leads.** Where runtimes, Claude and Codex (the `claude` and `chatgpt` suffixes), share rules, a family lead holds them, and each runtime's delta is a reference file inside the lead skill, loaded only for that runtime, never a separate skill. `ki-env-binding`, [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md), [`ki-env-tokenomics`](../../../environment/ki-env-tokenomics/SKILL.md) and `ki-subagents` are family leads, and a runtime skill beside its lead folds into it as such a reference.
    - Each runtime reference puts its runtime text under a heading named Runtime binding: a `##` to `######` heading whose text begins with those words after any section number, as `## Runtime binding` or `### 4.2 Runtime binding`.
    - Rubric **PORT-1** passes the text under that heading, up to the next heading at the same or a higher level, so the lead declares no `ki-runtime-binding` and PORT-1 checks its portable text.
-4. **Process skills as subcommands.** Process skills that form one lifecycle become subcommands of their guild's lead, as governance skills already have modes: `ki-work next | plan | implement | accept | recap | design`, and `ki-acquire pulse`.
+4. **Process skills as subcommands.** Process skills that form one lifecycle become subcommands of their guild's lead, as governance skills already have modes: `ki-work next | plan | implement | accept | recap | design`, `ki-acquire pulse` and `ki-design inspire`.
    - Each subcommand's detail is a reference, `references/mode-<verb>.md`, loaded only when the subcommand is called.
    - A boundary the separate skill kept survives as a rule of its subcommand: `implement` never accepts its own work, and `accept` needs the owner's approval.
-   - Not every process folds: one outside a lifecycle stays a skill of its own until its guild is reviewed, as [`ki-design-inspiration`](../../../design/ki-design-inspiration/SKILL.md) does.
+   - Not every process folds: one outside a lifecycle stays a skill of its own until its guild is reviewed, as [`ki-work-forge`](../../../work/ki-work-forge/SKILL.md) does.
    - The lead's description must still fire for every way the folded work is asked for, tested with the trigger checks in [the Agent Skills standard](standard-agent-skills.md) before the separate skills go.
 
 [Back to contents](#contents)

@@ -10,7 +10,7 @@ ki-contributes: ['.ki.toml']
 description: >
   Create, audit or refresh how a repository keeps its user-interface design: token source, design guide, component
   library sorted by atomic design, the annotated board, and design work from brief to wireframe and mock-up. Use for
-  visual design method; `ki-design` covers design of any kind and `ki-design-inspiration` visual references.
+  visual design method; `ki-design` covers design of any kind, and `ki-design inspire` visual references.
 argument-hint: 'audit [dir] | conform [dir] | help | educate [dir] | refresh'
 ---
 
@@ -27,7 +27,7 @@ You are applying the **Knowledge Islands Design System standard** - one way to k
 5. **The floor** - four requirements every adopting design system meets: one home for values, readable contrast, meaning never by colour alone, and keyboard parity.
 6. **The mechanical checker** - `ki repo audit --skill ki-design-system` checks the `.ki.toml` declaration, that the token sources, design guide and design checks exist, that the guide names its token sources, and that the guide repeats no literal colour value, and warns where the design system folder is missing or a view's copy names no publishing account.
 
-A repository's own design guide, tokens and decisions stay with that repository. The formats of guides, Specifications, Decision Records and work records stay with [`ki-guides`](../../authoring/ki-guides/SKILL.md), [`ki-specs`](../../authoring/ki-specs/SKILL.md), [`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md) and [`ki-work-roadmap`](../../work/ki-work-roadmap/SKILL.md); token build mechanics for content sites stay with [`ki-repo-website`](../../repository/ki-repo-website/SKILL.md). Design of any kind stays with `ki-design`, visual references with [`ki-design-inspiration`](../ki-design-inspiration/SKILL.md), and packaging a web component library with [`ki-repo-packages`](../../repository/ki-repo-packages/SKILL.md).
+A repository's own design guide, tokens and decisions stay with that repository. The formats of guides, Specifications, Decision Records and work records stay with [`ki-guides`](../../authoring/ki-guides/SKILL.md), [`ki-specs`](../../authoring/ki-specs/SKILL.md), [`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md) and [`ki-work-roadmap`](../../work/ki-work-roadmap/SKILL.md); token build mechanics for content sites stay with [`ki-repo-website`](../../repository/ki-repo-website/SKILL.md). Design of any kind stays with `ki-design`, visual references with [`ki-design inspire`](../../keystone/ki-design/references/mode-inspire.md), and packaging a web component library with [`ki-repo-packages`](../../repository/ki-repo-packages/SKILL.md).
 
 ## Operating modes
 

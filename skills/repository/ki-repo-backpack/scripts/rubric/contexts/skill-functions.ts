@@ -145,7 +145,7 @@ export const FUNCTIONAL_AREAS: readonly FunctionalArea[] = [
     title: 'Design',
     short: 'design',
     purpose: 'shape how products look and feel',
-    groups: [{ skills: ['ki-design', 'ki-design-system', 'ki-design-inspiration'] }]
+    groups: [{ skills: ['ki-design', 'ki-design-system'] }]
   }
 ]
 

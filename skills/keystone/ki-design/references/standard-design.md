@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:44:54Z
+ki-revised: 2026-12-27T09:26:45Z
 ki-status: in force
 ---
 
@@ -50,6 +50,7 @@ The shaping of a design, technical or visual, from its brief to the choices it s
 - The format of a design document: `ki-authoring`'s [design format](../../ki-authoring/references/standard-formats-design.md).
 - The review every kind shares: `ki-authoring`'s [review standard](../../ki-authoring/references/standard-review.md).
 - The forms of decision records, specifications and diagrams: Authoring's skills.
+- Finding visual references in curated galleries: [the inspiration standard](standard-inspiration.md).
 
 [Back to contents](#contents)
 
@@ -74,7 +75,7 @@ The rules, part by part.
 
 ### 4.1 What design covers
 
-The Design guild covers all design, technical as well as visual. Its two architects are two makers in `ki-work-package`'s [role catalogue](../../../work/ki-work-package/references/standard-roles.md#43-role-catalogue), since their responsibilities differ: the information architect, `information-architect` 📐, shapes the structure, naming, navigation and models of a handed-off piece, and the technical architect, `technical-architect` 🏗️, its components, data, interfaces and technology choices. `ki-design` leads the guild; `ki-design-system` is its member for visual design and [`ki-design-inspiration`](../../../design/ki-design-inspiration/SKILL.md) for visual references. Technical design stays in the lead until it needs a member of its own.
+The Design guild covers all design, technical as well as visual. Its two architects are two makers in `ki-work-package`'s [role catalogue](../../../work/ki-work-package/references/standard-roles.md#43-role-catalogue), since their responsibilities differ: the information architect, `information-architect` 📐, shapes the structure, naming, navigation and models of a handed-off piece, and the technical architect, `technical-architect` 🏗️, its components, data, interfaces and technology choices. `ki-design` leads the guild, and its `inspire` subcommand finds visual references under [the inspiration standard](standard-inspiration.md); `ki-design-system` is its member for visual design. Technical design stays in the lead until it needs a member of its own.
 
 [Back to contents](#contents)
 

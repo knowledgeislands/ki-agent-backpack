@@ -141,6 +141,17 @@ no = [
   "Package our web component library as vendored packages with a Storybook",
 ]
 
+[ki-design]
+yes = [
+  "Collect visual references and inspiration for a new landing page",
+  "Find design inspiration in curated galleries for our documentation site's navbar",
+  "Find motion references and a direction for a restrained product page",
+  "Start a design: write the brief and weigh the options before we build",
+]
+no = [
+  "Set up the design token source and design guide for this app",
+]
+
 [ki-repo-packages]
 yes = [
   "Audit the packages repository whose source trees consumers vendor",

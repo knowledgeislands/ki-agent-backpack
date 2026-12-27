@@ -9,22 +9,23 @@ ki-depends-on: []
 ki-shared-dependencies: [ki-skills:rubric]
 description: >
   Lead the Design guild: how any design, technical or visual, is shaped before it is written down, from a brief
-  through options and review, and each kind's levels. Use to start or review a design, or to find the design skill
-  for it; `ki-design-system` owns interface design, `ki-work design` shaping a Project, and Authoring's skills the
-  records a design leaves.
-argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
+  through options and review, and each kind's levels. Use to start or review a design, to find the design skill for
+  it, or for `inspire`: design inspiration and visual references for a website, app or component from curated
+  galleries, turned into directions for navigation, sections, calls to action, grids, colour and motion.
+  `ki-design-system` owns interface design, `ki-work design` shaping a Project, `ki-repo-website` site structure, and
+  Authoring's skills the records a design leaves.
+argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | inspire <website-app-or-component> | refresh'
 ---
 
 # Design
 
-The Design guild covers all design, technical as well as visual, with two architects among its makers: the information architect for a piece's structure, naming, navigation and models, and the technical architect for its components, data, interfaces and technology choices. This skill says how a design is shaped, from a brief through options and review, each kind's levels, and which member or neighbouring skill takes each kind. [The design standard](references/standard-design.md) holds the rules.
+The Design guild covers all design, technical as well as visual, with two architects among its makers: the information architect for a piece's structure, naming, navigation and models, and the technical architect for its components, data, interfaces and technology choices. This skill says how a design is shaped, from a brief through options and review, each kind's levels, and which member or neighbouring skill takes each kind. [The design standard](references/standard-design.md) holds the rules. Its `inspire` subcommand finds visual references in a curated collection of design galleries, under [the inspiration standard](references/standard-inspiration.md).
 
 Design shapes; Authoring writes down. A design is written down as a design document, in `ki-authoring`'s [design format](../ki-authoring/references/standard-formats-design.md), under `docs/design/`, which selects this skill among a repository's documentation roots. This skill owns its life cycle and where it lives: every design has a durable, browsable home in the repository it benefits, never only a work package or a maker's delivery folder; only current work and live alternatives stay listed, and the rest is deleted, since Git keeps it; and every design folder has a readable page, `docs/design/_index.md`, with an `_index.json` sidecar beside it ([4.4](references/standard-design.md#44-where-a-design-is-written-down)). The choices, contracts and architecture a design settles go to Authoring's other skills, linked from it: a decision record, a specification and diagrams.
 
 ## Members
 
 - **[`ki-design-system`](../../design/ki-design-system/SKILL.md)** for interface design: how a repository keeps its tokens, design guide, design specifications and checks, the three levels of visual design (information architecture, wireframes and mock-ups), and the component library.
-- **[`ki-design-inspiration`](../../design/ki-design-inspiration/SKILL.md)** for visual references: curated galleries turned into directions for a website or component.
 
 ## Neighbours
 
@@ -36,7 +37,7 @@ Technical design stays in this skill until it needs a member of its own.
 
 ## Operating modes
 
-For `help`, `-h`, `?` or no recognised mode, explain the guild, how a design is shaped and which skill takes each kind, without changing anything; offer a mode choice only in an interactive session.
+For `help`, `-h`, `?` or no recognised mode, explain the guild, how a design is shaped and which skill takes each kind, without changing anything; offer a mode choice only in an interactive session. With a request for visual references or design inspiration and no mode, infer INSPIRE.
 
 ### Mode AUDIT
 
@@ -50,6 +51,10 @@ Run AUDIT, then `ki repo conform --skill ki-design --repo <repo> --dry-run`. The
 
 Start a design: write the brief, as the Introduction of a draft design document, name the kind and the level it starts at, and route visual design to `ki-design-system` and a Project's shape to `ki-work design`.
 
+### Mode INSPIRE
+
+`inspire <website-app-or-component>` finds visual references for the current website, app or component in curated galleries and turns the selected examples into practical directions for navigation, sections, calls to action, grids, motion, and other UI patterns. Follow [the inspire procedure](references/mode-inspire.md), under [the inspiration standard](references/standard-inspiration.md).
+
 ### Mode REFRESH
 
-REFRESH writes only in the canonical `ki-agent-backpack` repository; from an installed copy, stop and redirect there. Read [the sources](references/sources.md), compare the standard with the sources it rests on, then make and verify the smallest correction.
+REFRESH writes only in the canonical `ki-agent-backpack` repository; from an installed copy, stop, report suggested updates and route them there. Read [the sources](references/sources.md), compare the standard with the sources it rests on, then make and verify the smallest correction. The inspiration collection is refreshed as [the inspiration standard's 4.6](references/standard-inspiration.md#46-refreshing-the-collection) sets.
