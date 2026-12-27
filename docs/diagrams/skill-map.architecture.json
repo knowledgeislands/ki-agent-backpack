@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "db1a60528d636a414ad90617bdc1137b69841e48"
+      "revision": "49f650700849f024a63fafec987ff6eceb76edc4"
     },
     "legend": {
       "mode": "auto",
@@ -717,25 +717,6 @@
       ]
     },
     {
-      "id": "ki-design-inspiration",
-      "type": "frontend",
-      "label": "ki-design-inspiration",
-      "sublabel": "design · command",
-      "sources": [
-        {
-          "path": "skills/design/ki-design-inspiration/SKILL.md"
-        }
-      ],
-      "pos": [
-        920,
-        1612
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-diagrams",
       "type": "database",
       "label": "ki-diagrams",
@@ -1092,10 +1073,9 @@
     },
     {
       "kind": "region",
-      "label": "Design · 2 skills",
+      "label": "Design · 1 skill",
       "wraps": [
-        "ki-design-system",
-        "ki-design-inspiration"
+        "ki-design-system"
       ],
       "pad": 24
     },
@@ -1154,7 +1134,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "42 skills in 8 concerns and 10 functional areas: 3 always on, 14 automatic, 20 opt-in, 5 commands.",
+        "41 skills in 8 concerns and 10 functional areas: 3 always on, 14 automatic, 20 opt-in, 4 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

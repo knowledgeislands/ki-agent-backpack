@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 42 skills: 37 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 41 skills: 37 governance skills, 3 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -129,19 +129,9 @@ Create or audit repository Specifications: accepted behaviour and quality requir
 
 ### Design
 
-#### `ki-design-inspiration`
-
-Find design inspiration for websites, apps and components in curated galleries and turn selected examples into practical directions for navigation, sections, calls to action, grids, motion, and other UI patterns. Use for visual references and adaptation ideas; website repository structure belongs to `ki-repo-website`, and keeping a design system to `ki-design-system`.
-
-- **Kind:** Process
-- **Applicability:** Invocation Only
-- **Arguments:** `help | inspire <website-app-or-component> | refresh`
-- **Dependencies:** None
-- **Runtime:** Portable
-
 #### `ki-design-system`
 
-Create, audit or refresh how a repository keeps its user-interface design: token source, design guide, component library sorted by atomic design, the annotated board, and design work from brief to wireframe and mock-up. Use for visual design method; `ki-design` covers design of any kind and `ki-design-inspiration` visual references.
+Create, audit or refresh how a repository keeps its user-interface design: token source, design guide, component library sorted by atomic design, the annotated board, and design work from brief to wireframe and mock-up. Use for visual design method; `ki-design` covers design of any kind, and `ki-design inspire` visual references.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
@@ -228,12 +218,12 @@ Lead the Authoring guild and govern KI document formats, the one review shape, M
 
 #### `ki-design`
 
-Lead the Design guild: how any design, technical or visual, is shaped before it is written down, from a brief through options and review, and each kind's levels. Use to start or review a design, or to find the design skill for it; `ki-design-system` owns interface design, `ki-work design` shaping a Project, and Authoring's skills the records a design leaves.
+Lead the Design guild: how any design, technical or visual, is shaped before it is written down, from a brief through options and review, and each kind's levels. Use to start or review a design, to find the design skill for it, or for `inspire`: design inspiration and visual references for a website, app or component from curated galleries, turned into directions for navigation, sections, calls to action, grids, colour and motion. `ki-design-system` owns interface design, `ki-work design` shaping a Project, `ki-repo-website` site structure, and Authoring's skills the records a design leaves.
 
 - **Kind:** Governance
 - **Leads:** Design
 - **Applicability:** Detected
-- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
+- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | inspire <website-app-or-component> | refresh`
 - **Dependencies:** None
 - **Runtime:** Portable
 

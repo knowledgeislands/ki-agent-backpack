@@ -37,7 +37,7 @@ Technical design stays in this skill until it needs a member of its own.
 
 ## Operating modes
 
-For `help`, `-h`, `?` or no recognised mode, explain the guild, how a design is shaped and which skill takes each kind, without changing anything; offer a mode choice only in an interactive session. With a request for visual references or design inspiration and no mode, infer INSPIRE.
+For `help`, `-h`, `?` or no recognised mode, explain the guild, how a design is shaped and which skill takes each kind, without changing anything; offer a mode choice only in an interactive session. With a request for visual references, design inspiration or ideas for a site's, app's or component's look and no mode, infer INSPIRE, as with each of [the inspiration examples](references/standard-inspiration.md#51-examples).
 
 ### Mode AUDIT
 
