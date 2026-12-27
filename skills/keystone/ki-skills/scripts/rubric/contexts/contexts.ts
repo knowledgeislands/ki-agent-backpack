@@ -138,9 +138,7 @@ type CollisionTarget = {
 
 /** The repository's lexical trigger cases, when it keeps them. */
 export type TriggerCaseEvidence =
-  | { state: 'absent' }
-  | { state: 'unreadable'; issue: string }
-  | { state: 'read'; cases: TriggerCases }
+  { state: 'absent' } | { state: 'unreadable'; issue: string } | { state: 'read'; cases: TriggerCases }
 
 export type CollisionRubricContext = { targets: readonly CollisionTarget[]; triggerCases?: TriggerCaseEvidence }
 

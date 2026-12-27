@@ -31,9 +31,7 @@ export type ServerEntry =
       rigs?: readonly string[]
     }
 export type SourceState =
-  | { kind: 'absent' }
-  | { kind: 'invalid'; message: string }
-  | { kind: 'valid'; entries: readonly ServerEntry[] }
+  { kind: 'absent' } | { kind: 'invalid'; message: string } | { kind: 'valid'; entries: readonly ServerEntry[] }
 
 const CLIENT_TRANSPORTS: Readonly<Record<Client, readonly Transport[]>> = {
   mcporter: ['http', 'sse'],

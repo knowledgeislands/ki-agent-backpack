@@ -35,8 +35,7 @@ export type GitFacts = {
  * never runs Git or `mgit` itself.
  */
 export type GitCleanEvidence =
-  | { state: 'unavailable'; reason: string }
-  | { state: 'available'; staleDays: number; facts: GitFacts }
+  { state: 'unavailable'; reason: string } | { state: 'available'; staleDays: number; facts: GitFacts }
 
 export type GitRubricContext = {
   rubric?: RubricPublicationContext

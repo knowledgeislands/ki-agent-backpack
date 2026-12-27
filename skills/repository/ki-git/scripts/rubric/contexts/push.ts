@@ -17,9 +17,7 @@ export type PushSentence = { file: string; line: number; text: string }
 export type PushException = { reason: string; granted: string }
 
 export type PushExceptionEvidence =
-  | { state: 'none' }
-  | { state: 'recorded'; exception: PushException }
-  | { state: 'malformed'; problem: string }
+  { state: 'none' } | { state: 'recorded'; exception: PushException } | { state: 'malformed'; problem: string }
 
 export type PushEvidence = {
   readonly sentences: readonly PushSentence[]

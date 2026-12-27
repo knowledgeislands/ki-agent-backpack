@@ -52,9 +52,7 @@ const checkoutsByCode = (environment: NodeJS.ProcessEnv): readonly (readonly [st
 const OLD_FORMS = ['status', 'assignee'] as const
 
 type Found =
-  | { readonly status: unknown; readonly assignee: unknown; readonly old: readonly string[] }
-  | 'missing'
-  | 'held'
+  { readonly status: unknown; readonly assignee: unknown; readonly old: readonly string[] } | 'missing' | 'held'
 
 const readRecord = (checkout: string, id: string): Found => {
   // The checkout declares its own held paths: a held roadmap folder or record is never listed, stat'd or opened.

@@ -92,9 +92,7 @@ export type GuardedMechanicalRubric<Context> = MechanicalRubricBase<Context> & {
 }
 
 export type MechanicalRubric<Context> =
-  | AutomaticMechanicalRubric<Context>
-  | DiagnosticMechanicalRubric<Context>
-  | GuardedMechanicalRubric<Context>
+  AutomaticMechanicalRubric<Context> | DiagnosticMechanicalRubric<Context> | GuardedMechanicalRubric<Context>
 
 export type MechanicalRemediation = MechanicalRubric<never>['remediation']
 
