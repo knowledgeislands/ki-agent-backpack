@@ -41,7 +41,7 @@ import {
   ZONES
 } from './layout.ts'
 import { createLiveArtifactsSession, type LiveArtifactsRubricContext } from './live-artifacts.ts'
-import { createPrincipalSession, type PrincipalContext, retiredAreaFolder } from './principal.ts'
+import { createPrincipalSession, memberOfCapital, type PrincipalContext, retiredAreaFolder } from './principal.ts'
 import { parseStrictYaml } from './strict-yaml.ts'
 
 export { ZONES }
@@ -135,8 +135,9 @@ const retiredAreaFile = (relativePath: string, inbound: string, outbound: string
 }
 
 const delegatedNoteTypeRecord = (relativePath: string, inbound: string): boolean => {
-  // The roadmap's records and a Capital's Project registry are `ki-work-roadmap`'s and `ki-work`'s.
-  if (relativePath.startsWith(`${DOCS}/roadmap/`)) return true
+  // The roadmap's records and a Capital's Project registry are `ki-work-roadmap`'s and `ki-work`'s, and so are a
+  // Capital's ideas, which the folder makes ideas without any note type.
+  if (relativePath.startsWith(`${DOCS}/roadmap/`) || relativePath.startsWith(`${DOCS}/ideas/`)) return true
 
   const segments = relativePath.split('/')
   return (
@@ -801,7 +802,18 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       child.name
     )
   }
+  // A territory's ideas stand only in its Capital, so a base that names another Capital keeps no docs/ideas/.
+  const capital = memberOfCapital(root)
   for (const child of childrenOf(root, tree, DOCS, blocked)) {
+    if (child.folder && child.name === 'ideas' && capital) {
+      add(
+        'WARN',
+        'ZONE-1',
+        `${DOCS}/ideas/ stands outside the territory's Capital: ideas belong in the Capital's docs/ideas/, in ${capital}.`,
+        `${DOCS}/ideas/`
+      )
+      continue
+    }
     if (child.name.startsWith('.') || (child.folder ? DOCS_FOLDERS.has(child.name) : child.name === FOLDER_PAGE))
       continue
     if (child.folder && isGraphFolder(join(root, DOCS, child.name))) continue

@@ -63,7 +63,7 @@ const NOTE_1C: RubricItem<KbNoteContext> = {
   code: 'NOTE-1c',
   title: 'explicit note type metadata',
   description:
-    "Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; a typed document, whose ki-document-type names a format as <word>@<ref>, or one still naming it in the old-form type, is not a note and follows its own format, which ki-authoring's format checks read; roadmap records and the Project registry under docs/roadmap/, and checkpoint records, remain with their owning skills; a retired working-area folder's contents, left to its folder warning, and a declared shared store's notes are not read for it.",
+    "Every KB-owned note frontmatter declares ki-note-type and never the retired handoff classification; an old note_type or type field warns and is not read; a typed document, whose ki-document-type names a format as <word>@<ref>, or one still naming it in the old-form type, is not a note and follows its own format, which ki-authoring's format checks read; roadmap records and the Project registry under docs/roadmap/, a Capital's ideas under docs/ideas/, and checkpoint records, remain with their owning skills; a retired working-area folder's contents, left to its folder warning, and a declared shared store's notes are not read for it.",
   sources: [FRONTMATTER],
   mechanical: {
     level: 'FAIL',

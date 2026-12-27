@@ -186,14 +186,14 @@ const ROAD_10: RubricItem<RoadmapAuditContext> = {
   code: 'ROAD-10',
   title: 'the ideas folder lists one file per idea',
   description:
-    "Where a repository keeps `docs/ideas/`, a Capital's ideation, each idea is one flat lowercase kebab-case Markdown file whose front matter carries its `title` and names any Project in `ki-project`, never a plain `project:` field, and the folder page `_index.md` lists every idea file and nothing else. The check reads only `docs/ideas/` and does not apply until it exists, so ideas still waiting where the territory kept them before are neither read nor warned on.",
+    "Where a repository keeps `docs/ideas/`, a Capital's ideation, each idea is one flat lowercase kebab-case Markdown file whose front matter carries its `title`, names any Project in `ki-project`, never a plain `project:` field, and carries no `ki-id`, `ki-horizon` or `ki-status`, and the folder page `_index.md` links every idea file and no file missing from the folder. A repository that names another repository as its Capital keeps no `docs/ideas/`, since ideas belong in the territory's Capital. The check reads only `docs/ideas/` and does not apply until it exists, so an idea a Capital still keeps in `+/_harbour/` is neither read nor warned on.",
   sources: [`${SOURCE}#46-ideas-and-graduation`],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
       guidance:
-        'Give each idea one flat kebab-case file with a `title` and any `ki-project` or `ki-theme` in its front matter, list it in `docs/ideas/_index.md`, and remove a list entry whose file has gone.'
+        "Give each idea one flat kebab-case file with a `title` and any `ki-project` or `ki-theme` in its front matter and no record field, list it in `docs/ideas/_index.md`, remove a list entry whose file has gone, and move ideas kept outside the Capital into the Capital's `docs/ideas/`."
     },
     audit: {
       phase: 'INSPECT',

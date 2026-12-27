@@ -125,7 +125,7 @@ A host base may hold some of its zones, or Pillars within them, in a partial kno
 - Each of the four zones must resolve to a readable directory, in lowercase. It warns while a zone stands under its old capitalised name, the base being audited where it stands.
 - A folder at the top level that holds a zone wraps it, and warns for that reason.
 - A file at the root that is not one of the root list's warns, naming where it belongs.
-- A `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it. Any other folder at the top level, or in `docs/` beside its five, warns too.
+- A `Streams/` folder is the old position of the roadmap and the registry and warns, the one-time migration moving its contents to `docs/roadmap/`, and no check reads inside it. Any other folder at the top level, or in `docs/` beside its six, warns too, and so does `docs/ideas/` in a repository whose `.ki.toml` names another repository as its Capital, since ideas belong in the territory's Capital.
 - Any folder carrying `_graph.md`, exact in case, at the top level or in `docs/`, is a graph folder and is accepted, whatever its name. A `knowledge/` or `graph/` folder without it is a plain folder and warns, until it gains `_graph.md`.
 - Hidden files and folders, such as `.github`, `.claude`, `.meta/` and `.mgit.toml`, stay at the root and are passed over, and so are untracked or ignored folders, such as `tmp/`.
 

@@ -634,6 +634,35 @@ test('roadmap records and active checkpoints delegate note-type metadata to thei
   ])
 })
 
+test("the roadmap standard's example idea in docs/ideas/ passes the KB audit", () => {
+  const repository = createBase()
+  const standard = readFileSync(
+    join(import.meta.dir, '../../../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md'),
+    'utf8'
+  )
+  const example = /\*\*The ideas folder\.\*\*[\s\S]*?```markdown\n([\s\S]*?)```/u.exec(standard)?.[1]
+  expect(example).toContain('title: Lantern views')
+  mkdirSync(join(repository, 'docs', 'ideas'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'ideas', 'lantern-views.md'), example ?? '')
+  writeFileSync(
+    join(repository, 'docs', 'ideas', '_index.md'),
+    '# Ideas\n\n- [Lantern views](lantern-views.md): the phone shows the views.\n'
+  )
+
+  const findings = collectKbAuditEvidence(repository)
+  expect(findings.filter((finding) => finding.code === 'NOTE-1c')).toEqual([
+    { level: 'PASS', code: 'NOTE-1c', message: 'KB-owned notes declare ki-note-type.' }
+  ])
+  expect(
+    findings.filter(
+      (finding) =>
+        finding.level !== 'PASS' &&
+        finding.level !== 'NOT_APPLICABLE' &&
+        `${finding.subject ?? ''} ${finding.message}`.includes('docs/ideas')
+    )
+  ).toEqual([])
+})
+
 test('package files left under the retired +/_WORK/ area are out of place, pointing to the Cairn store', () => {
   const repository = createBase()
   const records = [
@@ -797,6 +826,31 @@ test('an old Streams/ warns once under ZONE-1, and nothing inside it is read', (
   ])
   for (const code of ['NOTE-1b', 'NOTE-1c', 'LINK-1'])
     expect(findings.find((finding) => finding.code === code)?.level, code).toBe('PASS')
+})
+
+test('ZONE-1 accepts docs/ideas/ in a Capital and warns on it in a repository that names another Capital', () => {
+  const repository = createBase()
+  const zoneOne = () =>
+    collectKbAuditEvidence(repository).filter((finding) => finding.code === 'ZONE-1' && finding.level !== 'PASS')
+  mkdirSync(join(repository, 'docs', 'ideas'), { recursive: true })
+  writeFileSync(join(repository, 'docs', 'ideas', '_index.md'), '# Ideas\n')
+  expect(zoneOne()).toEqual([])
+  writeFileSync(
+    join(repository, '.ki.toml'),
+    '[skills.ki-repo]\nrepository = "ki-principal"\ncapital = "ki-principal"\n\n[skills.ki-repo-kb]\n'
+  )
+  expect(zoneOne()).toEqual([])
+  writeFileSync(
+    join(repository, '.ki.toml'),
+    '[skills.ki-repo]\nrepository = "tools-ki"\ncapital = "ki-principal"\n\n[skills.ki-repo-kb]\n'
+  )
+  expect(zoneOne()).toEqual([
+    expect.objectContaining({
+      level: 'WARN',
+      message: expect.stringContaining("docs/ideas/ stands outside the territory's Capital"),
+      subject: 'docs/ideas/'
+    })
+  ])
 })
 
 test('ZONE-1 accepts the shared folders, the zones and any graph folder, and warns on any other folder', () => {

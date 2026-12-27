@@ -154,17 +154,33 @@ const plainProject = (root: string, blocked: HeldGuard): string[] => {
 const regular = (path: string): boolean =>
   existsSync(path) && !lstatSync(path).isSymbolicLink() && lstatSync(path).isFile()
 
-const isCapital = (root: string): boolean => {
+/** The base's own `[skills.ki-repo]` table, or undefined when `.ki.toml` is absent, linked or unreadable. */
+const repoTable = (root: string): Record<string, unknown> | undefined => {
   const path = join(root, '.ki.toml')
-  if (!regular(path)) return false
+  if (!regular(path)) return undefined
   try {
     const skills = (Bun.TOML.parse(readFileSync(path, 'utf8')) as { skills?: Record<string, Record<string, unknown>> })
       .skills
-    const table = skills?.['ki-repo']
-    return typeof table?.capital === 'string' && table.capital === table.repository
+    return skills?.['ki-repo']
   } catch {
-    return false
+    return undefined
   }
+}
+
+const isCapital = (root: string): boolean => {
+  const table = repoTable(root)
+  return typeof table?.capital === 'string' && table.capital === table.repository
+}
+
+/**
+ * The territory's Capital when the base names one that is not itself, so it is detectably a member repository; and
+ * undefined when it is the Capital or names none, so nothing is assumed of it.
+ */
+export const memberOfCapital = (root: string): string | undefined => {
+  const table = repoTable(root)
+  return typeof table?.capital === 'string' && table.capital !== '' && table.capital !== table.repository
+    ? table.capital
+    : undefined
 }
 
 /** The context of a wholly held repository: nothing is read, and no check has anything to say but that. */

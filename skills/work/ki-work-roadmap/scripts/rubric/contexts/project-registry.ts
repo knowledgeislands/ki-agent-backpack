@@ -50,6 +50,16 @@ const skillsTable = (root: string): Record<string, unknown> | undefined => {
 
 const repoTable = (root: string): Record<string, unknown> | undefined => table(skillsTable(root)?.['ki-repo'])
 
+/**
+ * The territory's Capital when a checkout names one that is not itself, so it is detectably a member repository; and
+ * undefined when it is the Capital or names none, so nothing is assumed of it.
+ */
+export const memberOfCapital = (root: string): string | undefined => {
+  const own = repoTable(root)
+  const capital = own?.capital
+  return typeof capital === 'string' && capital !== '' && own?.repository !== capital ? capital : undefined
+}
+
 /** The local ki registry: `$KI_STATE_HOME`, else `$XDG_STATE_HOME/ki`, else `~/.local/state/ki`. */
 export const kiRegistryPath = (environment: NodeJS.ProcessEnv = process.env): string => {
   if (environment.KI_STATE_HOME) return join(environment.KI_STATE_HOME, 'registry.toml')
