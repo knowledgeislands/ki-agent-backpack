@@ -21,12 +21,8 @@ const tableAt = (configuration: unknown, name: string): Record<string, unknown> 
 export const resolveSelectedAdapter = (configuration: unknown): AdapterDecision => {
   const selection = tableAt(configuration, 'ki-work')
   const adapter = selection?.adapter
-  const owners = {
-    // The one local adapter, in both shapes.
-    roadmap: { owner: 'ki-work-roadmap', recordRoot: 'docs/roadmap/items' },
-    // The remote Linear adapter's configuration is its linear_ keys in [skills.ki-work] itself.
-    linear: { owner: 'ki-work' }
-  } as const
+  // The one local adapter; the remote Linear adapter's configuration is its linear_ keys in [skills.ki-work] itself.
+  const local = { owner: 'ki-work-roadmap', recordRoot: 'docs/roadmap/items' } as const
   if (adapter !== 'roadmap' && adapter !== 'linear')
     return { kind: 'refusal', reason: 'No supported configured change-management adapter is available.' }
   if (adapter === 'linear')
@@ -37,10 +33,9 @@ export const resolveSelectedAdapter = (configuration: unknown): AdapterDecision 
           adapter,
           reason: `${adapter} process execution is not implemented; stop without writes.`
         }
-  const definition = owners[adapter]
-  if (!tableAt(configuration, definition.owner))
-    return { kind: 'refusal', reason: `Selected ${adapter} adapter lacks its required ${definition.owner} table.` }
-  return { kind: 'local', adapter, owner: definition.owner, recordRoot: definition.recordRoot }
+  if (!tableAt(configuration, local.owner))
+    return { kind: 'refusal', reason: `Selected ${adapter} adapter lacks its required ${local.owner} table.` }
+  return { kind: 'local', adapter, owner: local.owner, recordRoot: local.recordRoot }
 }
 
 export type Candidate = {

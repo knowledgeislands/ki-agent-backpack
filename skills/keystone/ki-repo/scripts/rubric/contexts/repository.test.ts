@@ -1122,6 +1122,25 @@ describe('repository kind and Knowledge Base stores', () => {
     }
   })
 
+  test('warns on a leftover ki-work-linear table, naming the linear_ prefix and the lifecycle table', async () => {
+    const root = repository()
+    writeFileSync(
+      join(root, '.ki.toml'),
+      `${project}[skills.ki-work-linear]\nteam = "KI"\n\n[skills.ki-work-linear.lifecycle]\nready = "Todo"\n`
+    )
+    expect(
+      (
+        await collectAuditFindings([root], undefined, [{ skill: 'ki-work-linear', successor: 'ki-work' }])
+      ).findings.filter((finding) => finding.code === 'STRUCT-2')
+    ).toEqual([
+      expect.objectContaining({
+        level: 'WARN',
+        message:
+          'declares the retired [skills.ki-work-linear], whose settings belong to ki-work — remove it, moving any setting it needs under [skills.ki-work], giving each setting the linear_ prefix and moving its lifecycle table to [skills.ki-work.linear_lifecycle]'
+      })
+    ])
+  })
+
   test('warns on a retired skill table the ki command skipped, naming the skill that takes its settings', async () => {
     const root = repository()
     writeFileSync(join(root, '.ki.toml'), `${project}[skills.ki-old-widget]\n`)

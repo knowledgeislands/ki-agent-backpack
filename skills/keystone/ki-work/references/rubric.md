@@ -29,7 +29,7 @@ One declared, locally resolvable, applicable forward-work adapter, with no impli
 
 → [standard](standard-linear-adapter.md)
 
-One declared Linear team with matching shared selection, and inspectable local workflow metadata, conflict owner, and separate relationship meanings; not applicable where `linear` is not selected.
+One declared Linear team with matching shared selection, and inspectable local workflow metadata, conflict owner, and separate relationship meanings; not applicable where `linear` is not selected and no `linear_` key is declared.
 
 - **LINEAR-1 [M] — explicit Linear adapter** — The repository selects and configures one Linear team. (standard-linear-adapter.md#41-configuration-and-local-inspection)
   - _Remediation:_ diagnostic — Select linear and declare one uppercase Linear team key.

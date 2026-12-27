@@ -207,13 +207,12 @@ const DATA_MAPS = new Set([
   'ki-env-tokenomics.budgets',
   'ki-env-tokenomics.model_tier_bindings',
   'ki-work-github-issues.lifecycle',
-  'ki-work-linear.lifecycle',
   'ki-work.linear_lifecycle',
   'ki-work-roadmap.areas'
 ])
 
 /** A retired skill's leftover tables are STRUCT-2's to report, so the layout rule does not read them. */
-const RETIRED_OWNERS = new Set(['ki-trades'])
+const RETIRED_OWNERS = new Set(['ki-trades', 'ki-work-linear'])
 
 const KEY = String.raw`(?:"([^"\\]+)"|'([^']+)'|([A-Za-z0-9_-]+))`
 // Array-of-tables headings declare records, not fixed-field grouping subtables.

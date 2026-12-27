@@ -5,7 +5,7 @@ export const LINEAR: RubricFamily<ChangeManagementRubricContext, ChangeManagemen
   code: 'LINEAR',
   title: 'Linear adapter',
   description:
-    'One declared Linear team with matching shared selection, and inspectable local workflow metadata, conflict owner, and separate relationship meanings; not applicable where `linear` is not selected.',
+    'One declared Linear team with matching shared selection, and inspectable local workflow metadata, conflict owner, and separate relationship meanings; not applicable where `linear` is not selected and no `linear_` key is declared.',
   standard: 'standard-linear-adapter.md',
   selectContext: (context) => context.linear,
   items: [

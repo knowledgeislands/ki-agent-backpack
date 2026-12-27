@@ -999,7 +999,9 @@ const RETIRED_TABLE_GUIDANCE: Readonly<Record<string, string>> = {
   'ki-env-tokenomics-claude':
     '; where supported_runtimes does not declare claude-code, set claude_evidence = true there instead',
   'ki-env-tokenomics-chatgpt':
-    '; where supported_runtimes does not declare chatgpt-codex, set chatgpt_evidence = true there instead'
+    '; where supported_runtimes does not declare chatgpt-codex, set chatgpt_evidence = true there instead',
+  'ki-work-linear':
+    ', giving each setting the linear_ prefix and moving its lifecycle table to [skills.ki-work.linear_lifecycle]'
 }
 const retiredTableMessage = ({ skill, successor }: RetiredSkillTable): string =>
   successor === null

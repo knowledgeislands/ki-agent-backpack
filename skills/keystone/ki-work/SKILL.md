@@ -13,8 +13,8 @@ description: >
   Lead the Work guild: choose, plan, deliver, accept and recap work. Use `next` to capture prospective work or decide
   what comes next, `plan` to ready selected work, `implement` to deliver a pulled record to review, `accept` to close or
   cancel records, `recap` for a session recap or handoff, `design` to shape a new Project; also audit, choose or
-  configure a repository's forward-work adapter: the local roadmap, or Linear's team, lifecycle mapping and
-  remote-write safety.
+  configure a repository's forward-work adapter: the local roadmap, or Linear's team, lifecycle mapping, hierarchy,
+  dependencies, closure and remote-write safety.
 argument-hint: 'accept <work> | accept prune [<record-or-glob>...] | audit <repo> | conform <repo> | design start <subject> | design resume <id> | educate <repo> | help | implement <work> | next [--review] | next defer <item> <horizon> | plan <work>... | recap [--runtime <runtime>] [--transcript <session-file>] | refresh'
 ---
 

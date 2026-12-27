@@ -311,6 +311,11 @@ example = "example/client"
 
 [skills.ki-trades.territory.subtypes]
 shared = "Example."
+
+[skills.ki-work-linear]
+
+[skills.ki-work-linear.lifecycle]
+ready = "Todo"
 `)
     expect(issues).toEqual([
       'line 8: [skills.ki-repo.territory] groups fields in a subtable; use a subtable only for a data map, and put fixed keys in [skills.ki-repo]',
