@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:28:41Z
+ki-revised: 2026-12-27T10:00:07Z
 ki-status: in force
 ---
 
@@ -79,7 +79,7 @@ The template first, then its fields, then how its runs are spawned, closed and k
 
 A template is not a roadmap item. It is the source from which `ki-work next` may spawn one due run. The run uses the common forward-work lifecycle and carries the template identifier plus its scheduled date. Partition templates by independently runnable purpose and cost, not by every artifact type.
 
-A repository declaring `[skills.ki-work-housekeeping]` in `.ki.toml` removes the table, since `[skills.ki-work]` declares recurring work.
+A repository declaring `[skills.ki-work-housekeeping]` or `[skills.ki-work-recurring]` in `.ki.toml` removes the table, and declares `[skills.ki-work]` where it is missing, since `[skills.ki-work]` declares recurring work and its declaration alone runs the HOUSE checks.
 
 [Back to contents](#contents)
 

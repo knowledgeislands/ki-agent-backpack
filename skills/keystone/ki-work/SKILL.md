@@ -15,7 +15,8 @@ description: >
   cancel records, `recap` for a session recap or handoff, `design` to shape a new Project; also audit, choose or
   configure a repository's forward-work adapter: the local roadmap, or Linear's team, lifecycle mapping, hierarchy,
   dependencies, closure and remote-write safety; govern recurring work: template identity, cadence, due-run
-  reservation and successful-run evidence for Project templates and opted-in KB Activities.
+  reservation and successful-run evidence for Project templates and opted-in KB Activities; `ki-repo-kb` owns Activity
+  notes.
 argument-hint: 'accept <work> | accept prune [<record-or-glob>...] | audit <repo> | conform <repo> | design start <subject> | design resume <id> | educate <repo> | help | implement <work> | next [--review] | next defer <item> <horizon> | plan <work>... | recap [--runtime <runtime>] [--transcript <session-file>] | refresh'
 ---
 
@@ -124,4 +125,4 @@ On the cadence in [the sources](references/sources.md), compare supported adapte
 
 ## Runtime binding
 
-The portable recurring-work template model does not inspect runtime state. [`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md)'s [Claude Code runtime reference](../../environment/ki-env-housekeeping/references/standard-runtime-claude.md) is explicitly Claude Code-specific and may be named by a template when its separate safety contract applies.
+The portable recurring-work template model does not inspect runtime state. [`ki-env-housekeeping`'s Claude runtime reference](../../environment/ki-env-housekeeping/references/standard-runtime-claude.md) is an explicitly Claude Code-specific off-ramp, which a template may name when its separate safety contract applies.
