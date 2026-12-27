@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:00:00Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-status: in force
 ---
 
@@ -39,7 +39,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A Model Context Protocol (MCP) server gives an agent a set of tools to act on something outside itself: a mailbox, a folder of notes, a set of Git repositories. Every stdio MCP server in the `knowledgeislands/` workspace is built to the same shape: `mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365`, `mcp-housekeeping-claude`, `mcp-housekeeping-chatgpt` and `mcp-acquire-whatsapp`. This is the reference the `ki-repo-mcp` skill codifies and audits against. Where repos disagree, the majority shape is the standard; documented per-repo exceptions are noted inline.
+A Model Context Protocol (MCP) server gives an agent a set of tools to act on something outside itself: a mailbox, a folder of notes, a set of Git repositories. Every stdio MCP server in the `knowledgeislands/` workspace is built to the same shape: `mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365` and `mcp-acquire-whatsapp`. This is the reference the `ki-repo-mcp` skill codifies and audits against. Where repos disagree, the majority shape is the standard; documented per-repo exceptions are noted inline.
 
 The model has four parts:
 
@@ -132,8 +132,8 @@ Configuration is read once, at the edge, and handed inward as a plain value. Thi
 
 A tool's name is the first thing an agent sees, so every server names its tools the same way: `<app>_<resource>_<action>`, snake_case. The prefix each repository uses for `<app>` is in [5.3](#53-tool-name-prefixes).
 
-- **Plural** resource for collection operations (`git_repos_scan`, `gsuite_email_messages_search`, `claude_code_sessions_list`).
-- **Singular** for single-item operations (`claude_code_session_read`, `git_repo_commit`, `gsuite_email_message_get`).
+- **Plural** resource for collection operations (`git_repos_scan`, `gsuite_email_messages_search`, `m365_email_messages_list`).
+- **Singular** for single-item operations (`git_repo_detail`, `git_repo_commit`, `gsuite_email_message_get`).
 - Metadata and lifecycle tools may drop the resource segment (`m365_about`, `gsuite_auth_start`).
 - **Exception:** `mcp-ki-kb-fs`'s tools act on one implied resource, the Knowledge Base entry, so they drop the middle segment and take `<app>_<action>` (`kb_read`, `kb_list`, `kb_write`, `kb_search`), naming a resource only where another is meant (`kb_folder_create`). Accepted: do not flag.
 - **Declared exceptions:** a repository that keeps other names records them in `[skills.ki-repo-mcp]` as `tool-name-exceptions = [...]`, with a comment above the key giving the reason and an entry under Exceptions in its `AGENTS.md`. The audit then reports them as declared rather than as a finding, and flags a listed name no tool registers.
@@ -342,15 +342,13 @@ What [config injection](#42-config-injection) requires of `config/index.ts`. The
 
 The `<app>` prefix each repository uses under [tool naming](#43-tool-naming):
 
-| Repo                     | `<app>` prefix(es)                                                   |
-| ------------------------ | -------------------------------------------------------------------- |
-| mcp-git-audit            | `git`                                                                |
-| mcp-ki-kb-fs             | `kb`                                                                 |
-| mcp-gsuite               | `gsuite`                                                             |
-| mcp-m365                 | `m365`                                                               |
-| mcp-housekeeping-claude  | `claude_code`, `claude_desktop`, `vscode`                            |
-| mcp-housekeeping-chatgpt | `chatgpt`, `codex`                                                   |
-| mcp-acquire-whatsapp     | `whatsapp`                                                           |
+| Repo                 | `<app>` prefix(es) |
+| -------------------- | ------------------ |
+| mcp-git-audit        | `git`              |
+| mcp-ki-kb-fs         | `kb`               |
+| mcp-gsuite           | `gsuite`           |
+| mcp-m365             | `m365`             |
+| mcp-acquire-whatsapp | `whatsapp`         |
 
 [Back to contents](#contents)
 

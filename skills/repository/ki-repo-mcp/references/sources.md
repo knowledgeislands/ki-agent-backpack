@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-04T08:48:00Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -22,7 +22,7 @@ ki-refresh: external-spec · monthly
 
 The authoritative and community sources behind the [Workspace MCP Standard](standard-mcp-servers.md), the [MCP shared-code standard](standard-mcp-shared-code.md), the [MCP source-distribution standard](standard-mcp-distribution.md) and the [Audit Rubric](rubric.md). Mode REFRESH re-fetches each source, diffs it against the standards, rubric and [`scripts/rubric/items/index.ts`](../scripts/rubric/items/index.ts), then **bumps the `last reviewed` dates** and refreshes the [Last review](#3-last-review) block. This is the skill's memory of where the standard comes from; keep it current.
 
-Two layers feed the standard: the **official MCP specification** (what every conformant server must do) and the **in-house workspace convention** (the shape the seven sibling repos share on top of it). A finding is "spec-driven" only if it traces to the Authoritative table; everything else is house style and is labelled so.
+Two layers feed the standard: the **official MCP specification** (what every conformant server must do) and the **in-house workspace convention** (the shape the five sibling repos share on top of it). A finding is "spec-driven" only if it traces to the Authoritative table; everything else is house style and is labelled so.
 
 [Back to contents](#contents)
 
@@ -50,7 +50,7 @@ The spec is versioned by date. Track the **latest released** version and note th
 | AUTH — [Authorization, 2025-11-25][auth] | OAuth 2.1 framework, token audience, PKCE, dynamic client registration — relevant to the gmail / m365 auth-servers | 2026-11-23 |
 | AUTH — [Authorization, 2026-07-28][auth-2026] | The same, with Client ID Metadata Documents asked of authorization servers and clients, Dynamic Client Registration deprecated, and issuer validation of authorization responses | 2026-11-24 |
 
-The v2 server package (2.4.0) selects the 2026-07-28 profile; `mcp-acquire-whatsapp` and `mcp-housekeeping-chatgpt` declare the v1 SDK (`^1.32.2`) and the 2025-11-25 profile.
+The v2 server package (2.4.0) selects the 2026-07-28 profile; `mcp-acquire-whatsapp` declares the v1 SDK (`^1.32.2`) and the 2025-11-25 profile.
 
 [Back to contents](#contents)
 
@@ -70,14 +70,14 @@ These primary sources ground the separate source-install contract. They do not m
 
 #### 2.1.3 In-house (the workspace convention)
 
-The standard is defined as the **majority shape** across the seven sibling repos under `knowledgeislands/`. These are the living source of truth for house style; when they diverge from each other, the majority wins and the outlier is a finding unless documented.
+The standard is defined as the **majority shape** across the five sibling repos under `knowledgeislands/`. These are the living source of truth for house style; when they diverge from each other, the majority wins and the outlier is a finding unless documented.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| REPOS — The seven sibling repos † | Layout, config injection, tool naming, the shared `utils/` helpers, the package/tsconfig/vitest/biome toolchain | 2026-11-23 |
+| REPOS — The five sibling repos † | Layout, config injection, tool naming, the shared `utils/` helpers, the package/tsconfig/vitest/biome toolchain | 2026-11-23 |
 | CLAUDE — Each repo's own `AGENTS.md` | Per-repo invariants: the per-repo statement of its own invariants — the standard tracks these and flags drift | 2026-11-23 |
 
-† Every server that declares `[skills.ki-repo-mcp]`: `mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365`, `mcp-housekeeping-claude`, `mcp-housekeeping-chatgpt` and `mcp-acquire-whatsapp`.
+† Every server that declares `[skills.ki-repo-mcp]`: `mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365` and `mcp-acquire-whatsapp`.
 
 [Back to contents](#contents)
 

@@ -16,7 +16,7 @@ argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 
 # Knowledge Islands MCP standards
 
-Audit, conform or scaffold a **workspace MCP server**: one of the stdio MCP servers in the `knowledgeislands/` workspace (`mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365`, `mcp-housekeeping-claude`, `mcp-housekeeping-chatgpt`, `mcp-acquire-whatsapp`). They share one canonical shape; a new server is scaffolded to it and an existing one is audited against it.
+Audit, conform or scaffold a **workspace MCP server**: one of the stdio MCP servers in the `knowledgeislands/` workspace (`mcp-git-audit`, `mcp-ki-kb-fs`, `mcp-gsuite`, `mcp-m365`, `mcp-acquire-whatsapp`). They share one canonical shape; a new server is scaffolded to it and an existing one is audited against it.
 
 The skill audits declared **server source shape**: `src/` layout, config injection, tool declarations and tooling. A structural result is not evidence that a server was registered, loaded, secured or executed. The repository's GitHub configuration and standard files, and a `SKILL.md`'s prose, belong to other skills; the ki-agent-backpack `README.md` documents how the skills divide the work.
 

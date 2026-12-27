@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:42:50Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-status: in force
 ---
 
@@ -86,7 +86,7 @@ CONFORM never overwrites modified bytes or removes files. Repeating CONFORM afte
 1. Prove the two core profiles against Harness fixtures.
 2. Pilot `modern-v2-core` in `mcp-git-audit`, whose utility coverage and relatively narrow result surface provide the safest modern boundary.
 3. Extract and test the audit sanitizer seam before managing any `audit-log.ts`.
-4. After a pilot proves byte-stable projection and drift detection, capture one bounded receiver item only in repositories that still need migration. Do not create seven speculative roadmap records from the [server matrix](#43-the-shared-utility-code-across-the-servers) alone.
+4. After a pilot proves byte-stable projection and drift detection, capture one bounded receiver item only in repositories that still need migration. Do not create five speculative roadmap records from the [server matrix](#43-the-shared-utility-code-across-the-servers) alone.
 
 [Back to contents](#contents)
 
@@ -94,19 +94,17 @@ CONFORM never overwrites modified bytes or removes files. Repeating CONFORM afte
 
 The servers in scope are every repository that declares both [`ki-engineering`](../../ki-engineering/SKILL.md) and `ki-repo-mcp`. Their utility files are compared by file digest, exports, SDK package family, colocated utility tests, imports and behaviour-bearing differences. A matching filename or similar control flow is not evidence that two files share an ownership or privacy contract.
 
-- **Access gate.** `access-level.ts` holds one stable algorithm in two SDK import profiles. Three modern servers' copies are byte-identical, and so are the two legacy housekeeping servers' copies. The rest differ mostly in comments, type aliases or wrapper shape, except the WhatsApp server's older SDK boundary.
+- **Access gate.** `access-level.ts` holds one stable algorithm in two SDK import profiles. Three modern servers' copies are byte-identical. The rest differ mostly in comments, type aliases or wrapper shape, except the WhatsApp server's older SDK boundary.
 - **Annotations.** Every `annotations.ts` is byte-distinct, because each server exposes a different capability set. The reusable concept is a complete preset vocabulary, not any one server's file.
 - **Audit log.** Every `audit-log.ts` is byte-distinct. Rotation and callback wrapping are shared, while server identity, argument redaction, maximum preview length and error extraction carry each server's security behaviour. A managed audit engine therefore needs an explicit repository-owned sanitizer seam, and copying the majority file would be unsafe.
-- **Results.** Seven servers have `results.ts`. The ChatGPT and Codex housekeeping servers' copies are byte-identical, and Git Audit's and Notion Mirror's differ only in export order. The other differences follow from the SDK result profile, text-result support and domain error envelopes.
-- **No result helper.** `mcp-housekeeping-claude` and `mcp-acquire-whatsapp` construct results elsewhere. A profile creates no new helper for them until their consumers are deliberately migrated.
+- **Results.** Several servers have `results.ts`; Git Audit's and Notion Mirror's differ only in export order. The other differences follow from the SDK result profile, text-result support and domain error envelopes.
+- **No result helper.** `mcp-acquire-whatsapp` constructs results elsewhere. A profile creates no new helper for it until its consumers are deliberately migrated.
 
 The exact-copy clusters:
 
 | Surface | Exact cluster | Classification |
 | ------- | ------------- | -------------- |
 | Access gate | `mcp-gsuite`, `mcp-ki-kb-fs`, `mcp-m365` | Modern v2 candidate |
-| Access gate | `mcp-housekeeping-chatgpt` | Legacy v1 candidate |
-| Results | `mcp-housekeeping-chatgpt` | Legacy result candidate |
 | Annotations | None | Capability variants |
 | Audit log | None | Shared engine plus local security seam required |
 
@@ -117,8 +115,6 @@ Where each server stands:
 | `mcp-acquire-whatsapp` | v1 | 3 | Legacy access variant; unique acquisition annotations and privacy redaction; no result helper | Keep repository-specific until the legacy profile and sanitizer seam are proven |
 | `mcp-git-audit` | v2 | 6 | Modern access near-match; full preset vocabulary; Git URL redaction; modern result helper | Candidate for the modern profile pilot once asset fixtures pass |
 | `mcp-gsuite` | v2 | 5 | Exact modern access cluster; remote annotations; mail and body redaction; text plus modern results | Candidate once the local mail sanitizer seam is explicit |
-| `mcp-housekeeping-chatgpt` | v1 | 4 | Exact legacy access and result clusters; read-only annotations; host-specific audit redaction | Its host-configuration warning stays owned locally; profile migration is separate |
-| `mcp-housekeeping-claude` | v2 | 4 | Modern access near-match; destructive local annotations; host audit redaction; no result helper | Create no result helper speculatively |
 | `mcp-ki-kb-fs` | v2 | 4 | Exact modern access cluster; local read and write annotations; KB-path redaction; extended results | Candidate once the local KB sanitizer and result extensions are explicit |
 | `mcp-m365` | v2 | 7 | Exact modern access cluster; broad remote annotations; mail and body redaction; extended results | Candidate once the local mail sanitizer and result extensions are explicit |
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T12:40:00Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-status: in force
 ---
 
@@ -778,14 +778,13 @@ The commands [4.13](#413-applying-it) describes. In zsh use an array, not a bare
 ```zsh
 all=(
   apps-cairn.local apps-knowledgeislands.info homebrew-tap ki-agent-backpack ki-principal
-  mcp-acquire-whatsapp mcp-git-audit mcp-gsuite mcp-housekeeping-chatgpt
-  mcp-housekeeping-claude mcp-ki-kb-fs mcp-m365 packages-stoa packages-tessera
-  tools-git-almanac tools-ki tools-mgit tools-rig
+  mcp-acquire-whatsapp mcp-git-audit mcp-gsuite mcp-ki-kb-fs mcp-m365 packages-stoa
+  packages-tessera tools-git-almanac tools-ki tools-mgit tools-rig
 )
 public=(
   apps-knowledgeislands.info homebrew-tap ki-agent-backpack ki-principal mcp-git-audit
-  mcp-gsuite mcp-housekeeping-chatgpt mcp-housekeeping-claude mcp-ki-kb-fs mcp-m365
-  packages-tessera tools-git-almanac tools-ki tools-mgit tools-rig
+  mcp-gsuite mcp-ki-kb-fs mcp-m365 packages-tessera tools-git-almanac tools-ki tools-mgit
+  tools-rig
 )
 
 # Layer 1 — each repo declares its config in .ki.toml (committed via PR like any file).
