@@ -1630,6 +1630,23 @@ coverage-guides = false
     )
   })
 
+  test('guides a retired chezmoi binding table to the dotfiles render declaration', async () => {
+    const root = repository()
+    writeFileSync(join(root, '.ki.toml'), '[skills.ki-repo]\n\n[skills.ki-env-binding-chezmoi]\n')
+    const findings = (
+      await collectAuditFindings([root], undefined, [
+        { skill: 'ki-env-binding-chezmoi', successor: 'ki-repo-dotfiles-chezmoi' }
+      ])
+    ).findings.filter((finding) => finding.code === 'STRUCT-2')
+    expect(findings).toContainEqual(
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'where the repository renders MCP servers, set mcp_render = true under [skills.ki-repo-dotfiles-chezmoi]'
+        )
+      })
+    )
+  })
+
   test('accepts a declared static stack as the website implementation', async () => {
     const root = repository()
     const struct4 = async () =>

@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "8c9298974608e61af6990587a44d2dee6b77c91f"
+      "revision": "650971a9bb6962f42492d0f3b9443a95eaa89c48"
     },
     "legend": {
       "mode": "auto",
@@ -33,6 +33,26 @@
   },
   "components": [
     {
+      "id": "ki-repo-dotfiles-chezmoi",
+      "type": "database",
+      "label": "ki-repo-dotfiles-chezmoi",
+      "sublabel": "repository · opt-in",
+      "sources": [
+        {
+          "path": "skills/repository/ki-repo-dotfiles-chezmoi/SKILL.md"
+        }
+      ],
+      "tag": "R16 · CM · F5",
+      "pos": [
+        44,
+        64
+      ],
+      "size": [
+        208,
+        76
+      ]
+    },
+    {
       "id": "ki-env-binding",
       "type": "database",
       "label": "ki-env-binding",
@@ -44,28 +64,8 @@
       ],
       "tag": "R5 · CL · F7",
       "pos": [
-        300,
-        64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-env-binding-chezmoi",
-      "type": "database",
-      "label": "ki-env-binding-chezmoi",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-binding-chezmoi/SKILL.md"
-        }
-      ],
-      "tag": "R8 · CM · F4",
-      "pos": [
         44,
-        64
+        268
       ],
       "size": [
         208,
@@ -84,8 +84,8 @@
       ],
       "tag": "R33 · CL · F10",
       "pos": [
-        876,
-        64
+        620,
+        268
       ],
       "size": [
         208,
@@ -104,27 +104,7 @@
       ],
       "tag": "R15 · CM · F12",
       "pos": [
-        588,
-        64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-repo-dotfiles-chezmoi",
-      "type": "database",
-      "label": "ki-repo-dotfiles-chezmoi",
-      "sublabel": "repository · opt-in",
-      "sources": [
-        {
-          "path": "skills/repository/ki-repo-dotfiles-chezmoi/SKILL.md"
-        }
-      ],
-      "tag": "R9 · CM · F3",
-      "pos": [
-        44,
+        332,
         268
       ],
       "size": [
@@ -146,8 +126,7 @@
       "kind": "region",
       "label": "MCP binding",
       "wraps": [
-        "ki-env-binding",
-        "ki-env-binding-chezmoi"
+        "ki-env-binding"
       ],
       "pad": 28
     },
@@ -169,10 +148,9 @@
     },
     {
       "kind": "region",
-      "label": "Environment · 4 skills",
+      "label": "Environment · 3 skills",
       "wraps": [
         "ki-env-binding",
-        "ki-env-binding-chezmoi",
         "ki-env-tokenomics",
         "ki-env-housekeeping"
       ],
@@ -181,15 +159,9 @@
   ],
   "connections": [
     {
-      "id": "ki-env-binding-chezmoi--ki-env-binding",
-      "from": "ki-env-binding-chezmoi",
+      "id": "ki-repo-dotfiles-chezmoi--ki-env-binding",
+      "from": "ki-repo-dotfiles-chezmoi",
       "to": "ki-env-binding",
-      "variant": "default"
-    },
-    {
-      "id": "ki-env-binding-chezmoi--ki-repo-dotfiles-chezmoi",
-      "from": "ki-env-binding-chezmoi",
-      "to": "ki-repo-dotfiles-chezmoi",
       "variant": "default"
     }
   ],
@@ -208,7 +180,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "4 skills, 1 outside prerequisite, 0 outside dependents, 2 composition and 0 optional edges, read from SKILL.md frontmatter.",
+        "3 skills, 0 outside prerequisites, 1 outside dependent, 1 composition and 0 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }

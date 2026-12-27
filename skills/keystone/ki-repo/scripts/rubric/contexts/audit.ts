@@ -1012,6 +1012,8 @@ const RETIRED_TABLE_GUIDANCE: Readonly<Record<string, string>> = {
   'ki-repo-kb-principal': KB_SETTINGS,
   'ki-repo-kb-streams': KB_SETTINGS,
   'ki-trades': '; no repository keeps a trades area',
+  'ki-env-binding-chezmoi':
+    '; where the repository renders MCP servers, set mcp_render = true under [skills.ki-repo-dotfiles-chezmoi]',
   'ki-env-tokenomics-claude':
     '; where supported_runtimes does not declare claude-code, set claude_evidence = true there instead',
   'ki-env-tokenomics-chatgpt':

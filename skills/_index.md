@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 41 skills: 37 governance skills, 3 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 40 skills: 36 governance skills, 3 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -143,22 +143,12 @@ Create, audit or refresh how a repository keeps its user-interface design: token
 
 #### `ki-env-binding`
 
-Govern how agents reach KI tools and access: the portable MCP inventory in XDG `mcp-servers.yaml`, its schema, client targeting and mcporter drift; MCP drift on Claude Code, Claude Desktop and Codex `[mcp_servers]` surfaces, with Codex's merge-safe renderer, and claude.ai connector controls; and credential access through the 1Password cached reader and Cloudflare's `cf-token`. Use `ki-env-binding-chezmoi` for chezmoi rendering.
+Govern how agents reach KI tools and access: the portable MCP inventory in XDG `mcp-servers.yaml`, its schema, client targeting and mcporter drift; MCP drift on Claude Code, Claude Desktop and Codex `[mcp_servers]` surfaces, with Codex's merge-safe renderer, and claude.ai connector controls; and credential access through the 1Password cached reader and Cloudflare's `cf-token`. Use `ki-repo-dotfiles-chezmoi` for chezmoi rendering.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
 - **Arguments:** `audit [project] | conform [project] | help | educate [project] | refresh`
 - **Dependencies:** None
-- **Runtime:** Portable
-
-#### `ki-env-binding-chezmoi`
-
-Audit or conform what chezmoi renders into runtime settings for KI: MCP servers from canonical `mcp-servers.yaml` through a renderer partial, and backpack hook registrations for Claude Code and Codex, through `chezmoi apply`. Use for that source-to-dotfiles pipeline; `ki-env-binding` owns the MCP source contract and `ki-repo-dotfiles-chezmoi` owns general chezmoi structure.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit <target> | conform <target> | help | educate <target> | refresh`
-- **Dependencies:** `ki-env-binding`, `ki-repo-dotfiles-chezmoi`
 - **Runtime:** Portable
 
 #### `ki-env-housekeeping`
@@ -336,12 +326,12 @@ Audit or design a KI-compatible backpack that publishes skills, subagents, evals
 
 #### `ki-repo-dotfiles-chezmoi`
 
-Audit or conform KI chezmoi source repositories: source-versus-target editing, app-mutated configuration, shell and `bin/` layout, prefixes, fragments, comments, and reverse merges. Use for dotfiles structure, not a repository's personal tool choices.
+Audit or conform KI chezmoi source repositories: source-versus-target editing, app-mutated configuration, shell and `bin/` layout, prefixes, fragments, comments, and reverse merges; and what chezmoi renders into runtime settings: MCP servers from canonical `mcp-servers.yaml` through the `mcp-servers-json` partial, and backpack hook registrations for Claude Code and Codex. Use for dotfiles structure and that render path, not a repository's personal tool choices; `ki-env-binding` owns the MCP source contract.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
 - **Arguments:** `audit <repo> | conform <repo> | help | educate <repo> | refresh`
-- **Dependencies:** `ki-authoring`
+- **Dependencies:** `ki-authoring`, `ki-env-binding`
 - **Runtime:** Portable
 
 #### `ki-repo-kb`

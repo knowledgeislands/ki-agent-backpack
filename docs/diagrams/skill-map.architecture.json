@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "49f650700849f024a63fafec987ff6eceb76edc4"
+      "revision": "650971a9bb6962f42492d0f3b9443a95eaa89c48"
     },
     "legend": {
       "mode": "auto",
@@ -641,25 +641,6 @@
       ]
     },
     {
-      "id": "ki-env-binding-chezmoi",
-      "type": "database",
-      "label": "ki-env-binding-chezmoi",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-binding-chezmoi/SKILL.md"
-        }
-      ],
-      "pos": [
-        240,
-        1504
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-env-tokenomics",
       "type": "database",
       "label": "ki-env-tokenomics",
@@ -1039,8 +1020,7 @@
       "kind": "region",
       "label": "Environment · MCP binding",
       "wraps": [
-        "ki-env-binding",
-        "ki-env-binding-chezmoi"
+        "ki-env-binding"
       ],
       "pad": 10
     },
@@ -1062,10 +1042,9 @@
     },
     {
       "kind": "region",
-      "label": "Environment · 4 skills",
+      "label": "Environment · 3 skills",
       "wraps": [
         "ki-env-binding",
-        "ki-env-binding-chezmoi",
         "ki-env-tokenomics",
         "ki-env-housekeeping"
       ],
@@ -1134,7 +1113,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "41 skills in 8 concerns and 10 functional areas: 3 always on, 14 automatic, 20 opt-in, 4 commands.",
+        "40 skills in 8 concerns and 10 functional areas: 3 always on, 14 automatic, 19 opt-in, 4 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }
