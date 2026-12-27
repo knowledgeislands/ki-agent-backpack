@@ -109,15 +109,15 @@ const MD_LINK: RubricItem<MarkdownRubricContext> = {
   code: 'MD-link',
   title: 'house-file links are descriptive and portable',
   description:
-    'GFM is preferred across house documents and KB notes, with descriptive note-relative Markdown links in angle brackets and Obsidian %20 spaces normalised structurally. Other flavours remain supported; unsupported constructs need decisions and conversion exceptions are recorded.',
+    'GFM is the Markdown standard across house documents and KB notes, with descriptive note-relative Markdown links in angle brackets and Obsidian %20 spaces normalised structurally. Existing wikilinks, embeds and other legacy syntax are tolerated but never written fresh; a touched file migrates to GFM, unsupported constructs need decisions and conversion exceptions are recorded.',
   sources: ['standard-markdown.md#42-markdown-flavour', 'standard-markdown.md#46-links'],
   judgment: {
     scope: 'Authored Markdown, including KB note content, and any conversion or recorded exception.',
     prompt:
-      'Assess house link form, supported-flavour readability, and whether whole-file or batch conversion preserves meaning and records refused files or exceptions.',
+      'Assess house link form, whether any legacy syntax was written fresh, the readability of tolerated legacy syntax, and whether whole-file or batch conversion preserves meaning and records refused files or exceptions.',
     outcomes: ['conforming', 'correction required', 'scoped exception'],
     guidance:
-      'Use descriptive note-relative Markdown links in angle brackets, normalise only encoded spaces in destinations, and record conversion exceptions without failing supported flavours.'
+      'Use descriptive note-relative Markdown links in angle brackets, write no fresh legacy syntax, migrate a touched file whole, normalise only encoded spaces in destinations, and record conversion exceptions without failing tolerated legacy syntax.'
   },
   verdict: 'judgment'
 }

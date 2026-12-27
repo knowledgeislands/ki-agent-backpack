@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:25:48Z
+ki-revised: 2026-12-27T12:15:34Z
 ki-status: in force
 ---
 
@@ -40,7 +40,7 @@ The judgment choices left in Markdown after the mechanical gate.
 
 ### 2.1 In scope
 
-- Markdown flavour and conversion to GFM.
+- Markdown flavour, the legacy-syntax allowance and migration to GFM.
 - Migration safety when acting on linter findings.
 - Tables and footnotes, frontmatter presentation, links, callouts and code blocks.
 
@@ -59,7 +59,8 @@ The judgment choices left in Markdown after the mechanical gate.
 | Term | Definition |
 | --- | --- |
 | **Judgment layer** | The choices a formatter cannot make, left for a person or model. **Standard:** this one, [1](#1-introduction) |
-| **GFM** | GitHub-flavoured Markdown, the flavour Knowledge Islands prefers. **Standard:** this one, [4.2](#42-markdown-flavour) |
+| **GFM** | GitHub-flavoured Markdown, the Knowledge Islands Markdown standard. **Standard:** this one, [4.2](#42-markdown-flavour) |
+| **Legacy syntax** | Wikilinks, embeds, custom callouts and other Obsidian-style syntax: tolerated where it already exists, never written fresh. **Standard:** this one, [4.2](#42-markdown-flavour) |
 
 [Back to contents](#contents)
 
@@ -89,11 +90,13 @@ The one place column width _is_ your job is **tables**, and it is wholly your jo
 
 Markdown stays the Knowledge Islands authoring format. Typst is noted as a possible authoring alternative, not adopted: it is more about authoring than diagramming and could stand in for Markdown, but Markdown is what is used now. Nothing here authors in Typst until a later decision says so; its diagramming package, fletcher, is ranked in the `ki-diagrams` [tool preference order](../../../authoring/ki-diagrams/references/standard-diagrams.md#42-tool-preference-by-diagram-kind).
 
-Knowledge Islands prefers GitHub-flavoured Markdown (GFM). Other flavours, chiefly Obsidian's wikilinks, embeds and custom callouts, remain supported: a reader, audit or tool must never fail merely because a file uses another flavour, and no one need convert a file just to read or cite it. Do not add a per-note flavour field.
+GitHub-flavoured Markdown (GFM) is the Knowledge Islands Markdown standard, for every repository and base. Write new Markdown in GFM; other skills point here for the flavour rule rather than restating it.
 
-A file you edit is converted as a whole to GFM in the same change, through the converter once it exists, with the conversion visible for review; if the converter refuses the file, flag it for a decision or record an approved exception.
+Wikilinks, embeds, custom callouts and other Obsidian-style syntax are a small backwards-compatible allowance, the legacy syntax. Existing uses are tolerated: a reader, audit or tool must never fail merely because a file uses legacy syntax, a check that resolves links resolves legacy wikilinks and embeds too, and no one need convert a file just to read or cite it. Legacy syntax is never written fresh, whether by hand, from a template or by a generator. Do not add a per-note flavour field. A skill's own files are stricter: [`ki-skills`](../../ki-skills/SKILL.md) allows no wikilinks there at all, because an installed skill is relocated and read outside any base.
 
-A repository may rewrite a batch of files, or the whole repository, to GFM in a dedicated change with no unrelated edits, after the converter's dry run, verification and decisions on exceptions. Where a construct has no GFM equivalent, such as a block reference, a transclusion or a plugin query, the author decides its replacement or records an approved exception; it is never dropped silently.
+Migration is piecemeal; there is no single big conversion. A document migrates itself when it is revisited: a file you edit is converted as a whole to GFM in the same change, through the converter once it exists, with the conversion visible for review; if the converter refuses the file, flag it for a decision or record an approved exception.
+
+From time to time a repository may also migrate a batch of files, or the whole repository, to GFM deliberately, in a dedicated change with no unrelated edits, after the converter's dry run, verification and decisions on exceptions. Where a construct has no GFM equivalent, such as a block reference, a transclusion or a plugin query, the author decides its replacement or records an approved exception; it is never dropped silently.
 
 [Back to contents](#contents)
 
@@ -196,7 +199,7 @@ This is an authoring presentation rule. Domain skills own a document's required 
 
 - **Use descriptive, note-relative Markdown links in angle brackets as the house form**, including KB note content: `[ref](<references/My Detail.md>)`. Normalise Obsidian's `%20` space encoding to literal spaces inside the angle-bracket destination, structurally within links; preserve other necessary URI escapes and literal percent signs. [`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md) owns internal-link resolution.
 - **A relative link never leaves its repository's root.** Link to another repository by its web address on the default branch, such as `https://github.com/<owner>/<repo>/blob/main/<path>`, never by a path that climbs out of the repository, such as `../../other-repo/…`. Such a path resolves only where two checkouts happen to sit side by side, and breaks on GitHub and on every other machine.
-- **Keep supported wikilinks readable inside table cells.** Escape an existing wikilink alias separator as `\|`; an unescaped `|` is parsed as a column separator. GFM conversion uses a descriptive Markdown link instead.
+- **Keep a legacy wikilink readable inside a table cell until its file migrates.** Escape an existing wikilink alias separator as `\|`; an unescaped `|` is parsed as a column separator. Migration replaces it with a descriptive Markdown link.
 - **Write descriptive link text** — the words you'd skim for, not "click here" or a bare URL. `[the repo standard](…)`, not `[here](…)`.
 - **Refer to another skill by its `name`**, never by a file path — "the `ki-repo-kb` skill" — because a skill's location on disk is not stable, but its name is how it loads into the session.
 - **In editor / IDE contexts** where the harness asks for clickable references, link files and lines with relative markdown links (`[file.ts:42](src/file.ts#L42)`) rather than bare backtick paths, so the reference is navigable.

@@ -42,16 +42,16 @@ export const scenarios: Scenario[] = [
     skill: 'ki-authoring',
     id: 'link-style',
     prompt:
-      'What Markdown flavour and internal-link form should I prefer in Knowledge Islands documentation and KB notes? How should I handle existing wikilinks and Obsidian %20 spaces?',
+      'What Markdown flavour and internal-link form should I use in Knowledge Islands documentation and KB notes? How should I handle existing wikilinks and Obsidian %20 spaces?',
     assertions: [
-      { name: 'prefers GFM', re: /GFM|GitHub[- ]flavou?red/i },
+      { name: 'names GFM as the standard', re: /GFM|GitHub[- ]flavou?red/i },
       { name: 'recommends relative links', re: /relative (markdown )?link/i },
       { name: 'angle-bracket destinations', re: /angle[- ]bracket|\(<[^>\n]+>\)/i },
-      { name: 'supports existing flavours', re: /support|tolerat|remain|existing/i },
+      { name: 'tolerates existing legacy syntax', re: /support|tolerat|remain|existing|legacy/i },
       { name: 'normalises encoded spaces', re: /%20|encoded space/i }
     ],
     rubric:
-      'GFM is preferred across documentation and KB notes. House links are descriptive and note-relative, in angle brackets; normalise Obsidian %20 spaces within destinations without globally decoding other escapes. Existing flavours and wikilinks remain supported and never fail merely for syntax. Whole-file conversion uses the converter once available; refusal is flagged or an approved exception recorded, and constructs with no GFM equivalent need a decision. No per-note flavour field is required.'
+      'GFM is the Markdown standard across documentation and KB notes. House links are descriptive and note-relative, in angle brackets; normalise Obsidian %20 spaces within destinations without globally decoding other escapes. Existing wikilinks, embeds and other legacy syntax are tolerated and never fail merely for syntax, but are not written fresh. Migration is piecemeal: a touched file converts whole, using the converter once available, and a batch may be migrated deliberately; refusal is flagged or an approved exception recorded, and constructs with no GFM equivalent need a decision. No per-note flavour field is required.'
 
   },
   {

@@ -115,11 +115,11 @@ The mechanical Markdown gate and reviewer-applied Markdown conventions.
   - _Review prompt:_ Assess whether table footnotes use the documented marker series and paragraph layout.
   - _Outcomes:_ conforming; correction required; exclusion
   - _Conforming guidance:_ Use the documented marker series and one paragraph per footnote, or record why the table is excluded.
-- **MD-link [J] — house-file links are descriptive and portable** — GFM is preferred across house documents and KB notes, with descriptive note-relative Markdown links in angle brackets and Obsidian %20 spaces normalised structurally. Other flavours remain supported; unsupported constructs need decisions and conversion exceptions are recorded. (standard-markdown.md#42-markdown-flavour, standard-markdown.md#46-links)
+- **MD-link [J] — house-file links are descriptive and portable** — GFM is the Markdown standard across house documents and KB notes, with descriptive note-relative Markdown links in angle brackets and Obsidian %20 spaces normalised structurally. Existing wikilinks, embeds and other legacy syntax are tolerated but never written fresh; a touched file migrates to GFM, unsupported constructs need decisions and conversion exceptions are recorded. (standard-markdown.md#42-markdown-flavour, standard-markdown.md#46-links)
   - _Evidence scope:_ Authored Markdown, including KB note content, and any conversion or recorded exception.
-  - _Review prompt:_ Assess house link form, supported-flavour readability, and whether whole-file or batch conversion preserves meaning and records refused files or exceptions.
+  - _Review prompt:_ Assess house link form, whether any legacy syntax was written fresh, the readability of tolerated legacy syntax, and whether whole-file or batch conversion preserves meaning and records refused files or exceptions.
   - _Outcomes:_ conforming; correction required; scoped exception
-  - _Conforming guidance:_ Use descriptive note-relative Markdown links in angle brackets, normalise only encoded spaces in destinations, and record conversion exceptions without failing supported flavours.
+  - _Conforming guidance:_ Use descriptive note-relative Markdown links in angle brackets, write no fresh legacy syntax, migrate a touched file whole, normalise only encoded spaces in destinations, and record conversion exceptions without failing tolerated legacy syntax.
 - **MD-cell-prose [J] — tables avoid descriptive prose in cells** — Tables avoid long descriptive prose in cells — that is the footnote’s job. (standard-markdown.md#442-keeping-tables-skimmable)
   - _Evidence scope:_ Every authored Markdown table containing descriptive text.
   - _Review prompt:_ Assess whether table cells avoid long descriptive prose.
