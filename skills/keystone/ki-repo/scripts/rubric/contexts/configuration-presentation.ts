@@ -208,6 +208,7 @@ const DATA_MAPS = new Set([
   'ki-env-tokenomics.model_tier_bindings',
   'ki-work-github-issues.lifecycle',
   'ki-work-linear.lifecycle',
+  'ki-work.linear_lifecycle',
   'ki-work-roadmap.areas'
 ])
 

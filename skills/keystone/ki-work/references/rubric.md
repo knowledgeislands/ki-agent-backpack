@@ -4,7 +4,7 @@ ki-document-type: rubric@2026-11-17T00:55:00Z
 
 <!-- GENERATED FILE: produced by `ki dev skill rubric`. Do not hand-edit; edit scripts/rubric/items/, then rerun `ki dev skill rubric <skill> --write`. -->
 
-# Generated rubric — change-management adapter selection and Project registry step-back and close-out
+# Generated rubric — change-management adapter selection, the Linear adapter, and Project registry step-back and close-out
 
 > **Generated publication.** The TypeScript rubric items under `scripts/rubric/items/` are canonical. Edit those definitions, then rerun `ki dev skill rubric ki-work --write`.
 
@@ -13,6 +13,7 @@ Line-by-line criteria for auditing ki-work. Classifications are derived from ite
 ## Contents
 
 - [SELECT — adapter selection](#select--adapter-selection)
+- [LINEAR — Linear adapter](#linear--linear-adapter)
 - [PROJ — Project registry](#proj--project-registry)
 
 ## SELECT — adapter selection
@@ -21,8 +22,19 @@ Line-by-line criteria for auditing ki-work. Classifications are derived from ite
 
 One declared, locally resolvable, applicable forward-work adapter, with no implicit fallback.
 
-- **SELECT-1 [M] — explicit adapter** — The repository declares an explicit repository kind and selects exactly one supported adapter, the local `roadmap` adapter in either shape or the remote `linear`, declaring its owning skill table. The retired Knowledge Base adapter `kb-streams` warns, naming `roadmap` as its replacement. (standard-change-management-adapters.md)
-  - _Remediation:_ diagnostic — Declare one supported adapter and its owning skill table; a Knowledge Base selecting `kb-streams` selects `roadmap` instead.
+- **SELECT-1 [M] — explicit adapter** — The repository declares an explicit repository kind and selects exactly one supported adapter, the local `roadmap` adapter in either shape or the remote `linear`, declaring its configuration: the `[skills.ki-work-roadmap]` table, or the `linear_` keys in `[skills.ki-work]`. The retired Knowledge Base adapter `kb-streams` warns, naming `roadmap` as its replacement. (standard-change-management-adapters.md)
+  - _Remediation:_ diagnostic — Declare one supported adapter and its configuration; a Knowledge Base selecting `kb-streams` selects `roadmap` instead.
+
+## LINEAR — Linear adapter
+
+→ [standard](standard-linear-adapter.md)
+
+One declared Linear team with matching shared selection, and inspectable local workflow metadata, conflict owner, and separate relationship meanings; not applicable where `linear` is not selected.
+
+- **LINEAR-1 [M] — explicit Linear adapter** — The repository selects and configures one Linear team. (standard-linear-adapter.md#41-configuration-and-local-inspection)
+  - _Remediation:_ diagnostic — Select linear and declare one uppercase Linear team key.
+- **LINEAR-2 [M] — inspectable Linear lifecycle mapping** — The local configuration names exact queue, ready, review, and done values, a metadata conflict owner, and distinct dependency and hierarchy mappings; it does not assert remote verification. (standard-linear-adapter.md#41-configuration-and-local-inspection)
+  - _Remediation:_ diagnostic — Declare the exact workflow mapping and owner locally, then have an authorised future resolver verify it remotely before any process execution.
 
 ## PROJ — Project registry
 

@@ -12,14 +12,18 @@ import {
   registryFolderEvidence,
   upwardEvidence
 } from './closeout.ts'
+import { declaresLinear, LINEAR_PREFIX, type LinearOutcomes, linearOutcomes } from './linear.ts'
 
 const TABLE = 'ki-work'
-type AdapterDefinition = { readonly skill: string }
+type AdapterDefinition = { readonly owner: string; readonly declaration: string }
 type Adapter = 'roadmap' | 'linear'
-/** The one local `roadmap` adapter serves both shapes, its records in `docs/roadmap/items/`; `linear` is remote. */
+/**
+ * The one local `roadmap` adapter serves both shapes, its records in `docs/roadmap/items/`; `linear` is remote, its
+ * configuration the `linear_` keys in `[skills.ki-work]`, audited here under LINEAR.
+ */
 const ADAPTERS: Readonly<Record<Adapter, AdapterDefinition>> = {
-  roadmap: { skill: 'ki-work-roadmap' },
-  linear: { skill: 'ki-work-linear' }
+  roadmap: { owner: 'ki-work-roadmap', declaration: 'a declared [skills.ki-work-roadmap] table' },
+  linear: { owner: 'the Linear adapter', declaration: 'its linear_ keys in [skills.ki-work]' }
 }
 /** The Knowledge Base adapter that gave way to `roadmap`: warned on, never resolved. */
 const OLD_ADAPTER = 'kb-streams'
@@ -49,21 +53,25 @@ export const createChangeManagementSession = (
   const root = resolve(repository)
   const config = join(root, '.ki.toml')
   let outcomes: AuditOutcome[]
+  let linear: LinearOutcomes
 
   if (!existsSync(config)) {
     outcomes = [
       { status: 'NOT_APPLICABLE', message: 'No KI repository configuration is present.', subject: '.ki.toml' }
     ]
+    linear = { selection: outcomes, mapping: outcomes }
   } else {
     try {
       const parsed = TOML.parse(readFileSync(config, 'utf8')) as Record<string, unknown>
       const parsedSkills = tableAt(parsed, 'skills')
       const table = tableAt(parsedSkills, TABLE)
+      linear = linearOutcomes(table)
       if (!table) {
         outcomes = [{ status: 'VIOLATION', message: '[skills.ki-work] must declare an adapter.', subject: '.ki.toml' }]
       } else {
         const adapter = table.adapter
-        const unknown = Object.keys(table).filter((key) => key !== 'adapter')
+        // The `linear_` keys are the Linear adapter's, checked under LINEAR.
+        const unknown = Object.keys(table).filter((key) => key !== 'adapter' && !key.startsWith(LINEAR_PREFIX))
         const definition = isAdapter(adapter) ? ADAPTERS[adapter] : undefined
         const declaredType = tableAt(parsedSkills, 'ki-repo')?.repo_type
         const violations: AuditOutcome[] = [
@@ -104,11 +112,11 @@ export const createChangeManagementSession = (
                   }
                 ]
               : []),
-          ...(definition && !tableAt(parsedSkills, definition.skill)
+          ...(definition && !(adapter === 'linear' ? declaresLinear(table) : tableAt(parsedSkills, definition.owner))
             ? [
                 {
                   status: 'VIOLATION' as const,
-                  message: `Selected ${adapter} adapter requires a declared [skills.${definition.skill}] table.`,
+                  message: `Selected ${adapter} adapter requires ${definition.declaration}.`,
                   subject: '.ki.toml'
                 }
               ]
@@ -120,13 +128,14 @@ export const createChangeManagementSession = (
             : [
                 {
                   status: 'PASS',
-                  message: `Change management selects ${adapter}, resolved to ${definition?.skill}.`,
+                  message: `Change management selects ${adapter}, resolved to ${definition?.owner}.`,
                   subject: '.ki.toml'
                 }
               ]
       }
     } catch {
       outcomes = [{ status: 'VIOLATION', message: 'Cannot parse .ki.toml.', subject: '.ki.toml' }]
+      linear = { selection: outcomes, mapping: outcomes }
     }
   }
 
@@ -144,6 +153,7 @@ export const createChangeManagementSession = (
   }
   const context: ChangeManagementRubricContext = {
     selection: { outcomes },
+    linear,
     projects: {
       closeOut: auditOutcomes(closeOutEvidence(root, roadmap, environment)),
       ideaStage: auditOutcomes(ideaStageEvidence(root, roadmap, environment)),
@@ -155,7 +165,7 @@ export const createChangeManagementSession = (
     }
   }
   return {
-    subjects: [{ families: ['SELECT', 'PROJ'], context: () => context }],
+    subjects: [{ families: ['SELECT', 'LINEAR', 'PROJ'], context: () => context }],
     proposal: () => ({ writes })
   }
 }

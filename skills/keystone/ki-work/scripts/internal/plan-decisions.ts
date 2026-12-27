@@ -24,13 +24,14 @@ export const resolveSelectedAdapter = (configuration: unknown): AdapterDecision 
   const owners = {
     // The one local adapter, in both shapes.
     roadmap: { owner: 'ki-work-roadmap', recordRoot: 'docs/roadmap/items' },
-    linear: { owner: 'ki-work-linear' }
+    // The remote Linear adapter's configuration is its linear_ keys in [skills.ki-work] itself.
+    linear: { owner: 'ki-work' }
   } as const
   if (adapter !== 'roadmap' && adapter !== 'linear')
     return { kind: 'refusal', reason: 'No supported configured change-management adapter is available.' }
   if (adapter === 'linear')
-    return !tableAt(configuration, owners[adapter].owner)
-      ? { kind: 'refusal', reason: `Selected ${adapter} adapter lacks its required ${owners[adapter].owner} table.` }
+    return !Object.keys(selection ?? {}).some((key) => key.startsWith('linear_'))
+      ? { kind: 'refusal', reason: `Selected ${adapter} adapter lacks its required linear_ keys in ki-work.` }
       : {
           kind: 'remote-refusal',
           adapter,

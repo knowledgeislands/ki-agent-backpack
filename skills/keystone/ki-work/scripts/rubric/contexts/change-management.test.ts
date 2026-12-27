@@ -58,19 +58,22 @@ test('resolves valid local and remote adapters from declared tables', () => {
   ).toEqual([expect.objectContaining({ status: 'PASS', message: expect.stringContaining('ki-work-roadmap') })])
   expect(
     audit(
-      '[skills.ki-repo]\nrepo_type = "project"\nprimary_shape = "ki-repo-project"\n[skills.ki-work]\nadapter = "linear"\n\n[skills.ki-work-linear]\n'
+      '[skills.ki-repo]\nrepo_type = "project"\nprimary_shape = "ki-repo-project"\n[skills.ki-work]\nadapter = "linear"\nlinear_team = "ENG"\n'
     )
-  ).toEqual([expect.objectContaining({ status: 'PASS', message: expect.stringContaining('ki-work-linear') })])
+  ).toEqual([expect.objectContaining({ status: 'PASS', message: expect.stringContaining('Linear adapter') })])
+  expect(audit('[skills.ki-repo]\nrepo_type = "project"\n[skills.ki-work]\nadapter = "linear"\n')).toEqual([
+    expect.objectContaining({ status: 'VIOLATION', message: expect.stringContaining('linear_ keys') })
+  ])
 })
 
 test('does not resolve adapters against an unsupported explicit repository kind', () => {
   for (const kind of ['repository', '', 'mcp'])
-    for (const [adapter, skill] of [
-      ['roadmap', 'ki-work-roadmap'],
-      ['linear', 'ki-work-linear']
+    for (const [adapter, declaration] of [
+      ['roadmap', '[skills.ki-work-roadmap]'],
+      ['linear', 'linear_team = "ENG"']
     ])
       expect(
-        audit(`[skills.ki-repo]\nrepo_type = "${kind}"\n[skills.ki-work]\nadapter = "${adapter}"\n[skills.${skill}]`)
+        audit(`[skills.ki-repo]\nrepo_type = "${kind}"\n[skills.ki-work]\nadapter = "${adapter}"\n${declaration}`)
       ).toContainEqual(
         expect.objectContaining({ status: 'VIOLATION', message: expect.stringContaining('Invalid repository kind') })
       )
@@ -91,7 +94,7 @@ test("reports a Capital's Project registry close-out under PROJ", () => {
     '---\nki-note-type: streams/project\nki-slug: finished\nki-lifecycle: completed\n---\n\n# Finished\n\n## Notes\n'
   )
   const session = createChangeManagementSession({ mode: 'audit', repository, userHome: '/tmp', configuration: {} })
-  expect(session.subjects[0]?.families).toEqual(['SELECT', 'PROJ'])
+  expect(session.subjects[0]?.families).toEqual(['SELECT', 'LINEAR', 'PROJ'])
   expect(session.subjects[0]?.context().projects.closeOut).toContainEqual(
     expect.objectContaining({ status: 'VIOLATION', subject: join('docs', 'roadmap', 'projects', 'finished.md') })
   )

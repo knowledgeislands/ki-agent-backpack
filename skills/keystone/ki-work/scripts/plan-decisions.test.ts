@@ -14,7 +14,7 @@ test('uses selected local adapter roots without a shape fallback and refuses rem
   expect(resolveSelectedAdapter({ skills: { 'ki-work': { adapter: 'roadmap' } } })).toMatchObject({
     kind: 'refusal'
   })
-  expect(resolveSelectedAdapter({ skills: { 'ki-work': { adapter: 'linear' }, 'ki-work-linear': {} } })).toMatchObject({
+  expect(resolveSelectedAdapter({ skills: { 'ki-work': { adapter: 'linear', linear_team: 'ENG' } } })).toMatchObject({
     kind: 'remote-refusal'
   })
   expect(

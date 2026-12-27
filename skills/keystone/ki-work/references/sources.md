@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-27T09:27:06Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -13,24 +13,27 @@ ki-refresh: external-spec · monthly
   - [2.1 Authoritative](#21-authoritative)
     - [2.1.1 Runtime documentation](#211-runtime-documentation)
     - [2.1.2 In-house standards](#212-in-house-standards)
+    - [2.1.3 Linear documentation](#213-linear-documentation)
   - [2.2 Advisory](#22-advisory)
 - [3. Last review](#3-last-review)
 
 ## 1. Introduction
 
-The sources behind `ki-work`'s standards: [the change-management adapter standard](standard-change-management-adapters.md), [the next-work procedure](standard-next-work.md), [the readiness procedure](standard-plan-lifecycle.md), [the implementation procedure](standard-implementation.md), [the review closure and pruning procedure](standard-acceptance.md), [the recap procedure](standard-session-recap.md), [the work design standard](standard-work-design.md) and [the Project registry standard](standard-project-registry.md), with the [rubric](rubric.md).
+The sources behind `ki-work`'s standards: [the change-management adapter standard](standard-change-management-adapters.md), [the next-work procedure](standard-next-work.md), [the readiness procedure](standard-plan-lifecycle.md), [the implementation procedure](standard-implementation.md), [the review closure and pruning procedure](standard-acceptance.md), [the recap procedure](standard-session-recap.md), [the work design standard](standard-work-design.md), [the Project registry standard](standard-project-registry.md) and [the Linear adapter standard](standard-linear-adapter.md), with the [rubric](rubric.md).
 
-The adapter contract and the work subcommands are house practice, reviewed when an adapter, a subcommand or the authority model for a tracker changes. The `recap` subcommand also tracks runtime documentation that moves, so the file is reviewed monthly.
+The adapter contract and the work subcommands are house practice, reviewed when an adapter, a subcommand or the authority model for a tracker changes. The `recap` subcommand also tracks runtime documentation that moves, and the Linear adapter tracks Linear's documentation, so the file is reviewed monthly.
+
+The Linear adapter standard is normative for KI configuration, migration stops, and no-execution boundary. Linear documentation is primary evidence for remote capability and behaviour; it does not prove UUID persistence through a team move or authorise KI process execution.
 
 [Back to contents](#contents)
 
 ## 2. Outside sources
 
-The recap's runtime claims follow vendor documentation; the adapter contract and the subcommands follow in-house standards owned by other skills; the design loop draws on its own first run.
+The recap's runtime claims follow vendor documentation; the Linear adapter follows the provider's own documentation as the evidence for remote capability and behaviour; the adapter contract and the subcommands follow in-house standards owned by other skills; the design loop draws on its own first run.
 
 ### 2.1 Authoritative
 
-Two sub-groups: the runtime documentation behind the recap, and the in-house standards the subcommands consume.
+Three sub-groups: the runtime documentation behind the recap, the in-house standards the subcommands consume, and the Linear documentation behind the Linear adapter.
 
 #### 2.1.1 Runtime documentation
 
@@ -48,7 +51,7 @@ The runtime documentation behind the recap's transcript and compaction claims.
 
 #### 2.1.2 In-house standards
 
-The adapter contract is a backpack-owned boundary; review its sources when adding or changing an adapter, a shared process skill, or the authority model for a tracker. Remote adapter documentation is adapter-owned and must be refreshed by the owning adapter skill. These sources are reviewed on change rather than monthly; their latest review is in [Last review](#3-last-review).
+The adapter contract is a backpack-owned boundary; review its sources when adding or changing an adapter, a shared process skill, or the authority model for a tracker. Remote adapter documentation is adapter-owned and is refreshed with its adapter, the Linear documentation in [2.1.3](#213-linear-documentation). These sources are reviewed on change rather than monthly; their latest review is in [Last review](#3-last-review).
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
@@ -58,6 +61,18 @@ The adapter contract is a backpack-owned boundary; review its sources when addin
 | [Repository work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4136-awaiting-review) | `implement` and `accept`: the roadmap review packet, its four headings, exact order, and producer/consumer semantics | On change |
 | [Repository-roadmap lifecycle](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#48-work-item-discipline) | `implement`: the local record lifecycle and `ki-baseline-ref` evidence; `accept`: closure, selected pruning, and completion-observation retention | On change |
 | [Housekeeping template state machine](../../../work/ki-work-recurring/references/standard-recurring-work.md#47-due-run-procedure) | `accept`: template shape and the division between spawning and successful completion | On change |
+
+[Back to contents](#contents)
+
+#### 2.1.3 Linear documentation
+
+The provider's own documentation is the evidence for the Linear adapter's remote capability and behaviour, reviewed monthly.
+
+| Source | Governs | Last reviewed |
+| --- | --- | --- |
+| [Teams][workflow] | team-specific workflow values and automatic archive | 2026-11-23 |
+| [Issues][move] | mutable locators, aliases, team moves, and affected fields | 2026-11-23 |
+| [Delete and archive issues][retention] | automatic archive, deletion, recovery, and retention | 2026-11-23 |
 
 [Back to contents](#contents)
 
@@ -75,9 +90,17 @@ The loop of [the work design standard](standard-work-design.md) is house practic
 
 On 22 November 2026 the latest review re-fetched the five runtime sources behind the recap, and no claim the recap relies on had changed: Codex and Claude Code still document `/compact`, the `PreCompact` and `PostCompact` hooks matched on `manual` or `auto`, and `SessionStart` firing after a compaction, and both still call their transcript format internal and liable to change. The in-house standards the subcommands consume are reviewed on change, and the subcommands' standards follow them as they stand. DESIGN-RUN was not re-reviewed, since the run's artefacts were deleted once consolidated and nothing outside the house records it.
 
+The latest review of the Linear documentation, on 23 November 2026, re-read every source with the docs index. Team-specific workflows, the team-move section, automatic archiving and the 30-day recovery of deleted issues are unchanged, and Linear's new pointer to its MCP server for agents leaves the adapter's no-execution boundary in place. The adapter still treats displayed identifiers as mutable locators and remains fail-closed.
+
 **Watching:**
 
 - The recap's runtime detection: Claude Code's IDE extensions also set `CLAUDECODE=1` in their integrated terminals, so a grounding helper run by hand there reads as Claude Code and skips Codex transcripts. Change the detection to `CLAUDE_CODE_CHILD_SESSION` or `CLAUDE_CODE_SESSION_ID` if that case is seen in use or the vendor makes the variable authoritative.
 - [The standing prune](standard-acceptance.md#443-the-standing-prune) runs through `accept prune`, because `ki repo roadmap prune` has no age or landed filter yet; it can move to the command once the command gains one.
+- Whether Linear brings back a page that sets out issue statuses: on 23 November 2026 the docs index still lists none, and the Issue properties page still has no body.
+- Whether a team identifier change, now named on the Teams page, gives issues new identifiers as a team move does; Linear does not say.
 
 [Back to contents](#contents)
+
+[workflow]: https://linear.app/docs/teams
+[move]: https://linear.app/docs/creating-issues#move-an-issue-to-another-team
+[retention]: https://linear.app/docs/delete-archive-issues

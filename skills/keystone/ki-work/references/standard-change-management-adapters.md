@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:19:37Z
+ki-revised: 2026-12-27T09:27:06Z
 ki-status: in force
 ---
 
@@ -40,7 +40,7 @@ How a repository selects its one change-management adapter, and what every adapt
 
 ### 2.2 Out of scope
 
-- Each adapter's concrete record identity, storage and lifecycle mapping: its adapter skill.
+- Each adapter's concrete record identity, storage and lifecycle mapping: its owner, [`ki-work-roadmap`](../../../work/ki-work-roadmap/SKILL.md) for `roadmap` and [the Linear adapter standard](standard-linear-adapter.md) for `linear`.
 - Validation of the repository kind and primary shape: [`ki-repo`](../../ki-repo/SKILL.md).
 
 [Back to contents](#contents)
@@ -70,13 +70,13 @@ adapter = "roadmap" # or linear
 Resolution follows these rules:
 
 - `roadmap` resolves to `ki-work-roadmap`, which checks the records in `docs/roadmap/items/`, and is the default in both shapes, a Project repository and a Knowledge Base alike.
-- `linear` resolves to [`ki-work-linear`](../../../work/ki-work-linear/SKILL.md), the one remote-tracker adapter, an explicit alternative for either primary structure. A GitHub Issues adapter is spun out of it only when one is needed.
-- The selected adapter's `[skills.<skill-name>]` table must be declared in the same configuration.
+- `linear` resolves to [the Linear adapter](standard-linear-adapter.md), the one remote-tracker adapter, an explicit alternative for either primary structure, which `ki-work` owns and audits itself. A GitHub Issues adapter is spun out of it only when one is needed.
+- The selected adapter's configuration must be declared in the same configuration: the `[skills.ki-work-roadmap]` table for `roadmap`, and the `linear_` keys in `[skills.ki-work]` for `linear`, as [the Linear adapter standard](standard-linear-adapter.md#41-configuration-and-local-inspection) sets.
 - Both adapters support either valid kind.
 - A selection of `kb-streams`, the retired Knowledge Base adapter, warns under SELECT-1 and names `roadmap` as its replacement; it is not resolved.
 - `ki-repo` owns validation of the mandatory kind and primary shape; no inferred kind or alternate value is accepted.
 - Missing, unknown, undeclared, or inapplicable values are failures, not opportunities for shape-based inference.
-- The selector resolves this declared mapping; the host separately invokes the resolved adapter's audit rather than treating resolution as an adapter audit.
+- The selector resolves this declared mapping; the host separately invokes the resolved adapter's audit rather than treating resolution as an adapter audit. The `linear` adapter's audit runs in `ki-work`'s own audit, under LINEAR, and reports not applicable where `linear` is not selected and no `linear_` key is declared.
 
 Repository feature selection follows the adapter declaration rather than a parallel toggle: `ki-repo` requires GitHub Issues disabled and no `package.json` `bugs` field for every supported adapter, since none is a GitHub Issues adapter.
 

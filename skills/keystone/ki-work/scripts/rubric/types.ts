@@ -10,6 +10,8 @@ export type { AuditOutcome, RubricContextOptions, RubricFamily, RubricSession, S
 
 export type ChangeManagementRubricContext = {
   selection: { outcomes: readonly AuditOutcome[] }
+  /** LINEAR-1 and LINEAR-2: the Linear adapter's local declaration shape. */
+  linear: { selection: readonly AuditOutcome[]; mapping: readonly AuditOutcome[] }
   projects: {
     closeOut: readonly AuditOutcome[]
     ideaStage: readonly AuditOutcome[]

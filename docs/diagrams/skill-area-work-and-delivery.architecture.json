@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "aad30f92d1646ba74220689fd8626465c164c101"
+      "revision": "d35e0452baa9a8072b01a5fe890cd4cc842e279c"
     },
     "legend": {
       "mode": "auto",
@@ -82,29 +82,9 @@
           "path": "skills/keystone/ki-work/SKILL.md"
         }
       ],
-      "tag": "R9 · CL · F16",
+      "tag": "R11 · CL · F17",
       "pos": [
         32,
-        392
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-work-linear",
-      "type": "database",
-      "label": "ki-work-linear",
-      "sublabel": "work · opt-in",
-      "sources": [
-        {
-          "path": "skills/work/ki-work-linear/SKILL.md"
-        }
-      ],
-      "tag": "R2 · CM · F3",
-      "pos": [
-        288,
         392
       ],
       "size": [
@@ -145,7 +125,7 @@
       "tag": "R27 · CL · F4",
       "pos": [
         288,
-        268
+        392
       ],
       "size": [
         208,
@@ -256,11 +236,10 @@
     },
     {
       "kind": "region",
-      "label": "Work and delivery · 4 skills",
+      "label": "Work and delivery · 3 skills",
       "wraps": [
         "ki-work",
         "ki-work-roadmap",
-        "ki-work-linear",
         "ki-work-recurring"
       ],
       "pad": 32
@@ -313,7 +292,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "4 skills, 3 outside prerequisites, 2 outside dependents, 1 composition and 4 optional edges, read from SKILL.md frontmatter.",
+        "3 skills, 3 outside prerequisites, 2 outside dependents, 1 composition and 4 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }

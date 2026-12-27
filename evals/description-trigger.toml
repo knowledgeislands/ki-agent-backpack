@@ -82,6 +82,8 @@ yes = [
   "Implement the pulled record and take it to review",
   "Accept and close the finished records, then prune the done ones",
   "Give me a recap of this live session for handoff",
+  "Configure Linear as this repository's forward-work adapter with its team and lifecycle mapping",
+  "Audit the Linear adapter's lifecycle mapping and remote-write safety",
 ]
 no = [
   "Reboot the forge and bring the territories back online",

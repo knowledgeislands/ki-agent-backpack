@@ -26,7 +26,7 @@ test('resolves only declared local adapters and refuses remote or incomplete sel
   })
   expect(
     resolveSelectedAdapter({
-      skills: { 'ki-work': { adapter: 'linear' }, 'ki-work-linear': {} }
+      skills: { 'ki-work': { adapter: 'linear', linear_team: 'ENG' } }
     })
   ).toMatchObject({ kind: 'remote-refusal' })
 })
