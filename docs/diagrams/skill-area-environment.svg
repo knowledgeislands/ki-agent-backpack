@@ -1089,8 +1089,8 @@ opened. The complete license is preserved in
           <text x="73" y="325" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R5 · CL · F7</text>
         </g>
 
-        <g id="node-ki-env-housekeeping" data-node-id="ki-env-housekeeping" data-node-label="ki-env-housekeeping" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping, environment · opt-in, Environment · 3 skills › Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R33 · CL · F10" data-node-context="Environment · 3 skills › Housekeeping" data-node-card="">
-          <title>ki-env-housekeeping · environment · opt-in · Environment · 3 skills › Housekeeping · R33 · CL · F10</title>
+        <g id="node-ki-env-housekeeping" data-node-id="ki-env-housekeeping" data-node-label="ki-env-housekeeping" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping, environment · opt-in, Environment · 3 skills › Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R32 · CL · F10" data-node-context="Environment · 3 skills › Housekeeping" data-node-card="">
+          <title>ki-env-housekeeping · environment · opt-in · Environment · 3 skills › Housekeeping · R32 · CL · F10</title>
           <rect x="620" y="268" width="208" height="76" rx="8" class="c-mask"/>
           <rect x="620" y="268" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(629 300) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1099,7 +1099,7 @@ opened. The complete license is preserved in
           </g>
           <text data-node-label="" x="649" y="294" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-env-housekeeping</text>
           <text x="649" y="310.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">environment · opt-in</text>
-          <text x="649" y="325" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R33 · CL · F10</text>
+          <text x="649" y="325" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R32 · CL · F10</text>
         </g>
 
         <g id="node-ki-env-tokenomics" data-node-id="ki-env-tokenomics" data-node-label="ki-env-tokenomics" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics, environment · opt-in, Environment · 3 skills › Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R15 · CM · F12" data-node-context="Environment · 3 skills › Tokenomics" data-node-card="">
