@@ -17,7 +17,7 @@ export type ProvenanceOptions = {
 const MONTH =
   'January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec'
 /** A full date: `3 December 2026`, `3 Dec. 2026`, `Dec 3, 2026`, `2026-12-03` or `03/12/2026`. */
-const DATE = String.raw`(?:\d{1,2}(?:st|nd|rd|th)? (?:${MONTH})\b\.?,? 20\d\d|(?:${MONTH})\b\.? \d{1,2}(?:st|nd|rd|th)?,? 20\d\d|20\d\d-\d{2}-\d{2}|\d{1,2}/\d{1,2}/20\d\d)`
+export const DATE = String.raw`(?:\d{1,2}(?:st|nd|rd|th)? (?:${MONTH})\b\.?,? 20\d\d|(?:${MONTH})\b\.? \d{1,2}(?:st|nd|rd|th)?,? 20\d\d|20\d\d-\d{2}-\d{2}|\d{1,2}/\d{1,2}/20\d\d)`
 /**
  * What may follow an option letter that is also an English word (`a`, `I`): the end of the line, closing or joining
  * punctuation, a dash, a slash, or a word that continues an answer. A letter that is no English word needs none.
@@ -176,11 +176,12 @@ const FRONTMATTER = /^---\n([\s\S]*?)\n---(?:\n|$)/
 const NOT_OPERATIONAL = new Set(['node_modules'])
 /**
  * Top-level folders only, as 4.9 names them: the repository's inbound captures (`+/`), source material (`resources/`
- * and `sources/`), the `sources-*` mirrors, the journal zone, and the changelog, review, fixture, vendored and knowledge
- * folders. The same names deeper in the tree are authored text, except the review records under `docs/reviews/`.
+ * and `sources/`), the `sources-*` mirrors, the journal zone, and the review, fixture, vendored and knowledge folders.
+ * The same names deeper in the tree are authored text, except the review records under `docs/reviews/`. Changelogs are
+ * `changelogPath`'s, since their added lines are read for decision codes.
  */
 const ROOT_NOT_OPERATIONAL =
-  /^(?:\+|resources|sources|journal|sources-[\w-]+|vendor|vendored|fixtures|__fixtures__|testdata|knowledge|reviews|changelogs?|[^/]+\.review)$/
+  /^(?:\+|resources|sources|journal|sources-[\w-]+|vendor|vendored|fixtures|__fixtures__|testdata|knowledge|reviews|[^/]+\.review)$/
 
 /** Site copy and content describe their subject, an organisation's own past included: history wording is not read there. */
 const SUBJECT_MATTER = /^(?:apps\/[^/]+\/)?(?:src\/)?(?:content|public)\//
@@ -198,17 +199,30 @@ const matchesGlobs = (path: string, globs: readonly string[]): boolean => {
  * Whether a document is authored operational Markdown: any Markdown file except a changelog, a review artefact, a
  * fixture, vendored, knowledge, source or inbound material, a journal note, or a path the repository declares as keeping every event in order.
  */
-export const provenanceInScope = (path: string, options: ProvenanceOptions = {}): boolean => {
-  if (!/\.(?:md|toml|ya?ml)$/i.test(path)) return false
+export const provenanceInScope = (path: string, options: ProvenanceOptions = {}): boolean =>
+  /\.(?:md|toml|ya?ml)$/i.test(path) && !changelogPath(path) && !exemptPath(path, options)
+
+/** Whether a path is a changelog: a top-level `changelog/` or `changelogs/` folder, or a file named `CHANGELOG`, `HISTORY` or `RELEASES` at any depth. */
+export const changelogPath = (path: string): boolean => {
   const parts = path.split('/')
+  if (parts.length > 1 && /^changelogs?$/i.test(parts[0] ?? '')) return true
   const name = parts[parts.length - 1] ?? ''
-  if (/^(?:CHANGELOG|HISTORY|RELEASES?)(?:\..+)?\.md$/i.test(name)) return false
-  const folders = parts.slice(0, -1)
-  if (folders.length > 0 && ROOT_NOT_OPERATIONAL.test(folders[0] ?? '')) return false
-  if (folders[0] === 'docs' && folders[1] === 'reviews') return false
-  if (folders.some((part) => NOT_OPERATIONAL.has(part))) return false
-  if (options.chronology && matchesGlobs(path, options.chronology)) return false
-  return true
+  return (
+    /^(?:CHANGELOG|HISTORY|RELEASES?)(?:\..+)?\.md$/i.test(name) ||
+    /^(?:CHANGELOG|HISTORY|RELEASES?)(?:\.txt|\.rst)?$/i.test(name)
+  )
+}
+
+/**
+ * Whether a path sits where 4.9 reads nothing: a top-level review, fixture, vendored, knowledge, source, inbound or journal
+ * folder, the review records under `docs/reviews/`, installed `node_modules` at any depth, or a declared chronology path.
+ */
+export const exemptPath = (path: string, options: ProvenanceOptions = {}): boolean => {
+  const folders = path.split('/').slice(0, -1)
+  if (folders.length > 0 && ROOT_NOT_OPERATIONAL.test(folders[0] ?? '')) return true
+  if (folders[0] === 'docs' && folders[1] === 'reviews') return true
+  if (folders.some((part) => NOT_OPERATIONAL.has(part))) return true
+  return options.chronology !== undefined && matchesGlobs(path, options.chronology)
 }
 
 /** A table row, and the divider under a table's header. */

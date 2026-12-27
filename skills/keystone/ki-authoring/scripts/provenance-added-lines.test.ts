@@ -3,7 +3,14 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { addedBreaches, addedLines, checkRepository, revisionSpec, subjectOf } from './provenance-added-lines.ts'
+import {
+  addedBreaches,
+  addedLines,
+  checkAllSource,
+  checkRepository,
+  revisionSpec,
+  subjectOf
+} from './provenance-added-lines.ts'
 
 const diff = [
   'diff --git a/docs/a.md b/docs/a.md',
@@ -116,5 +123,44 @@ describe('the commit-time provenance check', () => {
       })
     expect(checkRepository(root, 'main..side', ['café.md']).map((hit) => hit.path)).toEqual(['café.md'])
     expect(() => checkRepository(root, 'main..nosuch')).toThrow()
+  })
+})
+
+describe('the commit-time decision-code check on source files and changelogs', () => {
+  const repository = () => {
+    const root = tempDir('ki-authoring-codes-')
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args], {
+        encoding: 'utf8'
+      })
+    git('init', '-q', '-b', 'main')
+    mkdirSync(join(root, 'src'), { recursive: true })
+    writeFileSync(join(root, 'src', 'old.ts'), '// OLD-TAG a\nexport const x = 1\n')
+    writeFileSync(join(root, 'CHANGELOG.md'), '# Changelog\n\n- First (FIRST-PICK a)\n')
+    git('add', '.')
+    git('commit', '-q', '-m', 'first')
+    return { root, git }
+  }
+
+  test('refuses a decision code on an added comment, test name or changelog line, and leaves older lines', () => {
+    const { root, git } = repository()
+    writeFileSync(join(root, 'src', 'old.ts'), '// OLD-TAG a\nexport const x = 1\n// plain note\n')
+    writeFileSync(join(root, 'src', 'new.test.ts'), "test('SEATS-FIX b holds', () => {})\nconst f = 'SEATS-FIX a'\n")
+    writeFileSync(join(root, 'CHANGELOG.md'), '# Changelog\n\n- First (FIRST-PICK a)\n- Second (SECOND-PICK b)\n')
+    mkdirSync(join(root, 'bin'), { recursive: true })
+    writeFileSync(join(root, 'bin', 'run'), '#!/bin/sh\n# RUN-MODE c\n')
+    git('add', '.')
+    expect(checkRepository(root, undefined).map((hit) => [hit.path, hit.line])).toEqual([
+      ['CHANGELOG.md', 4],
+      ['bin/run', 2],
+      ['src/new.test.ts', 1]
+    ])
+  })
+
+  test('reads every tracked source file whole on demand, but no changelog', () => {
+    const { root } = repository()
+    expect(checkAllSource(root).map((hit) => [hit.path, hit.line])).toEqual([['src/old.ts', 1]])
+    expect(checkAllSource(root, ['docs'])).toEqual([])
+    expect(checkAllSource(root, ['src/'])).toHaveLength(1)
   })
 })

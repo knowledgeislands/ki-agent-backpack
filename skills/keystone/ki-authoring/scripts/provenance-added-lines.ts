@@ -1,29 +1,38 @@
 #!/usr/bin/env bun
 /**
  * Purpose: The commit-time form of PROV-tags (standard-authoring.md 4.9): refuses a tag, history or state hit (see `contexts/provenance.ts`) on any line a commit adds to a
- * document, and a tag with its option letter in a commit subject. It reads only added lines, so a repository that has not yet cleared its older text can adopt it
+ * document; a decision code (see `contexts/decision-codes.ts`) on any line a commit adds to a source file's comments or test names, or to a changelog; and a
+ * tag with its option letter in a commit subject. It reads only added lines, so a repository that has not yet cleared its older text can adopt it
  * at once, and a new breach never lands.
  *
  *   bun provenance-added-lines.ts                  the staged changes (the default, for a pre-commit step)
  *   bun provenance-added-lines.ts --range A..B     the changes between two revisions; A...B from their merge base,
  *                                                   and a single revision A for A..HEAD
  *   bun provenance-added-lines.ts --message FILE   a commit message file's subject (for a commit-msg step)
+ *   bun provenance-added-lines.ts --all            every tracked source file whole, comments and test names, on demand;
+ *                                                   no hook runs it, so a repository clears its older comments in its own time
  *
  * Paths after the options narrow the check, as lint-staged passes them. The canonical pre-commit and commit-msg hooks
  * that `ki repo conform` writes call it. The exemptions 4.9 lists are not read.
  * Run: bun scripts/provenance-added-lines.ts --help
- * Boundary: reads the Git index, a revision range or a commit message file and `.ki.toml`; it writes nothing and
- * changes no repository state.
+ * Boundary: reads the Git index, a revision range, the tracked working files or a commit message file and `.ki.toml`;
+ * it writes nothing and changes no repository state.
  *
  * Usage:
- *   bun scripts/provenance-added-lines.ts [--staged | --range A..B | A...B | A | --message FILE] [-h | --help] [paths...]
+ *   bun scripts/provenance-added-lines.ts [--staged | --range A..B | A...B | A | --all | --message FILE] [-h | --help] [paths...]
  *
  * Exit status: 0 when no added line breaches, 1 on a breach, 2 on a usage error or when a changed file cannot be read.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { commitSubjectCarriesTag, type ProvenanceTagHit, provenanceTagHits } from './rubric/contexts/provenance.ts'
+import { decisionCodeHits, decisionCodeScope } from './rubric/contexts/decision-codes.ts'
+import {
+  commitSubjectCarriesTag,
+  type ProvenanceTagHit,
+  provenanceInScope,
+  provenanceTagHits
+} from './rubric/contexts/provenance.ts'
 
 /** The added line numbers of each file in a zero-context unified diff, by repository-relative path. */
 export const addedLines = (diff: string): ReadonlyMap<string, ReadonlySet<number>> => {
@@ -56,8 +65,14 @@ export const addedBreaches = (
     if (only.length > 0 && !only.includes(path)) return []
     const content = contentOf(path)
     if (content === undefined) throw new Error(`cannot read ${path} at the revision under check`)
-    return provenanceTagHits(path, content, { chronology }).filter((hit) => lines.has(hit.line))
+    return hitsOf(path, content, chronology).filter((hit) => lines.has(hit.line))
   })
+
+/** Every hit in one file: a document's provenance hits, or a source file's or changelog's decision codes. */
+const hitsOf = (path: string, content: string, chronology: readonly string[]): readonly ProvenanceTagHit[] =>
+  provenanceInScope(path, { chronology })
+    ? provenanceTagHits(path, content, { chronology })
+    : decisionCodeHits(path, content, { chronology })
 
 /** A commit message's subject, the first line that is not a comment. */
 export const subjectOf = (message: string): string =>
@@ -90,7 +105,10 @@ export const revisionSpec = (range: string | undefined): { diffArgs: string[]; n
   }
 }
 
-/** The breaches on the lines a range or the staged changes add, reading each changed Markdown path on its own. */
+/**
+ * The breaches on the lines a range or the staged changes add, reading each changed document, source file and changelog
+ * on its own.
+ */
 export const checkRepository = (
   root: string,
   range: string | undefined,
@@ -98,24 +116,19 @@ export const checkRepository = (
 ): readonly ProvenanceTagHit[] => {
   const { diffArgs, newRev } = revisionSpec(range)
   const base = ['-C', root, '-c', 'core.quotepath=false']
-  const paths = git(
-    ...base,
-    'diff',
-    ...diffArgs,
-    '--name-only',
-    '-z',
-    '--no-ext-diff',
-    '--diff-filter=ACMR',
-    '--',
-    '*.md',
-    '*.toml',
-    '*.yaml',
-    '*.yml'
-  )
+  const paths = git(...base, 'diff', ...diffArgs, '--name-only', '-z', '--no-ext-diff', '--diff-filter=ACMR')
     .split('\0')
     .filter((path) => path !== '' && (only.length === 0 || only.includes(path)))
   const chronology = declaredChronology(root)
   return paths.flatMap((path) => {
+    // A file with no extension is source only by its interpreter line, so its content decides; anything else is decided by its name.
+    const extensionless = !/\.[^/.]+$/.test(path.split('/').pop() ?? '')
+    if (
+      !provenanceInScope(path, { chronology }) &&
+      !extensionless &&
+      decisionCodeScope(path, '', { chronology }) === undefined
+    )
+      return []
     const diff = git(...base, 'diff', ...diffArgs, '-U0', '--no-color', '--no-ext-diff', '--', `:(literal)${path}`)
     const lines = new Set<number>()
     for (const hunk of diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
@@ -128,12 +141,36 @@ export const checkRepository = (
     } catch {
       throw new Error(`cannot read ${path} at ${newRev === '' ? 'the index' : newRev}`)
     }
-    return provenanceTagHits(path, content, { chronology }).filter((hit) => lines.has(hit.line))
+    return hitsOf(path, content, chronology).filter((hit) => lines.has(hit.line))
   })
 }
 
+/**
+ * The decision codes in every tracked source file, read whole from the working tree: the on-demand check a lead runs to
+ * find the older comments and test names a repository still has to clear. Changelogs are not read whole.
+ */
+export const checkAllSource = (root: string, only: readonly string[] = []): readonly ProvenanceTagHit[] => {
+  const chronology = declaredChronology(root)
+  return git('-C', root, '-c', 'core.quotepath=false', 'ls-files', '-z')
+    .split('\0')
+    .filter(
+      (path) =>
+        path !== '' &&
+        (only.length === 0 ||
+          only.some((prefix) => path === prefix || path.startsWith(`${prefix.replace(/\/+$/, '')}/`)))
+    )
+    .flatMap((path) => {
+      const file = join(root, path)
+      if (!existsSync(file) || !statSync(file).isFile()) return []
+      const content = readFileSync(file, 'utf8')
+      return decisionCodeScope(path, content, { chronology }) === 'source'
+        ? decisionCodeHits(path, content, { chronology })
+        : []
+    })
+}
+
 const USAGE =
-  'Usage: bun scripts/provenance-added-lines.ts [--staged | --range A..B | A...B | A | --message FILE] [-h | --help] [paths...]\n'
+  'Usage: bun scripts/provenance-added-lines.ts [--staged | --range A..B | A...B | A | --all | --message FILE] [-h | --help] [paths...]\n'
 
 const main = (argv: readonly string[]): number => {
   if (argv.includes('-h') || argv.includes('--help')) {
@@ -156,14 +193,21 @@ const main = (argv: readonly string[]): number => {
   const only = argv
     .filter((value, index) => !value.startsWith('--') && !skip.has(index))
     .map((value) => value.replace(`${root}/`, ''))
+  const all = argv.includes('--all')
   let hits: readonly ProvenanceTagHit[]
   try {
-    hits = checkRepository(root, range >= 0 ? (argv[range + 1] ?? '') : undefined, only)
+    hits = all
+      ? checkAllSource(root, only)
+      : checkRepository(root, range >= 0 ? (argv[range + 1] ?? '') : undefined, only)
   } catch (error) {
     console.error(`provenance check could not run: ${error instanceof Error ? error.message : String(error)}`)
     return 2
   }
-  for (const hit of hits) console.error(`${hit.path}:${hit.line}: history on an added line: ${hit.text}`)
+  const where = all ? 'in a comment or test name' : 'on an added line'
+  for (const hit of hits) {
+    const what = provenanceInScope(hit.path) ? 'history' : 'decision code'
+    console.error(`${hit.path}:${hit.line}: ${what} ${where}: ${hit.text}`)
+  }
   if (hits.length > 0)
     console.error(
       'Write the result in plain words where it applies; tags, option letters, dates and deciders stay out of documents (standard-authoring.md 4.9).'
