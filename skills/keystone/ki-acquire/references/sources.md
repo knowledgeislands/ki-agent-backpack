@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-27T12:00:00Z
+ki-revised: 2026-12-27T09:57:00Z
 ki-refresh: external-spec · quarterly
 ---
 

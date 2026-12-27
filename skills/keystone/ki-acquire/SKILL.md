@@ -10,9 +10,10 @@ ki-shared-dependencies: [ki-skills:rubric]
 description: >
   Lead the Acquire guild and govern knowledge capture: supplied scope, honest coverage, faithful preservation, verified
   destinations and staging in a port. Use for common acquisition rules; to import or audit Granola meetings (read-only
-  MCP, complete date windows, folder routing, transcripts, one capture per meeting UUID); to capture
-  ChatGPT conversations (digest or full-thread, end point in README front matter) or Claude and Codex sessions; and for
-  `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals. Harbour's
+  MCP, complete date windows, folder routing, transcripts and screenshots, one capture per meeting UUID, skipping on
+  Acquired or Captured membership); to capture or audit
+  ChatGPT conversations (digest or full-thread, routing, end point in README front matter) or Claude and Codex sessions;
+  and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals. Harbour's
   `ki-muninn` runs importers; marking or retirement needs separate approval.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | pulse capture <source> | pulse scan <query> | pulse triage | refresh'
 ---
@@ -27,7 +28,7 @@ Guild members: [`ki-dodecakrisis`](../../acquire/ki-dodecakrisis/SKILL.md) for s
 
 Each provider's capture contract is a reference loaded only for that provider, after the common standard: [the Granola provider reference](references/standard-provider-granola.md) for Granola meetings, and [the `chatgpt` provider reference](references/standard-provider-chatgpt.md) for readable conversations from that provider. Each closes with its execution and mode notes, which add to the modes below.
 
-For owner-selected Claude or Codex full-session capture, read [the agent-session acquisition guidance](references/standard-agent-session-acquisition.md), which owns exception-based session import; [`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md) retains inventory, memory and cleanup.
+For owner-selected Claude or Codex full-session capture, read [the agent-session acquisition guidance](references/standard-agent-session-acquisition.md), which owns exception-based session import; [`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md) retains inventory, memory and cleanup in its Claude and ChatGPT runtime references.
 
 ## Operating modes
 

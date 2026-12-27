@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T12:00:00Z
+ki-revised: 2026-12-09T00:31:37Z
 ki-status: in force
 ---
 
@@ -40,7 +40,7 @@ Full-session capture of agent sessions.
 ### 2.2 Out of scope
 
 - Scope, fidelity, verification, dispatch and receiver-local triage in general: [the common acquisition standard](standard-acquisition.md).
-- Local memory and storage hygiene, content-minimised inventory and cleanup: [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md).
+- Local memory and storage hygiene, content-minimised inventory and cleanup: [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md), in its Claude and ChatGPT runtime references.
 - Readable chat conversations, as against agent sessions: the [`chatgpt` provider reference](standard-provider-chatgpt.md).
 - Executable importers and the adapters' own code: their owning repositories.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T12:00:00Z
+ki-revised: 2026-12-27T09:57:00Z
 ki-status: in force
 ---
 
@@ -14,7 +14,7 @@ ki-status: in force
   - [2.2 Out of scope](#22-out-of-scope)
 - [3. Terms and definitions](#3-terms-and-definitions)
 - [4. Rules](#4-rules)
-  - [4.1 Granola](#41-granola)
+  - [4.1 Provider binding: Granola](#41-provider-binding-granola)
     - [4.1.1 Owned notes and source boundary](#411-owned-notes-and-source-boundary)
     - [4.1.2 Complete identity enumeration](#412-complete-identity-enumeration)
     - [4.1.3 Folder routing](#413-folder-routing)
@@ -80,7 +80,7 @@ What this provider standard adds to the common contract, and what it leaves to o
 
 The rules, part by part.
 
-### 4.1 Granola
+### 4.1 Provider binding: Granola
 
 The Granola provider's rules, part by part.
 
