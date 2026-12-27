@@ -7,12 +7,13 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:58:00Z
-ki-updated-at: 2026-12-04T09:10:00Z
+ki-updated-at: 2026-12-27T16:20:41Z
 ---
 
 # Catalogue conform writes
@@ -32,6 +33,10 @@ Its Goal had two halves: the Keystone guild decides where the backpack's skill c
 ## Boundary
 
 Whether conform writes `skills/_index.md`'s catalogue and the root `README.md` counts, and, if so, releasing CAP-2's and CAP-3's withheld writes wherever they are withheld. The catalogue's home and its contents are not reopened.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: whether conform writes the catalogue and counts is not taken up, and `ki-repo-backpack`'s capability publication and CAP-2's and CAP-3's repairs stay as they stand. Nothing left outstanding.
 
 ## Discussion
 

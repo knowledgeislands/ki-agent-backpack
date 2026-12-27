@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-09T22:40:57Z
-ki-updated-at: 2026-12-16T12:05:39Z
+ki-updated-at: 2026-12-27T16:20:41Z
 ---
 
 # Absence checks
@@ -34,6 +35,10 @@ Weekly batches of such checks go ahead without asking.
 ## Boundary
 
 The three checks above. Checks 6 and 7 are Ferris's, in tools-ki, and are not part of this record.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: none of the three absence checks is built. Nothing left outstanding.
 
 ## Discussion
 

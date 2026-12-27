@@ -7,12 +7,13 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: obsolete
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-27T11:26:05Z
+ki-updated-at: 2026-12-27T16:20:41Z
 ---
 
 # Trades remnants removed
@@ -28,6 +29,10 @@ It lands after the Repository guild's runs. The rule: "one landing removes what 
 ## Boundary
 
 The trades references in `ki-authoring` and `ki-repo-kb`, and one landing across the estate of the empty `_TRADES` READMEs and `_BATCHES` scaffolds, each repository's part through its owner. A folder holding content is reported, not deleted. A leftover `[skills.ki-trades]` table names a skill no backpack provides, so the `ki` command stops on it.
+
+## Cancelled
+
+Cancelled as obsolete, on Kris's agreed roadmap list: the backpack carries none of the trades references this record named, and `ki-repo-kb`'s PRINCIPAL-5 warns on any `_trades` or `_batches` folder left in a Capital's `+/` or `-/`. Nothing left outstanding.
 
 ## Discussion
 
