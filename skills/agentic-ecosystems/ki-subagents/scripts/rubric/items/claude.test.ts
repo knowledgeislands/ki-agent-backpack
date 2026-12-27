@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { RubricItem } from '../../shared/rubric.ts'
-import type { ClaudeContext } from '../contexts/agents.ts'
+import type { ClaudeContext } from '../contexts/claude.ts'
+import type { SubagentsContext } from '../contexts/session.ts'
+import { CLAUDE } from './claude.ts'
 import catalogue from './index.ts'
 
 const temporary: string[] = []
@@ -13,9 +15,10 @@ afterEach(() => {
     rmSync(directory, { recursive: true, force: true })
   })
 })
-const fixture = (): string => {
-  const repository = tempDir('ki-subagents-claude-')
+const fixture = (runtimes = '"claude-code"'): string => {
+  const repository = tempDir('ki-subagents-runtime-claude-')
   temporary.push(repository)
+  writeFileSync(join(repository, '.ki.toml'), `[skills.ki-repo]\nsupported_runtimes = [${runtimes}]\n`)
   mkdirSync(join(repository, 'subagents'), { recursive: true })
   writeFileSync(
     join(repository, 'subagents', 'reviewer.md'),
@@ -25,22 +28,54 @@ const fixture = (): string => {
 }
 const contextFor = (repository: string, name: string): ClaudeContext => {
   const session = catalogue.createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
-  return session.subjects.find((subject) => subject.subject === `subagents/${name}.md`)?.context() as ClaudeContext
+  const subject = session.subjects.find(
+    (candidate) => candidate.families.includes('CLAUDE') && candidate.subject === `subagents/${name}.md`
+  )
+  return CLAUDE.selectContext(subject?.context() as SubagentsContext)
 }
 const items = catalogue.families.flatMap((family) => family.items as readonly RubricItem<unknown>[])
 const item = (code: string) =>
   items.find((candidate) => candidate.code === code) as RubricItem<ClaudeContext> | undefined
 
-test('the Claude adapter owns only native source mechanics and its publication', () => {
-  expect(catalogue.name).toBe('ki-subagents-claude')
-  expect(items.map((candidate) => candidate.code)).toEqual([
+test('the claude-code runtime reference owns its native source mechanics', () => {
+  expect(CLAUDE.items.map((candidate) => candidate.code)).toEqual([
     'CLAUDE-1',
     'CLAUDE-2',
     'CLAUDE-3',
     'CLAUDE-4',
-    'CLAUDE-5',
-    'RUBRIC-1'
+    'CLAUDE-5'
   ])
+})
+
+const claudeSubjects = (repository: string, configuration: Record<string, unknown> = {}) =>
+  catalogue
+    .createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration })
+    .subjects.filter((subject) => subject.families.includes('CLAUDE'))
+
+test('without the claude-code runtime, its sources or claude_sources, every CLAUDE criterion is not applicable', () => {
+  const repository = fixture('"chatgpt-codex"')
+  rmSync(join(repository, 'subagents'), { recursive: true, force: true })
+  const subjects = claudeSubjects(repository)
+  expect(subjects.map((subject) => subject.subject)).toEqual(['subagents'])
+  const context = CLAUDE.selectContext(subjects[0]?.context() as SubagentsContext)
+  expect(context.declared).toBe(false)
+  for (const candidate of CLAUDE.items)
+    expect(candidate.mechanical?.audit.run(context)[0]?.status).toBe('NOT_APPLICABLE')
+})
+
+test('CLAUDE checks run where sources are found, claude_sources is set, or supported_runtimes cannot be read', () => {
+  const found = fixture('"chatgpt-codex"')
+  expect(claudeSubjects(found).map((subject) => subject.subject)).toEqual(['subagents/reviewer.md'])
+  const optedIn = fixture('"chatgpt-codex"')
+  rmSync(join(optedIn, 'subagents'), { recursive: true, force: true })
+  const context = CLAUDE.selectContext(
+    claudeSubjects(optedIn, { claude_sources: true })[0]?.context() as SubagentsContext
+  )
+  expect(context.declared).toBe(true)
+  const unreadable = fixture()
+  writeFileSync(join(unreadable, '.ki.toml'), 'not = [toml\n')
+  rmSync(join(unreadable, 'subagents'), { recursive: true, force: true })
+  expect(CLAUDE.selectContext(claudeSubjects(unreadable)[0]?.context() as SubagentsContext).declared).toBe(true)
 })
 
 test('malformed YAML fails closed', () => {
@@ -91,9 +126,9 @@ test('duplicate source names fail without any write proposal', () => {
   const repository = fixture()
   writeFileSync(join(repository, 'subagents', 'other.md'), '---\nname: reviewer\ndescription: Other.\n---\n\nBody\n')
   const session = catalogue.createSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
-  const context = session.subjects
-    .find((subject) => subject.subject === 'subagents/reviewer.md')
-    ?.context() as ClaudeContext
+  const context = CLAUDE.selectContext(
+    session.subjects.find((subject) => subject.subject === 'subagents/reviewer.md')?.context() as SubagentsContext
+  )
   expect(item('CLAUDE-5')?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
   expect(session.proposal().writes).toEqual([])
 })

@@ -115,7 +115,7 @@ Another skill that uses an agentic term links to its industry card here rather t
 
 This skill leads the Agentic ecosystems guild: its words, and agents at work. It says what a thing is; its members say how agents work:
 
-- **[`ki-subagents`](../../agentic-ecosystems/ki-subagents/SKILL.md)** for subagent roles, and how to run subagents in a given agent host, with [`ki-subagents-claude`](../../agentic-ecosystems/ki-subagents-claude/SKILL.md) and [`ki-subagents-chatgpt`](../../agentic-ecosystems/ki-subagents-chatgpt/SKILL.md) for each host's projection: the practice, not the vocabulary.
+- **[`ki-subagents`](../../agentic-ecosystems/ki-subagents/SKILL.md)** for subagent roles, and how to run subagents in a given agent host, with a runtime reference inside it for each host's projection: the practice, not the vocabulary.
 - **[`ki-delegation`](../../agentic-ecosystems/ki-delegation/SKILL.md)** for delegating work to background agents, each host's own subagents doing the work and Orca's own `orchestration` skill covering Orca workers when the owner asks for them.
 - **[`ki-agentic-bots`](../../agentic-ecosystems/ki-agentic-bots/SKILL.md)** for how a bot actor works on its agent host: its bootstrap on every wake, its background work, its mail, its memory and its questions.
 - **`ki-radar`** for how mature a subject is, who has adopted it and the house stance, naming its card in the subject's `card` field, and for models and the routes between models and agents.

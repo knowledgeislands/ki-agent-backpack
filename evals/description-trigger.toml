@@ -276,3 +276,14 @@ yes = [
 no = [
   "Clean up obsolete Claude Code sessions and review the native memory policy",
 ]
+
+[ki-subagents]
+yes = [
+  "Audit our Claude Code subagent Markdown/YAML files for unsupported frontmatter fields",
+  "Write a Codex TOML agent file projecting the change-reviewer role",
+  "Check the Codex custom agent TOML source shape and fields under .codex/agents",
+  "Define a runtime-neutral subagent role with its lane, grounding and hand-offs",
+]
+no = [
+  "Write a new SKILL.md with progressive disclosure",
+]

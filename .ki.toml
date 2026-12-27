@@ -28,8 +28,6 @@ supported_runtimes = [
 ]
 # source repository publishes the optional capability without adopting a checkpoint subarea
 checks.coverage-work-package = false
-# source repository publishes the adapter without adopting Codex agent projections
-checks.coverage-subagents-chatgpt = false
 
 [skills.ki-authoring]
 
@@ -101,10 +99,6 @@ private_names.roots = [
 [skills.ki-keystone]
 
 [skills.ki-subagents]
-
-[skills.ki-subagents-claude]
-
-[skills.ki-subagents-chatgpt]
 
 [skills.ki-delegation]
 

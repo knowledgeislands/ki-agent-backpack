@@ -1,10 +1,12 @@
 import { type Dirent, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
+import { CODEX_RUNTIMES, type RuntimeDeclaration, runtimeChecksRun } from './runtimes.ts'
 
 export type CodexDefinition = { file: string; values: ReadonlyMap<string, unknown>; parseError: string | null }
 export type CodexContext = {
-  rubric: RubricPublicationContext
+  /** Whether the `chatgpt` runtime reference's checks run in this repository. */
+  declared: boolean
+  runtimes: RuntimeDeclaration
   definition: CodexDefinition | null
   definitions: readonly CodexDefinition[]
   unsafePath: string | null
@@ -29,11 +31,18 @@ const parse = (file: string): CodexDefinition => {
     return { file, values: new Map(), parseError: error instanceof Error ? error.message : 'TOML could not be parsed.' }
   }
 }
-export const createCodexSession = ({
-  mode: _mode,
-  repository,
-  publication
-}: RubricContextOptions): RubricSession<CodexContext> => {
+/** One `chatgpt-codex` source subject, with the context its CODEX criteria read. */
+export type CodexSubject = { readonly subject: string; readonly context: CodexContext }
+
+/**
+ * Reads the candidate `chatgpt-codex` source payload under `.codex/agents/`. Where the checks do not run, as
+ * `runtimeChecksRun` sets, one subject carries the not-applicable context.
+ */
+export const inspectCodexSources = (
+  repository: string,
+  runtimes: RuntimeDeclaration,
+  optedIn = false
+): readonly CodexSubject[] => {
   const root = resolve(repository)
   const agentRoot = join(root, '.codex', 'agents')
   const raw = state(agentRoot)
@@ -62,6 +71,13 @@ export const createCodexSession = ({
   }
   if (rootState === 'physical') walk(agentRoot, 0)
   else if (rootState === 'unsafe') unsafe.push('.codex/agents')
+  const declared = runtimeChecksRun(runtimes, CODEX_RUNTIMES, files.length > 0 || unsafe.length > 0, optedIn)
+  const context = (
+    definition: CodexDefinition | null,
+    unsafePath: string | null,
+    definitions: readonly CodexDefinition[]
+  ): CodexContext => ({ declared, runtimes, definition, definitions, unsafePath, rootState })
+  if (!declared) return [{ subject: '.codex/agents', context: context(null, null, []) }]
   const definitions: CodexDefinition[] = []
   for (const file of files.sort()) {
     try {
@@ -70,22 +86,12 @@ export const createCodexSession = ({
       unsafe.push(relative(root, file))
     }
   }
-  const context = (definition: CodexDefinition | null, unsafePath: string | null): CodexContext => ({
-    rubric: { publication },
-    definition,
-    definitions,
-    unsafePath,
-    rootState
-  })
-  const subjects = definitions.map((definition) => ({
-    families: ['CODEX'],
-    context: () => context(definition, null),
-    subject: relative(root, definition.file)
+  const subjects: CodexSubject[] = definitions.map((definition) => ({
+    subject: relative(root, definition.file),
+    context: context(definition, null, definitions)
   }))
   for (const unsafePath of [...new Set(unsafe)].sort())
-    subjects.push({ families: ['CODEX'], context: () => context(null, unsafePath), subject: unsafePath })
-  if (!subjects.length)
-    subjects.push({ families: ['CODEX'], context: () => context(null, null), subject: '.codex/agents' })
-  subjects.push({ families: ['RUBRIC'], context: () => context(null, null), subject: root })
-  return { subjects, proposal: () => ({ writes: [] }) }
+    subjects.push({ subject: unsafePath, context: context(null, unsafePath, definitions) })
+  if (!subjects.length) subjects.push({ subject: '.codex/agents', context: context(null, null, definitions) })
+  return subjects
 }

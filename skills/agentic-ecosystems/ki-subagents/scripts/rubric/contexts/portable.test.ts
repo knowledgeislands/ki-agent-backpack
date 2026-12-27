@@ -3,7 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import { REGISTER } from '../items/register.ts'
-import { createPortableSession } from './portable.ts'
+import { createSubagentsSession } from './session.ts'
 
 const roots: string[] = []
 afterEach(() => {
@@ -23,7 +23,7 @@ const repository = (files: Record<string, string>): string => {
 const role = (name: string): string => `---\nname: ${name}\ndescription: A role.\n---\n\n# ${name}\n`
 
 const run = (root: string) => {
-  const session = createPortableSession({ mode: 'audit', repository: root, userHome: root, configuration: {} })
+  const session = createSubagentsSession({ mode: 'audit', repository: root, userHome: root, configuration: {} })
   const subject = session.subjects.find((candidate) => candidate.families.includes('REGISTER'))
   const item = REGISTER.items[0]
   return item?.mechanical?.audit.run(REGISTER.selectContext(subject?.context() as never))

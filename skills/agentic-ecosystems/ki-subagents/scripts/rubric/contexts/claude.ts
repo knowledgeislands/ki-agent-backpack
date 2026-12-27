@@ -1,6 +1,6 @@
 import { type Dirent, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
-import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
+import { CLAUDE_RUNTIMES, type RuntimeDeclaration, runtimeChecksRun } from './runtimes.ts'
 
 export type ClaudeDefinition = {
   file: string
@@ -12,7 +12,9 @@ export type ClaudeDefinition = {
 }
 
 export type ClaudeContext = {
-  rubric: RubricPublicationContext
+  /** Whether the `claude` runtime reference's checks run in this repository. */
+  declared: boolean
+  runtimes: RuntimeDeclaration
   repository: string
   rootState: 'absent' | 'physical' | 'unsafe'
   definition: ClaudeDefinition | null
@@ -72,11 +74,18 @@ const readDefinition = (file: string): ClaudeDefinition => {
   }
 }
 
-export const createAgentsSession = ({
-  mode: _mode,
-  repository,
-  publication
-}: RubricContextOptions): RubricSession<ClaudeContext> => {
+/** One `claude-code` source subject, with the context its CLAUDE criteria read. */
+export type ClaudeSubject = { readonly subject: string; readonly context: ClaudeContext }
+
+/**
+ * Reads the candidate `claude-code` source payload under `subagents/`. Where the checks do not run, as
+ * `runtimeChecksRun` sets, one subject carries the not-applicable context.
+ */
+export const inspectClaudeSources = (
+  repository: string,
+  runtimes: RuntimeDeclaration,
+  optedIn = false
+): readonly ClaudeSubject[] => {
   const root = resolve(repository)
   const sourceRoot = join(root, 'subagents')
   const rawState = state(sourceRoot)
@@ -106,6 +115,13 @@ export const createAgentsSession = ({
   }
   if (rootState === 'physical') walk(sourceRoot, 0)
   else if (rootState === 'unsafe') unsafe.push('subagents')
+  const declared = runtimeChecksRun(runtimes, CLAUDE_RUNTIMES, files.length > 0 || unsafe.length > 0, optedIn)
+  const context = (
+    definition: ClaudeDefinition | null,
+    unsafePath: string | null,
+    definitions: readonly ClaudeDefinition[]
+  ): ClaudeContext => ({ declared, runtimes, repository: root, rootState, definition, unsafePath, definitions })
+  if (!declared) return [{ subject: relative(dirname(sourceRoot), sourceRoot), context: context(null, null, []) }]
   const definitions: ClaudeDefinition[] = []
   for (const file of files.sort()) {
     try {
@@ -114,27 +130,13 @@ export const createAgentsSession = ({
       unsafe.push(relative(root, file))
     }
   }
-  const context = (definition: ClaudeDefinition | null, unsafePath: string | null): ClaudeContext => ({
-    rubric: { publication },
-    repository: root,
-    rootState,
-    definition,
-    unsafePath,
-    definitions
-  })
-  const subjects = definitions.map((definition) => ({
-    families: ['CLAUDE'],
-    context: () => context(definition, null),
-    subject: relative(root, definition.file)
+  const subjects: ClaudeSubject[] = definitions.map((definition) => ({
+    subject: relative(root, definition.file),
+    context: context(definition, null, definitions)
   }))
   for (const unsafePath of [...new Set(unsafe)].sort())
-    subjects.push({ families: ['CLAUDE'], context: () => context(null, unsafePath), subject: unsafePath })
+    subjects.push({ subject: unsafePath, context: context(null, unsafePath, definitions) })
   if (subjects.length === 0)
-    subjects.push({
-      families: ['CLAUDE'],
-      context: () => context(null, null),
-      subject: relative(dirname(sourceRoot), sourceRoot)
-    })
-  subjects.push({ families: ['RUBRIC'], context: () => context(null, null), subject: root })
-  return { subjects, proposal: () => ({ writes: [] }) }
+    subjects.push({ subject: relative(dirname(sourceRoot), sourceRoot), context: context(null, null, definitions) })
+  return subjects
 }

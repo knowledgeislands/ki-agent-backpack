@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
-import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
+import type { RubricPublicationContext } from '../../shared/rubric.ts'
 
 /**
  * The register of a backpack's roles: `subagents/_index.md`, the folder's own page, linking each role source, as every
@@ -89,27 +89,5 @@ export const inspectRegister = (repository: string): RegisterEvidence => {
     legacyRegister,
     sources: roleSources(repository, 'subagents').sort((a, b) => a.path.localeCompare(b.path)),
     registered: registerPath ? registeredPaths(readFileSync(join(repository, registerPath), 'utf8')) : []
-  }
-}
-
-export const createPortableSession = ({
-  publication,
-  repository
-}: RubricContextOptions): RubricSession<PortableContext> => {
-  let evidence: RegisterEvidence | undefined
-  const context: PortableContext = {
-    rubric: { publication },
-    register: () => {
-      evidence ??= inspectRegister(repository)
-      return evidence
-    }
-  }
-  return {
-    subjects: [
-      { families: ['PORTABLE', 'HOST'], context: () => context, subject: 'portable role contract' },
-      { families: ['REGISTER'], context: () => context, subject: REGISTER_PATH },
-      { families: ['RUBRIC'], context: () => context, subject: 'ki-subagents' }
-    ],
-    proposal: () => ({ writes: [] })
   }
 }

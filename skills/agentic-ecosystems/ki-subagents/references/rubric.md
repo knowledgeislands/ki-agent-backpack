@@ -4,7 +4,7 @@ ki-document-type: rubric@2026-11-17T00:55:00Z
 
 <!-- GENERATED FILE: produced by `ki dev skill rubric`. Do not hand-edit; edit scripts/rubric/items/, then rerun `ki dev skill rubric <skill> --write`. -->
 
-# Generated rubric — portable subagent role semantics
+# Generated rubric — subagent role semantics and their runtime source projections
 
 > **Generated publication.** The TypeScript rubric items under `scripts/rubric/items/` are canonical. Edit those definitions, then rerun `ki dev skill rubric ki-subagents --write`.
 
@@ -15,6 +15,8 @@ Line-by-line criteria for auditing ki-subagents. Classifications are derived fro
 - [PORTABLE — Portable role semantics](#portable--portable-role-semantics)
 - [HOST — Host/runtime boundary](#host--hostruntime-boundary)
 - [REGISTER — Role register](#register--role-register)
+- [CLAUDE — `claude-code` runtime binding](#claude--claude-code-runtime-binding)
+- [CODEX — `chatgpt-codex` runtime binding](#codex--chatgpt-codex-runtime-binding)
 - [RUBRIC — Generated rubric publication](#rubric--generated-rubric-publication)
 
 ## PORTABLE — Portable role semantics
@@ -63,6 +65,38 @@ Every role source is registered, so the install run picks every one up.
   - _Review prompt:_ The register gives each role its lane, so the install run and a reader can tell the roles apart without opening each source.
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+
+## CLAUDE — `claude-code` runtime binding
+
+→ [standard](standard-runtime-claude.md)
+
+Where the repository declares the `claude-code` runtime, holds its sources or sets `claude_sources`, native Markdown/YAML source shape only; no host publication or activation assurance.
+
+- **CLAUDE-1 [M] — Markdown and parseable YAML** — Each candidate is a physical Markdown file with a parseable mapping frontmatter block. (standard-runtime-claude.md#411-source-format, CC)
+  - _Remediation:_ diagnostic — Repair the `claude-code` source payload through its owner; do not publish it from this audit.
+- **CLAUDE-2 [M] — Required `claude-code` fields and name grammar** — The `claude-code` source has string name and description fields; its name uses lowercase letters, digits and hyphens, at most 256 characters. (standard-runtime-claude.md#412-required-fields, CC)
+  - _Remediation:_ diagnostic — Repair required `claude-code` fields through the payload owner.
+- **CLAUDE-3 [M] — Supported `claude-code` field set** — The source contains only current `claude-code` subagent fields. (standard-runtime-claude.md#413-supported-fields, CC)
+  - _Remediation:_ diagnostic — Remove or route an unsupported `claude-code` field through the source-payload owner.
+- **CLAUDE-4 [M] — Native prompt projection present** — The Markdown source carries a non-empty body; its semantic quality is owned by the portable parent. (standard-runtime-claude.md#411-source-format)
+  - _Remediation:_ diagnostic — Add the approved portable core instructions through the source-payload owner.
+- **CLAUDE-5 [M] — Unique source names** — Physical `claude-code` source files do not duplicate a declared name. (standard-runtime-claude.md#414-source-discovery-and-host-boundary)
+  - _Remediation:_ diagnostic — Resolve the duplicate with the source-payload owner; a filename is not authority to rename an agent.
+
+## CODEX — `chatgpt-codex` runtime binding
+
+→ [standard](standard-runtime-chatgpt.md)
+
+Where the repository declares the `chatgpt-codex` runtime, holds its sources or sets `chatgpt_sources`, native TOML source shape only; no host publication or activation assurance.
+
+- **CODEX-1 [M] — Parseable physical TOML** — Each candidate is a physical TOML file with a parseable root table. (standard-runtime-chatgpt.md#411-source-format, CODEX)
+  - _Remediation:_ diagnostic — Repair the candidate source through its owner; do not publish it from this audit.
+- **CODEX-2 [M] — Required `chatgpt-codex` fields** — name, description, and developer_instructions are non-empty strings. (standard-runtime-chatgpt.md#412-required-fields, CODEX)
+  - _Remediation:_ diagnostic — Add the required `chatgpt-codex` fields through the source-payload owner.
+- **CODEX-3 [M] — Supported custom-agent keys** — The root table contains only documented custom-agent projection keys. (standard-runtime-chatgpt.md#413-supported-keys, CODEX)
+  - _Remediation:_ diagnostic — Remove or route an unsupported key through the source-payload owner.
+- **CODEX-4 [M] — Unique source names** — Candidate source definitions do not duplicate a declared name. (standard-runtime-chatgpt.md#411-source-format)
+  - _Remediation:_ diagnostic — Resolve the duplicate through the source-payload owner.
 
 ## RUBRIC — Generated rubric publication
 

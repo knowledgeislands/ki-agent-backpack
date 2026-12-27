@@ -1,7 +1,9 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
-import type { CodexContext, CodexDefinition } from '../contexts/agents.ts'
+import type { CodexContext, CodexDefinition } from '../contexts/codex.ts'
+import { CODEX_KEY, undeclaredRuntime } from '../contexts/runtimes.ts'
+import type { SubagentsContext } from '../contexts/session.ts'
 
-const STANDARD = 'standard-codex-subagents.md'
+const STANDARD = 'standard-runtime-chatgpt.md'
 const fields = new Set([
   'name',
   'description',
@@ -28,6 +30,7 @@ const unsupportedKeys = (values: ReadonlyMap<string, unknown>): string[] =>
       .map((child) => `${key}.${child}`)
   })
 const blocked = (context: CodexContext): readonly AuditOutcome[] | null => {
+  if (!context.declared) return [undeclaredRuntime('chatgpt-codex', CODEX_KEY, '.codex/agents')]
   if (context.unsafePath)
     return [
       {
@@ -62,7 +65,7 @@ const CODEX_1: RubricItem<CodexContext> = {
   code: 'CODEX-1',
   title: 'Parseable physical TOML',
   description: 'Each candidate is a physical TOML file with a parseable root table.',
-  sources: [`${STANDARD}#41-source-format`, 'CODEX'],
+  sources: [`${STANDARD}#411-source-format`, 'CODEX'],
   mechanical: {
     level: 'FAIL',
     remediation: {
@@ -90,12 +93,15 @@ const CODEX_1: RubricItem<CodexContext> = {
 }
 const CODEX_2: RubricItem<CodexContext> = {
   code: 'CODEX-2',
-  title: 'Required Codex fields',
+  title: 'Required `chatgpt-codex` fields',
   description: 'name, description, and developer_instructions are non-empty strings.',
-  sources: [`${STANDARD}#42-required-fields`, 'CODEX'],
+  sources: [`${STANDARD}#412-required-fields`, 'CODEX'],
   mechanical: {
     level: 'FAIL',
-    remediation: { class: 'diagnostic', guidance: 'Add the required Codex fields through the source-payload owner.' },
+    remediation: {
+      class: 'diagnostic',
+      guidance: 'Add the required `chatgpt-codex` fields through the source-payload owner.'
+    },
     audit: {
       phase: 'PRIMARY',
       run: (context) => {
@@ -123,7 +129,7 @@ const CODEX_3: RubricItem<CodexContext> = {
   code: 'CODEX-3',
   title: 'Supported custom-agent keys',
   description: 'The root table contains only documented custom-agent projection keys.',
-  sources: [`${STANDARD}#43-supported-keys`, 'CODEX'],
+  sources: [`${STANDARD}#413-supported-keys`, 'CODEX'],
   mechanical: {
     level: 'FAIL',
     remediation: {
@@ -154,7 +160,7 @@ const CODEX_4: RubricItem<CodexContext> = {
   code: 'CODEX-4',
   title: 'Unique source names',
   description: 'Candidate source definitions do not duplicate a declared name.',
-  sources: [`${STANDARD}#41-source-format`],
+  sources: [`${STANDARD}#411-source-format`],
   mechanical: {
     level: 'FAIL',
     remediation: { class: 'diagnostic', guidance: 'Resolve the duplicate through the source-payload owner.' },
@@ -179,11 +185,12 @@ const CODEX_4: RubricItem<CodexContext> = {
     }
   }
 }
-export const CODEX: RubricFamily<CodexContext, CodexContext> = {
+export const CODEX: RubricFamily<SubagentsContext, CodexContext> = {
   code: 'CODEX',
-  title: 'Runtime binding — Codex TOML source projection',
-  description: 'Native TOML source shape only; no host publication or activation assurance.',
+  title: '`chatgpt-codex` runtime binding',
+  description:
+    'Where the repository declares the `chatgpt-codex` runtime, holds its sources or sets `chatgpt_sources`, native TOML source shape only; no host publication or activation assurance.',
   standard: STANDARD,
-  selectContext: (context) => context,
+  selectContext: ({ codex }) => codex,
   items: [CODEX_1, CODEX_2, CODEX_3, CODEX_4]
 }

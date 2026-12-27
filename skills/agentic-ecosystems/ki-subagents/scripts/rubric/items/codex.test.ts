@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { RubricItem } from '../../shared/rubric.ts'
-import type { CodexContext } from '../contexts/agents.ts'
+import type { CodexContext } from '../contexts/codex.ts'
+import type { SubagentsContext } from '../contexts/session.ts'
+import { CODEX } from './codex.ts'
 import catalogue from './index.ts'
 
 const temporary: string[] = []
@@ -13,9 +15,10 @@ afterEach(() => {
     rmSync(directory, { recursive: true, force: true })
   })
 })
-const fixture = (): string => {
-  const repository = tempDir('ki-subagents-chatgpt-')
+const fixture = (runtimes = '"chatgpt-codex"'): string => {
+  const repository = tempDir('ki-subagents-runtime-chatgpt-')
   temporary.push(repository)
+  writeFileSync(join(repository, '.ki.toml'), `[skills.ki-repo]\nsupported_runtimes = [${runtimes}]\n`)
   mkdirSync(join(repository, '.codex', 'agents'), { recursive: true })
   writeFileSync(
     join(repository, '.codex', 'agents', 'reviewer.toml'),
@@ -24,15 +27,44 @@ const fixture = (): string => {
   return repository
 }
 const contextFor = (repository: string, file: string): CodexContext =>
-  catalogue
-    .createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
-    .subjects.find((subject) => subject.subject === `.codex/agents/${file}.toml`)
-    ?.context() as CodexContext
+  CODEX.selectContext(
+    catalogue
+      .createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
+      .subjects.find((subject) => subject.subject === `.codex/agents/${file}.toml`)
+      ?.context() as SubagentsContext
+  )
 const items = catalogue.families.flatMap((family) => family.items as readonly RubricItem<unknown>[])
 const item = (code: string) =>
   items.find((candidate) => candidate.code === code) as RubricItem<CodexContext> | undefined
-test('the Codex adapter owns TOML mechanics and a publication only', () =>
-  expect(items.map((candidate) => candidate.code)).toEqual(['CODEX-1', 'CODEX-2', 'CODEX-3', 'CODEX-4', 'RUBRIC-1']))
+test('the chatgpt-codex runtime reference owns its TOML mechanics', () =>
+  expect(CODEX.items.map((candidate) => candidate.code)).toEqual(['CODEX-1', 'CODEX-2', 'CODEX-3', 'CODEX-4']))
+const codexSubjects = (repository: string, configuration: Record<string, unknown> = {}) =>
+  catalogue
+    .createSession({ mode: 'audit', repository, userHome: tmpdir(), configuration })
+    .subjects.filter((subject) => subject.families.includes('CODEX'))
+test('without the chatgpt-codex runtime, its sources or chatgpt_sources, every CODEX criterion is not applicable', () => {
+  const repository = fixture('"claude-code"')
+  rmSync(join(repository, '.codex'), { recursive: true, force: true })
+  const subjects = codexSubjects(repository)
+  expect(subjects.map((subject) => subject.subject)).toEqual(['.codex/agents'])
+  const context = CODEX.selectContext(subjects[0]?.context() as SubagentsContext)
+  expect(context.declared).toBe(false)
+  for (const candidate of CODEX.items)
+    expect(candidate.mechanical?.audit.run(context)[0]?.status).toBe('NOT_APPLICABLE')
+})
+test('CODEX checks run where sources are found, chatgpt_sources is set, or supported_runtimes cannot be read', () => {
+  const found = fixture('"claude-code"')
+  expect(codexSubjects(found).map((subject) => subject.subject)).toEqual(['.codex/agents/reviewer.toml'])
+  const optedIn = fixture('"claude-code"')
+  rmSync(join(optedIn, '.codex'), { recursive: true, force: true })
+  expect(
+    CODEX.selectContext(codexSubjects(optedIn, { chatgpt_sources: true })[0]?.context() as SubagentsContext).declared
+  ).toBe(true)
+  const unreadable = fixture()
+  writeFileSync(join(unreadable, '.ki.toml'), 'not = [toml\n')
+  rmSync(join(unreadable, '.codex'), { recursive: true, force: true })
+  expect(CODEX.selectContext(codexSubjects(unreadable)[0]?.context() as SubagentsContext).declared).toBe(true)
+})
 test('malformed TOML fails closed', () => {
   const repository = fixture()
   writeFileSync(join(repository, '.codex', 'agents', 'broken.toml'), 'name = [\n')
@@ -86,9 +118,9 @@ test('duplicate names fail without a write proposal', () => {
     'name = "reviewer"\ndescription = "Other"\ndeveloper_instructions = "Body"\n'
   )
   const session = catalogue.createSession({ mode: 'conform', repository, userHome: tmpdir(), configuration: {} })
-  const context = session.subjects
-    .find((subject) => subject.subject === '.codex/agents/reviewer.toml')
-    ?.context() as CodexContext
+  const context = CODEX.selectContext(
+    session.subjects.find((subject) => subject.subject === '.codex/agents/reviewer.toml')?.context() as SubagentsContext
+  )
   expect(item('CODEX-4')?.mechanical?.audit.run(context)[0]?.status).toBe('VIOLATION')
   expect(session.proposal().writes).toEqual([])
 })

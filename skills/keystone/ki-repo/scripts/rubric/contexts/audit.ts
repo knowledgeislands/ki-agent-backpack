@@ -951,18 +951,6 @@ const COVERAGE: CoverageEntry[] = [
     detect: (s) => [...s.tree].some((p) => isSubagentRole(p) || /^\.codex\/agents\/.+\.toml$/.test(p))
   },
   {
-    skill: 'subagents-claude',
-    table: skillTable('ki-subagents-claude'),
-    artifact: 'subagents/**/*.md',
-    detect: (s) => [...s.tree].some(isSubagentRole)
-  },
-  {
-    skill: 'subagents-chatgpt',
-    table: skillTable('ki-subagents-chatgpt'),
-    artifact: '.codex/agents/**/*.toml',
-    detect: (s) => [...s.tree].some((p) => /^\.codex\/agents\/.+\.toml$/.test(p))
-  },
-  {
     skill: 'work-package',
     table: skillTable('ki-work-package'),
     artifact: 'old +/_CHECKPOINTS/ subarea',
@@ -980,7 +968,7 @@ export const COVERAGE_REQUIRED_BY: Readonly<Record<string, readonly string[]>> =
   'ki-engineering': ['ki-repo-mcp'],
   'ki-repo-website': ['ki-repo-website-cloudflare', 'ki-repo-website-content', 'ki-repo-website-interactive'],
   'ki-skills': ['ki-repo-backpack'],
-  'ki-subagents': ['ki-repo-backpack', 'ki-subagents-chatgpt', 'ki-subagents-claude'],
+  'ki-subagents': ['ki-repo-backpack'],
   'ki-work-package': ['ki-agentic-bots', 'ki-coordination', 'ki-work-forge']
 }
 const requiredByDeclared = (kiText: string, table: string): boolean =>

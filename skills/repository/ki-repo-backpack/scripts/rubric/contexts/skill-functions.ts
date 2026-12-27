@@ -106,7 +106,7 @@ export const FUNCTIONAL_AREAS: readonly FunctionalArea[] = [
     purpose: 'define agent roles and coordinate agents',
     groups: [
       {
-        skills: ['ki-subagents', 'ki-subagents-claude', 'ki-subagents-chatgpt', 'ki-agentic-bots']
+        skills: ['ki-subagents', 'ki-agentic-bots']
       }
     ]
   },

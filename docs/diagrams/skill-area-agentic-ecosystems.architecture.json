@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "e2d57660fbf2304402fd6f47f3243d4359b84a5e"
+      "revision": "d35e0452baa9a8072b01a5fe890cd4cc842e279c"
     },
     "legend": {
       "mode": "auto",
@@ -64,8 +64,8 @@
       ],
       "tag": "R– · CS · F3",
       "pos": [
-        32,
-        392
+        288,
+        268
       ],
       "size": [
         208,
@@ -82,49 +82,9 @@
           "path": "skills/agentic-ecosystems/ki-subagents/SKILL.md"
         }
       ],
-      "tag": "R6 · CM · F3",
+      "tag": "R15 · CM · F6",
       "pos": [
         32,
-        268
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-subagents-chatgpt",
-      "type": "backend",
-      "label": "ki-subagents-chatgpt",
-      "sublabel": "agentic ecosystems · automatic",
-      "sources": [
-        {
-          "path": "skills/agentic-ecosystems/ki-subagents-chatgpt/SKILL.md"
-        }
-      ],
-      "tag": "R5 · CM · F3",
-      "pos": [
-        288,
-        392
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-subagents-claude",
-      "type": "backend",
-      "label": "ki-subagents-claude",
-      "sublabel": "agentic ecosystems · automatic",
-      "sources": [
-        {
-          "path": "skills/agentic-ecosystems/ki-subagents-claude/SKILL.md"
-        }
-      ],
-      "tag": "R6 · CM · F4",
-      "pos": [
-        288,
         268
       ],
       "size": [
@@ -145,7 +105,7 @@
       "tag": "R4 · CL · F18",
       "pos": [
         32,
-        596
+        472
       ],
       "size": [
         208,
@@ -165,7 +125,7 @@
       "tag": "R8 · CM · F16",
       "pos": [
         352,
-        596
+        472
       ],
       "size": [
         208,
@@ -185,7 +145,7 @@
       "tag": "R9 · CM · F4",
       "pos": [
         608,
-        596
+        472
       ],
       "size": [
         208,
@@ -205,7 +165,7 @@
       "tag": "R24 · CL · F5",
       "pos": [
         864,
-        596
+        472
       ],
       "size": [
         208,
@@ -242,11 +202,9 @@
     },
     {
       "kind": "region",
-      "label": "Agentic ecosystems · 4 skills",
+      "label": "Agentic ecosystems · 2 skills",
       "wraps": [
         "ki-subagents",
-        "ki-subagents-claude",
-        "ki-subagents-chatgpt",
         "ki-agentic-bots"
       ],
       "pad": 32
@@ -282,18 +240,6 @@
       "from": "ki-repo-backpack",
       "to": "ki-subagents",
       "variant": "default"
-    },
-    {
-      "id": "ki-subagents-chatgpt--ki-subagents",
-      "from": "ki-subagents-chatgpt",
-      "to": "ki-subagents",
-      "variant": "default"
-    },
-    {
-      "id": "ki-subagents-claude--ki-subagents",
-      "from": "ki-subagents-claude",
-      "to": "ki-subagents",
-      "variant": "default"
     }
   ],
   "cards": [
@@ -311,7 +257,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "4 skills, 4 outside prerequisites, 1 outside dependent, 7 composition and 0 optional edges, read from SKILL.md frontmatter.",
+        "2 skills, 4 outside prerequisites, 1 outside dependent, 5 composition and 0 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }

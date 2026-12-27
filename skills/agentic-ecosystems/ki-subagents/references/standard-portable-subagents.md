@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:31:15Z
+ki-revised: 2026-12-27T12:00:00Z
 ki-status: in force
 ---
 
@@ -22,7 +22,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The runtime-neutral contract for a portable subagent role: what it must state, where its record lives, and which questions belong to the runtime adapters and hosts. The sources behind it are in [the sources file](sources.md).
+The runtime-neutral contract for a portable subagent role: what it must state, where its record lives, and which questions belong to the runtime references and hosts. The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -34,14 +34,14 @@ The semantics of a portable subagent role.
 
 - The role's identity, selection, instructions, lane, grounding, hand-offs, orchestration and outcome evidence.
 - Which projection carries the role record, and how other projections relate to it.
-- The boundary between the role and its runtime adapters.
+- The boundary between the role and its runtime references.
 - The register of a backpack's roles, and the agent run that installs them from it.
 
 [Back to contents](#contents)
 
 ### 2.2 Out of scope
 
-- Each runtime's serialization and its fields: Claude Code Markdown/YAML in [`ki-subagents-claude`](../../ki-subagents-claude/SKILL.md), Codex standalone TOML in [`ki-subagents-chatgpt`](../../ki-subagents-chatgpt/SKILL.md).
+- Each runtime's serialization and its fields: Claude Code Markdown/YAML in the [`claude` runtime reference](standard-runtime-claude.md), Codex standalone TOML in the [`chatgpt` runtime reference](standard-runtime-chatgpt.md).
 - Each host's effective settings, activation and runtime execution, which are host and runtime questions; this standard sets only how the install run finds and places the roles.
 
 [Back to contents](#contents)
@@ -51,9 +51,9 @@ The semantics of a portable subagent role.
 | Term | Definition |
 | --- | --- |
 | **Portable subagent role** | A runtime-neutral delegation contract for a subagent, with no serialization of its own. **Standard:** this one, [4.1](#41-purpose) |
-| **Primary projection** | The `ki-subagents-claude` Markdown file that carries the role record. **Standard:** this one, [4.3](#43-record-and-projections) |
+| **Primary projection** | The Markdown file of the `claude` runtime reference that carries the role record. **Standard:** this one, [4.3](#43-record-and-projections) |
 | **Record fields** | Identity (`name`), selection (`description`) and the instruction body. **Standard:** this one, [4.3](#43-record-and-projections) |
-| **Projection fields** | Every other key an adapter supports, owned by the runtime adapter. **Standard:** this one, [4.3](#43-record-and-projections) |
+| **Projection fields** | Every other key a runtime projection supports, owned by its runtime reference. **Standard:** this one, [4.3](#43-record-and-projections) |
 | **Role register** | A backpack's `subagents/_index.md`, the folder's own page, linking every role source, which the install run reads. **Standard:** this one, [4.5](#45-register-and-install) |
 | **Install run** | The agent run that places every registered role into one host. **Standard:** this one, [4.5](#45-register-and-install) |
 
@@ -81,10 +81,10 @@ A portable subagent role is a runtime-neutral delegation contract for a [subagen
 
 ### 4.3 Record and projections
 
-The role record is carried by one designated primary projection, the `ki-subagents-claude` Markdown file under a domain directory of `subagents/`.
+The role record is carried by one designated primary projection, the Markdown file of the [`claude` runtime reference](standard-runtime-claude.md) under a domain directory of `subagents/`.
 
 - **Record fields** are identity (`name`), selection (`description`), and the instruction body that carries lane, grounding, hand-offs, orchestration, and outcome evidence. Portable criteria are judged against these in the primary file.
-- **Projection fields** are every other key an adapter supports, such as `model`, `color`, or `tools`. They belong to the runtime adapter, not to the role.
+- **Projection fields** are every other key a runtime projection supports, such as `model`, `color`, or `tools`. They belong to its runtime reference, not to the role.
 
 Any other projection with the same `name` corresponds to the primary and never establishes the record. Its record fields must agree with the primary's; where they disagree, the primary prevails.
 
@@ -92,13 +92,13 @@ Any other projection with the same `name` corresponds to the primary and never e
 
 ### 4.4 Boundary
 
-The role and its runtime adapters each own a separate part:
+The role and its runtime references each own a separate part:
 
-- Claude Code Markdown/YAML and its fields are owned by `ki-subagents-claude`, the counterpart of `ki-subagents-chatgpt` for Codex.
-- Codex standalone TOML and its fields are owned by `ki-subagents-chatgpt`.
+- Claude Code Markdown/YAML and its fields are owned by the [`claude` runtime reference](standard-runtime-claude.md), the counterpart of the [`chatgpt` runtime reference](standard-runtime-chatgpt.md) for Codex.
+- Codex standalone TOML and its fields are owned by the `chatgpt` runtime reference.
 - Activation, effective settings, and runtime execution are host/runtime questions.
 
-The `ki` host has no subagent publisher and gets none, because roles reach a host only through the install run in [Register and install](#45-register-and-install). Neither adapter may claim a role is installed or active from its source alone.
+The `ki` host has no subagent publisher and gets none, because roles reach a host only through the install run in [Register and install](#45-register-and-install). Neither runtime reference may claim a role is installed or active from its source alone.
 
 [Back to contents](#contents)
 
@@ -123,9 +123,9 @@ The register is the folder's own page rather than a `[skills.ki-subagents]` list
 **The install run.** An agent run installs the roles into one host. The owner asks for it, or a coordinating session starts it under [`ki-delegation`](../../ki-delegation/SKILL.md), after a role is added, changed or removed:
 
 1. Read the register and resolve each link to its role source. If REGISTER-1 finds an unregistered source, a nameless source or a dangling link, stop and report it rather than guess.
-2. Place each registered role with the host's adapter:
-   - As a runtime-specific binding for Claude Code, `ki-subagents-claude`'s primary projection is linked by a symbolic link named `<name>.md` into the host's agents folder, `~/.claude/agents/` for the user or a repository's `.claude/agents/`, pointing at the source, so the host always reads the reviewed file.
-   - For Codex, `ki-subagents-chatgpt` places a TOML projection only where the backpack has authored one; none exists yet.
+2. Place each registered role under the host's runtime reference:
+   - As a runtime-specific binding for Claude Code, the [`claude` runtime reference](standard-runtime-claude.md)'s primary projection is linked by a symbolic link named `<name>.md` into the host's agents folder, `~/.claude/agents/` for the user or a repository's `.claude/agents/`, pointing at the source, so the host always reads the reviewed file.
+   - For Codex, a TOML projection under the [`chatgpt` runtime reference](standard-runtime-chatgpt.md) is placed only where the backpack has authored one; none exists yet.
 3. Remove each link the run placed earlier, one pointing into a backpack's `subagents/`, whose role the register no longer lists. Leave every other agent file alone, because the run did not place it.
 4. Report each role as placed, unchanged or removed, per host. The host listing the role is the installation evidence; source conformance alone is not.
 

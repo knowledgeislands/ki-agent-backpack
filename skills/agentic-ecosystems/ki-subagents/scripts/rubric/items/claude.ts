@@ -1,7 +1,9 @@
 import type { AuditOutcome, RubricFamily, RubricItem } from '../../shared/rubric.ts'
-import type { ClaudeContext, ClaudeDefinition } from '../contexts/agents.ts'
+import type { ClaudeContext, ClaudeDefinition } from '../contexts/claude.ts'
+import { CLAUDE_KEY, undeclaredRuntime } from '../contexts/runtimes.ts'
+import type { SubagentsContext } from '../contexts/session.ts'
 
-const STANDARD = 'standard-subagent-definitions.md'
+const STANDARD = 'standard-runtime-claude.md'
 const fields = new Set([
   'name',
   'description',
@@ -28,6 +30,7 @@ const fields = new Set([
 const validName = (name: unknown): boolean =>
   typeof name === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) && name.length <= 256
 const unavailable = (context: ClaudeContext): readonly AuditOutcome[] | null => {
+  if (!context.declared) return [undeclaredRuntime('claude-code', CLAUDE_KEY, 'subagents/')]
   if (context.unsafePath)
     return [
       {
@@ -58,12 +61,12 @@ const CLAUDE_1: RubricItem<ClaudeContext> = {
   code: 'CLAUDE-1',
   title: 'Markdown and parseable YAML',
   description: 'Each candidate is a physical Markdown file with a parseable mapping frontmatter block.',
-  sources: [`${STANDARD}#41-source-format`, 'CC'],
+  sources: [`${STANDARD}#411-source-format`, 'CC'],
   mechanical: {
     level: 'FAIL',
     remediation: {
       class: 'diagnostic',
-      guidance: 'Repair the Claude source payload through its owner; do not publish it from this audit.'
+      guidance: 'Repair the `claude-code` source payload through its owner; do not publish it from this audit.'
     },
     audit: {
       phase: 'INSPECT',
@@ -89,13 +92,13 @@ const CLAUDE_1: RubricItem<ClaudeContext> = {
 }
 const CLAUDE_2: RubricItem<ClaudeContext> = {
   code: 'CLAUDE-2',
-  title: 'Required Claude fields and name grammar',
+  title: 'Required `claude-code` fields and name grammar',
   description:
-    'Claude source has string name and description fields; its name uses lowercase letters, digits and hyphens, at most 256 characters.',
-  sources: [`${STANDARD}#42-required-fields`, 'CC'],
+    'The `claude-code` source has string name and description fields; its name uses lowercase letters, digits and hyphens, at most 256 characters.',
+  sources: [`${STANDARD}#412-required-fields`, 'CC'],
   mechanical: {
     level: 'FAIL',
-    remediation: { class: 'diagnostic', guidance: 'Repair required Claude fields through the payload owner.' },
+    remediation: { class: 'diagnostic', guidance: 'Repair required `claude-code` fields through the payload owner.' },
     audit: {
       phase: 'PRIMARY',
       run: (context) => {
@@ -124,14 +127,14 @@ const CLAUDE_2: RubricItem<ClaudeContext> = {
 }
 const CLAUDE_3: RubricItem<ClaudeContext> = {
   code: 'CLAUDE-3',
-  title: 'Supported Claude field set',
-  description: 'The source contains only current Claude Code subagent fields.',
-  sources: [`${STANDARD}#43-supported-fields`, 'CC'],
+  title: 'Supported `claude-code` field set',
+  description: 'The source contains only current `claude-code` subagent fields.',
+  sources: [`${STANDARD}#413-supported-fields`, 'CC'],
   mechanical: {
     level: 'FAIL',
     remediation: {
       class: 'diagnostic',
-      guidance: 'Remove or route an unsupported Claude field through the source-payload owner.'
+      guidance: 'Remove or route an unsupported `claude-code` field through the source-payload owner.'
     },
     audit: {
       phase: 'PRIMARY',
@@ -157,7 +160,7 @@ const CLAUDE_4: RubricItem<ClaudeContext> = {
   code: 'CLAUDE-4',
   title: 'Native prompt projection present',
   description: 'The Markdown source carries a non-empty body; its semantic quality is owned by the portable parent.',
-  sources: [`${STANDARD}#41-source-format`],
+  sources: [`${STANDARD}#411-source-format`],
   mechanical: {
     level: 'FAIL',
     remediation: {
@@ -185,8 +188,8 @@ const CLAUDE_4: RubricItem<ClaudeContext> = {
 const CLAUDE_5: RubricItem<ClaudeContext> = {
   code: 'CLAUDE-5',
   title: 'Unique source names',
-  description: 'Physical Claude source files do not duplicate a declared name.',
-  sources: [`${STANDARD}#44-source-discovery-and-host-boundary`],
+  description: 'Physical `claude-code` source files do not duplicate a declared name.',
+  sources: [`${STANDARD}#414-source-discovery-and-host-boundary`],
   mechanical: {
     level: 'FAIL',
     remediation: {
@@ -214,11 +217,12 @@ const CLAUDE_5: RubricItem<ClaudeContext> = {
     }
   }
 }
-export const CLAUDE: RubricFamily<ClaudeContext, ClaudeContext> = {
+export const CLAUDE: RubricFamily<SubagentsContext, ClaudeContext> = {
   code: 'CLAUDE',
-  title: 'Claude source projection',
-  description: 'Native Markdown/YAML source shape only; no host publication or activation assurance.',
+  title: '`claude-code` runtime binding',
+  description:
+    'Where the repository declares the `claude-code` runtime, holds its sources or sets `claude_sources`, native Markdown/YAML source shape only; no host publication or activation assurance.',
   standard: STANDARD,
-  selectContext: (context) => context,
+  selectContext: ({ claude }) => claude,
   items: [CLAUDE_1, CLAUDE_2, CLAUDE_3, CLAUDE_4, CLAUDE_5]
 }

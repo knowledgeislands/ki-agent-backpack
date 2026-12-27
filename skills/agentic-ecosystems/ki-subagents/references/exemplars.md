@@ -2,9 +2,11 @@
 ki-document-type: exemplars@2026-11-17T00:55:00Z
 ---
 
-# Claude projection examples
+# Subagent projection examples
 
-Project a role already approved through [`ki-subagents`](../../ki-subagents/SKILL.md) into Claude Markdown/YAML:
+## Runtime binding: `claude`
+
+Project a role already approved through the [portable role standard](standard-portable-subagents.md) into Claude Markdown/YAML, the [`claude` runtime reference](standard-runtime-claude.md)'s projection:
 
 ```md
 ---
