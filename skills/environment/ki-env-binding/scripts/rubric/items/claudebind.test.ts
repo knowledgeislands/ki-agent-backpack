@@ -28,8 +28,12 @@ const repositoryDeclaring = (runtimes: readonly string[] | null): string => {
   return repository
 }
 
-const claudeContext = (repository: string, home: string): ClaudeBindingContext =>
-  createBindingSession({ mode: 'audit', repository, userHome: home, configuration: {} })
+const claudeContext = (
+  repository: string,
+  home: string,
+  configuration: Readonly<Record<string, unknown>> = {}
+): ClaudeBindingContext =>
+  createBindingSession({ mode: 'audit', repository, userHome: home, configuration })
     .subjects.find(({ families }) => families[0] === 'CLAUDEBIND')
     ?.context().claude as ClaudeBindingContext
 
@@ -101,14 +105,43 @@ test('CLAUDEBIND-1 is not applicable where the repository declares no Claude run
     process.env.KI_MCP_SOURCE,
     'mcpServers:\n  - name: ki-stdio\n    clients: [claude-code]\n    command: node\n'
   )
-  for (const runtimes of [['chatgpt-codex'], null]) {
-    const outcomes = CLAUDEBIND.items[0]?.mechanical?.audit.run(claudeContext(repositoryDeclaring(runtimes), home))
-    expect(outcomes?.map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
-  }
+  const statuses = (repository: string, configuration: Readonly<Record<string, unknown>> = {}) =>
+    CLAUDEBIND.items[0]?.mechanical?.audit
+      .run(claudeContext(repository, home, configuration))
+      ?.map(({ status }) => status)
+  expect(statuses(repositoryDeclaring(['chatgpt-codex']))).toEqual(['NOT_APPLICABLE'])
+  expect(statuses(repositoryDeclaring(['chatgpt-codex']), { claude_binding: false })).toEqual(['NOT_APPLICABLE'])
+  expect(statuses(repositoryDeclaring(['chatgpt-codex']), { chatgpt_binding: true })).toEqual(['NOT_APPLICABLE'])
   const declared = CLAUDEBIND.items[0]?.mechanical?.audit.run(
     claudeContext(repositoryDeclaring(['claude-desktop']), home)
   )
   expect(declared?.map(({ status }) => status)).toEqual(['INFO', 'INFO'])
+})
+
+test('CLAUDEBIND-1 runs where the family key is set or supported_runtimes cannot be read', () => {
+  const home = tempDir('ki-binding-claude-home-')
+  temporaryDirectories.push(home)
+  process.env.KI_MCP_SOURCE = join(home, 'mcp-servers.yaml')
+  writeFileSync(
+    process.env.KI_MCP_SOURCE,
+    'mcpServers:\n  - name: ki-stdio\n    clients: [claude-code, claude-desktop, chatgpt-codex]\n    command: node\n'
+  )
+  const statuses = (repository: string, configuration: Readonly<Record<string, unknown>> = {}) =>
+    CLAUDEBIND.items[0]?.mechanical?.audit
+      .run(claudeContext(repository, home, configuration))
+      ?.map(({ status }) => status)
+  // The family's own key on [skills.ki-env-binding] selects it where supported_runtimes leaves it out.
+  expect(statuses(repositoryDeclaring(['chatgpt-codex']), { claude_binding: true })).toEqual(['INFO', 'INFO'])
+  // A value other than false counts as set, so a mistyped value runs the checks rather than skipping them.
+  expect(statuses(repositoryDeclaring(['chatgpt-codex']), { claude_binding: 'yes' })).toEqual(['INFO', 'INFO'])
+  // An absent .ki.toml, an unparsable one, and one without a readable list all fail closed.
+  expect(statuses(repositoryDeclaring(null))).toEqual(['INFO', 'INFO'])
+  const unparsable = repositoryDeclaring(null)
+  writeFileSync(join(unparsable, '.ki.toml'), '[skills.ki-repo\nsupported_runtimes = \n')
+  expect(statuses(unparsable)).toEqual(['INFO', 'INFO'])
+  const unlisted = repositoryDeclaring(null)
+  writeFileSync(join(unlisted, '.ki.toml'), '[skills.ki-repo]\nsupported_runtimes = "claude-code"\n')
+  expect(statuses(unlisted)).toEqual(['INFO', 'INFO'])
 })
 
 const claudeMismatches = (

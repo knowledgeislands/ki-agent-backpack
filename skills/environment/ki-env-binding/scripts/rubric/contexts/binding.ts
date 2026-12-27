@@ -13,7 +13,7 @@ import {
 import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 import { type ClaudeBindingContext, claudeBindingContext } from './claude.ts'
 import { type CodexBindingContext, codexBindingContext } from './codex.ts'
-import { readRuntimeDeclaration } from './runtimes.ts'
+import { familyApplies, readRuntimeDeclaration } from './runtimes.ts'
 
 type McporterDefinition = {
   command?: string
@@ -130,6 +130,7 @@ export const expectedMcporter = ({ sourceState, rig }: BindingRubricContext): re
 export const createBindingSession = ({
   repository,
   userHome,
+  configuration,
   publication
 }: RubricContextOptions): RubricSession<BindingRubricContext> => {
   const home = resolve(userHome)
@@ -143,8 +144,8 @@ export const createBindingSession = ({
     sourceState,
     mcporter: mcporter(),
     rig,
-    claude: claudeBindingContext(home, source, sourceState, runtimes, rig),
-    codex: codexBindingContext(home, source, sourceState, runtimes, rig)
+    claude: claudeBindingContext(home, source, sourceState, familyApplies(runtimes, configuration, 'claude'), rig),
+    codex: codexBindingContext(home, source, sourceState, familyApplies(runtimes, configuration, 'chatgpt'), rig)
   }
   return {
     subjects: ['BIND', 'CLAUDEBIND', 'CODEXBIND', 'RUBRIC'].map((family) => ({

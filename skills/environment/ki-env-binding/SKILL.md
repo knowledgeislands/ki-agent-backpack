@@ -25,7 +25,7 @@ It also owns **credential access**: once a task has separately authorised a cred
 
 ### Mode AUDIT
 
-Run `ki repo audit --skill ki-env-binding --repo <project>`. It checks source validity (`BIND-2`) and, only when `MCPORTER_CONFIG` selects a readable target, compares full non-secret mcporter definitions (`BIND-1`). Where the repository's `supported_runtimes` names a runtime family, it also compares that family's native definitions (`CLAUDEBIND-1`, `CODEXBIND-1`); a family the repository does not declare is not applicable. Missing target evidence is unavailable, never a clean or health result, and configuration parity never proves registration, activation or runtime health. Judge whether each target set is intentional (`BIND-J1`) and each runtime boundary holds (`CLAUDEBIND-J1`, `CODEXBIND-J1`).
+Run `ki repo audit --skill ki-env-binding --repo <project>`. It checks source validity (`BIND-2`) and, only when `MCPORTER_CONFIG` selects a readable target, compares full non-secret mcporter definitions (`BIND-1`). It also compares a runtime family's native definitions (`CLAUDEBIND-1`, `CODEXBIND-1`) where the repository's `supported_runtimes` names one of the family's runtimes, where `[skills.ki-env-binding]` sets the family's own key, `claude_binding` or `chatgpt_binding`, or where `supported_runtimes` cannot be read; a family selected none of these ways is not applicable. Missing target evidence is unavailable, never a clean or health result, and configuration parity never proves registration, activation or runtime health. Judge whether each target set is intentional (`BIND-J1`) and each runtime boundary holds (`CLAUDEBIND-J1`, `CODEXBIND-J1`).
 
 ### Mode CONFORM
 

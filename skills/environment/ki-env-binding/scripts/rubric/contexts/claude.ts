@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { physicalFile, type ServerEntry, type SourceState, targeted } from '../../shared/binding.ts'
-import type { RuntimeDeclaration } from './runtimes.ts'
 
 type ClaudeTarget =
   | { kind: 'unavailable'; path: string }
@@ -11,8 +10,8 @@ export type ClaudeBindingContext = {
   home: string
   source: string
   sourceState: SourceState
-  /** The repository's declared runtimes; the Claude criteria apply only where they name a Claude runtime. */
-  runtimes: RuntimeDeclaration
+  /** Whether the claude runtime reference's criteria run, as `familyApplies` in `runtimes.ts` decides. */
+  applies: boolean
   code: ClaudeTarget
   desktop: ClaudeTarget
   /** The rig the audit runs on, by short host name; entries whose `rigs` list leaves it out are not expected here. */
@@ -83,13 +82,13 @@ export const claudeBindingContext = (
   home: string,
   source: string,
   sourceState: SourceState,
-  runtimes: RuntimeDeclaration,
+  applies: boolean,
   rig: string
 ): ClaudeBindingContext => ({
   home,
   source,
   sourceState,
-  runtimes,
+  applies,
   code: target(join(home, '.claude.json')),
   desktop: target(join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')),
   rig

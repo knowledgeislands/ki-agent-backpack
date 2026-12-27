@@ -1,13 +1,13 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { BindingRubricContext } from '../contexts/binding.ts'
 import { type CodexBindingContext, mismatches } from '../contexts/codex.ts'
-import { CODEX_RUNTIMES, declaresAny, undeclaredRuntime } from '../contexts/runtimes.ts'
+import { unselectedFamily } from '../contexts/runtimes.ts'
 
 const CODEXBIND_1: RubricItem<CodexBindingContext> = {
   code: 'CODEXBIND-1',
   title: '`chatgpt-codex` TOML definition agreement',
   description:
-    'Where the repository declares the `chatgpt-codex` runtime, a configured native TOML target has the complete non-secret source definition for each server targeting `chatgpt-codex` on this rig.',
+    'Where the repository declares the `chatgpt-codex` runtime or sets `chatgpt_binding`, a configured native TOML target has the complete non-secret source definition for each server targeting `chatgpt-codex` on this rig.',
   sources: ['standard-runtime-chatgpt.md'],
   mechanical: {
     level: 'WARN',
@@ -18,8 +18,8 @@ const CODEXBIND_1: RubricItem<CodexBindingContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ sourceState, runtimes, target, rig }) => {
-        if (!declaresAny(runtimes, CODEX_RUNTIMES)) return [undeclaredRuntime(runtimes, 'Codex')]
+      run: ({ sourceState, applies, target, rig }) => {
+        if (!applies) return [unselectedFamily('chatgpt')]
         if (sourceState.kind !== 'valid')
           return [
             { status: 'NOT_APPLICABLE', message: 'The canonical source is unavailable, so Codex was not compared.' }

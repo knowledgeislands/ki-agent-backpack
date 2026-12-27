@@ -1,14 +1,14 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
 import type { BindingRubricContext } from '../contexts/binding.ts'
 import { type ClaudeBindingContext, targetMatches } from '../contexts/claude.ts'
-import { CLAUDE_RUNTIMES, declaresAny, undeclaredRuntime } from '../contexts/runtimes.ts'
+import { unselectedFamily } from '../contexts/runtimes.ts'
 
 const source = ['standard-runtime-claude.md'] as const
 const CLAUDEBIND_1: RubricItem<ClaudeBindingContext> = {
   code: 'CLAUDEBIND-1',
   title: '`claude-code` and `claude-desktop` definition agreement',
   description:
-    'Where the repository declares a `claude-code` or `claude-desktop` runtime, each configured native JSON surface has the complete non-secret source definition for each server targeted on this rig.',
+    'Where the repository declares a `claude-code` or `claude-desktop` runtime or sets `claude_binding`, each configured native JSON surface has the complete non-secret source definition for each server targeted on this rig.',
   sources: source,
   mechanical: {
     level: 'WARN',
@@ -19,8 +19,8 @@ const CLAUDEBIND_1: RubricItem<ClaudeBindingContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ sourceState, runtimes, code, desktop, home, rig }) => {
-        if (!declaresAny(runtimes, CLAUDE_RUNTIMES)) return [undeclaredRuntime(runtimes, 'Claude')]
+      run: ({ sourceState, applies, code, desktop, home, rig }) => {
+        if (!applies) return [unselectedFamily('claude')]
         if (sourceState.kind !== 'valid')
           return [
             {

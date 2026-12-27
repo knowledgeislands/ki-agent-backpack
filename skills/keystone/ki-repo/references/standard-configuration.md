@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:34:00Z
+ki-revised: 2026-12-27T09:47:42Z
 ki-status: in force
 ---
 
@@ -180,7 +180,7 @@ jobs = ["ki-cairn-store-layout-check"]
 
 **Every repository declares every runtime.** A Knowledge Islands repository lists all three recognised runtimes and keeps the folders and ignores each needs; a narrower list is an evidenced exception, never the default. The repository records the exception as the declared divergence `all-runtimes = false` in `[skills.ki-repo.checks]`, commented with the evidence for it, and `RUNTIMES-7` warns on a narrower list that records none. A runtime-specific skill is linked only into its own runtime's folder, the `-claude` skills into `.claude/skills/` and their ChatGPT counterparts into `.agents/skills/`, as its `ki-supported-runtimes` declares under [`ki-skills`](../../ki-skills/SKILL.md).
 
-Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable [`[skills.ki-env-binding]`](../../../environment/ki-env-binding/SKILL.md), which also covers each declared runtime's binding through its runtime references, and [`[skills.ki-env-tokenomics]`](../../../environment/ki-env-tokenomics/SKILL.md). Beyond those:
+Runtime environment coverage follows that declaration rather than being opt-in. Every repository declares portable [`[skills.ki-env-binding]`](../../../environment/ki-env-binding/SKILL.md), which also covers each declared runtime's binding through its runtime references, and [`[skills.ki-env-tokenomics]`](../../../environment/ki-env-tokenomics/SKILL.md). A runtime family's binding checks also run where the binding table sets that family's own fixed key, `claude_binding = true` or `chatgpt_binding = true`, as `ki-env-binding` sets, even where `supported_runtimes` leaves the family out. Beyond those:
 
 - A repository supporting `claude-code` or `chatgpt-codex` also declares [`[skills.ki-env-housekeeping]`](../../../environment/ki-env-housekeeping/SKILL.md).
 - A repository supporting `claude-code` also declares [`[skills.ki-env-tokenomics-claude]`](../../../environment/ki-env-tokenomics-claude/SKILL.md).

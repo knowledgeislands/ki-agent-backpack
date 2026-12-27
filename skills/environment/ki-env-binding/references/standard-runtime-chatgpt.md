@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T22:00:00Z
+ki-revised: 2026-12-27T09:47:42Z
 ki-status: in force
 ---
 
@@ -58,7 +58,7 @@ The `chatgpt` family's native MCP configuration, after the canonical source.
 
 ## 4. Rules
 
-The family's delta sits under its Runtime binding heading, as `ki-skills`' [guilds standard](../../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. Its mechanical criteria apply only where the repository's `supported_runtimes` names `chatgpt-codex`, and are otherwise not applicable.
+The family's delta sits under its Runtime binding heading, as `ki-skills`' [guilds standard](../../../keystone/ki-skills/references/standard-guilds.md#45-how-a-lead-discloses-its-guild) sets. Its mechanical criteria run where the repository's `supported_runtimes`, which [`ki-repo`](../../../keystone/ki-repo/SKILL.md) owns, names `chatgpt-codex`, where `[skills.ki-env-binding]` sets the family's own key, `chatgpt_binding = true`, or where `supported_runtimes` cannot be read, so an unreadable declaration fails closed. They are otherwise not applicable. `chatgpt_binding = false`, or leaving the key out, leaves the choice to `supported_runtimes`; any other value counts as set.
 
 ### 4.1 Runtime binding
 

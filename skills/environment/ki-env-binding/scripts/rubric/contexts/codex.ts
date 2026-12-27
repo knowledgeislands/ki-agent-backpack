@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { physicalFile, type ServerEntry, type SourceState, targeted } from '../../shared/binding.ts'
-import type { RuntimeDeclaration } from './runtimes.ts'
 
 type CodexTarget =
   | { kind: 'unavailable'; path: string }
@@ -10,8 +9,8 @@ type CodexTarget =
 export type CodexBindingContext = {
   source: string
   sourceState: SourceState
-  /** The repository's declared runtimes; the Codex criteria apply only where they name a Codex runtime. */
-  runtimes: RuntimeDeclaration
+  /** Whether the chatgpt runtime reference's criteria run, as `familyApplies` in `runtimes.ts` decides. */
+  applies: boolean
   target: CodexTarget
   /** The rig the audit runs on, by short host name; entries whose `rigs` list leaves it out are not expected here. */
   rig: string
@@ -82,12 +81,12 @@ export const codexBindingContext = (
   home: string,
   source: string,
   sourceState: SourceState,
-  runtimes: RuntimeDeclaration,
+  applies: boolean,
   rig: string
 ): CodexBindingContext => ({
   source,
   sourceState,
-  runtimes,
+  applies,
   target: inspect(join(home, '.codex', 'config.toml')),
   rig
 })

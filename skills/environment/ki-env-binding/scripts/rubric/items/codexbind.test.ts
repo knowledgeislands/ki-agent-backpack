@@ -28,8 +28,12 @@ const repositoryDeclaring = (runtimes: readonly string[] | null): string => {
   return repository
 }
 
-const codexContext = (repository: string, home: string): CodexBindingContext =>
-  createBindingSession({ mode: 'audit', repository, userHome: home, configuration: {} })
+const codexContext = (
+  repository: string,
+  home: string,
+  configuration: Readonly<Record<string, unknown>> = {}
+): CodexBindingContext =>
+  createBindingSession({ mode: 'audit', repository, userHome: home, configuration })
     .subjects.find(({ families }) => families[0] === 'CODEXBIND')
     ?.context().codex as CodexBindingContext
 
@@ -74,10 +78,44 @@ test('CODEXBIND-1 is not applicable where the repository declares no Codex runti
     process.env.KI_MCP_SOURCE,
     'mcpServers:\n  - name: ki-url\n    clients: [chatgpt-codex]\n    url: https://example.invalid/mcp\n    transports: { chatgpt-codex: streamable_http }\n'
   )
-  for (const runtimes of [['claude-code', 'claude-desktop'], null]) {
-    const outcomes = CODEXBIND.items[0]?.mechanical?.audit.run(codexContext(repositoryDeclaring(runtimes), home))
-    expect(outcomes?.map(({ status }) => status)).toEqual(['NOT_APPLICABLE'])
-  }
+  const statuses = (repository: string, configuration: Readonly<Record<string, unknown>> = {}) =>
+    CODEXBIND.items[0]?.mechanical?.audit
+      .run(codexContext(repository, home, configuration))
+      ?.map(({ status }) => status)
+  expect(statuses(repositoryDeclaring(['claude-code', 'claude-desktop']))).toEqual(['NOT_APPLICABLE'])
+  expect(statuses(repositoryDeclaring(['claude-code', 'claude-desktop']), { chatgpt_binding: false })).toEqual([
+    'NOT_APPLICABLE'
+  ])
+  expect(statuses(repositoryDeclaring(['claude-code', 'claude-desktop']), { claude_binding: true })).toEqual([
+    'NOT_APPLICABLE'
+  ])
+})
+
+test('CODEXBIND-1 runs where the family key is set or supported_runtimes cannot be read', () => {
+  const home = tempDir('ki-binding-codex-home-')
+  temporaryDirectories.push(home)
+  process.env.KI_MCP_SOURCE = join(home, 'mcp-servers.yaml')
+  writeFileSync(
+    process.env.KI_MCP_SOURCE,
+    'mcpServers:\n  - name: ki-stdio\n    clients: [claude-code, claude-desktop, chatgpt-codex]\n    command: node\n'
+  )
+  const statuses = (repository: string, configuration: Readonly<Record<string, unknown>> = {}) =>
+    CODEXBIND.items[0]?.mechanical?.audit
+      .run(codexContext(repository, home, configuration))
+      ?.map(({ status }) => status)
+  expect(statuses(repositoryDeclaring(['chatgpt-codex']))).toEqual(['INFO'])
+  // The family's own key on [skills.ki-env-binding] selects it where supported_runtimes leaves it out.
+  expect(statuses(repositoryDeclaring(['claude-code', 'claude-desktop']), { chatgpt_binding: true })).toEqual(['INFO'])
+  // A value other than false counts as set, so a mistyped value runs the checks rather than skipping them.
+  expect(statuses(repositoryDeclaring(['claude-code', 'claude-desktop']), { chatgpt_binding: 'yes' })).toEqual(['INFO'])
+  // An absent .ki.toml, an unparsable one, and one without a readable list all fail closed.
+  expect(statuses(repositoryDeclaring(null))).toEqual(['INFO'])
+  const unparsable = repositoryDeclaring(null)
+  writeFileSync(join(unparsable, '.ki.toml'), '[skills.ki-repo\nsupported_runtimes = \n')
+  expect(statuses(unparsable)).toEqual(['INFO'])
+  const unlisted = repositoryDeclaring(null)
+  writeFileSync(join(unlisted, '.ki.toml'), '[skills.ki-repo]\nsupported_runtimes = "chatgpt-codex"\n')
+  expect(statuses(unlisted)).toEqual(['INFO'])
 })
 
 const codexMismatches = (

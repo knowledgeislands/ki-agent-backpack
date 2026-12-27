@@ -44,7 +44,7 @@ Portable source validity, client targeting, and non-secret mcporter definition e
 
 Native JSON definitions for the `claude-code` and `claude-desktop` clients, and the claude.ai web convention.
 
-- **CLAUDEBIND-1 [M] — `claude-code` and `claude-desktop` definition agreement** — Where the repository declares a `claude-code` or `claude-desktop` runtime, each configured native JSON surface has the complete non-secret source definition for each server targeted on this rig. (standard-runtime-claude.md)
+- **CLAUDEBIND-1 [M] — `claude-code` and `claude-desktop` definition agreement** — Where the repository declares a `claude-code` or `claude-desktop` runtime or sets `claude_binding`, each configured native JSON surface has the complete non-secret source definition for each server targeted on this rig. (standard-runtime-claude.md)
   - _Remediation:_ diagnostic — Reconcile the affected native JSON surface with the canonical targeted definitions, then rerun the audit.
 - **CLAUDEBIND-J1 [J] — Web convention is intentional** — Web use of the `claude` family, claude.ai, is documented as a convention rather than a local render target. (standard-runtime-claude.md)
   - _Evidence scope:_ The documented claude.ai web convention and every claimed `claude` family surface.
@@ -58,7 +58,7 @@ Native JSON definitions for the `claude-code` and `claude-desktop` clients, and 
 
 Native TOML definition comparison for the `chatgpt-codex` client and the coordinator-owned activation boundary.
 
-- **CODEXBIND-1 [M] — `chatgpt-codex` TOML definition agreement** — Where the repository declares the `chatgpt-codex` runtime, a configured native TOML target has the complete non-secret source definition for each server targeting `chatgpt-codex` on this rig. (standard-runtime-chatgpt.md)
+- **CODEXBIND-1 [M] — `chatgpt-codex` TOML definition agreement** — Where the repository declares the `chatgpt-codex` runtime or sets `chatgpt_binding`, a configured native TOML target has the complete non-secret source definition for each server targeting `chatgpt-codex` on this rig. (standard-runtime-chatgpt.md)
   - _Remediation:_ diagnostic — Review the canonical source and run the native TOML renderer after confirming intended client targets; do not overwrite unrelated application configuration.
 - **CODEXBIND-J1 [J] — Hosted activation is coordinator-owned** — Repository selection and hosted `chatgpt-codex` activation are explicitly outside this binding. (standard-runtime-chatgpt.md)
   - _Evidence scope:_ The repository’s declared runtime selection and authorised hosted activation evidence.

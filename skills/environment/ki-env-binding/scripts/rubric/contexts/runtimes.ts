@@ -9,10 +9,13 @@ import { physicalFile } from '../../shared/binding.ts'
  */
 export type RuntimeDeclaration = readonly string[] | null
 
-/** The runtimes the Claude runtime reference serves. */
-export const CLAUDE_RUNTIMES: readonly string[] = ['claude-code', 'claude-desktop']
-/** The runtimes the Codex runtime reference serves. */
-export const CODEX_RUNTIMES: readonly string[] = ['chatgpt-codex']
+/** The runtime families this skill keeps a runtime reference for, each with the runtimes it serves. */
+export const RUNTIME_FAMILIES = {
+  claude: ['claude-code', 'claude-desktop'],
+  chatgpt: ['chatgpt-codex']
+} as const satisfies Record<string, readonly string[]>
+
+export type RuntimeFamily = keyof typeof RUNTIME_FAMILIES
 
 export const readRuntimeDeclaration = (repository: string): RuntimeDeclaration => {
   const path = join(repository, '.ki.toml')
@@ -30,18 +33,33 @@ export const readRuntimeDeclaration = (repository: string): RuntimeDeclaration =
   }
 }
 
-/** Whether the declaration names any of the runtimes a runtime reference serves. */
-export const declaresAny = (declaration: RuntimeDeclaration, runtimes: readonly string[]): boolean =>
-  declaration !== null && runtimes.some((runtime) => declaration.includes(runtime))
+/** Whether the declaration names any runtime the family serves. */
+export const declaresFamily = (declaration: RuntimeDeclaration, family: RuntimeFamily): boolean =>
+  declaration !== null && RUNTIME_FAMILIES[family].some((runtime) => declaration.includes(runtime))
 
-/** The not-applicable outcome for a runtime reference's criterion where the repository declares none of its runtimes. */
-export const undeclaredRuntime = (
+/** The family's own fixed key on `[skills.ki-env-binding]`, which selects the family's checks, such as `claude_binding`. */
+export const familyKey = (family: RuntimeFamily): string => `${family}_binding`
+
+/**
+ * Whether the table selects the family through its own key. `false` leaves the choice to `supported_runtimes`; any
+ * other value is taken as set, so a mistyped value runs the checks rather than silently skipping them.
+ */
+const selectsFamily = (configuration: Readonly<Record<string, unknown>>, family: RuntimeFamily): boolean =>
+  Object.hasOwn(configuration, familyKey(family)) && configuration[familyKey(family)] !== false
+
+/**
+ * Whether a family's criteria run. They run where `supported_runtimes` names one of the family's runtimes, where the
+ * table sets the family's own key, and where `supported_runtimes` cannot be read, so that an unreadable declaration
+ * fails closed rather than passing as not applicable.
+ */
+export const familyApplies = (
   declaration: RuntimeDeclaration,
-  label: string
-): { status: 'NOT_APPLICABLE'; message: string } => ({
+  configuration: Readonly<Record<string, unknown>>,
+  family: RuntimeFamily
+): boolean => declaration === null || declaresFamily(declaration, family) || selectsFamily(configuration, family)
+
+/** The not-applicable outcome for a family's criterion where neither the declaration nor the table selects it. */
+export const unselectedFamily = (family: RuntimeFamily): { status: 'NOT_APPLICABLE'; message: string } => ({
   status: 'NOT_APPLICABLE',
-  message:
-    declaration === null
-      ? `The repository's supported_runtimes could not be read, so ${label} targets were not compared.`
-      : `The repository declares no ${label} runtime in supported_runtimes, so ${label} targets were not compared.`
+  message: `The repository declares none of ${RUNTIME_FAMILIES[family].join(', ')} in supported_runtimes and sets no ${familyKey(family)}, so the ${family} runtime reference's targets were not compared.`
 })
