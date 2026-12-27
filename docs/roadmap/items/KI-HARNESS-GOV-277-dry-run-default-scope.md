@@ -7,12 +7,13 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T12:33:18Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Dry-run default scope
@@ -30,6 +31,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 The dry-run rule in `ki-repo-tools`' standard and any check it can carry. Changing each tool is that tool's own work.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: `ki-repo-tools` gains no dry-run default rule. Nothing is left outstanding.
 
 ## Discussion
 

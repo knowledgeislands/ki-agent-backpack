@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.apex
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:16:02Z
-ki-updated-at: 2026-12-09T21:10:48Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Front-matter field review
@@ -30,6 +31,10 @@ With the two vocabularies kept apart, each field needs a clear account of its pu
 ## Boundary
 
 The five fields named in the Goal only. It does not reopen that decision, rename any field, carry out the migration the change sets, or review the work-item format's own fields or `ki-status`.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: the front-matter fields are not reviewed as a set. Nothing is left outstanding.
 
 ## Discussion
 

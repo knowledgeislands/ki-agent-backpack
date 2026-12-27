@@ -2,22 +2,18 @@
 ki-id: KI-HARNESS-GOV-300
 ki-area: GOV
 title: Knowledge graph design review
-ki-horizon: hold
-ki-hold:
-  reason: waiting-for
-  condition: 15 January 2027, after the legal push and the estate simplification, when Kris wants the knowledge graph looked at properly
-  review: 2027-01-15
 ki-theme: foundations
 ki-component: keystone
 ki-priority: medium
 ki-size: l
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: returned
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-09T23:30:19Z
-ki-updated-at: 2026-12-26T20:20:00Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Knowledge graph design review
@@ -34,6 +30,10 @@ A dated roadmap checkpoint, set at Kris's word on 9 December 2026 while closing 
 
 - **In:** attachment points, shadow nodes, layers and what the graph is for, including the exact form a shadow node records and how a graph declares an attachment point, so both can be checked mechanically.
 - **Out:** any of this design work before 15 January 2027.
+
+## Cancelled
+
+Cancelled as returned to ideas, on Kris's agreed roadmap list: the design look waits on Kris having time for it rather than on work ready to build. The idea now waits in Knowledge Islands Principal, at `+/_harbour/knowledge-graph-design-review.md`, with its scope and the open attachment and shadow form question. Nothing else is left outstanding.
 
 ## Discussion
 

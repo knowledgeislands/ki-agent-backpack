@@ -7,12 +7,13 @@ ki-component: repository
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:58:00Z
-ki-updated-at: 2026-12-04T08:58:00Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Website e2e skill port
@@ -30,6 +31,10 @@ The draft is the six files of `skills/governance/ki-e2e/` at `c8272712e`: `SKILL
 ## Boundary
 
 The skill moved to `skills/repository/ki-repo-website-e2e/` and renamed through its files, with the catalogue, counts and diagrams regenerated. What the skill says about testing a site is settled by the four questions below, not by the port. The pending-changes check is ki.tools' work, in `tools-ki`. Removing the draft branch is the owner's call.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: no website browser-test skill is to be ported from the `ki-e2e` draft. Nothing is left outstanding.
 
 ## Discussion
 

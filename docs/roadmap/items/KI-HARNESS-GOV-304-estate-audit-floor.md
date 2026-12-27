@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-25T20:56:17Z
-ki-updated-at: 2026-12-25T20:56:17Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Estate audit floor
@@ -31,6 +32,10 @@ A published white paper on autonomous software delivery, in Harbour at `knowledg
 
 - **In:** the definition of the reading in `ki-repo`: which repositories count as active, the share whose latest full audit is clean, and the list of those below the floor.
 - **Out:** any score or percentage on declared maturity; weighted levels; how a reader displays it.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: `ki-repo` defines no estate-level audit floor. Nothing is left outstanding.
 
 ## Discussion
 

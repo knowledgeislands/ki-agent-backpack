@@ -7,12 +7,13 @@ ki-component: agentic-ecosystems
 ki-priority: low
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:46:00Z
-ki-updated-at: 2026-12-04T09:10:00Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Ecosystem map growth
@@ -33,6 +34,10 @@ Two gaps go with it, for its research:
 ## Boundary
 
 New product cards, and the vendor or term cards their research needs, under the product cards standard, with the two gaps above. Dated edits to existing cards are not part of it; the labels and crosswalk terms are KI-HARNESS-GOV-286.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: the ecosystem map is not to be grown beyond the products it already cards. Nothing is left outstanding.
 
 ## Discussion
 

@@ -7,12 +7,14 @@ ki-component: authoring
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-262
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Decision record vocabulary links
@@ -30,6 +32,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 BODY-11's wording and check, and the routing of Infoschematics' owner work to HNR's summit. No record is rewritten from here.
+
+## Cancelled
+
+Cancelled as merged into KI-HARNESS-GOV-262, on Kris's agreed roadmap list: it is a check rule an island reported through the same harvest, settled and tested in the same pass. Its goal, context, boundary and open question are carried in that record's Discussion under "Decision record vocabulary links". Nothing else is left outstanding.
 
 ## Discussion
 

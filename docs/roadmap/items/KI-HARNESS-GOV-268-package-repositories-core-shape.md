@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Package repositories core shape
@@ -30,6 +31,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 `ki-repo`'s core shape list, its detection of declared skills and its per-shape commit hooks, and the two package repositories' `primary_shape`, changed as owner work in each.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: `ki-repo` does not settle package repositories as a core shape here. Nothing is left outstanding.
 
 ## Discussion
 

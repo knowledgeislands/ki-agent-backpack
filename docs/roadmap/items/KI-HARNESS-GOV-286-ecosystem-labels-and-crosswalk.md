@@ -7,12 +7,13 @@ ki-component: agentic-ecosystems
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:46:00Z
-ki-updated-at: 2026-12-04T08:46:00Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Ecosystem labels and crosswalk
@@ -34,6 +35,10 @@ The cards live in `ki-agentic-ecosystems`' knowledge map, under its [product car
 ## Boundary
 
 The two retitles, the session actor and product role cards, and the vendor cards for platforms' own words, with the crosswalk regenerated from them. It does not write new industry or system cards beyond those two, which wait for the owner; it does not take up card upkeep, for which the map keeps no standing record; and it does not resync or republish agenticecosystems.info, which that site's own roadmap carries.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: the ecosystem map's labels and crosswalk stay as they are. Nothing is left outstanding.
 
 ## Discussion
 

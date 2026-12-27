@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: medium
 ki-size: m
 ki-assignee: work/cairn.apex
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T06:04:00Z
-ki-updated-at: 2026-12-27T12:33:18Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Last naming pass
@@ -42,6 +43,10 @@ Deferred, to come back to in this pass if wanted:
 ## Boundary
 
 The words only, and where they are written. It does not reopen the backpack rename, the cards agreed under CARDS-AGREE, SPEC-AGREE and CIVIC-AGREE, or the names in code beyond what a rename Kris takes needs. A repository rename is Kris's own act.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: no further naming pass is to be run. The packages' `ki-workers` field Kris chose stays as it is, in `ki-work-package`'s standard and in every package's `_index.md`; thread, principal and worker keep their current names. Nothing is left outstanding.
 
 ## Discussion
 

@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-26T20:20:00Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Managed topics and keywords
@@ -32,6 +33,10 @@ The repository-metadata proposal, pioneered in Valle Armonia, made `.ki.toml` th
 ## Boundary
 
 The managed topic facets, their derivation from `.ki.toml`, the territory-type declaration and their checks and CONFORM in `ki-repo`, the keywords comparison, and the keyword-order rule across `ki-repo`, `ki-engineering`'s syncpack configuration and the site standards. Tagging each repository is owner work after adoption, and HNR's taxonomy is HNR's.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: `ki-repo` carries no managed topic taxonomy or keyword-order rule. Nothing is left outstanding.
 
 ## Discussion
 

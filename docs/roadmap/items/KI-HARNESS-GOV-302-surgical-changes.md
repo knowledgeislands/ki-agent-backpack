@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-278
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-25T20:56:17Z
-ki-updated-at: 2026-12-26T20:20:00Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Surgical, check-first changes
@@ -46,6 +48,10 @@ For several steps, it states a short plan with the check that proves each one.
 
 - **In:** one short principle in `ki-engineering` 4.2.1 on how far an edit reaches and, if it earns one, a review prompt in its rubric; one principle in 4.2.5: state or write the check first, and for a bug, reproduce it in a failing test before fixing it, where a test can reach it.
 - **Out:** a mechanical diff-size check; file-level staging, which `ki-git` owns; a test-first mandate for every change; the planning lifecycle, which `ki-work plan` owns.
+
+## Cancelled
+
+Cancelled as merged into KI-HARNESS-GOV-278, on Kris's agreed roadmap list: both set standing working disciplines for agents' runs, taken in one pass. Its goal, context, boundary and open questions are carried in that record's Discussion under "Surgical, check-first changes". Nothing else is left outstanding.
 
 ## Discussion
 

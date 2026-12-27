@@ -7,12 +7,13 @@ ki-component: work
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Repository code limit, renames
@@ -33,6 +34,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 The `repo_code` wording in `ki-work-roadmap`'s standard and the pointer to it from `ki-repo`'s. The grammar itself does not change.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: `ki-work-roadmap`'s standard gains no written `repo_code` length limit or rename procedure. Nothing is left outstanding.
 
 ## Discussion
 

@@ -7,12 +7,13 @@ ki-component: environment
 ki-priority: low
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-25T21:05:30Z
-ki-updated-at: 2026-12-25T21:05:30Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Standing-surface design rules
@@ -37,6 +38,10 @@ Rule 2 overlaps `ki-env-housekeeping`'s rule that durable learning goes to revie
 
 - **In:** design guidance in `ki-env-tokenomics`, as a standard rule, a judgement criterion or educate-mode guidance; the layer note in `ki-env-tokenomics`' [`claude` runtime reference](../../../skills/environment/ki-env-tokenomics/references/standard-runtime-claude.md).
 - **Out:** changing the budgets themselves; editing any repository's instructions; where learning belongs, which stays with `ki-authoring` and `ki-env-housekeeping`.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: `ki-env-tokenomics` gains no standing-surface design rules. Nothing is left outstanding.
 
 ## Discussion
 

@@ -7,12 +7,13 @@ ki-component: agentic-ecosystems
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-25T20:56:17Z
-ki-updated-at: 2026-12-25T20:56:17Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Runtime ruled out first
@@ -35,6 +36,10 @@ A field report on keeping an agent harness running for a year, in Harbour at `kn
 
 - **In:** one requirement in 4.5: each failed run records whether the cause was the model, the runtime or the evaluation, and only a model cause counts against the candidate; a runtime or evaluation cause is fixed and the run repeated.
 - **Out:** a general debugging guide; harness engineering on any agent host.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: no rule is added that the runtime be ruled out before a failed evaluation counts against a model. Nothing is left outstanding.
 
 ## Discussion
 

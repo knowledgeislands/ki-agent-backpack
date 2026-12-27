@@ -12,14 +12,14 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-27T11:55:00Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Reported check defects
 
 ## Goal
 
-The check defects islands reported are fixed: `ki-engineering`'s DESIGN-2 accepts a boundary failure proof run under Bun's test runner as well as Vitest, SCR-5's canonical `prepare` sets `core.hooksPath` only inside a Git checkout, `ki-repo`'s configuration checks catch a `node_modules` symlink and an unrecognised `.ki.toml` banner, and `ki-repo`'s RUNTIMES-J1 and `ki-repo-kb`'s MEM-2 can both pass with a thin `CLAUDE.md`.
+The check defects islands reported are fixed: `ki-engineering`'s DESIGN-2 accepts a boundary failure proof run under Bun's test runner as well as Vitest, SCR-5's canonical `prepare` sets `core.hooksPath` only inside a Git checkout, `ki-repo`'s configuration checks catch a `node_modules` symlink and an unrecognised `.ki.toml` banner, `ki-repo`'s RUNTIMES-J1 and `ki-repo-kb`'s MEM-2 can both pass with a thin `CLAUDE.md`, and Infoschematics' decision records and `ki-decision-records`' BODY-11 agree on links to a repository's vocabulary and specifications.
 
 ## Context
 
@@ -29,7 +29,7 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 
 ## Boundary
 
-DESIGN-2's proof runner selection, its message and its tests in `ki-engineering`, and the other three defects as each topic below bounds them. Which boundaries a repository must declare does not change.
+DESIGN-2's proof runner selection, its message and its tests in `ki-engineering`, and the other topics as each below bounds them. Which boundaries a repository must declare does not change.
 
 ## Discussion
 
@@ -93,6 +93,20 @@ Answered as a) by MEM-2-IMPORT: the checker follows the import and the rule is u
 - a) MEM-2 accepts the anchor in `AGENTS.md` reached through `CLAUDE.md`'s import, and both rules say so; first check whether today's checker already does, and close this if it does. Recommended, medium confidence: it keeps one orientation home, which is the point of RUNTIMES-J1, and the rule text already names `AGENTS.md`.
 - b) Name a knowledge base's memory anchor as a justified RUNTIMES-J1 exception, so `CLAUDE.md` keeps it.
 
+### Decision record vocabulary links
+
+Infoschematics' decision records and `ki-decision-records`' BODY-11 agree on links to a repository's vocabulary and specifications.
+
+BODY-11 (`skills/authoring/ki-decision-records/references/rubric.md` line 134) fails a record that links to anything but a sibling Decision Record or an external URL, so that a record reads fully on its own. Infoschematics had 26 of its 54 records carrying 76 such links, 61 to `docs/reference/vocabulary.md` and 15 to specifications. Its `AGENTS.md` asks for a vocabulary link only in guides, designs and specifications, but its docs README says documents "should link to one another rather than repeat one another". Each vocabulary term has a stable id, so a record can name it without a link. It reached the guild through the same harvest of the legacy as the topics above, and the question's full text is in the same legacy discussions.
+
+**Boundary.** BODY-11's wording and check, and the routing of Infoschematics' owner work to HNR's summit. No record is rewritten from here.
+
+#### HNR-DR-LINKS: Should Infoschematics' decision records name vocabulary terms and specs in plain text, rather than the harness allowing links to them?
+
+- a) HNR gives way: each record names the term with its stable vocabulary id, as "Flow (`flow`)", and names the specification, with no link and no copied definition; the docs README notes decision records as the exception. Recommended, medium confidence: the harness rule is deliberate and recent, and Infoschematics' own orientation does not ask for links in records, but Kris has not weighed its link-rather-than-repeat principle against it.
+- b) The harness gives way narrowly: BODY-11 allows links to a repository's declared canonical vocabulary and specifications. Preferred by the blind review.
+- c) A per-repository BODY-11 exception in Infoschematics' `.ki.toml`, with its reason.
+
 ### Merged in
 
-KI-HARNESS-GOV-263, KI-HARNESS-GOV-264, KI-HARNESS-GOV-265 were cancelled as merged into this record on 27 December 2026, in the consolidation pass of cairn.apex change 10, step 2, as parts of one piece of work. Each topic above carries its goal, context, boundary and open questions.
+KI-HARNESS-GOV-263, KI-HARNESS-GOV-264, KI-HARNESS-GOV-265 and KI-HARNESS-GOV-276 were cancelled as merged into this record, as parts of one piece of work. Each topic above carries its goal, context, boundary and open questions.

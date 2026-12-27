@@ -7,12 +7,13 @@ ki-component: environment
 ki-priority: low
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-25T20:56:17Z
-ki-updated-at: 2026-12-25T20:56:17Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Tokens per landed change
@@ -31,6 +32,10 @@ The white paper in Harbour at `knowledge/intake/captured/ki/intake/2026-10-02-so
 
 - **In:** one outcome measure in the snapshot standard, its source and its field in the data file.
 - **Out:** judging any one change's worth; a target or budget per change.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: the token snapshot does not pair spend with changes landed on `main`. Nothing is left outstanding.
 
 ## Discussion
 

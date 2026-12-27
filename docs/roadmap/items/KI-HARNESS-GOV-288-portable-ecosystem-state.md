@@ -7,12 +7,13 @@ ki-component: agentic-ecosystems
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:46:00Z
-ki-updated-at: 2026-12-04T08:46:00Z
+ki-updated-at: 2026-12-27T13:10:00Z
 ---
 
 # Portable ecosystem state
@@ -28,6 +29,10 @@ The step was ready for a run, under LAND-THEN-REVIEW. The principle: "each ecosy
 ## Boundary
 
 The principle written into the Agentic ecosystems guild's skills and into `ki-coordination`'s principles, and the place in the ecosystem map where each ecosystem's own and shared state is recorded. Filling that in for every product card is done card by card as each card is next changed; this record does not change how any ecosystem stores its sessions.
+
+## Cancelled
+
+Cancelled as rejected, on Kris's agreed roadmap list: the Agentic ecosystems guild's skills gain no portable-state principle. Nothing is left outstanding.
 
 ## Discussion
 
