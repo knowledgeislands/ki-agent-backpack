@@ -18,8 +18,9 @@ ki-status: in force
     - [4.1.1 What this reference owns](#411-what-this-reference-owns)
     - [4.1.2 The domain](#412-the-domain)
     - [4.1.3 The areas](#413-the-areas)
-    - [4.1.4 How each area is checked](#414-how-each-area-is-checked)
-    - [4.1.5 Native memory and Headroom evidence](#415-native-memory-and-headroom-evidence)
+    - [4.1.4 What each area holds](#414-what-each-area-holds)
+    - [4.1.5 How each area is checked](#415-how-each-area-is-checked)
+    - [4.1.6 Native memory and Headroom evidence](#416-native-memory-and-headroom-evidence)
 
 ## 1. Introduction
 
@@ -61,11 +62,11 @@ The family's delta sits under its Runtime binding heading, as `ki-skills`' [guil
 
 ### 4.1 Runtime binding
 
-What this reference owns, the state the family's surfaces leave and its areas, how each area is checked, and how native memory and Headroom evidence are read.
+What this reference owns, the state the family's surfaces leave and its areas, what each area holds, how each area is checked, and how native memory and Headroom evidence are read.
 
 #### 4.1.1 What this reference owns
 
-This reference adds, to the rules every agent host shares in [the housekeeping standard](standard-housekeeping.md), Claude's own surfaces and controls: Claude Desktop / Cowork sessions, Claude Code (`~/.claude/`) and VSCode chat sessions, across **sessions**, **artifacts / outputs**, **backups**, **plugins**, **project cache** and **auto-memory**. The areas and how each is checked are in [4.1.3](#413-the-areas) and [4.1.4](#414-how-each-area-is-checked), the memory format in [the auto-memory standard](standard-runtime-claude-memory.md), the criteria in [the rubric](rubric.md) and the sources in [sources](sources.md). The standards embed the two canonical shapes (directory/index and frontmatter), so no separate exemplars file exists.
+This reference adds, to the rules every agent host shares in [the housekeeping standard](standard-housekeeping.md), Claude's own surfaces and controls: Claude Desktop / Cowork sessions, Claude Code (`~/.claude/`) and VSCode chat sessions, across **sessions**, **artifacts / outputs**, **backups**, **plugins**, **project cache** and **auto-memory**. The areas, what each holds and how each is checked are in [4.1.3](#413-the-areas), [4.1.4](#414-what-each-area-holds) and [4.1.5](#415-how-each-area-is-checked), the memory format in [the auto-memory standard](standard-runtime-claude-memory.md), the criteria in [the rubric](rubric.md) and the sources in [sources](sources.md). The standards embed the two canonical shapes (directory/index and frontmatter), so no separate exemplars file exists.
 
 The state lives outside the repo tree, in the folders [4.1.2](#412-the-domain) names. Repository audit covers only the selected repository's Claude project memory; the session, artifact and storage areas are machine-level and reviewed by judgment over read-only file reads.
 
@@ -75,7 +76,7 @@ Every Claude surface leaves state on the machine, and it accumulates: sessions p
 
 The state spans three surfaces on macOS:
 
-- **Claude Desktop / Cowork sessions** — `~/Library/Application Support/Claude/local-agent-mode-sessions/<account>/<workspace>/`.
+- **Claude Desktop / Cowork sessions** — `~/Library/Application Support/Claude/local-agent-mode-sessions/<account>/<workspace>/`, with the virtual-machine image in `~/Library/Application Support/Claude/vm_bundles/`.
 - **Claude Code** — `~/.claude/projects/` (sessions and project memory), `~/.claude/backups/`, `~/.claude/plugins/`, `~/.claude/cache/` and `~/.claude/debug/`.
 - **VSCode chat sessions** — `~/Library/Application Support/Code/User/workspaceStorage/<id>/chatSessions/`. Other editors are out of scope.
 
@@ -93,7 +94,19 @@ These folders are the skill's declared user-home evidence. Nothing outside them 
 | **Native auto-memory**  | Selected local `memory/*.md` and `MEMORY.md` evidence           | Structured KI rubric          |
 | **Headroom output**     | Rendered `headroom:learn` block, when present                   | Structured KI rubric          |
 
-#### 4.1.4 How each area is checked
+#### 4.1.4 What each area holds
+
+What a folder holds sets what deleting it loses. A Claude Code session's shape is [`ki-acquire`'s](../../../keystone/ki-acquire/references/standard-agent-session-acquisition.md#43-runtime-binding-claude-session-reads), and the folder listings behind these lines are in [sources](sources.md#211-the-claude-family).
+
+- A Claude Code session is its transcript and sidecar folder together; deleting either ends `/resume`.
+- A project folder holds every session for one path plus any memory; its name decodes lossily, so it counts as orphaned only when its sessions' recorded working directory is proved missing.
+- `~/.claude/backups` holds the only copies of `~/.claude.json` the application makes.
+- Plugins, cache and debug cost a reinstall or refetch, not knowledge.
+- In VS Code only `chatSessions/` is session state; deleting a whole workspace entry loses its editor state too.
+- A Cowork workspace under `local-agent-mode-sessions/<account>/<workspace>/` holds one `local_*` folder per session, each with its own backups, beside `artifacts/`, `spaces/` and sometimes `.project-cache/`; the virtual-machine image in `vm_bundles/` is reported by size, its deletion cost unconfirmed.
+- Any deletion bypasses the Bin.
+
+#### 4.1.5 How each area is checked
 
 The mechanical arm is split by area: the structured rubric checks native memory and Headroom output, and judgment covers the rest from read-only file reads.
 
@@ -106,7 +119,7 @@ The mechanical arm is split by area: the structured rubric checks native memory 
 - **Headroom output** is a separate rendered-file concern. Its markers and generation date can be checked locally, but they do not establish a Headroom version, installation, database, or executed learn operation.
 - For **every other area**, the state lives in the macOS paths [4.1.2](#412-the-domain) names. The skill has no mechanical check there: an agent reads those paths directly and read-only, for counts, sizes and ages, and applies judgment. A path that is missing, unreadable or outside those locations is reported unavailable. Reading never moves, rewrites or deletes anything.
 
-#### 4.1.5 Native memory and Headroom evidence
+#### 4.1.6 Native memory and Headroom evidence
 
 1. **Native memory** — a repository declares `auto_memory = "disabled"`, separate from Claude's boolean `autoMemoryEnabled`; the checker resolves user, project and project-local settings plus the auto-memory environment override. Under that policy the index and file criteria are **NA** and SELECT-1 and SELECT-2 carry the selection findings; a selected memory directory that still exists warns, Claude memory still switched on fails selection, and omitting the value fails. The transition and enabled cases are in [the auto-memory standard](standard-runtime-claude-memory.md).
 2. **Headroom output** — a `headroom:learn` block is rendered-file evidence only; it proves no Headroom database, version, installation or executed learn action.

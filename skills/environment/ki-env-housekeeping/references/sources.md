@@ -22,7 +22,7 @@ ki-refresh: external-spec · quarterly
 
 ## 1. Introduction
 
-The sources behind [the housekeeping standard](standard-housekeeping.md), the runtime references for the `claude` family, [its state](standard-runtime-claude.md) and [its native memory](standard-runtime-claude-memory.md), and for the `chatgpt` family, [its state](standard-runtime-chatgpt.md) and [its native memory](standard-runtime-chatgpt-memory.md), and their [rubric](rubric.md). The shared rules follow no outside source of their own; each agent host's documentation is a source of its runtime reference. Recorded sources cover independent evidence surfaces (see [how each area is checked](standard-runtime-claude.md#414-how-each-area-is-checked)): native Claude memory selection and loading, Headroom-rendered output and optional database operations, and OpenAI's Codex documentation for the stable and experimental interfaces the adapter uses. Mode REFRESH reads this file, compares the shared rules with both runtime references, and records what it checked in the [Last review](#3-last-review) block; update `last reviewed` on every REFRESH, whether or not anything changed.
+The sources behind [the housekeeping standard](standard-housekeeping.md), the runtime references for the `claude` family, [its state](standard-runtime-claude.md) and [its native memory](standard-runtime-claude-memory.md), and for the `chatgpt` family, [its state](standard-runtime-chatgpt.md) and [its native memory](standard-runtime-chatgpt-memory.md), and their [rubric](rubric.md). The shared rules follow no outside source of their own; each agent host's documentation is a source of its runtime reference. Recorded sources cover independent evidence surfaces (see [how each area is checked](standard-runtime-claude.md#415-how-each-area-is-checked)): native Claude memory selection and loading, Headroom-rendered output and optional database operations, and OpenAI's Codex documentation for the stable and experimental interfaces the adapter uses. Mode REFRESH reads this file, compares the shared rules with both runtime references, and records what it checked in the [Last review](#3-last-review) block; update `last reviewed` on every REFRESH, whether or not anything changed.
 
 [Back to contents](#contents)
 
@@ -39,6 +39,7 @@ Claude Code's own documentation governs native memory selection, and OpenAI's ow
 | [Claude Code memory][claude-memory] | Native auto-memory, its location and loading | 2026-12-02 |
 | [Claude Code settings][claude-settings] | `autoMemoryEnabled`, `autoMemoryDirectory` and settings precedence | 2026-11-23 |
 | [Claude Code environment variables][claude-env] | The `CLAUDE_CODE_DISABLE_AUTO_MEMORY` override | 2026-11-23 |
+| Names-only listings under Claude Code 2.1.358: `~/.claude` and VS Code `workspaceStorage` on one Mac, and the Cowork folders on a second | [What each storage area holds](standard-runtime-claude.md#414-what-each-area-holds) | 2026-12-27 |
 
 [Back to contents](#contents)
 
