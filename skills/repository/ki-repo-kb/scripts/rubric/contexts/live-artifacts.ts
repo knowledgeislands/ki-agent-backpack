@@ -10,7 +10,7 @@ import type {
 } from '../../shared/rubric.ts'
 import { FOLDER_PAGE, oldFolderPageMessage, oldFormMessage, oldFormOf } from './fields.ts'
 import { type HeldGuard, type HeldScope, heldGuard, heldScope } from './held.ts'
-import { spelledPath } from './layout.ts'
+import { compareNames, spelledPath } from './layout.ts'
 
 const INDEX_NOTE = FOLDER_PAGE
 /** The collection's same-name index note, the old form of its `_index.md`. */
@@ -219,7 +219,10 @@ export const createLiveArtifactsSession = ({
     blocked(join(artifactsDirectory, `${basename(name, extname(name))}.md`)) ||
     blocked(join(artifactsDirectory, `${basename(name, extname(name))}.html`))
   const names = directoryExists
-    ? readdirSync(artifactsDirectory, { withFileTypes: true }).filter((entry) => !pairHeld(entry.name))
+    ? // Sorted, because directory order differs between file systems and findings must read the same everywhere.
+      readdirSync(artifactsDirectory, { withFileTypes: true })
+        .filter((entry) => !pairHeld(entry.name))
+        .sort((left, right) => compareNames(left.name, right.name))
     : []
   const sources: ArtifactSource[] = names
     .filter(
@@ -242,7 +245,7 @@ export const createLiveArtifactsSession = ({
         htmlMtimeMs: isRegularFile(htmlPath) ? lstatSync(htmlPath).mtimeMs : null
       }
     })
-    .sort((left, right) => left.relativePath.localeCompare(right.relativePath))
+    .sort((left, right) => compareNames(left.relativePath, right.relativePath))
   const htmlPaths = new Set(
     names
       .filter((entry) => entry.isFile() && extname(entry.name) === '.html')

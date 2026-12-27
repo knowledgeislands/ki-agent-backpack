@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import * as fs from 'node:fs'
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
@@ -210,5 +211,33 @@ describe('ki-repo-kb-live-artifacts session', () => {
     const context = rootContext(createLiveArtifactsSession(options(root, 'audit')))
 
     expect(context.structure.index[0]).toMatchObject({ status: 'NOT_APPLICABLE' })
+  })
+
+  test('orphaned renders and sources are listed in path order however the folder is listed', () => {
+    const { root, directory } = fixture()
+    writeFileSync(join(directory, 'Another Orphan.html'), '<p>orphan</p>\n')
+    writeFileSync(join(directory, 'Agenda.md'), '---\nki-status: active\nki-author: Operations\n---\n# Agenda\n')
+    const read = () => {
+      const { structure } = rootContext(createLiveArtifactsSession(options(root, 'audit')))
+      return {
+        orphaned: structure.orphanedRenders.map((outcome) => outcome.subject),
+        unpublished: structure.publishedSources.map((outcome) => outcome.subject)
+      }
+    }
+    const expected = {
+      orphaned: ['admin/operations/live-artifacts/Another Orphan.html', 'admin/operations/live-artifacts/Orphan.html'],
+      unpublished: ['admin/operations/live-artifacts/Agenda.md', 'admin/operations/live-artifacts/Status Board.md']
+    }
+    expect(read()).toEqual(expected)
+    // Every listing comes back reversed, as a file system with another directory order would give it.
+    const original = fs.readdirSync
+    const reversed = spyOn(fs, 'readdirSync').mockImplementation(((...args: Parameters<typeof original>) =>
+      [...original(...args)].reverse()) as typeof original)
+    try {
+      expect(read()).toEqual(expected)
+      expect(reversed).toHaveBeenCalled()
+    } finally {
+      reversed.mockRestore()
+    }
   })
 })

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
 
 /** Code-unit order, the same on every file system and under every locale. */
+// A copy of layout.ts's compareNames: this module imports nothing from the rubric contexts, which depend on it.
 const compareNames = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
 
 const prose = (text: string): string =>

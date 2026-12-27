@@ -135,20 +135,43 @@ test('a declared shared store is read through its links, each rule counted under
   ])
 })
 
-test('the findings read the same whatever order the file system lists a folder in', () => {
-  const { host } = fixture(['notes', 'shared', 'sources'])
-  const messages = (): string[] => collectKbAuditEvidence(host).map((finding) => `${finding.code} ${finding.message}`)
-  const listed = messages()
-  // Every listing comes back reversed, as a file system with another directory order would give it.
+/** Collects the findings with every directory listing reversed, as a file system with another order would give it. */
+const reversedListings = <T>(read: () => T): T => {
   const original = fs.readdirSync
   const reversed = spyOn(fs, 'readdirSync').mockImplementation(((...args: Parameters<typeof original>) =>
     [...original(...args)].reverse()) as typeof original)
   try {
-    const reread = messages()
+    const result = read()
     expect(reversed).toHaveBeenCalled()
-    expect(reread).toEqual(listed)
+    return result
   } finally {
     reversed.mockRestore()
+  }
+}
+
+test('the findings read the same whatever order the file system lists a folder in', () => {
+  const { host } = fixture(['notes', 'shared', 'sources'])
+  const messages = (): string[] => collectKbAuditEvidence(host).map((finding) => `${finding.code} ${finding.message}`)
+  expect(reversedListings(messages)).toEqual(messages())
+})
+
+test('notes are listed in path order however a folder is listed, both in the walk and in the shared summary', () => {
+  const { host, store } = fixture(['notes', 'shared', 'sources'])
+  // Two host notes in different folders, found by the walk and listed in the order it meets them.
+  write(host, 'journal/Alpha/Note.md', '---\nki-note-type: note\nstatus: open\n---\n\n# Note\n')
+  write(host, 'journal/Beta/Note.md', '---\nki-note-type: note\nstatus: open\n---\n\n# Note\n')
+  // A folder and a file sharing a prefix: the walk meets `Sub/` before `Sub-Note.md`, but in path order `-` comes
+  // before `/`, so only the summary's own sort puts `Sub-Note.md` first.
+  write(store, 'pillars/Team/Sub/Note.md', '---\nowner: A Colleague\n---\n\n# Note\n')
+  write(store, 'pillars/Team/Sub-Note.md', '---\nowner: A Colleague\n---\n\n# Note\n')
+  for (const findings of [collectKbAuditEvidence(host), reversedListings(() => collectKbAuditEvidence(host))]) {
+    const old = findings.filter((finding) => finding.code === 'NOTE-1b' && finding.level === 'WARN')
+    expect(old.find((finding) => !finding.message.startsWith('In the shared store'))?.message).toContain(
+      'journal/Alpha/Note.md: status; journal/Beta/Note.md: status'
+    )
+    expect(old.find((finding) => finding.message.startsWith('In the shared store'))?.message).toBe(
+      'In the shared store, read only, notes with frontmatter fields not in `ki-` kebab case: 4.\npillars/Team/Plan.md: type, status\npillars/Team/Sub-Note.md: owner\npillars/Team/Sub/Note.md: owner\npillars/Team/Team.md: author'
+    )
   }
 })
 
