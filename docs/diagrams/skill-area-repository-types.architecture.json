@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "e2e212c3ec324a39cb5700a3bf4189fb7bf55cfa"
+      "revision": "d35e0452baa9a8072b01a5fe890cd4cc842e279c"
     },
     "legend": {
       "mode": "auto",
@@ -293,16 +293,16 @@
       ]
     },
     {
-      "id": "ki-work-recurring",
+      "id": "ki-work",
       "type": "database",
-      "label": "ki-work-recurring",
-      "sublabel": "work · opt-in",
+      "label": "ki-work",
+      "sublabel": "keystone · opt-in",
       "sources": [
         {
-          "path": "skills/work/ki-work-recurring/SKILL.md"
+          "path": "skills/keystone/ki-work/SKILL.md"
         }
       ],
-      "tag": "R2 · CM · F3",
+      "tag": "R11 · CL · F17",
       "pos": [
         364,
         908
@@ -374,7 +374,7 @@
       "kind": "region",
       "label": "Work and delivery · 1 skill",
       "wraps": [
-        "ki-work-recurring"
+        "ki-work"
       ],
       "pad": 32
     },
@@ -472,9 +472,9 @@
       "variant": "dashed"
     },
     {
-      "id": "ki-repo-kb--ki-work-recurring",
+      "id": "ki-repo-kb--ki-work",
       "from": "ki-repo-kb",
-      "to": "ki-work-recurring",
+      "to": "ki-work",
       "variant": "dashed"
     },
     {

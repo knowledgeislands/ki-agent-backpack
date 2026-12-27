@@ -205,7 +205,7 @@ The root orientation holds no horizon headings or item list.
 
 Terminal work is removed only through the lifecycle and pruning commit boundary below.
 
-Continuous practices belong in a standard or orientation file, not among finite work items. Recurring obligations stay as [`ki-work-recurring`](../../ki-work-recurring/SKILL.md) templates or KB Activities whose runs are ordinary records.
+Continuous practices belong in a standard or orientation file, not among finite work items. Recurring obligations stay as templates under [`ki-work`'s recurring-work standard](../../../keystone/ki-work/references/standard-recurring-work.md) or KB Activities whose runs are ordinary records.
 
 [Back to contents](#contents)
 
@@ -334,7 +334,7 @@ The transitions between those states are the moves in [4.5](#45-lifecycle-moves)
 
 `ki-blocks` and `ki-blocked-by` use work-item identifiers, must be reverse-consistent and acyclic, and cannot permit execution while a blocker is not done. Because that check gates execution on the blocker's lifecycle, only genuine build order belongs in the field: declare it when the work cannot be built without something that does not exist yet, and withdraw it once that thing exists. A declaration standing on a related record's approval state, rather than on missing work, makes the audit fail for a reason that is not true and holds executable work behind a review queue.
 
-`ki-work-recurring` templates may spawn linked ordinary work records; their cadence does not create a second delivery lifecycle.
+Recurring-work templates under `ki-work` may spawn linked ordinary work records; their cadence does not create a second delivery lifecycle.
 
 Every process-owned lifecycle or semantic work-item mutation preserves `ki-created-at`, advances `ki-updated-at` monotonically, and refuses to replace a changed source revision. Remote adapters project provider-native timestamps rather than duplicating them into remote bodies. The work-item format owns the precise timestamp contract.
 

@@ -1,8 +1,13 @@
 import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, isAbsolute, join, relative, resolve } from 'node:path'
 import { fieldShape } from '../../shared/outside-fields.ts'
+import type {
+  AuditOutcome,
+  RubricContextOptions,
+  RubricPublicationContext,
+  RubricSession
+} from '../../shared/rubric.ts'
 import { workIdentifier } from '../../shared/work-identifiers.ts'
-import type { AuditOutcome, RubricContextOptions, RubricPublicationContext, RubricSession } from '../types.ts'
 import { evaluateHousekeepingSchedule, FULL_COMMIT_REF, type HousekeepingSchedule } from './schedule.ts'
 import { parseStrictYaml as parseYaml } from './strict-yaml.ts'
 

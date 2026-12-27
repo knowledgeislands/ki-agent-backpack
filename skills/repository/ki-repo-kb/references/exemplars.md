@@ -244,4 +244,4 @@ admin/
       weekly-knowledge-review.md
 ```
 
-`docs/roadmap/items/` is flat. Horizon and lifecycle are frontmatter in each record, not folders. The illustrated Activity location is the default; use the base's configured `activities_dir` when different. Weekly Knowledge Review is one authoritative Activity with a [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md) profile; its due run becomes a linked roadmap record, not a duplicate recurring definition.
+`docs/roadmap/items/` is flat. Horizon and lifecycle are frontmatter in each record, not folders. The illustrated Activity location is the default; use the base's configured `activities_dir` when different. Weekly Knowledge Review is one authoritative Activity with a recurring-work profile under [`ki-work`'s recurring-work standard](../../../keystone/ki-work/references/standard-recurring-work.md); its due run becomes a linked roadmap record, not a duplicate recurring definition.

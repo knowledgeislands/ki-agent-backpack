@@ -69,7 +69,7 @@ How the next work is chosen, captured, deferred or spawned.
 - Closure, cancellation and pruning: [the acceptance procedure](standard-acceptance.md).
 - Record shape, the status and horizon table and identifier reservation: `ki-work-roadmap`.
 - How a handoff travels between packages: `ki-coordination`.
-- Housekeeping eligibility: [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md).
+- Housekeeping eligibility: [the recurring-work template standard](standard-recurring-work.md).
 
 [Back to contents](#contents)
 
@@ -305,11 +305,11 @@ That handoff does not permit `ki-work next` to infer wave, selection, or impleme
 
 #### 4.7.1 Spawn a due run
 
-Use the repository-native definition governed by `ki-work-recurring`: Project template fields are flat and hyphenated; KB Activity schedule fields are snake_case inside `ki-housekeeping`, with `ki-id`, `title`, and `ki-status` at the Activity's top level. Ignore ordinary Activities without a profile and never evaluate retired Activities. Run the focused housekeeping audit before spawning; stop on invalid profiles, ambiguous identities, retained duplicate definitions, or unsafe placement. Every caller, including an external routine, uses this same admission and serialised active-run reservation rather than creating an independent run. KB profile writes also require the base's canonical-change authority.
+Use the repository-native definition governed by the recurring-work template standard: Project template fields are flat and hyphenated; KB Activity schedule fields are snake_case inside `ki-housekeeping`, with `ki-id`, `title`, and `ki-status` at the Activity's top level. Ignore ordinary Activities without a profile and never evaluate retired Activities. Run the focused housekeeping audit before spawning; stop on invalid profiles, ambiguous identities, retained duplicate definitions, or unsafe placement. Every caller, including an external routine, uses this same admission and serialised active-run reservation rather than creating an independent run. KB profile writes also require the base's canonical-change authority.
 
 A due-run identity is provisional until publication. Re-read the applicable issue ledger immediately before spawning and reallocate if it advanced. Commit the ledger advance on its own first, then write the spawned record and the template `active-run` linkage as one coherent change.
 
-After grounding and before ordinary candidate selection, evaluate each active housekeeping template under the adapter's template horizon. Use `ki-work-recurring`'s read-only `evaluateHousekeepingSchedule({ repository, schedule, today })` capability with freshly read template fields and an explicit UTC date. Its owner standard defines calendar-or-commit eligibility, first-parent evidence, missing-history diagnostics, initial runs, and grace. Do not reimplement that calculation or treat unknown volume as zero; preserve manual confirmation, paused, and active-run guards.
+After grounding and before ordinary candidate selection, evaluate each active housekeeping template under the adapter's template horizon. Use the recurring-work template standard's read-only `evaluateHousekeepingSchedule({ repository, schedule, today })` capability with freshly read template fields and an explicit UTC date. Its owner standard defines calendar-or-commit eligibility, first-parent evidence, missing-history diagnostics, initial runs, and grace. Do not reimplement that calculation or treat unknown volume as zero; preserve manual confirmation, paused, and active-run guards.
 
 For each due template, present the exact proposed work record, destination (normally Now or Next), template link, and policy effect. Spawn automatically only when the template expressly permits automatic spawning; otherwise require confirmation. The spawned record enters as `draft` and follows the ordinary shared lifecycle. In the same coherent change, set only `active-run` to the linked record identity; never change `last-run` or `last-run-ref` at spawn. `ki-work accept` records successful completion by recording the actual successful completion date in `last-run`, the evidenced reviewed revision in `last-run-ref`, and clearing `active-run` only after the linked run is accepted as `done`.
 

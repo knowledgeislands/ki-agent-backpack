@@ -84,6 +84,9 @@ yes = [
   "Give me a recap of this live session for handoff",
   "Configure Linear as this repository's forward-work adapter with its team and lifecycle mapping",
   "Audit the Linear adapter's lifecycle mapping and remote-write safety",
+  "Set up a recurring-work template with a weekly cadence and grace for the repository review",
+  "Is this housekeeping template due, and should its due run be reserved as the active run?",
+  "Record the successful-run evidence on the recurring template after its run is accepted",
 ]
 no = [
   "Reboot the forge and bring the territories back online",

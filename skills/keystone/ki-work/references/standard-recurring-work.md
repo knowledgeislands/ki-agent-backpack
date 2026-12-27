@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T22:47:57Z
+ki-revised: 2026-12-27T09:28:41Z
 ki-status: in force
 ---
 
@@ -79,7 +79,7 @@ The template first, then its fields, then how its runs are spawned, closed and k
 
 A template is not a roadmap item. It is the source from which `ki-work next` may spawn one due run. The run uses the common forward-work lifecycle and carries the template identifier plus its scheduled date. Partition templates by independently runnable purpose and cost, not by every artifact type.
 
-A repository declaring `[skills.ki-work-housekeeping]` in `.ki.toml` renames the table to `[skills.ki-work-recurring]`.
+A repository declaring `[skills.ki-work-housekeeping]` in `.ki.toml` removes the table, since `[skills.ki-work]` declares recurring work.
 
 [Back to contents](#contents)
 
@@ -93,7 +93,7 @@ Every recurring definition has a stable identity, `ki-id`, in `<REPO>-HK-<NNN>` 
 
 ### 4.3 Stock repository review
 
-Repository review is a stock recurring obligation for both Projects and Knowledge Bases, offered so that every repository has a periodic, bounded look at whether it still fits its purpose. Use the [Project template](../assets/repository-review-project.md) or the [KB Activity template](../assets/repository-review-activity.md) when adopting it. The master checklist, invocation, assessment output and review-evidence retention remain owned by `ki-repo` REVIEW; do not copy the checklist into the definition or into an execution routine.
+Repository review is a stock recurring obligation for both Projects and Knowledge Bases, offered so that every repository has a periodic, bounded look at whether it still fits its purpose. Use the [Project template](../assets/recurring/repository-review-project.md) or the [KB Activity template](../assets/recurring/repository-review-activity.md) when adopting it. The master checklist, invocation, assessment output and review-evidence retention remain owned by `ki-repo` REVIEW; do not copy the checklist into the definition or into an execution routine.
 
 Adopting it:
 
@@ -135,9 +135,9 @@ A Project template is a Markdown file whose front matter carries its schedule an
 - `active-run` is `null` or the linked run identity.
 - `spawn-policy` is `manual`, `when-due` or `when-overdue`.
 - `spawn-horizon` is one of `now`, `next`, `soon` or `future`.
-- The `waiting-for` and `parked` values warn during the roadmap [migration tolerance window](../../ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance).
+- The `waiting-for` and `parked` values warn during the roadmap [migration tolerance window](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#47-migration-tolerance).
 
-**Classification.** Recurring work is classified like any other record, under the [work-item classification](../../ki-work-roadmap/references/standard-work-item-format.md#46-classification):
+**Classification.** Recurring work is classified like any other record, under the [work-item classification](../../../work/ki-work-roadmap/references/standard-work-item-format.md#46-classification):
 
 - **`theme`** optionally labels the obligation with a territory theme. A theme is a label, not a home: under the [Work Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Work%20Process/_index.md) recurring work belongs to the territory's regular work, `<territory>.regular`, which is self-coordinating, and a Project's own recurring checks stay with that Project. The former `initiative` is the thread-model name for `theme` and warns during the migration window.
 - **`component`** optionally names the repository component the run touches, from the `.ki.toml` vocabulary.
@@ -161,7 +161,7 @@ An opted-in threshold with an absent or null anchor is valid but its volume is u
 
 ### 4.5 KB recurring-work profile
 
-An Activity opts into this lifecycle by declaring a `ki-housekeeping` mapping; an example is in [5.2](#52-a-kb-activitys-recurring-work-profile). Declare and activate `ki-work-recurring` alongside `ki-repo-kb`: the latter owns Activity identity, indexing, realization and the location binding, while this skill owns the recurring profile. An ordinary Activity without the mapping is not a housekeeping template, even if it has a scheduled realization.
+An Activity opts into this lifecycle by declaring a `ki-housekeeping` mapping; an example is in [5.2](#52-a-kb-activitys-recurring-work-profile). Declare and activate `ki-work` alongside `ki-repo-kb`: the latter owns Activity identity, indexing, realization and the location binding, while this skill owns the recurring profile. An ordinary Activity without the mapping is not a housekeeping template, even if it has a scheduled realization.
 
 Keep `ki-id`, `title` and `ki-status` at the Activity's top level, where `ki-id` and `ki-status` carry the template's `id` and `status`. There is one status, not a second nested lifecycle. The keys nested inside the mapping keep their snake_case names:
 
@@ -206,7 +206,7 @@ The optional volume boundary is reached when the number of first-parent integrat
 
 **Closing.** Only `ki-work accept`, as part of one coherent approved closure and template-reconciliation commit, changes the run to `done`, records the evidenced actual completion date in `last-run`, records the verified reviewed revision in `last-run-ref`, and clears `active-run`. Do not first commit a `done` run with a stale active reservation; a prior committed `done` state is required only before later pruning. For a commit-triggered template, unavailable reviewed-revision evidence blocks that success reconciliation; never manufacture the anchor. Calendar-only templates may retain a null anchor. The run's original `ki-scheduled-for` remains unchanged and is no longer copied into `last-run`.
 
-**When a run does not succeed.** Failed, abandoned or superseded runs do not advance either successful-run field and retain `active-run` until an explicit disposition or replacement. Disposition clears only the link; replacement atomically substitutes a verified linked identity without changing successful-run evidence. This skill owns the template-side state machine; it performs neither process transition.
+**When a run does not succeed.** Failed, abandoned or superseded runs do not advance either successful-run field and retain `active-run` until an explicit disposition or replacement. Disposition clears only the link; replacement atomically substitutes a verified linked identity without changing successful-run evidence. This standard owns the template-side state machine; it performs neither process transition.
 
 [Back to contents](#contents)
 
@@ -220,7 +220,7 @@ A `Streams/Housekeeping/` folder is an old position: the audit warns on it and r
 
 ### 4.9 Retention
 
-A finished run is an ordinary `done` or `cancelled` record in both shapes, and is pruned like any other: seven days after its terminal state lands, under `ki-work accept`'s [standing prune](../../../keystone/ki-work/references/standard-acceptance.md#443-the-standing-prune), or sooner by an explicit selection. A template retains date and immutable review evidence, not a dependency on the continued presence of an unpruned run file. Lightweight working-area tidying remains subject to each specialist area's retention policy; recurring review does not confer general deletion authority.
+A finished run is an ordinary `done` or `cancelled` record in both shapes, and is pruned like any other: seven days after its terminal state lands, under `ki-work accept`'s [standing prune](standard-acceptance.md#443-the-standing-prune), or sooner by an explicit selection. A template retains date and immutable review evidence, not a dependency on the continued presence of an unpruned run file. Lightweight working-area tidying remains subject to each specialist area's retention policy; recurring review does not confer general deletion authority.
 
 [Back to contents](#contents)
 

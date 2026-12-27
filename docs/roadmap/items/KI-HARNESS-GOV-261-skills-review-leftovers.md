@@ -29,7 +29,7 @@ The Cairn summit's skills review reviewed every guild and bottomed out all 66 sk
 - Rubric criteria for `ki-env-binding-chezmoi`'s hook-registration standard, at its next refresh.
 - `packages-tessera` declaring `ki-design-system` once its design moves into `docs/design/design-system/`.
 
-It also takes the review's open questions PRUNE-NOASK, VOICE-NAME, NATTER-ROUTING, REVISED-UNTRAILED, TESSERA-DR-CODE, TESSERA-OVERLAY and TESSERA-LOCKED-COPIES, and the summit's regular activities, ironed out and registered under `ki-work-recurring`. The absence checks the summit's mechanical-checks work left open are carried by [Absence checks (`KI-HARNESS-GOV-299`)](KI-HARNESS-GOV-299-absence-checks.md), not here.
+It also takes the review's open questions PRUNE-NOASK, VOICE-NAME, NATTER-ROUTING, REVISED-UNTRAILED, TESSERA-DR-CODE, TESSERA-OVERLAY and TESSERA-LOCKED-COPIES, and the summit's regular activities, ironed out and registered under [`ki-work`'s recurring-work standard](../../../skills/keystone/ki-work/references/standard-recurring-work.md). The absence checks the summit's mechanical-checks work left open are carried by [Absence checks (`KI-HARNESS-GOV-299`)](KI-HARNESS-GOV-299-absence-checks.md), not here.
 
 Handed over by the Cairn summit's keeper from its Held, reviewed on 2 December 2026 at Kris's request, and captured for ki.summit the same day.
 

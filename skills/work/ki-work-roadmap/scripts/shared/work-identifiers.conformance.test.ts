@@ -14,7 +14,6 @@ const DEPENDENCY = 'ki-work-roadmap:work-identifiers'
 const RESTATING = [
   'work/ki-work-roadmap',
   'keystone/ki-repo',
-  'work/ki-work-recurring',
   'authoring/ki-decision-records',
   'authoring/ki-specs',
   'keystone/ki-work'

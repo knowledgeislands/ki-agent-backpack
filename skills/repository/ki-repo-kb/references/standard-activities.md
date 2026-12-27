@@ -46,7 +46,7 @@ The Activity collection of a Knowledge Islands base and the notes it holds.
 ### 2.2 Out of scope
 
 - General note frontmatter such as tags and dates: `ki-repo-kb`.
-- The recurring-work profile's exact fields, schedule eligibility and run lifecycle: [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md).
+- The recurring-work profile's exact fields, schedule eligibility and run lifecycle: [`ki-work`'s recurring-work standard](../../../keystone/ki-work/references/standard-recurring-work.md).
 - The Project registry an Activity's `ki-project` key names: `ki-work`.
 
 [Back to contents](#contents)
@@ -132,7 +132,7 @@ A `scheduled-task` activity declares `ki-schedule-name` and may declare a free-t
 
 ### 4.5 Recurring-work profile
 
-An Activity may opt into the recurring-work lifecycle with a nested `ki-housekeeping` mapping. Declare and activate `ki-work-recurring` when using it; that skill owns the exact profile fields, schedule eligibility, stable housekeeping ID, single active run, and approved successful-run reconciliation. The Activity retains its normal metadata, realization, index entry, and narrative. Its `ki-id`, `title`, and `ki-status` are top-level; the scheduling keys nested inside `ki-housekeeping` keep their snake_case names. There is no second status or copied definition elsewhere.
+An Activity may opt into the recurring-work lifecycle with a nested `ki-housekeeping` mapping. Declare and activate `ki-work` when using it; that skill owns the exact profile fields, schedule eligibility, stable housekeeping ID, single active run, and approved successful-run reconciliation. The Activity retains its normal metadata, realization, index entry, and narrative. Its `ki-id`, `title`, and `ki-status` are top-level; the scheduling keys nested inside `ki-housekeeping` keep their snake_case names. There is no second status or copied definition elsewhere.
 
 An Activity without this mapping remains an ordinary Activity, even when externally scheduled. Do not force every conversational habit, automation, or report into a roadmap lifecycle. Recurring work that needs governed finite runs uses the profile; each run lives in `docs/roadmap/items/` and links back to the Activity's stable ID. A retired recurring Activity retains rationale and evidence but must have no active-run reservation; explicit disposition precedes retirement.
 

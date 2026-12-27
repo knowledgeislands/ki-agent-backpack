@@ -266,7 +266,7 @@ Where no command-line tool or API does the job, an agent may drive a browser to 
 
 ### 4.3 Change-aware consistency review
 
-A repository MAY record a completed, focused consistency review when a maintainer judges that accumulated code change warrants one. This standard imposes no calendar cadence, numeric threshold, CI gate, or automatic finding: the reviewer decides whether review is worthwhile after inspecting the actual change. A repository may independently adopt a time- or change-triggered review template through [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md); that schedules a review, not an engineering verdict or automatic remediation.
+A repository MAY record a completed, focused consistency review when a maintainer judges that accumulated code change warrants one. This standard imposes no calendar cadence, numeric threshold, CI gate, or automatic finding: the reviewer decides whether review is worthwhile after inspecting the actual change. A repository may independently adopt a time- or change-triggered review template through [`ki-work`'s recurring-work standard](../../../keystone/ki-work/references/standard-recurring-work.md); that schedules a review, not an engineering verdict or automatic remediation.
 
 When completed, the outcome commit carries one final contiguous trailer block in this exact order. Its commit is the reviewed result; `Base` is the exclusive lower boundary of the inspected range.
 

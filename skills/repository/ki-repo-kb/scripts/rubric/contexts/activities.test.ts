@@ -72,7 +72,7 @@ test('recurring-work lifecycle is required only for opted-in Activities', () => 
   const original = readFileSync(path, 'utf8')
   writeFileSync(path, original.replace('ki-status: active', 'ki-status: active\nki-housekeeping:\n  cadence: P1W'))
   expect(audit()[0]?.status).toBe('VIOLATION')
-  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-work-recurring]\n')
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-work]\nadapter = "roadmap"\n')
   expect(audit()[0]?.status).toBe('PASS')
   writeFileSync(path, original.replace('ki-status: active', 'ki-status: active\nhousekeeping:\n  cadence: P1W'))
   expect(audit()).toEqual([

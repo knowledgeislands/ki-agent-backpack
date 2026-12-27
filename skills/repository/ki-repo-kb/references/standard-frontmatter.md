@@ -137,7 +137,7 @@ The branches follow, zone by zone.
 | `admin/operations/activity`   | `admin/operations/activities/**/*`                        | `ki-repo-kb`               |
 | `admin/operations/skill`      | `admin/operations/Skills/**/*`                            | TBD                   |
 
-`admin/operations/activities/` (or its configured collection) is governed by the [Activity standard](standard-activities.md): Activity notes retain `ki-note-type: admin/operations/activity`, with an optional nested `ki-housekeeping` profile governed by [`ki-work-recurring`](../../../work/ki-work-recurring/SKILL.md). They are canonical notes, not delegated roadmap records. `admin/operations/live-artifacts/` is governed by the [Live Artifact standard](standard-live-artifacts.md); reconciliation of its component-specific and universal metadata remains separate. The remaining `TBD` rows have no governing skill yet.
+`admin/operations/activities/` (or its configured collection) is governed by the [Activity standard](standard-activities.md): Activity notes retain `ki-note-type: admin/operations/activity`, with an optional nested `ki-housekeeping` profile governed by [`ki-work`'s recurring-work standard](../../../keystone/ki-work/references/standard-recurring-work.md). They are canonical notes, not delegated roadmap records. `admin/operations/live-artifacts/` is governed by the [Live Artifact standard](standard-live-artifacts.md); reconciliation of its component-specific and universal metadata remains separate. The remaining `TBD` rows have no governing skill yet.
 
 [Back to contents](#contents)
 

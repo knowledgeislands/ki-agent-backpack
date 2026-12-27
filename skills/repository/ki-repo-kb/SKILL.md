@@ -6,7 +6,7 @@ ki-applicability: detected
 ki-guild: repository
 ki-shared-dependencies: [ki-skills:rubric, ki-authoring:outside-fields, ki-authoring:held-paths]
 ki-depends-on: []
-ki-optional-depends-on: [ki-decision-records, ki-work-recurring]
+ki-optional-depends-on: [ki-decision-records, ki-work]
 ki-owns: ['-/_digests/README.md']
 ki-contributes: ['.githooks/pre-commit']
 description: >
@@ -36,7 +36,7 @@ Read the standard for the concern in hand before acting. All of them are checked
 | Sources stores, wherever `sources` is declared | [Source mirror standard](references/standard-source-mirrors.md) | NOTE |
 | Optional bounded retrieval for QUERY | [Derived search contract](references/standard-search.md) | none |
 
-The principal standard applies whenever the base is its territory's Capital, which the audit works out from [`[skills.ki-repo].capital`](../../keystone/ki-repo/SKILL.md) naming the base itself; a base that is not its Capital skips it. Roadmap records in `docs/roadmap/items/` belong to [`ki-work-roadmap`](../../work/ki-work-roadmap/SKILL.md), and a Capital's Project registry in `docs/roadmap/projects/` and `docs/roadmap/themes/` to [`ki-work`](../../keystone/ki-work/SKILL.md). Decision Records stay with [`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md), and an Activity's recurring-work profile with [`ki-work-recurring`](../../work/ki-work-recurring/SKILL.md). General document style stays with [`ki-authoring`](../../keystone/ki-authoring/SKILL.md).
+The principal standard applies whenever the base is its territory's Capital, which the audit works out from [`[skills.ki-repo].capital`](../../keystone/ki-repo/SKILL.md) naming the base itself; a base that is not its Capital skips it. Roadmap records in `docs/roadmap/items/` belong to [`ki-work-roadmap`](../../work/ki-work-roadmap/SKILL.md), and a Capital's Project registry in `docs/roadmap/projects/` and `docs/roadmap/themes/` to [`ki-work`](../../keystone/ki-work/SKILL.md). Decision Records stay with [`ki-decision-records`](../../authoring/ki-decision-records/SKILL.md), and an Activity's recurring-work profile with [`ki-work`'s recurring-work standard](../../keystone/ki-work/references/standard-recurring-work.md). General document style stays with [`ki-authoring`](../../keystone/ki-authoring/SKILL.md).
 
 ## The Knowledge Islands structure
 

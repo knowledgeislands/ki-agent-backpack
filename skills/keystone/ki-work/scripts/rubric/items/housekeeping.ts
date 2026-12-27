@@ -1,7 +1,10 @@
+import type { RubricFamily } from '../../shared/rubric.ts'
 import type { HousekeepingRubricContext } from '../contexts/housekeeping.ts'
-import type { RubricFamily } from '../types.ts'
 
-export const HOUSE: RubricFamily<HousekeepingRubricContext, HousekeepingRubricContext['templates']> = {
+export const HOUSE: RubricFamily<
+  Pick<HousekeepingRubricContext, 'templates'>,
+  HousekeepingRubricContext['templates']
+> = {
   code: 'HOUSE',
   title: 'housekeeping templates',
   description: 'Template placement, identity, lifecycle, calendar and change-volume scheduling, and spawn fields.',

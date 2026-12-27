@@ -19,7 +19,7 @@ ki-refresh: external-spec · monthly
 
 ## 1. Introduction
 
-The sources behind `ki-work`'s standards: [the change-management adapter standard](standard-change-management-adapters.md), [the next-work procedure](standard-next-work.md), [the readiness procedure](standard-plan-lifecycle.md), [the implementation procedure](standard-implementation.md), [the review closure and pruning procedure](standard-acceptance.md), [the recap procedure](standard-session-recap.md), [the work design standard](standard-work-design.md), [the Project registry standard](standard-project-registry.md) and [the Linear adapter standard](standard-linear-adapter.md), with the [rubric](rubric.md).
+The sources behind `ki-work`'s standards: [the change-management adapter standard](standard-change-management-adapters.md), [the next-work procedure](standard-next-work.md), [the readiness procedure](standard-plan-lifecycle.md), [the implementation procedure](standard-implementation.md), [the review closure and pruning procedure](standard-acceptance.md), [the recap procedure](standard-session-recap.md), [the work design standard](standard-work-design.md), [the Project registry standard](standard-project-registry.md), [the Linear adapter standard](standard-linear-adapter.md) and [the recurring-work template standard](standard-recurring-work.md), with the [rubric](rubric.md).
 
 The adapter contract and the work subcommands are house practice, reviewed when an adapter, a subcommand or the authority model for a tracker changes. The `recap` subcommand also tracks runtime documentation that moves, and the Linear adapter tracks Linear's documentation, so the file is reviewed monthly.
 
@@ -60,7 +60,8 @@ The adapter contract is a backpack-owned boundary; review its sources when addin
 | [Change-management adapter standard](standard-change-management-adapters.md) | `implement` and `accept`: selected-adapter resolution and the remote no-execution boundary | On change |
 | [Repository work-item format](../../../work/ki-work-roadmap/references/standard-work-item-format.md#4136-awaiting-review) | `implement` and `accept`: the roadmap review packet, its four headings, exact order, and producer/consumer semantics | On change |
 | [Repository-roadmap lifecycle](../../../work/ki-work-roadmap/references/standard-repository-roadmaps.md#48-work-item-discipline) | `implement`: the local record lifecycle and `ki-baseline-ref` evidence; `accept`: closure, selected pruning, and completion-observation retention | On change |
-| [Housekeeping template state machine](../../../work/ki-work-recurring/references/standard-recurring-work.md#47-due-run-procedure) | `accept`: template shape and the division between spawning and successful completion | On change |
+| [Housekeeping template state machine](standard-recurring-work.md#47-due-run-procedure) | `accept`: template shape and the division between spawning and successful completion | On change |
+| Knowledge Islands forward-work practice | The recurring-work template standard: template cadence, due-run spawning, and shared lifecycle alignment | On change |
 
 [Back to contents](#contents)
 
@@ -91,6 +92,8 @@ The loop of [the work design standard](standard-work-design.md) is house practic
 On 22 November 2026 the latest review re-fetched the five runtime sources behind the recap, and no claim the recap relies on had changed: Codex and Claude Code still document `/compact`, the `PreCompact` and `PostCompact` hooks matched on `manual` or `auto`, and `SessionStart` firing after a compaction, and both still call their transcript format internal and liable to change. The in-house standards the subcommands consume are reviewed on change, and the subcommands' standards follow them as they stand. DESIGN-RUN was not re-reviewed, since the run's artefacts were deleted once consolidated and nothing outside the house records it.
 
 The latest review of the Linear documentation, on 23 November 2026, re-read every source with the docs index. Team-specific workflows, the team-move section, automatic archiving and the 30-day recovery of deleted issues are unchanged, and Linear's new pointer to its MCP server for agents leaves the adapter's no-execution boundary in place. The adapter still treats displayed identifiers as mutable locators and remains fail-closed.
+
+The latest review of the recurring-work template standard, on 18 November 2026, confirmed that it still matches Knowledge Islands forward-work practice, with no rule changed. That practice was last checked against the standard on 5 August 2026.
 
 **Watching:**
 
