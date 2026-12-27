@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T10:00:29Z
+ki-revised: 2026-12-27T12:15:34Z
 ki-status: in force
 ---
 
@@ -78,7 +78,7 @@ A base declares its settings under `[skills.ki-repo-kb]`:
 - **`harness`** is the old name of `backpack`: AUDIT still reads it when `backpack` is absent and warns that it should be renamed.
 - **The table's other keys** belong to the [knowledge-base standard](standard-knowledge-base.md#47-zone-aliases-and-the-skillski-repo-kb-config-table), which warns on any key it does not know.
 
-When activity notes exist, `_index.md` lists every note. A repository-standard Obsidian wikilink, with or without an alias, or a Markdown link satisfies index coverage; link-shaped text inside a fenced code block does not. CONFORM may safely create a missing index or append missing entries to a regular index file. It must not create the collection directory, replace a non-regular index entry, follow a symbolic link, or write directly; it prepares one proposal for the host.
+When activity notes exist, `_index.md` lists every note. A Markdown link, or an existing legacy wikilink with or without an alias, satisfies index coverage, and CONFORM writes Markdown links; link-shaped text inside a fenced code block does not. CONFORM may safely create a missing index or append missing entries to a regular index file. It must not create the collection directory, replace a non-regular index entry, follow a symbolic link, or write directly; it prepares one proposal for the host.
 
 [Back to contents](#contents)
 

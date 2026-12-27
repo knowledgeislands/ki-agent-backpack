@@ -59,14 +59,14 @@ Each zone opens on its `_index.md` folder page. The page body lists sub-areas as
 
 ## Contents
 
-- [[admin/MEMORY|MEMORY]] — root memory index: the island's active Admin content.
-- [[admin/governance/charter|Charter]] — island identity and adoption position.
-- [[admin/governance/_index|Governance]] — governance arm index.
-- [[admin/operations/_index|Operations]] — operations arm index.
-- [[admin/governance/decisions/_index|Decisions]] — the island's Decision Records.
+- [MEMORY](<MEMORY.md>) — root memory index: the island's active Admin content.
+- [Charter](<governance/charter.md>) — island identity and adoption position.
+- [Governance](<governance/_index.md>) — governance arm index.
+- [Operations](<operations/_index.md>) — operations arm index.
+- [Decisions](<governance/decisions/_index.md>) — the island's Decision Records.
 ```
 
-The folder page's `## Contents` list uses full-path Obsidian wikilinks with readable aliases. Each sub-folder that has a named arm (`governance/`, `operations/`) gets its own `_index.md` folder page, creating a navigable tree one level at a time.
+The folder page's `## Contents` list uses descriptive note-relative Markdown links in angle brackets. Each sub-folder that has a named arm (`governance/`, `operations/`) gets its own `_index.md` folder page, creating a navigable tree one level at a time.
 
 ### Well-structured zone layout
 
@@ -102,23 +102,23 @@ The working areas (`+/`, `-/`) keep their `README.md` pages and take no `_index.
 
 ### Internal vs external link style
 
-Internal links use the shortest unique Obsidian wikilink path, while contents lists use full paths with aliases. External links use inline markdown with descriptive anchor text; bare URLs are not written into note bodies.
+Internal links are descriptive note-relative Markdown links in angle brackets, under `ki-authoring`'s [Markdown standard](../../../keystone/ki-authoring/references/standard-markdown.md#42-markdown-flavour). External links use inline markdown with descriptive anchor text; bare URLs are not written into note bodies. From a note in `admin/governance/`:
 
 ```markdown
-<!-- Internal — shortest unique wikilink or full path with an alias -->
+<!-- Internal — descriptive note-relative Markdown link in angle brackets -->
 
-See [[charter|Charter]] for the island identity. See [[pillars/philosophy/knowledge-islands|Knowledge Islands]] for the portable model.
+See the [Charter](<charter.md>) for the island identity. See [Knowledge Islands](<../../pillars/philosophy/knowledge-islands.md>) for the portable model.
 
 <!-- External — descriptive anchor text -->
 
 See the [Agent Skills standard](https://agentskills.io/) for the published spec.
 
-<!-- Wrong — relative markdown paths are not the base's internal-note convention -->
+<!-- Wrong — a wikilink is legacy syntax, tolerated where it exists but never written fresh -->
 
-See [Charter](governance/charter.md) for the island identity.
+See [[charter|Charter]] for the island identity.
 ```
 
-The `ki-repo-kb` skill writes Obsidian wikilinks inside the base while keeping its own skill documentation on relative Markdown links.
+The `ki-repo-kb` skill writes Markdown links inside the base, as in its own documentation. An existing wikilink is tolerated until its note is next edited, when the note migrates to GFM whole.
 
 ## Activities, Live Artifacts and the roadmap
 

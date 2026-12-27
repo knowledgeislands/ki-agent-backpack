@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T17:14:56Z
+ki-revised: 2026-12-27T12:15:34Z
 ki-status: in force
 ---
 
@@ -152,7 +152,7 @@ The receiver chooses whether external knowledge becomes canonical local knowledg
 
 ### 4.3 Linking within a base
 
-GFM is preferred for notes and folder pages under `ki-authoring`'s Markdown-flavour and house-link conventions: use descriptive note-relative Markdown links in angle brackets, including in `## Contents` lists. Existing Obsidian `[[wikilinks]]` remain supported and are never a failure merely for their syntax; escape a table alias separator as `\|` while retaining them. No per-note flavour field is required.
+Notes and folder pages follow `ki-authoring`'s rules for [Markdown flavour](../../../keystone/ki-authoring/references/standard-markdown.md#42-markdown-flavour) and [link form](../../../keystone/ki-authoring/references/standard-markdown.md#46-links), which own the flavour rule: GFM, with descriptive note-relative Markdown links in angle brackets, including in `## Contents` lists. A base's existing wikilinks and embeds are the legacy syntax that standard tolerates until each note migrates; `LINK-1` resolves them and never fails one merely for its syntax.
 
 `LINK-1` checks that every internal link outside the inbound and outbound working areas resolves in exact case, whether a Markdown link, reference definition, wikilink or embed.
 

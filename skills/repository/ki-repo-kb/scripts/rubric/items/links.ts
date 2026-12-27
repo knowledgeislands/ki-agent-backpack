@@ -7,7 +7,7 @@ const LINK_1: RubricItem<KbLinkContext> = {
   code: 'LINK-1',
   title: 'Internal links resolve in exact case',
   description:
-    'Ambiguous wikilinks fail; unresolved or wrong-case internal links warn unless strict_link_resolution is true; links in a declared shared store, and host wikilinks made ambiguous by a note there, only warn, counted apart; GFM is preferred.',
+    'Ambiguous wikilinks fail; unresolved or wrong-case internal links warn unless strict_link_resolution is true; links in a declared shared store, and host wikilinks made ambiguous by a note there, only warn, counted apart; GFM is the standard and existing wikilinks are tolerated legacy syntax.',
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -22,7 +22,7 @@ const LINK_1: RubricItem<KbLinkContext> = {
   judgment: {
     scope: 'Sampled base notes and the prescribed linking convention.',
     prompt:
-      'Do sampled notes prefer descriptive note-relative GFM links in angle brackets, while retaining readable supported wikilinks and preserving meaning during conversion?',
+      'Do sampled notes use descriptive note-relative GFM links in angle brackets, with no freshly written wikilinks, while tolerated legacy wikilinks stay readable and a touched note keeps its meaning when it migrates?',
     outcomes: ['conforming', 'note revision', 'convention clarification'],
     guidance: 'Revise links to the established convention; do not change the convention from a sample alone.'
   }
@@ -31,7 +31,7 @@ const LINK_1: RubricItem<KbLinkContext> = {
 export const LINK: RubricFamily<KbRubricContext, KbLinkContext> = {
   code: 'LINK',
   title: 'base linking',
-  description: 'Mechanical internal-link resolution in exact case and judgment review of the preferred GFM form.',
+  description: 'Mechanical internal-link resolution in exact case and judgment review of the standard GFM form.',
   standard: SOURCE,
   selectContext: (context) => context.links,
   items: [LINK_1]

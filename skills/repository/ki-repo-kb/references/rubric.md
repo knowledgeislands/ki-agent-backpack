@@ -167,12 +167,12 @@ Memory-index accuracy and its always-loaded anchor.
 
 → [standard](standard-knowledge-base.md)
 
-Mechanical internal-link resolution in exact case and judgment review of the preferred GFM form.
+Mechanical internal-link resolution in exact case and judgment review of the standard GFM form.
 
-- **LINK-1 [M + J] — Internal links resolve in exact case** — Ambiguous wikilinks fail; unresolved or wrong-case internal links warn unless strict_link_resolution is true; links in a declared shared store, and host wikilinks made ambiguous by a note there, only warn, counted apart; GFM is preferred. (standard-knowledge-base.md)
+- **LINK-1 [M + J] — Internal links resolve in exact case** — Ambiguous wikilinks fail; unresolved or wrong-case internal links warn unless strict_link_resolution is true; links in a declared shared store, and host wikilinks made ambiguous by a note there, only warn, counted apart; GFM is the standard and existing wikilinks are tolerated legacy syntax. (standard-knowledge-base.md)
   - _Remediation:_ diagnostic — Repair missing or wrong-case destinations and qualify ambiguous wikilinks, then rerun the audit; supported link syntax alone is never a defect.
   - _Evidence scope:_ Sampled base notes and the prescribed linking convention.
-  - _Review prompt:_ Do sampled notes prefer descriptive note-relative GFM links in angle brackets, while retaining readable supported wikilinks and preserving meaning during conversion?
+  - _Review prompt:_ Do sampled notes use descriptive note-relative GFM links in angle brackets, with no freshly written wikilinks, while tolerated legacy wikilinks stay readable and a touched note keeps its meaning when it migrates?
   - _Outcomes:_ conforming; note revision; convention clarification
   - _Conforming guidance:_ Revise links to the established convention; do not change the convention from a sample alone.
 
@@ -205,7 +205,7 @@ The always-loaded canonical-change gate anchor, routing changes through ki-work.
 
 Activity note structure, frontmatter, realization-specific declarations, and safe index maintenance.
 
-- **ACT-S-1 [M + J] — activity index** — The collection opens on its `_index.md` folder page when one or more activity notes exist, linking every note with Markdown or Obsidian wikilinks; a same-name `Activities.md` is its old form and warns. (standard-activities.md)
+- **ACT-S-1 [M + J] — activity index** — The collection opens on its `_index.md` folder page when one or more activity notes exist, linking every note with Markdown links, where an existing legacy wikilink also counts; a same-name `Activities.md` is its old form and warns. (standard-activities.md)
   - _Remediation:_ automatic
   - _Evidence scope:_ The Activities index, its note entries, ordering, and reader-facing descriptions.
   - _Review prompt:_ Is the index current, well ordered, and informative rather than merely mechanically complete?

@@ -62,7 +62,7 @@ const ACT_S_1: RubricItem<ActivitiesContext> = {
   code: 'ACT-S-1',
   title: 'activity index',
   description:
-    'The collection opens on its `_index.md` folder page when one or more activity notes exist, linking every note with Markdown or Obsidian wikilinks; a same-name `Activities.md` is its old form and warns.',
+    'The collection opens on its `_index.md` folder page when one or more activity notes exist, linking every note with Markdown links, where an existing legacy wikilink also counts; a same-name `Activities.md` is its old form and warns.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
