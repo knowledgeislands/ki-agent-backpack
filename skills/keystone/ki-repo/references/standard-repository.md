@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:50:00Z
+ki-revised: 2026-12-27T12:40:00Z
 ki-status: in force
 ---
 
@@ -223,7 +223,7 @@ Some names are not read, because a tool, a standard or a record fixes them:
 **The note-name migration route.** A territory migrates a repository's names in batches, each one commit that leaves no link broken:
 
 1. List the names from `FOLDER-2` in `ki repo audit`. Each new name is the old one in lowercase kebab-case, spaces and underscores becoming single hyphens and other punctuation dropped; the title a reader sees stays in the note's heading or `title`.
-2. Rename each file, and each folder with an uppercase letter or a space, with `git mv`, and rewrite every Markdown link and wiki-link that names it in the same commit, with the repository's own tooling: an editor's rename that updates links, or a scripted replacement over the tracked Markdown. A wiki-link keeps its display text as an alias, as `[[working-note|Working note]]`.
+2. Rename each file, and each folder with an uppercase letter or a space, with `git mv`, and rewrite every link that names it, a Markdown link or a legacy wikilink, in the same commit, with the repository's own tooling: an editor's rename that updates links, or a scripted replacement over the tracked Markdown. Each rewritten link is written in the GFM standard form, a descriptive note-relative Markdown link, so a wikilink becomes a Markdown link whose text keeps its display text, as `[Working note](<working-note.md>)`. Only the rewritten links change: the rest of each file is left as it is, so the batch stays a rename, under `ki-authoring`'s [Markdown flavour](../../ki-authoring/references/standard-markdown.md#42-markdown-flavour) rule.
 3. Search the territory's other repositories for links to the old names, and update them in their own commits. A link the territory cannot update, such as a published address, keeps its note on the old name, recorded as a known exception, rather than being broken.
 4. Run the audit again: `ki-repo-kb`'s `LINK-1` shows that every internal link still resolves in exact case, and `FOLDER-2` names fewer files.
 
