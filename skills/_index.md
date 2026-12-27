@@ -19,29 +19,9 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 48 skills: 43 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 46 skills: 41 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
-
-#### `ki-acquire-chatgpt`
-
-Govern ChatGPT conversation capture: honest digest or full-thread coverage, routing from project and conversation evidence, and the capture end point recorded in the digest's README front matter. Use for ChatGPT capture or audit; `ki-acquire` owns the common contract.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
-- **Dependencies:** `ki-acquire`
-- **Runtime:** Runtime-bound: `chatgpt-codex`
-
-#### `ki-acquire-granola`
-
-Acquire Granola meetings through read-only MCP calls: complete date windows, folder routing, transcripts and screenshots, one capture per meeting UUID, skipping on Acquired or Captured membership. Use for Granola import or audit; `ki-acquire` owns the common contract, Harbour's `ki-muninn` owns CLI execution, and marking or retirement needs separate approval.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit <repo> | conform <repo> | educate <repo> | help | refresh`
-- **Dependencies:** `ki-acquire`
-- **Runtime:** Portable
 
 #### `ki-dodecakrisis`
 
@@ -193,7 +173,7 @@ Audit or conform what chezmoi renders into runtime settings for KI: MCP servers 
 
 #### `ki-env-housekeeping`
 
-Govern agent-host housekeeping: an explicit native-memory policy, durable learning routed into reviewed guidance, read-only session sources, bounded evidence and separately authorised deletion. Covers Claude Desktop, Cowork, Claude Code and VSCode state (memory, storage hygiene, plugins, caches, backups), and Codex local memory, repository-scoped Codex sessions and the ChatGPT local store. Use for local agent-host housekeeping, reviewed Codex thread deletion or ChatGPT store change detection; `ki-acquire` owns session capture, `ki-acquire-chatgpt` readable conversations, `ki-repo-kb` KB structure and `ki-env-tokenomics` context budgets.
+Govern agent-host housekeeping: an explicit native-memory policy, durable learning routed into reviewed guidance, read-only session sources, bounded evidence and separately authorised deletion. Covers Claude Desktop, Cowork, Claude Code and VSCode state (memory, storage hygiene, plugins, caches, backups), and Codex local memory, repository-scoped Codex sessions and the ChatGPT local store. Use for local agent-host housekeeping, reviewed Codex thread deletion or ChatGPT store change detection; `ki-acquire` owns session capture and readable conversations, `ki-repo-kb` KB structure and `ki-env-tokenomics` context budgets.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
@@ -215,7 +195,7 @@ Govern agent-context budgets, standing-surface attribution, model-purpose policy
 
 #### `ki-acquire`
 
-Lead the Acquire guild and govern source-independent knowledge capture: supplied scope, honest coverage, faithful preservation, verified destinations and staging in a port. Use for common acquisition rules, and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals; `ki-acquire-chatgpt` and `ki-acquire-granola` own their providers' contracts.
+Lead the Acquire guild and govern knowledge capture: supplied scope, honest coverage, faithful preservation, verified destinations and staging in a port. Use for common acquisition rules; to import or audit Granola meetings (read-only MCP, complete date windows, folder routing, transcripts and screenshots, one capture per meeting UUID, skipping on Acquired or Captured membership); to capture or audit ChatGPT conversations (digest or full-thread, routing, end point in README front matter) or Claude and Codex sessions; and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals. Harbour's `ki-muninn` runs importers; marking or retirement needs separate approval.
 
 - **Kind:** Governance
 - **Leads:** Acquire

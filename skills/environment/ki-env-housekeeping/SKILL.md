@@ -11,8 +11,8 @@ description: >
   read-only session sources, bounded evidence and separately authorised deletion. Covers Claude Desktop, Cowork,
   Claude Code and VSCode state (memory, storage hygiene, plugins, caches, backups), and Codex local memory,
   repository-scoped Codex sessions and the ChatGPT local store. Use for local agent-host housekeeping,
-  reviewed Codex thread deletion or ChatGPT store change detection; `ki-acquire` owns session capture,
-  `ki-acquire-chatgpt` readable conversations, `ki-repo-kb` KB structure and `ki-env-tokenomics` context budgets.
+  reviewed Codex thread deletion or ChatGPT store change detection; `ki-acquire` owns session capture
+  and readable conversations, `ki-repo-kb` KB structure and `ki-env-tokenomics` context budgets.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | refresh'
 ---
 
@@ -31,7 +31,7 @@ Run `ki repo educate --skill ki-env-housekeeping` to declare the repository's bo
 
 ## Boundaries
 
-- **[`ki-acquire`](../../keystone/ki-acquire/SKILL.md)** owns capturing a session's knowledge; full-session import is an owner-selected exception there, never routine housekeeping. **[`ki-acquire-chatgpt`](../../acquire/ki-acquire-chatgpt/SKILL.md)** owns readable `chatgpt` conversation acquisition.
+- **[`ki-acquire`](../../keystone/ki-acquire/SKILL.md)** owns capturing a session's knowledge; full-session import is an owner-selected exception there, never routine housekeeping. Its [`chatgpt` provider reference](../../keystone/ki-acquire/references/standard-provider-chatgpt.md) owns readable `chatgpt` conversation acquisition.
 - **[`ki-env-tokenomics`](../ki-env-tokenomics/SKILL.md)** owns context budgets; **[`ki-env-binding`](../ki-env-binding/SKILL.md)** owns MCP configuration; **[`ki-repo-kb`](../../repository/ki-repo-kb/SKILL.md)** owns a knowledge base's own structure, and **[`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md)** a housekeeping server's code.
 - **[`ki-env`](../../keystone/ki-env/SKILL.md)** leads the Environment guild this family belongs to.
 

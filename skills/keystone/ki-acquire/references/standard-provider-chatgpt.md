@@ -111,7 +111,7 @@ Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs `chatgpt i
 - CONFORM may publish the generated rubric but cannot invent routes, content, end points or retirement authority.
 - EDUCATE explains digest versus full-thread coverage, the front-matter end point, linked segments, routing and the separate retirement gate.
 - REFRESH re-reads [the sources](sources.md), inspects only official capability documentation and privacy-minimised schemas, updates this reference and the rubric when supported behaviour changes, and records the review date.
-- [`ki-env-housekeeping`](../../../environment/ki-env-housekeeping/SKILL.md) owns opaque local-store evidence, which is never conversation content.
+- [`ki-env-housekeeping`'s ChatGPT runtime reference](../../../environment/ki-env-housekeeping/references/standard-runtime-chatgpt.md) owns opaque local-store evidence, which is never conversation content.
 - ChatGPT account administration, project renaming, archiving and deletion stay outside acquisition authority.
 
 [Back to contents](#contents)

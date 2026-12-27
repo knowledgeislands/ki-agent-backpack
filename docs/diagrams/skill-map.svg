@@ -1063,7 +1063,7 @@ opened. The complete license is preserved in
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="21" data-composition-frame-label="Agentic Ecosystems · 4 skills" x="688" y="1202" width="456" height="402" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="22" data-composition-frame-label="Acquire · 3 skills" x="8" y="1308" width="664" height="104" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="22" data-composition-frame-label="Acquire · 1 skill" x="8" y="1308" width="248" height="104" rx="12" class="c-region" stroke-width="1"/>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="23" data-composition-frame-label="Environment · MCP binding" x="22" y="1480" width="428" height="104" rx="12" class="c-region" stroke-width="1"/>
 
@@ -1487,40 +1487,16 @@ opened. The complete license is preserved in
           <text x="741" y="1566" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">signals · opt-in</text>
         </g>
 
-        <g id="node-ki-acquire-chatgpt" data-node-id="ki-acquire-chatgpt" data-node-label="ki-acquire-chatgpt" tabindex="0" role="button" aria-label="Focus ki-acquire-chatgpt, acquire · opt-in, Acquire · 3 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="acquire · opt-in" data-node-context="Acquire · 3 skills" data-node-card="">
-          <title>ki-acquire-chatgpt · acquire · opt-in · Acquire · 3 skills</title>
+        <g id="node-ki-dodecakrisis" data-node-id="ki-dodecakrisis" data-node-label="ki-dodecakrisis" tabindex="0" role="button" aria-label="Focus ki-dodecakrisis, acquire · opt-in, Acquire · 1 skill" aria-pressed="false" data-node-kind="database" data-node-sublabel="acquire · opt-in" data-node-context="Acquire · 1 skill" data-node-card="">
+          <title>ki-dodecakrisis · acquire · opt-in · Acquire · 1 skill</title>
           <rect x="32" y="1332" width="200" height="60" rx="8" class="c-mask"/>
           <rect x="32" y="1332" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(41 1356) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="61" y="1357.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-acquire-chatgpt</text>
+          <text data-node-label="" x="61" y="1357.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-dodecakrisis</text>
           <text x="61" y="1374" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
-        </g>
-
-        <g id="node-ki-acquire-granola" data-node-id="ki-acquire-granola" data-node-label="ki-acquire-granola" tabindex="0" role="button" aria-label="Focus ki-acquire-granola, acquire · opt-in, Acquire · 3 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="acquire · opt-in" data-node-context="Acquire · 3 skills" data-node-card="">
-          <title>ki-acquire-granola · acquire · opt-in · Acquire · 3 skills</title>
-          <rect x="240" y="1332" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="240" y="1332" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(249 1356) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="269" y="1357.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-acquire-granola</text>
-          <text x="269" y="1374" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
-        </g>
-
-        <g id="node-ki-dodecakrisis" data-node-id="ki-dodecakrisis" data-node-label="ki-dodecakrisis" tabindex="0" role="button" aria-label="Focus ki-dodecakrisis, acquire · opt-in, Acquire · 3 skills" aria-pressed="false" data-node-kind="database" data-node-sublabel="acquire · opt-in" data-node-context="Acquire · 3 skills" data-node-card="">
-          <title>ki-dodecakrisis · acquire · opt-in · Acquire · 3 skills</title>
-          <rect x="448" y="1332" width="200" height="60" rx="8" class="c-mask"/>
-          <rect x="448" y="1332" width="200" height="60" rx="8" class="c-database" data-animate="node" style="--step: 12;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(457 1356) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="477" y="1357.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="165">ki-dodecakrisis</text>
-          <text x="477" y="1374" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="165">acquire · opt-in</text>
         </g>
 
         <g id="node-ki-env-binding" data-node-id="ki-env-binding" data-node-label="ki-env-binding" tabindex="0" role="button" aria-label="Focus ki-env-binding, environment · opt-in, Environment · 4 skills › Environment · MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-context="Environment · 4 skills › Environment · MCP binding" data-node-card="">
@@ -1768,9 +1744,9 @@ opened. The complete license is preserved in
           <text data-boundary-label="" x="696" y="1219" class="t-cloud" font-size="9" font-weight="600">Agentic Ecosystems · 4 skills</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="22" data-composition-frame-kind="region" data-composition-frame-label="Acquire · 3 skills">
-          <rect data-graph-role="structural-frame-label-mask" x="12" y="1312" width="107.2" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="16" y="1325" class="t-cloud" font-size="9" font-weight="600">Acquire · 3 skills</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="22" data-composition-frame-kind="region" data-composition-frame-label="Acquire · 1 skill">
+          <rect data-graph-role="structural-frame-label-mask" x="12" y="1312" width="101.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="16" y="1325" class="t-cloud" font-size="9" font-weight="600">Acquire · 1 skill</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="23" data-composition-frame-kind="region" data-composition-frame-label="Environment · MCP binding">

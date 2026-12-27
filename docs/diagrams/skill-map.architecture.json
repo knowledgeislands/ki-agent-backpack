@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "3a25cc07e55f87223af427436d2d469821661d2a"
+      "revision": "efdc34dfc57d4cdcaff37319ec61d856a6cb3545"
     },
     "legend": {
       "mode": "auto",
@@ -679,44 +679,6 @@
       ]
     },
     {
-      "id": "ki-acquire-chatgpt",
-      "type": "database",
-      "label": "ki-acquire-chatgpt",
-      "sublabel": "acquire · opt-in",
-      "sources": [
-        {
-          "path": "skills/acquire/ki-acquire-chatgpt/SKILL.md"
-        }
-      ],
-      "pos": [
-        32,
-        1332
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
-      "id": "ki-acquire-granola",
-      "type": "database",
-      "label": "ki-acquire-granola",
-      "sublabel": "acquire · opt-in",
-      "sources": [
-        {
-          "path": "skills/acquire/ki-acquire-granola/SKILL.md"
-        }
-      ],
-      "pos": [
-        240,
-        1332
-      ],
-      "size": [
-        200,
-        60
-      ]
-    },
-    {
       "id": "ki-dodecakrisis",
       "type": "database",
       "label": "ki-dodecakrisis",
@@ -727,7 +689,7 @@
         }
       ],
       "pos": [
-        448,
+        32,
         1332
       ],
       "size": [
@@ -1170,10 +1132,8 @@
     },
     {
       "kind": "region",
-      "label": "Acquire · 3 skills",
+      "label": "Acquire · 1 skill",
       "wraps": [
-        "ki-acquire-chatgpt",
-        "ki-acquire-granola",
         "ki-dodecakrisis"
       ],
       "pad": 24
@@ -1278,7 +1238,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "48 skills in 8 concerns and 10 functional areas: 3 always on, 16 automatic, 24 opt-in, 5 commands.",
+        "46 skills in 8 concerns and 10 functional areas: 3 always on, 16 automatic, 22 opt-in, 5 commands.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills owns the kind and applicability fields it reads."
       ]
     }

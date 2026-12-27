@@ -92,7 +92,7 @@ Use the provider-neutral lifecycle: **acquire → stage → harvest → durable 
 
 Repository staging records the opaque source locator, timestamp, byte count and hash but does not commit the opaque payload bytes by default: they hold no readable knowledge and stay permanently recoverable from Git after a later deletion. Retain them only outside Git, in an explicitly approved source store, when the receiver has a justified need. Harbour's `ki-muninn chatgpt` commands own repository-context staging of a prepared capture.
 
-[`ki-acquire-chatgpt`](../../../acquire/ki-acquire-chatgpt/SKILL.md) owns readable project routing, complete-conversation fidelity, incremental content versions, receiver staging and later retirement evidence. Opaque records may support its identity and change-detection layer, never substitute for readable content.
+[`ki-acquire`'s ChatGPT provider reference](../../../keystone/ki-acquire/references/standard-provider-chatgpt.md) owns readable project routing, complete-conversation fidelity, incremental content versions, receiver staging and later retirement evidence. Opaque records may support its identity and change-detection layer, never substitute for readable content.
 
 #### 4.1.3 Codex memory and sessions
 
