@@ -21,6 +21,7 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { namesFormat } from '../../shared/typed-document.ts'
 import { type ActivitiesContext, createActivitiesSession } from './activities.ts'
 import { type EnactmentRubricContext, enactmentEvidence } from './enactment.ts'
 import { FOLDER_PAGE, isOldField, oldFolderPageMessage, oldFormOf, oldFormsOf } from './fields.ts'
@@ -1087,7 +1088,10 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       }
       const old = value.keys.filter(isOldField)
       if (old.length) addShared('NOTE-1b', `${relative}: ${old.join(', ')}`)
-      const absent = required.filter((key) => !value.keys.includes(key))
+      // A typed document follows the format it names, which may allow no other field.
+      const absent = namesFormat(value.fields?.['ki-document-type'])
+        ? []
+        : required.filter((key) => !value.keys.includes(key))
       if (absent.length) addShared('NOTE-1', `${relative}: ${absent.join(', ')}`)
       if (value.noteType === 'session-digest') addShared('ZONE-5', relative)
       continue
@@ -1117,14 +1121,19 @@ export const collectKbAuditEvidence = (target: string): readonly KbEvidenceFindi
       }
     }
     for (const key of value.keys) if (isOldField(key)) badKeys.push(`${relative}: ${key}`)
-    for (const key of required) {
+    // A typed document names the format it follows, which `ki-authoring`'s format checks read: it is not a note, so
+    // neither the declared required fields nor the note type apply to it. A document still naming its format in the
+    // old-form `type` is left to FMT-prefix, not told to rename `type` to `ki-note-type`.
+    const typed = namesFormat(value.fields?.['ki-document-type'])
+    const oldTyped = !typed && namesFormat(value.fields?.type)
+    for (const key of typed ? [] : required) {
       if (value.keys.includes(key)) continue
       const old = oldFormOf(value.keys, key)
       if (old) oldRequired.push(`${relative} (${old} for ${key})`)
       else missingRequired.push(`${relative} (${key})`)
     }
     if (earlierPackageFile(relative, inboundZone)) earlierPackages.push(relative)
-    else if (!delegatedNoteTypeRecord(relative, inboundZone)) {
+    else if (!typed && !oldTyped && !delegatedNoteTypeRecord(relative, inboundZone)) {
       const old = oldFormsOf('ki-note-type').filter((key) => value.keys.includes(key))
       if (old.length) oldNoteType.push(`${relative} (${old.join(', ')})`)
       else if (!value.noteType) missingNoteType.push(relative)

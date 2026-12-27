@@ -666,6 +666,71 @@ test('other files under the retired +/_WORK/ area keep the note-type metadata ch
   })
 })
 
+const DESIGN =
+  '---\nki-id: design:cairn\nki-document-type: design@0.x.x\ntitle: Cairn\nki-status: current\nki-revised: 2026-12-25T18:55:00Z\nki-owner: actor:ki.cairn\n---\n\n# Cairn\n'
+const PRESENTATION =
+  '---\nki-id: presentation:launch\nki-document-type: presentation@0.x.x\ntitle: Launch\nki-status: ready\nki-revised: 2026-12-25T18:55:00Z\nki-owner: actor:ki.cairn\nki-inputs: []\n---\n\n# Launch\n'
+
+const writeAt = (repository: string, relativePath: string, content: string): void => {
+  const path = join(repository, relativePath)
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, content)
+}
+
+test('a typed document follows its own format, passing NOTE-1 and NOTE-1c while a plain note beside it fails both', () => {
+  const repository = createBase()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-note-type"]\n')
+  writeAt(repository, 'docs/design/cairn.design.md', DESIGN)
+  writeAt(repository, 'pillars/Launch/launch.presentation.md', PRESENTATION)
+  const findings = (code: string) => collectKbAuditEvidence(repository).filter((finding) => finding.code === code)
+  expect(findings('NOTE-1')).toEqual([
+    { level: 'PASS', code: 'NOTE-1', message: 'Declared required frontmatter is present.' }
+  ])
+  expect(findings('NOTE-1c')).toEqual([
+    { level: 'PASS', code: 'NOTE-1c', message: 'KB-owned notes declare ki-note-type.' }
+  ])
+
+  writeAt(repository, 'pillars/Plain.md', '---\nki-status: active\n---\n\n# Plain\n')
+  expect(findings('NOTE-1')).toEqual([
+    { level: 'FAIL', code: 'NOTE-1', message: 'Required frontmatter is missing: pillars/Plain.md (ki-note-type).' }
+  ])
+  expect(findings('NOTE-1c')).toEqual([
+    { level: 'FAIL', code: 'NOTE-1c', message: 'Invalid note-type metadata: missing ki-note-type: pillars/Plain.md.' }
+  ])
+})
+
+test('a ki-document-type with no @ names no format, so the file stays a note asked for ki-note-type', () => {
+  const repository = createBase()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-note-type"]\n')
+  writeAt(repository, 'pillars/Actor.md', '---\nki-document-type: x\n---\n\n# Actor\n')
+  expect(collectKbAuditEvidence(repository).find((finding) => finding.code === 'NOTE-1c')).toEqual({
+    level: 'FAIL',
+    code: 'NOTE-1c',
+    message: 'Invalid note-type metadata: missing ki-note-type: pillars/Actor.md.'
+  })
+})
+
+test('a typed document is still out of place under +/_WORK/ and still fails a retired handoff note type', () => {
+  const repository = createBase()
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-kb]\nrequired_frontmatter = ["ki-note-type"]\n')
+  writeAt(repository, '+/_WORK/ki.example/_index.md', '---\nki-document-type: change@0.x.x\n---\n\n# Package\n')
+  writeAt(repository, 'pillars/Handoff.design.md', DESIGN.replace('ki-owner:', 'ki-note-type: handoff\nki-owner:'))
+  const finding = collectKbAuditEvidence(repository).find((candidate) => candidate.code === 'NOTE-1c')
+  expect(finding?.level).toBe('FAIL')
+  expect(finding?.message).toContain('earlier work-package copy, out of place')
+  expect(finding?.message).toContain('+/_WORK/ki.example/_index.md')
+  expect(finding?.message).toContain('retired handoff ki-note-type: pillars/Handoff.design.md')
+  expect(finding?.message).not.toContain('missing ki-note-type')
+})
+
+test('a document naming its format in the old-form type draws no NOTE-1c warning', () => {
+  const repository = createBase()
+  writeAt(repository, 'docs/design/old.design.md', '---\ntype: design@0.x.x\nki-status: current\n---\n\n# Old\n')
+  expect(collectKbAuditEvidence(repository).filter((finding) => finding.code === 'NOTE-1c')).toEqual([
+    { level: 'PASS', code: 'NOTE-1c', message: 'KB-owned notes declare ki-note-type.' }
+  ])
+})
+
 test('an old Streams/ warns once under ZONE-1, and nothing inside it is read', () => {
   const repository = createBase()
   for (const path of ['Streams/Roadmap/KI-OPS-001-item.md', 'Streams/Projects/example.md']) {

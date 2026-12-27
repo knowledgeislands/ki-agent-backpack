@@ -204,3 +204,22 @@ test('only links in the zones lead into a shared store; a link elsewhere stays u
   expect(messages).not.toContain('Stray.md')
   expect(messages).not.toContain('pillars/Inside/')
 })
+
+test('a typed document in a declared shared store is set aside from the declared required fields', () => {
+  const { host, store } = fixture(['notes', 'shared', 'sources'])
+  writeFileSync(
+    join(host, '.ki.toml'),
+    `${CONFIG(['notes', 'shared', 'sources'])}required_frontmatter = ["ki-note-type"]\n`
+  )
+  write(
+    store,
+    'pillars/Team/plan.design.md',
+    '---\nki-id: design:plan\nki-document-type: design@0.x.x\ntitle: Plan\nki-status: current\nki-revised: 2026-12-25T18:55:00Z\nki-owner: actor:team\n---\n\n# Plan\n'
+  )
+  const required = byCode(collectKbAuditEvidence(host), 'NOTE-1')
+
+  expect(required).toEqual([
+    expect.objectContaining({ level: 'WARN', message: expect.stringContaining('pillars/Team/Team.md: ki-note-type') })
+  ])
+  expect(required[0]?.message).not.toContain('plan.design.md')
+})

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-24T17:54:39Z
+ki-revised: 2026-12-27T13:09:33Z
 ki-status: in force
 ---
 
@@ -49,6 +49,7 @@ The frontmatter of every note in a Knowledge Islands base.
 
 - The fields of an instrument-specific note type, defined by the skill that introduces it.
 - Records delegated to their owning skills under NOTE-1c, such as roadmap records, the Project registry and checkpoints.
+- A typed document, whose front matter names the format it follows as `ki-document-type: <word>@<ref>`, such as a design or a presentation: it follows that format, which `ki-authoring`'s [format checks](../../../keystone/ki-authoring/references/standard-formats-format.md#42-front-matter) read.
 - What a retired working-area folder holds: [the principal standard](standard-principal.md#42-managed-working-area-folders) warns on the folder, and no note check reads its contents.
 - The zone model and routing: [the knowledge-base standard](standard-knowledge-base.md).
 
@@ -94,6 +95,8 @@ The authoritative definition of frontmatter fields for all notes in a Knowledge 
 † (continued) No note check reads a file inside a retired working-area folder directly in `+/` or `-/`, such as `+/_acquired/` in any case, or the old `trades/` area; the folder's own warning covers it. Local session digests under `-/_digests/` remain governed here.
 
 † (continued) A work package lives in the Cairn store, so a package file left directly under `+/_WORK/<id>/`, such as its `_index.md`, `state.md`, `queries.md`, `messages.md` or `decisions.md`, is no longer delegated: NOTE-1c fails it as an earlier copy, out of place, naming the store's `work/<territory>/<id>/`.
+
+† (continued) A typed document, whose front matter names a format at a version as `ki-document-type: <word>@<ref>`, is not a note, wherever it sits: neither NOTE-1c nor a declared `required_frontmatter` applies to it, in the base's own notes and in a declared shared store alike, since its format may allow no other field. `ki-authoring`'s format checks read it under the format it names. A document still naming its format in the old-form `type` is not asked for `ki-note-type` either; the format checks ask it to rename `type` to `ki-document-type`. Only the `<word>@<ref>` form is handed over: a bare kind, such as `ki-document-type: actor`, or any other value leaves the file a note.
 
 ‡ Component-specific status values remain under their component owners while KB-wide metadata reconciliation is pending.
 
