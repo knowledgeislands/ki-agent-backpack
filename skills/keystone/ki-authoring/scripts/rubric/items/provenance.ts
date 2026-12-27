@@ -13,7 +13,7 @@ const item = (
 ): RubricItem<ProvenanceRubricContext> => ({
   code,
   title,
-  description: `${description} Read: the documents and comments 4.9 names, except the exemptions it lists. The check fails, never warns, and \`provenance-added-lines.ts\` runs it on the lines a commit adds.`,
+  description: `${description} Read: the documents 4.9 names, whole, except the exemptions it lists. The check fails, never warns. \`provenance-added-lines.ts\` runs it on the lines a commit adds, and also refuses a decision code added to a source file's comments or test names or to a changelog, which this audit does not read; its \`--all\` flag reads source comments whole on demand.`,
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',

@@ -6,8 +6,10 @@ import { tempDir } from '#temp-dir'
 import {
   addedBreaches,
   addedLines,
+  changedBlobs,
   checkAllSource,
   checkRepository,
+  repositoryPaths,
   revisionSpec,
   subjectOf
 } from './provenance-added-lines.ts'
@@ -86,6 +88,29 @@ describe('the commit-time provenance check', () => {
     expect([...(addedLines(tabbed).get('My Docs/a b.md') ?? [])]).toEqual([1])
   })
 
+  test('reads the raw diff: renames by destination, and no submodule, symbolic link or deletion', () => {
+    const sha = (digit: string) => digit.repeat(40)
+    const raw = [
+      `:100644 100644 ${sha('1')} ${sha('2')} M`,
+      'a.ts',
+      `:100644 100644 ${sha('1')} ${sha('3')} R087`,
+      'old.ts',
+      'new.ts',
+      `:000000 160000 ${sha('0')} ${sha('4')} A`,
+      'sub',
+      `:000000 120000 ${sha('0')} ${sha('5')} A`,
+      'link',
+      `:000000 100755 ${sha('0')} ${sha('6')} A`,
+      'bin/run',
+      ''
+    ].join('\0')
+    expect(changedBlobs(raw)).toEqual([
+      { path: 'a.ts', object: sha('2') },
+      { path: 'new.ts', object: sha('3') },
+      { path: 'bin/run', object: sha('6') }
+    ])
+  })
+
   test('reads the range forms as Git does', () => {
     expect(revisionSpec(undefined)).toEqual({ diffArgs: ['--cached'], newRev: '' })
     expect(revisionSpec('A..B')).toEqual({ diffArgs: ['A..B'], newRev: 'B' })
@@ -145,7 +170,7 @@ describe('the commit-time decision-code check on source files and changelogs', (
   test('refuses a decision code on an added comment, test name or changelog line, and leaves older lines', () => {
     const { root, git } = repository()
     writeFileSync(join(root, 'src', 'old.ts'), '// OLD-TAG a\nexport const x = 1\n// plain note\n')
-    writeFileSync(join(root, 'src', 'new.test.ts'), "test('SEATS-FIX b holds', () => {})\nconst f = 'SEATS-FIX a'\n")
+    writeFileSync(join(root, 'src', 'new.test.ts'), "test('SEATS-FIX b is kept', () => {})\nconst f = 'SEATS-FIX a'\n")
     writeFileSync(join(root, 'CHANGELOG.md'), '# Changelog\n\n- First (FIRST-PICK a)\n- Second (SECOND-PICK b)\n')
     mkdirSync(join(root, 'bin'), { recursive: true })
     writeFileSync(join(root, 'bin', 'run'), '#!/bin/sh\n# RUN-MODE c\n')
@@ -154,6 +179,69 @@ describe('the commit-time decision-code check on source files and changelogs', (
       ['CHANGELOG.md', 4],
       ['bin/run', 2],
       ['src/new.test.ts', 1]
+    ])
+  })
+
+  test('reads a moved file as adding nothing, and only the touched lines of a moved and edited one', () => {
+    const { root, git } = repository()
+    git('mv', 'src/old.ts', 'src/moved.ts')
+    expect(checkRepository(root, undefined)).toEqual([])
+    git('commit', '-q', '-m', 'move')
+    writeFileSync(join(root, 'src', 'moved.ts'), '// OLD-TAG a\nexport const x = 2\n')
+    git('mv', 'src/moved.ts', 'src/again.ts')
+    expect(checkRepository(root, undefined)).toEqual([])
+    writeFileSync(join(root, 'src', 'again.ts'), '// OLD-TAG a, kept\nexport const x = 2\n')
+    git('add', '.')
+    expect(checkRepository(root, undefined).map((hit) => [hit.path, hit.line])).toEqual([['src/again.ts', 1]])
+  })
+
+  test('skips a submodule added or bumped, rather than failing to read it', () => {
+    const { root, git } = repository()
+    const inner = tempDir('ki-authoring-sub-')
+    execFileSync('git', ['-C', inner, 'init', '-q', '-b', 'main'])
+    execFileSync('git', [
+      '-C',
+      inner,
+      '-c',
+      'user.name=t',
+      '-c',
+      'user.email=t@example.test',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'x'
+    ])
+    const head = execFileSync('git', ['-C', inner, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    git('update-index', '--add', '--cacheinfo', `160000,${head},vendor-lib`)
+    git('update-index', '--add', '--cacheinfo', `160000,${head},tools/sub`)
+    writeFileSync(join(root, 'src', 'ok.ts'), '// SEATS-FIX a\n')
+    git('add', 'src/ok.ts')
+    expect(checkRepository(root, undefined).map((hit) => hit.path)).toEqual(['src/ok.ts'])
+  })
+
+  test('checks thousands of staged files in one diff', () => {
+    const { root, git } = repository()
+    mkdirSync(join(root, 'many'), { recursive: true })
+    for (let index = 0; index < 3000; index += 1)
+      writeFileSync(join(root, 'many', `f${index}.ts`), `// note ${index}\nexport const v${index} = ${index}\n`)
+    writeFileSync(join(root, 'many', 'f1500.ts'), '// SEATS-FIX a\n')
+    git('add', '.')
+    const started = performance.now()
+    expect(checkRepository(root, undefined).map((hit) => hit.path)).toEqual(['many/f1500.ts'])
+    expect(performance.now() - started).toBeLessThan(15_000)
+  }, 60_000)
+
+  test('resolves named paths from the current folder', () => {
+    const { root } = repository()
+    expect(repositoryPaths(root, join(root, 'src'), ['.'])).toEqual(['src'])
+    expect(repositoryPaths(root, join(root, 'src'), ['old.ts', join(root, 'CHANGELOG.md')])).toEqual([
+      'src/old.ts',
+      'CHANGELOG.md'
+    ])
+    expect(repositoryPaths(root, root, ['.'])).toEqual([''])
+    expect(checkAllSource(root, repositoryPaths(root, join(root, 'src'), ['.'])).map((hit) => hit.path)).toEqual([
+      'src/old.ts'
     ])
   })
 

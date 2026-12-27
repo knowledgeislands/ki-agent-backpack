@@ -24,8 +24,8 @@
  * Exit status: 0 when no added line breaches, 1 on a breach, 2 on a usage error or when a changed file cannot be read.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 import { decisionCodeHits, decisionCodeScope } from './rubric/contexts/decision-codes.ts'
 import {
   commitSubjectCarriesTag,
@@ -62,7 +62,7 @@ export const addedBreaches = (
   only: readonly string[] = []
 ): readonly ProvenanceTagHit[] =>
   [...addedLines(diff)].flatMap(([path, lines]) => {
-    if (only.length > 0 && !only.includes(path)) return []
+    if (!within(path, only)) return []
     const content = contentOf(path)
     if (content === undefined) throw new Error(`cannot read ${path} at the revision under check`)
     return hitsOf(path, content, chronology).filter((hit) => lines.has(hit.line))
@@ -105,43 +105,123 @@ export const revisionSpec = (range: string | undefined): { diffArgs: string[]; n
   }
 }
 
+/** One changed blob a diff names: its path, its new object, and whether it is a regular file. */
+type ChangedBlob = { path: string; object: string }
+
 /**
- * The breaches on the lines a range or the staged changes add, reading each changed document, source file and changelog
- * on its own.
+ * The regular files a range or the staged changes add or modify, from `git diff --raw -z`: a submodule (mode 160000),
+ * a symbolic link and a deleted file carry no text to read and are left out.
+ */
+export const changedBlobs = (raw: string): readonly ChangedBlob[] => {
+  const fields = raw.split('\0')
+  const blobs: ChangedBlob[] = []
+  for (let index = 0; index < fields.length; index += 1) {
+    const header = /^:\d{6} (\d{6}) [0-9a-f]+ ([0-9a-f]+) ([A-Z])\d*$/.exec(fields[index] ?? '')
+    if (!header) continue
+    const [, mode = '', object = '', status = ''] = header
+    // A rename or copy names its source, then its destination.
+    if (status === 'R' || status === 'C') index += 1
+    const path = fields[index + 1] ?? ''
+    index += 1
+    if (!/^10(?:0644|0755)$/.test(mode) || status === 'D' || /^0+$/.test(object)) continue
+    blobs.push({ path, object })
+  }
+  return blobs
+}
+
+/** The contents of many blobs through one `git cat-file --batch`, by object name. */
+const blobContents = (root: string, objects: readonly string[]): ReadonlyMap<string, string> => {
+  const contents = new Map<string, string>()
+  const unique = [...new Set(objects)]
+  if (unique.length === 0) return contents
+  const output = execFileSync('git', ['-C', root, 'cat-file', '--batch'], {
+    input: `${unique.join('\n')}\n`,
+    maxBuffer: 1024 * 1024 * 1024,
+    stdio: ['pipe', 'pipe', 'pipe']
+  })
+  let at = 0
+  while (at < output.length) {
+    const newline = output.indexOf(10, at)
+    if (newline < 0) break
+    const header = output.subarray(at, newline).toString('utf8').split(' ')
+    const [object = '', type = '', size = ''] = header
+    if (type === 'missing' || size === '') {
+      at = newline + 1
+      continue
+    }
+    const length = Number(size)
+    contents.set(object, output.subarray(newline + 1, newline + 1 + length).toString('utf8'))
+    at = newline + 1 + length + 1
+  }
+  return contents
+}
+
+/** Whether a path is one the check reads, by name; a file with no extension may be source by its interpreter line. */
+const readable = (path: string, chronology: readonly string[]): boolean =>
+  provenanceInScope(path, { chronology }) ||
+  !/\.[^/.]+$/.test(path.split('/').pop() ?? '') ||
+  decisionCodeScope(path, '', { chronology }) !== undefined
+
+/**
+ * The breaches on the lines a range or the staged changes add, from one diff with rename detection, so a moved file adds
+ * no line and an edit adds only the lines it touches; an edited line that still holds an older hit is refused, and
+ * touching it clears it. Contents come through one `git cat-file --batch`.
  */
 export const checkRepository = (
   root: string,
   range: string | undefined,
   only: readonly string[] = []
 ): readonly ProvenanceTagHit[] => {
-  const { diffArgs, newRev } = revisionSpec(range)
-  const base = ['-C', root, '-c', 'core.quotepath=false']
-  const paths = git(...base, 'diff', ...diffArgs, '--name-only', '-z', '--no-ext-diff', '--diff-filter=ACMR')
-    .split('\0')
-    .filter((path) => path !== '' && (only.length === 0 || only.includes(path)))
+  const { diffArgs } = revisionSpec(range)
+  const base = [
+    '-C',
+    root,
+    '-c',
+    'core.quotepath=false',
+    '-c',
+    'diff.noprefix=false',
+    '-c',
+    'diff.mnemonicPrefix=false'
+  ]
+  const options = ['--no-ext-diff', '--no-color', '--no-textconv', '-M', '--diff-filter=ACMR']
   const chronology = declaredChronology(root)
-  return paths.flatMap((path) => {
-    // A file with no extension is source only by its interpreter line, so its content decides; anything else is decided by its name.
-    const extensionless = !/\.[^/.]+$/.test(path.split('/').pop() ?? '')
-    if (
-      !provenanceInScope(path, { chronology }) &&
-      !extensionless &&
-      decisionCodeScope(path, '', { chronology }) === undefined
-    )
-      return []
-    const diff = git(...base, 'diff', ...diffArgs, '-U0', '--no-color', '--no-ext-diff', '--', `:(literal)${path}`)
-    const lines = new Set<number>()
-    for (const hunk of diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
-      const count = hunk[2] === undefined ? 1 : Number(hunk[2])
-      for (let offset = 0; offset < count; offset += 1) lines.add(Number(hunk[1]) + offset)
-    }
-    let content: string
-    try {
-      content = git(...base, 'show', `${newRev}:${path}`)
-    } catch {
-      throw new Error(`cannot read ${path} at ${newRev === '' ? 'the index' : newRev}`)
-    }
+  const blobs = changedBlobs(git(...base, 'diff', ...diffArgs, ...options, '--raw', '--no-abbrev', '-z')).filter(
+    ({ path }) => readable(path, chronology) && within(path, only)
+  )
+  if (blobs.length === 0) return []
+  const added = addedLines(git(...base, 'diff', ...diffArgs, ...options, '-U0'))
+  const touched = blobs.filter(({ path }) => (added.get(path)?.size ?? 0) > 0)
+  const contents = blobContents(
+    root,
+    touched.map(({ object }) => object)
+  )
+  return touched.flatMap(({ path, object }) => {
+    const content = contents.get(object)
+    if (content === undefined) throw new Error(`cannot read ${path} at ${range === undefined ? 'the index' : range}`)
+    const lines = added.get(path) ?? new Set<number>()
     return hitsOf(path, content, chronology).filter((hit) => lines.has(hit.line))
+  })
+}
+
+/** Whether a repository-relative path is one of the named files or inside one of the named folders; none names all. */
+const within = (path: string, only: readonly string[]): boolean =>
+  only.length === 0 ||
+  only.some((prefix) => prefix === '' || path === prefix || path.startsWith(`${prefix.replace(/\/+$/, '')}/`))
+
+/** Paths given on the command line, relative to the current folder or absolute, as repository-relative paths. */
+export const repositoryPaths = (root: string, cwd: string, values: readonly string[]): readonly string[] => {
+  const real = (path: string): string => {
+    try {
+      return realpathSync(path)
+    } catch {
+      return path
+    }
+  }
+  const top = real(root)
+  return values.map((value) => {
+    const absolute = resolve(real(cwd), value)
+    const resolved = existsSync(absolute) ? real(absolute) : absolute
+    return relative(top, resolved).split(sep).join('/')
   })
 }
 
@@ -153,12 +233,7 @@ export const checkAllSource = (root: string, only: readonly string[] = []): read
   const chronology = declaredChronology(root)
   return git('-C', root, '-c', 'core.quotepath=false', 'ls-files', '-z')
     .split('\0')
-    .filter(
-      (path) =>
-        path !== '' &&
-        (only.length === 0 ||
-          only.some((prefix) => path === prefix || path.startsWith(`${prefix.replace(/\/+$/, '')}/`)))
-    )
+    .filter((path) => path !== '' && within(path, only))
     .flatMap((path) => {
       const file = join(root, path)
       if (!existsSync(file) || !statSync(file).isFile()) return []
@@ -190,9 +265,11 @@ const main = (argv: readonly string[]): number => {
   const range = argv.indexOf('--range')
   const root = git('rev-parse', '--show-toplevel').trim()
   const skip = new Set(range >= 0 ? [range, range + 1] : [])
-  const only = argv
-    .filter((value, index) => !value.startsWith('--') && !skip.has(index))
-    .map((value) => value.replace(`${root}/`, ''))
+  const only = repositoryPaths(
+    root,
+    process.cwd(),
+    argv.filter((value, index) => !value.startsWith('--') && !skip.has(index))
+  )
   const all = argv.includes('--all')
   let hits: readonly ProvenanceTagHit[]
   try {

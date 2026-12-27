@@ -1,23 +1,25 @@
 /**
  * The comments and test names of a source file, one entry per physical line, for the decision-code check
  * (standard-authoring.md 4.9). Languages: TypeScript and JavaScript, Python, Swift, shell, CSS (with SCSS and Less line
- * comments), HTML, and templates (Handlebars, Mustache, Nunjucks and Jinja, EJS and ERB, Liquid, Go and chezmoi templates,
- * Vue, Svelte and Astro). A template named for the file it renders, `run.sh.tmpl`, is also read as that language.
+ * comments), HTML with the `//` and `/* *\/` comments of its `<script>` and `<style>` blocks, Vue, Svelte and Astro the
+ * same (with Astro's front matter script), and templates (Handlebars, Mustache, Nunjucks and Jinja, EJS and ERB, Liquid,
+ * Go and chezmoi templates). A template named for the file it renders, `run.sh.tmpl`, is also read as that language.
  * Test names: the title string of `test`, `it`, `describe` and their kin in TypeScript and JavaScript, Swift `@Test`
- * and `@Suite` titles, bats `@test` titles, and Python `def test_…` names. String literals that are not test titles,
- * and code, are not read: a fixture string is the test's data, not a note.
+ * and `@Suite` titles, and bats `@test` titles; a Python test is read by its docstring, as every docstring is. String
+ * literals that are not test titles, and code, are not read: a fixture string is the test's data, not a note. JSX text
+ * between tags is read as code, so a `//` written inside it may read as a comment.
  */
 
 export type SourceText = { line: number; text: string }
-type Language = 'script' | 'swift' | 'python' | 'shell' | 'css' | 'scss' | 'html' | 'template'
+type Language = 'script' | 'jsx' | 'swift' | 'python' | 'shell' | 'css' | 'scss' | 'html' | 'template' | 'jinja'
 
 const BY_EXTENSION: Readonly<Record<string, Language>> = {
   ts: 'script',
-  tsx: 'script',
+  tsx: 'jsx',
   mts: 'script',
   cts: 'script',
   js: 'script',
-  jsx: 'script',
+  jsx: 'jsx',
   mjs: 'script',
   cjs: 'script',
   swift: 'swift',
@@ -38,20 +40,20 @@ const BY_EXTENSION: Readonly<Record<string, Language>> = {
   hbs: 'template',
   handlebars: 'template',
   mustache: 'template',
-  njk: 'template',
-  nunjucks: 'template',
-  jinja: 'template',
-  jinja2: 'template',
-  j2: 'template',
+  njk: 'jinja',
+  nunjucks: 'jinja',
+  jinja: 'jinja',
+  jinja2: 'jinja',
+  j2: 'jinja',
   ejs: 'template',
   erb: 'template',
   liquid: 'template',
   tmpl: 'template',
   tpl: 'template',
   gotmpl: 'template',
-  vue: 'template',
-  svelte: 'template',
-  astro: 'template'
+  vue: 'html',
+  svelte: 'html',
+  astro: 'html'
 }
 
 /** An interpreter line that names a shell, or a script runtime, for a source file with no extension. */
@@ -72,9 +74,9 @@ export const sourceLanguages = (path: string, content = ''): readonly Language[]
   const extension = (parts[parts.length - 1] ?? '').toLowerCase()
   const language = BY_EXTENSION[extension]
   if (language === undefined) return []
-  if (language !== 'template' || parts.length < 3) return [language]
+  if ((language !== 'template' && language !== 'jinja') || parts.length < 3) return [language]
   const rendered = BY_EXTENSION[(parts[parts.length - 2] ?? '').toLowerCase()]
-  return rendered === undefined || rendered === 'template' ? ['template'] : ['template', rendered]
+  return rendered === undefined || rendered === 'template' || rendered === 'jinja' ? [language] : [language, rendered]
 }
 
 /** A slice of the file to read, by character offsets. */
@@ -94,9 +96,10 @@ const REGEX_AFTER =
  * Comments and test titles in a C-family file: `//` and `/* *\/` comments, quoted strings, and, for scripts, template
  * literals with their `${…}` expressions and regular-expression literals, so that neither hides or fakes a comment.
  */
-const cFamily = (source: string, language: 'script' | 'swift' | 'css' | 'scss'): Span[] => {
+const cFamily = (source: string, language: 'script' | 'jsx' | 'swift' | 'css' | 'scss'): Span[] => {
   const spans: Span[] = []
-  const script = language === 'script'
+  const jsx = language === 'jsx'
+  const script = language === 'script' || jsx
   const testCall = script ? SCRIPT_TEST_CALL : language === 'swift' ? SWIFT_TEST_CALL : undefined
   let code = ''
   const note = (text: string): void => {
@@ -184,7 +187,9 @@ const cFamily = (source: string, language: 'script' | 'swift' | 'css' | 'scss'):
         note('""')
         continue
       }
-      if (script && char === '/' && REGEX_AFTER.test(code)) {
+      // In JSX, `</p>` closes a tag and `/>` ends one: neither slash opens a regular expression.
+      const tagSlash = jsx && (next === '>' || /<\s*$/.test(code))
+      if (script && char === '/' && !tagSlash && REGEX_AFTER.test(code)) {
         let inClass = false
         index += 1
         while (index < source.length && source[index] !== '\n') {
@@ -208,8 +213,8 @@ const cFamily = (source: string, language: 'script' | 'swift' | 'css' | 'scss'):
   return spans
 }
 
-/** Comments, docstrings and `def test_…` names in Python. */
-const python = (source: string): { spans: Span[]; names: SourceText[] } => {
+/** Comments and docstrings in Python. */
+const python = (source: string): Span[] => {
   const spans: Span[] = []
   let index = 0
   while (index < source.length) {
@@ -237,12 +242,7 @@ const python = (source: string): { spans: Span[]; names: SourceText[] } => {
     }
     index += 1
   }
-  const names: SourceText[] = []
-  for (const [number, line] of source.split('\n').entries()) {
-    const name = /^\s*(?:async\s+)?def\s+(test_\w+)/.exec(line)?.[1]
-    if (name) names.push({ line: number + 1, text: name.replace(/_/g, ' ') })
-  }
-  return { spans, names }
+  return spans
 }
 
 /** Comments and bats `@test` titles in shell: a `#` that opens a word outside quotes, with here-document bodies skipped. */
@@ -282,6 +282,19 @@ const shell = (source: string): Span[] => {
       index += 2
       continue
     }
+    // Arithmetic, `$(( 1 << n ))` or `(( n << 2 ))`, holds no here-document and no comment (`16#ff` is a base).
+    if (char === '(' && source[index + 1] === '(') {
+      let depth = 0
+      let end = index
+      while (end < source.length) {
+        if (source[end] === '(') depth += 1
+        else if (source[end] === ')' && --depth === 0) break
+        end += 1
+      }
+      index = end + 1
+      code = `${code}0`.slice(-200)
+      continue
+    }
     const heredoc = char === '<' ? /^<<-?\s*(['"]?)([A-Za-z_][\w-]*)\1/.exec(source.slice(index)) : null
     if (heredoc && source[index + 2] !== '<') {
       heredocs.push(heredoc[2] ?? '')
@@ -309,11 +322,43 @@ const TEMPLATE_COMMENTS = [
   [/<!--/g, '-->'],
   [/\{\{-?\s*!--/g, '--}}'],
   [/\{\{-?\s*!(?!--)/g, '}}'],
-  [/\{#/g, '#}'],
   [/<%-?#/g, '%>'],
   [/\{\{-?\s*\/\*/g, '*/'],
   [/\{%-?\s*comment\s*-?%\}/g, '{%']
 ] as const
+/** Jinja and Nunjucks add `{# … #}`, opened by a space or a hyphen, so Svelte's `{#if}` and Handlebars' `{{#each}}` are not it. */
+const JINJA_COMMENTS = [...TEMPLATE_COMMENTS, [/(?<!\{)\{#(?=[\s-])/g, '#}']] as const
+
+/**
+ * The file with everything but its `<script>` and `<style>` blocks, and Astro's front matter, blanked to spaces, so that
+ * offsets and line numbers hold: the script part read as script, the style part as SCSS or CSS by its `lang`.
+ */
+const embedded = (source: string, astro: boolean): { script: string; style: string; scss: boolean } => {
+  const blank = (text: string): string => text.replace(/[^\n]/g, ' ')
+  const keep = (pattern: RegExp, extra: readonly Span[] = []): string => {
+    const spans = [
+      ...extra,
+      ...[...source.matchAll(pattern)].map((match) => {
+        const start = (match.index ?? 0) + (match[1] ?? '').length
+        return { start, end: start + (match[2] ?? '').length }
+      })
+    ].sort((left, right) => left.start - right.start)
+    let out = ''
+    let at = 0
+    for (const { start, end } of spans) {
+      out += blank(source.slice(at, start)) + source.slice(start, end)
+      at = end
+    }
+    return out + blank(source.slice(at))
+  }
+  const front = astro ? /^(---\n)([\s\S]*?)\n---(?:\n|$)/.exec(source) : null
+  const frontSpan = front ? [{ start: 4, end: 4 + (front[2] ?? '').length }] : []
+  return {
+    script: keep(/(<script\b[^>]*>)([\s\S]*?)<\/script\s*>/gi, frontSpan),
+    style: keep(/(<style\b[^>]*>)([\s\S]*?)<\/style\s*>/gi),
+    scss: /<style\b[^>]*\blang=["']?(?:scss|sass|less)\b/i.test(source)
+  }
+}
 
 /** Each physical line of each span, with its 1-based line number. */
 const linesOf = (source: string, spans: readonly Span[]): SourceText[] => {
@@ -345,16 +390,22 @@ export const sourceTexts = (path: string, content: string): readonly SourceText[
   return sourceLanguages(path, content)
     .flatMap((language): SourceText[] => {
       switch (language) {
-        case 'python': {
-          const { spans, names } = python(content)
-          return [...linesOf(content, spans), ...names]
-        }
+        case 'python':
+          return linesOf(content, python(content))
         case 'shell':
           return linesOf(content, shell(content))
-        case 'html':
-          return linesOf(content, delimited(content, HTML_COMMENTS))
+        case 'html': {
+          const { script, style, scss } = embedded(content, /\.astro$/i.test(path))
+          return [
+            ...linesOf(content, delimited(content, HTML_COMMENTS)),
+            ...linesOf(script, cFamily(script, 'script')),
+            ...linesOf(style, cFamily(style, scss ? 'scss' : 'css'))
+          ]
+        }
         case 'template':
           return linesOf(content, delimited(content, TEMPLATE_COMMENTS))
+        case 'jinja':
+          return linesOf(content, delimited(content, JINJA_COMMENTS))
         default:
           return linesOf(content, cFamily(content, language))
       }
