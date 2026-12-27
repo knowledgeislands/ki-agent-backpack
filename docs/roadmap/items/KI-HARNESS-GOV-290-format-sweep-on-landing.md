@@ -51,7 +51,7 @@ None.
 
 Diagrams manifests and the shared lint configuration follow the house TOML rule like every other TOML file: a multiline array holds one element per line with a trailing comma.
 
-TOML-ARRAYS was to go with FORMAT-SWEEP-CHECKED, ready for a run. The rule: "`ki-authoring`'s TOML rule of multiline arrays, one element per line with a trailing comma, holds for diagrams manifests too: `ki-diagrams`' exemplar and tests change, the shared `.rumdl.toml` exclude array gains its trailing comma, and other manifests, such as ki-specifications' `docs/diagrams/diagrams.toml`, follow at their next conform." Its change row reads: before, "Inline arrays in manifests"; after, "Multiline arrays, as `ki-authoring`'s TOML rule sets".
+TOML-ARRAYS was to go with FORMAT-SWEEP-CHECKED, ready for a run. The rule: "`ki-authoring`'s TOML rule of multiline arrays, one element per line with a trailing comma, holds for diagrams manifests too: `ki-diagrams`' exemplar and tests change, the shared `.rumdl.toml` exclude array gains its trailing comma, and other repositories' manifests follow at their next conform." Its change row reads: before, "Inline arrays in manifests"; after, "Multiline arrays, as `ki-authoring`'s TOML rule sets".
 
 **Boundary.** `ki-diagrams`' exemplar manifest and its tests, and the shared `.rumdl.toml` exclude array. Other repositories' manifests follow at their next conform, in those repositories.
 
