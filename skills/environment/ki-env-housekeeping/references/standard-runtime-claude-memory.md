@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:30:00Z
+ki-revised: 2026-12-27T12:40:00Z
 ki-status: in force
 ---
 
@@ -151,7 +151,7 @@ Each memory file begins with frontmatter of the form in [5.1.3](#513-memory-file
   - **feedback** — corrections and confirmations about how to approach work; body structured as the rule, then **Why:** and **How to apply:** lines.
   - **project** — ongoing work, goals, decisions, incidents; body structured the same way, with relative dates converted to absolute ones at save time.
   - **reference** — pointers to where information lives in external systems.
-- Body may link to other memories with `[[name]]`, where `name` is the target's `name:` slug. A `[[name]]` with no matching file is a valid forward reference, not an error — the doctrine explicitly allows marking something worth writing later.
+- Body may link to other memories with `[[name]]`, where `name` is the target's `name:` slug. A `[[name]]` with no matching file is a valid forward reference, not an error — the doctrine explicitly allows marking something worth writing later. Claude Code memory files follow Claude's own memory format, so they sit outside `ki-authoring`'s [Markdown standard](../../../keystone/ki-authoring/references/standard-markdown.md#42-markdown-flavour): `[[name]]` is that format's link, not a legacy wikilink to migrate.
 
 The checker parses this frontmatter as YAML and fails malformed mappings instead of silently skipping them.
 
