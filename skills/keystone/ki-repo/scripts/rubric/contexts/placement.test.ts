@@ -1,6 +1,15 @@
 import { afterEach, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { tempDir } from '#temp-dir'
 import { canonicalHooks } from './canonical-hooks.ts'
@@ -30,6 +39,18 @@ const write = (root: string, path: string, content: string): void => {
 const hooks = canonicalHooks('ki-repo-project', 'no-package')
 if (!hooks) throw new Error('the general Project declares canonical hooks')
 
+// The host directories the hooks run with, less any git-lfs they hold: a directory that has one is replaced by a copy of
+// its links without it. Git LFS is on PATH only where a case puts a stub in the fixture's own bin, so no case depends on
+// whether the host, a runner image or a workstation, has git-lfs installed.
+const withoutGitLfs = (directory: string): string => {
+  if (!existsSync(join(directory, 'git-lfs'))) return directory
+  const shadow = tempDir('ki-placement-host-')
+  for (const name of readdirSync(directory))
+    if (name !== 'git-lfs') symlinkSync(join(directory, name), join(shadow, name))
+  return shadow
+}
+const HOST_PATH = [dirname(process.execPath), '/usr/bin', '/bin'].map(withoutGitLfs).join(':')
+
 const CAPITAL = 'https://github.com/example/example-principal'
 const NAME = 'Zephyrcorp'
 
@@ -44,7 +65,7 @@ const fixture = (visibility: 'public' | 'private') => {
   symlinkSync(BACKPACK, join(home, 'data/ki/backpacks/knowledgeislands/ki-agent-backpack'))
   for (const name of ['pre-commit', 'pre-push'] as const) write(home, `hooks/${name}`, hooks[name])
   const env = {
-    PATH: `${bin}:${dirname(process.execPath)}:/usr/bin:/bin`,
+    PATH: `${bin}:${HOST_PATH}`,
     HOME: home,
     XDG_DATA_HOME: join(home, 'data'),
     XDG_CONFIG_HOME: join(home, 'config'),
@@ -219,13 +240,20 @@ test('pre-push still runs the placement check after Git LFS, and stops on an LFS
   expect(pushed.prePush(sha).status).toBe(7)
 })
 
-test('pre-push refuses with status 2 where LFS is used and git-lfs is missing, and ignores LFS otherwise', () => {
+test('pre-push refuses with status 2 where LFS is used and git-lfs is missing, whatever the host has installed', () => {
   const { git, stage, prePush } = fixture('private')
-  const plain = git('rev-parse', 'HEAD')
-  expect(prePush(plain).status).toBe(0)
   stage('.gitattributes', '*.pdf filter=lfs diff=lfs merge=lfs -text\n')
   git('commit', '-q', '-m', 'chore: use lfs')
   const result = prePush(git('rev-parse', 'HEAD'))
   expect(result.status).toBe(2)
   expect(result.stderr).toContain('uses Git LFS')
+})
+
+test('pre-push ignores Git LFS where .gitattributes does not name filter=lfs, whether or not git-lfs is present', () => {
+  const { home, git, prePush } = fixture('private')
+  const plain = git('rev-parse', 'HEAD')
+  expect(prePush(plain).status).toBe(0)
+  const log = fakeLfs(home, 7)
+  expect(prePush(plain).status).toBe(0)
+  expect(existsSync(log)).toBe(false)
 })
