@@ -9,8 +9,8 @@
  *   bun provenance-added-lines.ts --range A..B     the changes between two revisions; A...B from their merge base,
  *                                                   and a single revision A for A..HEAD
  *   bun provenance-added-lines.ts --message FILE   a commit message file's subject (for a commit-msg step)
- *   bun provenance-added-lines.ts --all            every tracked source file whole, comments and test names, on demand;
- *                                                   no hook runs it, so a repository clears its older comments in its own time
+ *   bun provenance-added-lines.ts --all            every tracked source file whole, comments and test names, on demand:
+ *                                                   the audit's PROV-codes reading, skipping declared exception folders
  *
  * Paths after the options narrow the check, as lint-staged passes them. The canonical pre-commit and commit-msg hooks
  * that `ki repo conform` writes call it. The exemptions 4.9 lists are not read.
@@ -24,15 +24,21 @@
  * Exit status: 0 when no added line breaches, 1 on a breach, 2 on a usage error or when a changed file cannot be read.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
-import { decisionCodeHits, decisionCodeScope } from './rubric/contexts/decision-codes.ts'
+import {
+  decisionCodeHits,
+  decisionCodeScope,
+  declaredDecisionCodeExceptions,
+  wholeFileDecisionCodeHits
+} from './rubric/contexts/decision-codes.ts'
 import {
   commitSubjectCarriesTag,
   type ProvenanceTagHit,
   provenanceInScope,
   provenanceTagHits
 } from './rubric/contexts/provenance.ts'
+import { readHeldPaths } from './shared/held-paths.ts'
 
 /** The added line numbers of each file in a zero-context unified diff, by repository-relative path. */
 export const addedLines = (diff: string): ReadonlyMap<string, ReadonlySet<number>> => {
@@ -81,12 +87,17 @@ export const subjectOf = (message: string): string =>
 const git = (...args: string[]): string =>
   execFileSync('git', args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] })
 
-const declaredChronology = (root: string): readonly string[] => {
+/** The `[skills.ki-authoring]` table of a repository's `.ki.toml`, or an empty table. */
+const authoringTable = (root: string): Readonly<Record<string, unknown>> => {
   const file = join(root, '.ki.toml')
-  if (!existsSync(file)) return []
+  if (!existsSync(file)) return {}
   const skills = (Bun.TOML.parse(readFileSync(file, 'utf8')) as { skills?: Record<string, Record<string, unknown>> })
     .skills
-  const declared = skills?.['ki-authoring']?.chronology_paths
+  return skills?.['ki-authoring'] ?? {}
+}
+
+const declaredChronology = (root: string): readonly string[] => {
+  const declared = authoringTable(root).chronology_paths
   return Array.isArray(declared) ? declared.filter((entry): entry is string => typeof entry === 'string') : []
 }
 
@@ -226,22 +237,18 @@ export const repositoryPaths = (root: string, cwd: string, values: readonly stri
 }
 
 /**
- * The decision codes in every tracked source file, read whole from the working tree: the on-demand check a lead runs to
- * find the older comments and test names a repository still has to clear. Changelogs are not read whole.
+ * The decision codes in every tracked source file, read whole from the working tree: the on-demand form of the audit's
+ * PROV-codes, so a lead can list what a repository still has to clear. The folders `decision_code_exceptions` declares
+ * with a reason are skipped, as the audit skips them. Changelogs are not read whole.
  */
 export const checkAllSource = (root: string, only: readonly string[] = []): readonly ProvenanceTagHit[] => {
   const chronology = declaredChronology(root)
-  return git('-C', root, '-c', 'core.quotepath=false', 'ls-files', '-z')
+  const held = readHeldPaths(root)
+  const { honoured } = declaredDecisionCodeExceptions(authoringTable(root).decision_code_exceptions, root, held)
+  const paths = git('-C', root, '-c', 'core.quotepath=false', 'ls-files', '-z')
     .split('\0')
     .filter((path) => path !== '' && within(path, only))
-    .flatMap((path) => {
-      const file = join(root, path)
-      if (!existsSync(file) || !statSync(file).isFile()) return []
-      const content = readFileSync(file, 'utf8')
-      return decisionCodeScope(path, content, { chronology }) === 'source'
-        ? decisionCodeHits(path, content, { chronology })
-        : []
-    })
+  return wholeFileDecisionCodeHits(root, paths, { chronology, held, exceptions: honoured })
 }
 
 const USAGE =

@@ -74,6 +74,7 @@ test('the default export is the sole catalogue entrypoint and families are compl
     'PROV-tags',
     'PROV-history',
     'PROV-state',
+    'PROV-codes',
     'CHG-cite',
     'MD-mech',
     'MD-frontmatter',
@@ -1262,5 +1263,100 @@ test('CHG-cite warns on a durable file that links to or names a numbered change 
   ).toEqual([
     ['VIOLATION', 'docs/guide.md'],
     ['VIOLATION', 'skills/a/SKILL.md']
+  ])
+})
+
+/** Runs PROV-codes over a repository holding a design board whose stylesheet comment carries a decision code. */
+const codesRun = (configuration: Record<string, unknown>) => {
+  const repository = temporaryRepository()
+  mkdirSync(join(repository, 'docs', 'design'), { recursive: true })
+  mkdirSync(join(repository, 'src'), { recursive: true })
+  writeFileSync(
+    join(repository, 'docs', 'design', 'board.html'),
+    '<style>\n/* OPEN-COUNT a: the deferred beside a do count. */\n</style>\n'
+  )
+  writeFileSync(join(repository, 'src', 'count.ts'), '// Counts the open questions.\nexport const count = 1\n')
+  const session = createAuthoringSession({ mode: 'audit', repository, userHome: tmpdir(), configuration }, () => ({
+    clean: true
+  }))
+  const context = session.subjects[1]?.context() as NonNullable<
+    ReturnType<NonNullable<(typeof session.subjects)[1]>['context']>
+  >
+  const codes = provenanceModule.PROVENANCE.items.find((item) => item.code === 'PROV-codes')
+  return codes?.mechanical?.audit.run(context.provenance) ?? []
+}
+
+test('PROV-codes reads source comments whole and fails the decision code in a design board', () => {
+  expect(codesRun({})).toEqual([
+    {
+      status: 'VIOLATION',
+      message: 'line 2: /* OPEN-COUNT a: the deferred beside a do count. */',
+      subject: 'docs/design/board.html'
+    }
+  ])
+})
+
+test('PROV-codes honours a declared exception with its reason and reports nothing but a pass', () => {
+  const outcomes = codesRun({
+    decision_code_exceptions: [{ path: 'docs/design/', reason: 'Design boards kept as the record of the design.' }]
+  })
+  expect(outcomes).toEqual([
+    {
+      status: 'PASS',
+      message: 'no source comment or test name carries a decision code; declared exceptions skipped: docs/design'
+    }
+  ])
+})
+
+test('PROV-codes finds an exception with no reason and still reads its folder', () => {
+  expect(codesRun({ decision_code_exceptions: [{ path: 'docs/design' }] })).toEqual([
+    {
+      status: 'VIOLATION',
+      message: 'decision_code_exceptions["docs/design"] must give its reason in `reason`',
+      subject: 'decision_code_exceptions'
+    },
+    {
+      status: 'VIOLATION',
+      message: 'line 2: /* OPEN-COUNT a: the deferred beside a do count. */',
+      subject: 'docs/design/board.html'
+    }
+  ])
+})
+
+test('PROV-codes finds an exception whose path names no existing folder, a file or the outside', () => {
+  const outcomes = codesRun({
+    decision_code_exceptions: [
+      { path: 'docs/boards', reason: 'Missing.' },
+      { path: 'src/count.ts', reason: 'A file.' },
+      { path: '../elsewhere', reason: 'Outside.' },
+      'docs/design',
+      { path: 'docs/design', reason: 'Design boards kept as the record of the design.' }
+    ]
+  })
+  expect(outcomes).toEqual([
+    {
+      status: 'VIOLATION',
+      message:
+        'decision_code_exceptions["docs/boards"] must name an existing folder, not a file, a link or a missing path',
+      subject: 'decision_code_exceptions'
+    },
+    {
+      status: 'VIOLATION',
+      message:
+        'decision_code_exceptions["src/count.ts"] must name an existing folder, not a file, a link or a missing path',
+      subject: 'decision_code_exceptions'
+    },
+    {
+      status: 'VIOLATION',
+      message:
+        'decision_code_exceptions["../elsewhere"] must name one folder inside the repository, not a glob, the root or an outside path',
+      subject: 'decision_code_exceptions'
+    },
+    {
+      status: 'VIOLATION',
+      message:
+        'decision_code_exceptions["docs/design"] must be an array of `{ path = "<folder>", reason = "<why>" }` tables under [skills.ki-authoring]',
+      subject: 'decision_code_exceptions'
+    }
   ])
 })

@@ -251,4 +251,14 @@ describe('the commit-time decision-code check on source files and changelogs', (
     expect(checkAllSource(root, ['docs'])).toEqual([])
     expect(checkAllSource(root, ['src/'])).toHaveLength(1)
   })
+
+  test('skips on demand a folder declared with its reason, and reads one declared without', () => {
+    const { root } = repository()
+    const declare = (entry: string) =>
+      writeFileSync(join(root, '.ki.toml'), `[skills.ki-authoring]\ndecision_code_exceptions = [\n  ${entry},\n]\n`)
+    declare('{ path = "src", reason = "Older source kept as it is." }')
+    expect(checkAllSource(root)).toEqual([])
+    declare('{ path = "src" }')
+    expect(checkAllSource(root)).toHaveLength(1)
+  })
 })

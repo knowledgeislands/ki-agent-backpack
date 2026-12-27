@@ -13,7 +13,7 @@ const item = (
 ): RubricItem<ProvenanceRubricContext> => ({
   code,
   title,
-  description: `${description} Read: the documents 4.9 names, whole, except the exemptions it lists. The check fails, never warns. \`provenance-added-lines.ts\` runs it on the lines a commit adds, and also refuses a decision code added to a source file's comments or test names or to a changelog, which this audit does not read; its \`--all\` flag reads source comments whole on demand.`,
+  description: `${description} Read: the documents 4.9 names, whole, except the exemptions it lists. The check fails, never warns. \`provenance-added-lines.ts\` runs it on the lines a commit adds, and also refuses a decision code added to a source file's comments or test names or to a changelog; PROV-codes reads source comments and test names whole.`,
   sources: [SOURCE],
   mechanical: {
     level: 'FAIL',
@@ -35,6 +35,49 @@ const item = (
     }
   }
 })
+
+const CODES_TITLE = 'no source comment or test name carries a decision code'
+
+/**
+ * PROV-codes: the whole-file reading of source comments and test names. A folder declared in `decision_code_exceptions`
+ * with its reason is skipped and reports nothing, so a kept record raises no warning; a declaration that cannot be
+ * honoured is a finding of its own, and its folder is still read.
+ */
+const codes: RubricItem<ProvenanceRubricContext> = {
+  code: 'PROV-codes',
+  title: CODES_TITLE,
+  description:
+    'No source file carries a decision code, a hyphenated tag with its option letter, decider or dated decision, in its comments or test names, read whole. Read: the source files 4.9 names, tracked or unignored, except the exemptions it lists and the folders `decision_code_exceptions` under `[skills.ki-authoring]` declares, each `{ path, reason }`. A declared folder reports nothing; an entry with no reason, or whose path is not one existing folder inside the repository, is a finding and is not honoured. The check fails, never warns; `provenance-added-lines.ts --all` runs the same reading on demand. Changelogs are read on added lines only.',
+  sources: [SOURCE],
+  mechanical: {
+    level: 'FAIL',
+    remediation: {
+      class: 'diagnostic',
+      guidance:
+        'Delete the tag, option letter, date and decider from the comment or test name, and say what the code does in plain words. Where a folder must keep older material as it is, declare it in `decision_code_exceptions` with `path` and `reason`. History stays in Git.'
+    },
+    audit: {
+      phase: 'INSPECT',
+      run: ({ codes: hits, codeExceptions, codeExceptionIssues }) => {
+        const issues = codeExceptionIssues.map((issue) => ({
+          status: 'VIOLATION' as const,
+          message: `decision_code_exceptions["${issue.entry}"] ${issue.issue}`,
+          subject: 'decision_code_exceptions'
+        }))
+        const found = hits.map((hit) => ({
+          status: 'VIOLATION' as const,
+          message: `line ${hit.line}: ${hit.text.length > 160 ? `${hit.text.slice(0, 157)}...` : hit.text}`,
+          subject: hit.path
+        }))
+        if (issues.length + found.length > 0) return [...issues, ...found]
+        const skipped = codeExceptions.map(({ path }) => path).join(', ')
+        return [
+          { status: 'PASS', message: skipped ? `${CODES_TITLE}; declared exceptions skipped: ${skipped}` : CODES_TITLE }
+        ]
+      }
+    }
+  }
+}
 
 export const PROVENANCE: RubricFamily<AuthoringRubricContext, ProvenanceRubricContext> = {
   code: 'PROV',
@@ -63,6 +106,7 @@ export const PROVENANCE: RubricFamily<AuthoringRubricContext, ProvenanceRubricCo
       'no minutes archive and no record sign-off state',
       'Meeting minutes have no Agreed, Decided or Outcomes heading, and a store record carries no awaiting, approved or sign-off state.',
       'Keep only current actions and open questions in minutes, and only brief news in a record.'
-    )
+    ),
+    codes
   ]
 }

@@ -5,6 +5,9 @@
  * title no test, inline code, letters that list fixtures, test identifiers that end in a number, single-word tags, the
  * paths 4.9 exempts, declared chronology paths, and the check's own source and tests, whose examples are its subject.
  */
+import { lstatSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { isHeld } from '../../shared/held-paths.ts'
 import { changelogPath, DATE, exemptPath, type ProvenanceOptions, type ProvenanceTagHit } from './provenance.ts'
 import { sourceLanguages, sourceTexts } from './source-comments.ts'
 
@@ -88,4 +91,110 @@ export const decisionCodeHits = (
   return [...hit]
     .sort((left, right) => left - right)
     .map((line) => ({ path, line, text: (lines[line - 1] ?? '').trim(), kind: 'tag' as const }))
+}
+
+/** One folder a repository declares the whole-file reading skips, with the reason it gives. */
+export type DecisionCodeException = { path: string; reason: string }
+/** A declared entry the whole-file reading cannot honour, named by its path or by the key. */
+export type DecisionCodeExceptionIssue = { entry: string; issue: string }
+export type DecisionCodeExceptions = {
+  honoured: readonly DecisionCodeException[]
+  issues: readonly DecisionCodeExceptionIssue[]
+}
+
+const EXCEPTION_SHAPE =
+  'must be an array of `{ path = "<folder>", reason = "<why>" }` tables under [skills.ki-authoring]'
+const GLOB = /[*?[\]{}!]/
+
+/**
+ * Reads `decision_code_exceptions` under `[skills.ki-authoring]`: the folders the whole-file reading of source comments
+ * and test names skips, each with its reason. An entry with no reason, a path that is not one existing folder inside the
+ * repository, or a malformed entry is an issue and is not honoured, so the folder is still read. A held folder is
+ * honoured without being looked at, since held scope is never opened.
+ */
+export const declaredDecisionCodeExceptions = (
+  declared: unknown,
+  repository: string,
+  held: readonly string[] = []
+): DecisionCodeExceptions => {
+  if (declared === undefined) return { honoured: [], issues: [] }
+  if (!Array.isArray(declared))
+    return { honoured: [], issues: [{ entry: 'decision_code_exceptions', issue: EXCEPTION_SHAPE }] }
+  const honoured: DecisionCodeException[] = []
+  const issues: DecisionCodeExceptionIssue[] = []
+  for (const entry of declared) {
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+      issues.push({ entry: String(entry), issue: EXCEPTION_SHAPE })
+      continue
+    }
+    const { path, reason } = entry as { path?: unknown; reason?: unknown }
+    if (typeof path !== 'string' || path.trim() === '') {
+      issues.push({ entry: 'decision_code_exceptions', issue: 'has an entry with no folder in `path`' })
+      continue
+    }
+    const folder = path.replace(/^(?:\.\/)+/, '').replace(/\/+$/, '')
+    if (typeof reason !== 'string' || reason.trim() === '') {
+      issues.push({ entry: path, issue: 'must give its reason in `reason`' })
+      continue
+    }
+    if (
+      folder === '' ||
+      folder === '.' ||
+      folder.startsWith('/') ||
+      folder.split('/').includes('..') ||
+      GLOB.test(folder)
+    ) {
+      issues.push({
+        entry: path,
+        issue: 'must name one folder inside the repository, not a glob, the root or an outside path'
+      })
+      continue
+    }
+    if (!isHeld(held, folder)) {
+      let folderExists = false
+      try {
+        const metadata = lstatSync(join(repository, folder))
+        folderExists = metadata.isDirectory() && !metadata.isSymbolicLink()
+      } catch {
+        folderExists = false
+      }
+      if (!folderExists) {
+        issues.push({ entry: path, issue: 'must name an existing folder, not a file, a link or a missing path' })
+        continue
+      }
+    }
+    honoured.push({ path: folder, reason: reason.trim() })
+  }
+  return { honoured, issues }
+}
+
+/** Whether a repository-relative path is inside one of the honoured exception folders. */
+const excepted = (path: string, exceptions: readonly DecisionCodeException[]): boolean =>
+  exceptions.some(({ path: folder }) => path === folder || path.startsWith(`${folder}/`))
+
+/**
+ * The decision codes in the comments and test names of the listed source files, each read whole: the audit's reading and
+ * the on-demand `--all` reading. A held path, a declared exception folder, a link and anything that is not a regular file
+ * are passed over unopened; a file whose name is no source language is not opened either. Changelogs are not read whole.
+ */
+export const wholeFileDecisionCodeHits = (
+  root: string,
+  paths: readonly string[],
+  options: ProvenanceOptions & { held?: readonly string[]; exceptions?: readonly DecisionCodeException[] } = {}
+): readonly ProvenanceTagHit[] => {
+  const held = options.held ?? []
+  const exceptions = options.exceptions ?? []
+  return paths.flatMap((path) => {
+    if (isHeld(held, path) || excepted(path, exceptions)) return []
+    const named = /\.[^/.]+$/.test(path.split('/').pop() ?? '')
+    if (named && decisionCodeScope(path, '', options) !== 'source') return []
+    try {
+      const metadata = lstatSync(join(root, path))
+      if (!metadata.isFile() || metadata.isSymbolicLink()) return []
+    } catch {
+      return []
+    }
+    const content = readFileSync(join(root, path), 'utf8')
+    return decisionCodeScope(path, content, options) === 'source' ? decisionCodeHits(path, content, options) : []
+  })
 }
