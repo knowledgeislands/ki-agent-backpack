@@ -7,12 +7,14 @@ ki-component: keystone
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-262
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-04T08:52:00Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Thin CLAUDE.md memory anchor
@@ -32,6 +34,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 The two rules' wording and checkers. Where the memory anchor text lives in each knowledge base is owner work in that repository.
 
 MEM-2-IMPORT settles it, ready for a run beside FORMAT-SWEEP-CHECKED (KI-HARNESS-GOV-290). The rule: "`ki-repo-kb`'s MEM-2 checker reads AGENTS.md when CLAUDE.md is only an `@AGENTS.md` import, so a repository that anchors the memory cascade in AGENTS.md passes; the rule is unchanged." Until it lands, the checker reads only the first of CLAUDE.md or AGENTS.md. This record carries that build rather than a second record.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as merged into KI-HARNESS-GOV-262, in the consolidation pass of cairn.apex change 10, step 2: each is a small checker defect an island reported through the same harvest, fixed and tested in one pass. Its goal, context, boundary and open questions are carried in that record's Discussion under "Thin CLAUDE.md memory anchor". Nothing else is left outstanding.
 
 ## Discussion
 

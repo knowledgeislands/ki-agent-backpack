@@ -7,12 +7,13 @@ ki-component: environment
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-11-19T07:01:00Z
-ki-updated-at: 2026-12-03T07:17:00Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Codex's workstation notes
@@ -31,6 +32,10 @@ The Cairn summit's work on where guidance lives moved out of Codex's own file th
 ## Boundary
 
 The two notes' home and their removal from Codex's file in chezmoi. It does not decide what a Rig skill covers beyond them, nor move anything else out of the user-level files.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as rejected, on Kris's cancellation list in cairn.apex change 10, step 2. No Rig skill is planned, so the two workstation notes, on Zed's external-agent keys and the router's stale DNS, stay in Codex's own instructions file, rendered from chezmoi's `dot_codex/`. Nothing is left outstanding.
 
 ## Discussion
 

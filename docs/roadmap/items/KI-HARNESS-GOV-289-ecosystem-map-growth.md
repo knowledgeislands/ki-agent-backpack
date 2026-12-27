@@ -23,7 +23,7 @@ The ecosystem map covers the agentic products that matter to the house beyond th
 
 ## Context
 
-The ecosystem map grows by further cards under the upkeep record, such as LM Studio Bionic and AutoClaw. Both of those already have proposal cards, `product.lm-studio-bionic` and `product.autoclaw`, reviewed on 22 November 2026, so the growth is products not yet carded. The standing upkeep record is KI-HARNESS-GOV-287, under whose rule new cards take their own record.
+The ecosystem map grows by further cards, such as LM Studio Bionic and AutoClaw. Both of those already have proposal cards, `product.lm-studio-bionic` and `product.autoclaw`, reviewed on 22 November 2026, so the growth is products not yet carded.
 
 Two gaps go with it, for its research:
 
@@ -32,13 +32,13 @@ Two gaps go with it, for its research:
 
 ## Boundary
 
-New product cards, and the vendor or term cards their research needs, under the product cards standard, with the two gaps above. Dated edits to existing cards are upkeep under KI-HARNESS-GOV-287; the labels and crosswalk terms are KI-HARNESS-GOV-286.
+New product cards, and the vendor or term cards their research needs, under the product cards standard, with the two gaps above. Dated edits to existing cards are not part of it; the labels and crosswalk terms are KI-HARNESS-GOV-286.
 
 ## Discussion
 
 ### Release
 
-The change had the growth wait on the upkeep record being captured. KI-HARNESS-GOV-287 is that record, and it stays open as a standing record, so nothing here waits on it finishing.
+Nothing here waits on another record: the map keeps no standing upkeep record.
 
 ### Gaps
 

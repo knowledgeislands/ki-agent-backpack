@@ -8,12 +8,13 @@ ki-component: agentic-ecosystems
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:46:00Z
-ki-updated-at: 2026-12-04T08:46:00Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Ecosystem map upkeep
@@ -36,6 +37,10 @@ This is that record. The skill's [`_graph.md`](../../../skills/keystone/ki-agent
 ## Boundary
 
 Dated state-of-play edits to existing product cards, and resyncs of agenticecosystems.info from the map. New cards and structural changes to the map take their own record, as KI-HARNESS-GOV-289 does for the map's growth; the owner's review of the draft cards and the site's first publication without its draft marking are on the site's own roadmap.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as rejected, on Kris's cancellation list in cairn.apex change 10, step 2. The ecosystem map keeps no standing upkeep record: a card is refreshed when a change needs it. Outstanding: `ki-agentic-ecosystems`' product cards standard, `skills/keystone/ki-agentic-ecosystems/references/standard-product-cards.md`, still names this record as the upkeep record and needs rewording in a skill change.
 
 ## Discussion
 

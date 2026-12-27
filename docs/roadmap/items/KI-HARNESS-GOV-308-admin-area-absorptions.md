@@ -12,14 +12,14 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-26T19:49:40Z
-ki-updated-at: 2026-12-26T22:29:06Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Admin-area absorptions
 
 ## Goal
 
-Local rules that Capitals keep in their admin areas, which an existing skill can hold, move into that skill, so each rule is said once and every repository that pulls the skill in gets it.
+Local rules that Capitals keep in their admin areas, which an existing skill can hold, move into that skill, so each rule is said once and every repository that pulls the skill in gets it, and the backpack's evals test the core rules every bot works under strongly enough that a skill change weakening one of them fails an eval.
 
 ## Context
 
@@ -45,3 +45,20 @@ Taken up after the held skill merges land, since some target skills change in th
 ## Discussion
 
 Which rules move, and in what form, is settled with Kris rule by rule when the record is taken up.
+
+### Core rule evals
+
+The backpack's evals test the core rules every bot works under, such as the always-ask list, the territory boundary and the no-history rule, strongly enough that a skill change weakening one of them fails an eval.
+
+The admin-area audit asked for the evals for core rules to be strengthened alongside moving local rules into skills, so that a rule a skill absorbs stays tested once it leaves the Capital.
+
+**Boundary.**
+
+- **In:** evals in the backpack for rules its skills hold.
+- **Out:** rules that live only in the Cairn store's bindings, which the store keeps.
+
+Which core rules each eval covers is settled when the record is taken up.
+
+### Merged in
+
+KI-HARNESS-GOV-309 was cancelled as merged into this record on 27 December 2026, in the consolidation pass of cairn.apex change 10, step 2, as parts of one piece of work. Each topic above carries its goal, context, boundary and open questions.

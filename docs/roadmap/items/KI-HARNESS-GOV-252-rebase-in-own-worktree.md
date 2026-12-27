@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-273
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T11:56:00Z
 ---
 
 # Rebase in own worktree
@@ -30,6 +32,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 The rebase and merge rules for a run's private worktree in `ki-git` and `ki-delegation`, and the briefs and hold prompt that repeat them. The shared checkout's ban on rebase, stash and reset stays.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as merged into KI-HARNESS-GOV-273, in the consolidation pass of cairn.apex change 10, step 2: it is another place where the background-run rules and the briefs disagree with what runs do, settled in the same pass over the same standards. Its goal, context, boundary and open questions are carried in that record's Discussion under "Rebase in own worktree". Nothing else is left outstanding.
 
 ## Discussion
 

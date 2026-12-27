@@ -7,12 +7,13 @@ ki-component: authoring
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: returned
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-04T09:15:00Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Glyphs from Tessera
@@ -28,6 +29,10 @@ It lands once Tessera's icon and symbol packages are released. The rule: "`ki-di
 ## Boundary
 
 `ki-diagrams`' glyphs, vendored from the released packages with a drift check, and the skill's tests. It does not publish or change Tessera's packages, which packages-tessera owns.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as returned to ideas, in cairn.apex change 10, step 2, which returns work not ready to build to ideas: it waits on packages-tessera releasing its icon and symbol packages. The idea now waits in Knowledge Islands Principal, at `+/_harbour/glyphs-from-tessera.md`, with its rule and change row. Nothing else is left outstanding.
 
 ## Discussion
 

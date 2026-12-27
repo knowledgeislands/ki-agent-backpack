@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: returned
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-09T22:40:57Z
-ki-updated-at: 2026-12-16T12:05:39Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Skill text awaiting releases
@@ -31,6 +32,10 @@ They sit here because a package does not wait on a trigger.
 ## Boundary
 
 These two edits only, each when its event has happened.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as returned to ideas, in cairn.apex change 10, step 2, which returns work not ready to build to ideas: each edit waits on an outside event. Both drafted edits, word for word, now wait in Knowledge Islands Principal, at `+/_harbour/skill-text-awaiting-releases.md`. Nothing else is left outstanding.
 
 ## Discussion
 

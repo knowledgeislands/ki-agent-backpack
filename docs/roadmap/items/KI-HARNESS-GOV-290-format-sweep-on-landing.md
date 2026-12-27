@@ -1,7 +1,7 @@
 ---
 ki-id: KI-HARNESS-GOV-290
 ki-area: GOV
-title: Format sweep on landing
+title: Format landing rules
 ki-theme: foundations
 ki-component: authoring
 ki-priority: medium
@@ -12,14 +12,14 @@ ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-04T08:52:00Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
-# Format sweep on landing
+# Format landing rules
 
 ## Goal
 
-A changed format rule reaches every live work package on the day it lands, wherever a script can check it, rather than package by package as each is next worked on.
+A changed format rule reaches every live work package on the day it lands, wherever a script can check it, and diagrams manifests and the shared lint configuration follow the house TOML rule for multiline arrays like every other TOML file.
 
 ## Context
 
@@ -33,7 +33,7 @@ The rule in `ki-authoring`'s format landing, where the change format and its sib
 
 ### Review of what landed
 
-The owner's review of what landed under LAND-THEN-REVIEW rides on this record and on the other build records, KI-HARNESS-GOV-265 and KI-HARNESS-GOV-291 to -294, as each build's review once it lands. What already waits on that review on the backpack's `main`:
+The owner's review of what landed under LAND-THEN-REVIEW rides on this record and on the other build records, as each build's review once it lands; the TOML-arrays build rides here too, folded into this record. What already waits on that review on the backpack's `main`:
 
 - batch 1, `10757056d` to `8bd0aca8a`, and batch 2, `e5abbcf97` to `9be4b4d2e`;
 - `ki-repo-website-cloudflare`'s BUILDS-ONLY and SIGNIN-PRIVATE, `be21da5c2`;
@@ -46,3 +46,23 @@ It waits on the owner.
 ### Questions
 
 None.
+
+### TOML arrays in manifests
+
+Diagrams manifests and the shared lint configuration follow the house TOML rule like every other TOML file: a multiline array holds one element per line with a trailing comma.
+
+TOML-ARRAYS was to go with FORMAT-SWEEP-CHECKED, ready for a run. The rule: "`ki-authoring`'s TOML rule of multiline arrays, one element per line with a trailing comma, holds for diagrams manifests too: `ki-diagrams`' exemplar and tests change, the shared `.rumdl.toml` exclude array gains its trailing comma, and other manifests, such as ki-specifications' `docs/diagrams/diagrams.toml`, follow at their next conform." Its change row reads: before, "Inline arrays in manifests"; after, "Multiline arrays, as `ki-authoring`'s TOML rule sets".
+
+**Boundary.** `ki-diagrams`' exemplar manifest and its tests, and the shared `.rumdl.toml` exclude array. Other repositories' manifests follow at their next conform, in those repositories.
+
+#### Review
+
+Lands under LAND-THEN-REVIEW; the owner's review of it rides on this record, as KI-HARNESS-GOV-290 sets out for these builds.
+
+#### Questions
+
+None.
+
+### Merged in
+
+KI-HARNESS-GOV-291 was cancelled as merged into this record on 27 December 2026, in the consolidation pass of cairn.apex change 10, step 2, as parts of one piece of work. Each topic above carries its goal, context, boundary and open questions.

@@ -7,12 +7,14 @@ ki-component: environment
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-284
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Long project path slug
@@ -30,6 +32,10 @@ A follow-up from the REFRESH fact fixes that landed on backpack `main` at `927c5
 ## Boundary
 
 How `ki-env-housekeeping`'s [`claude` native-memory reference](../../../skills/environment/ki-env-housekeeping/references/standard-runtime-claude-memory.md) resolves a repository's project directory and memory directory, with its tests. The `CLAUDE_CODE_PROJECT_DIR_NAME` and `autoMemoryDirectory` overrides stay as they are.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as merged into KI-HARNESS-GOV-284, in the consolidation pass of cairn.apex change 10, step 2: both are gaps in `ki-env-housekeeping`'s runtime inventories, closed together. Its goal, context, boundary and open questions are carried in that record's Discussion under "Long project path slug". Nothing else is left outstanding.
 
 ## Discussion
 

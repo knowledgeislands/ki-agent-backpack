@@ -7,12 +7,14 @@ ki-component: repository
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-279
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # No version labels
@@ -30,6 +32,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 One naming rule in `ki-engineering`, and a mechanical check only if it can avoid false positives such as API versions.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as merged into KI-HARNESS-GOV-279, in the consolidation pass of cairn.apex change 10, step 2: each is one learning from the same harvest of HNR project work, to be placed in its owner skill or let go, in one pass. Its goal, context, boundary and open questions are carried in that record's Discussion under "No version labels". Nothing else is left outstanding.
 
 ## Discussion
 

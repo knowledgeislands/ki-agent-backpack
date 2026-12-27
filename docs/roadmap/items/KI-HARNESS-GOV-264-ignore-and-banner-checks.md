@@ -7,12 +7,14 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-262
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Ignore and banner checks
@@ -33,6 +35,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 The managed ignore rule, FILES-6's legacy equivalents and FILES-9's banner check in `ki-repo`, with their tests. No change to the banner set itself.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as merged into KI-HARNESS-GOV-262, in the consolidation pass of cairn.apex change 10, step 2: each is a small checker defect an island reported through the same harvest, fixed and tested in one pass. Its goal, context, boundary and open questions are carried in that record's Discussion under "Ignore and banner checks". Nothing else is left outstanding.
 
 ## Discussion
 

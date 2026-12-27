@@ -7,12 +7,13 @@ ki-component: work
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T07:43:20Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Restart policies reconciled
@@ -30,6 +31,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 How the rule in force and RESTART's design relate. It does not adopt numbers.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as rejected, on Kris's cancellation list in cairn.apex change 10, step 2. `ki-coordination`'s three standing triggers for suggesting a fresh session stay the one restart rule; RESTART's numerical design, with the thresholds and trigger wording merged in from it, is not taken up. Nothing is left outstanding.
 
 ## Discussion
 

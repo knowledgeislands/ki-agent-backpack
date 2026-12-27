@@ -33,7 +33,7 @@ The cards live in `ki-agentic-ecosystems`' knowledge map, under its [product car
 
 ## Boundary
 
-The two retitles, the session actor and product role cards, and the vendor cards for platforms' own words, with the crosswalk regenerated from them. It does not write new industry or system cards beyond those two, which wait for the owner; it does not touch the card upkeep rule, which KI-HARNESS-GOV-287 carries; and it does not resync or republish agenticecosystems.info, which that site's own roadmap carries.
+The two retitles, the session actor and product role cards, and the vendor cards for platforms' own words, with the crosswalk regenerated from them. It does not write new industry or system cards beyond those two, which wait for the owner; it does not take up card upkeep, for which the map keeps no standing record; and it does not resync or republish agenticecosystems.info, which that site's own roadmap carries.
 
 ## Discussion
 

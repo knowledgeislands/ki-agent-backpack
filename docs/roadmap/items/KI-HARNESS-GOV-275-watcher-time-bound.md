@@ -7,12 +7,14 @@ ki-component: work
 ki-priority: medium
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-273
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T09:26:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Watcher time bound
@@ -35,6 +37,10 @@ Harvested from ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 
 ## Boundary
 
 The watcher, heartbeat and waiter wording in `ki-coordination` and `ki-delegation`, and the listening status's truth while no watcher runs. No change to what wakes a session.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as merged into KI-HARNESS-GOV-273, in the consolidation pass of cairn.apex change 10, step 2: both are places where the background-run rules contradict what runs found in practice, settled in one pass over the same standards. Its goal, context, boundary and open questions are carried in that record's Discussion under "Watcher time bound". Nothing else is left outstanding.
 
 ## Discussion
 

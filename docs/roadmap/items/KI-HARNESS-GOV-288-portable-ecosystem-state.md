@@ -27,7 +27,7 @@ The step was ready for a run, under LAND-THEN-REVIEW. The principle: "each ecosy
 
 ## Boundary
 
-The principle written into the Agentic ecosystems guild's skills and into `ki-coordination`'s principles, and the place in the ecosystem map where each ecosystem's own and shared state is recorded. Filling that in for every product card is upkeep under KI-HARNESS-GOV-287, card by card; this record does not change how any ecosystem stores its sessions.
+The principle written into the Agentic ecosystems guild's skills and into `ki-coordination`'s principles, and the place in the ecosystem map where each ecosystem's own and shared state is recorded. Filling that in for every product card is done card by card as each card is next changed; this record does not change how any ecosystem stores its sessions.
 
 ## Discussion
 

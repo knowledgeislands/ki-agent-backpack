@@ -7,12 +7,13 @@ ki-component: work
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: rejected
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Option confidence
@@ -30,6 +31,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 The query format's option lines and the places that repeat them. It does not change how a recommendation is chosen.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as rejected, on Kris's cancellation list in cairn.apex change 10, step 2. The queries standard keeps confidence on the recommended option, with every option carrying its own `Why:` line. Nothing is left outstanding.
 
 ## Discussion
 

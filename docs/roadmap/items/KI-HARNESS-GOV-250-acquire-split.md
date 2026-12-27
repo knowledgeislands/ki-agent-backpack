@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: obsolete
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-02T08:11:00Z
-ki-updated-at: 2026-12-03T02:58:24Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Acquire split
@@ -30,6 +31,10 @@ Parked in ki.reg.guilds' legacy and carried into ki.guilds; on 26 November 2026 
 ## Boundary
 
 Which skill owns curation and dispatch text, and its removal from the other. It does not change the rules themselves.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as obsolete, on Kris's cancellation list in cairn.apex change 10, step 2. `ki-acquire`'s description already gives curation and dispatch to Harbour, and no separate split is pursued. Nothing is left outstanding.
 
 ## Discussion
 

@@ -7,12 +7,13 @@ ki-component: keystone
 ki-priority: low
 ki-size: s
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: returned
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-04T08:52:00Z
-ki-updated-at: 2026-12-04T09:10:00Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Territory districts
@@ -28,6 +29,10 @@ It lands when a territory first wants a district. The rule: "when a territory fi
 ## Boundary
 
 The `[lands]` table specified in `ki-repo`'s configuration standard, with its check. Reading it in the Cairn Wayfinder is that app's own work, in its repository.
+
+## Cancelled
+
+Cancelled on 27 December 2026 as returned to ideas, in cairn.apex change 10, step 2, which returns work not ready to build to ideas: nothing is built until a territory first asks for a district. The idea now waits in Knowledge Islands Principal, at `+/_harbour/territory-districts.md`, with its rule and change row. Nothing else is left outstanding.
 
 ## Discussion
 

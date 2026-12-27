@@ -7,12 +7,14 @@ ki-component: keystone
 ki-priority: medium
 ki-size: m
 ki-assignee: work/ki.guilds
-ki-status: triage
+ki-status: cancelled
+ki-resolution: merged
+ki-resolution-target: KI-HARNESS-GOV-308
 ki-blocks: []
 ki-blocked-by: []
 ki-baseline-ref: null
 ki-created-at: 2026-12-26T19:49:40Z
-ki-updated-at: 2026-12-26T19:49:40Z
+ki-updated-at: 2026-12-27T11:55:00Z
 ---
 
 # Core rule evals
@@ -33,6 +35,10 @@ The admin-area audit asked for the evals for core rules to be strengthened along
 ## Pull
 
 Taken up after the held skill merges land, beside [Admin-area absorptions (`KI-HARNESS-GOV-308`)](KI-HARNESS-GOV-308-admin-area-absorptions.md).
+
+## Cancelled
+
+Cancelled on 27 December 2026 as merged into KI-HARNESS-GOV-308, in the consolidation pass of cairn.apex change 10, step 2: the admin-area audit asked for the evals alongside the absorptions, so a rule a skill absorbs stays tested once it leaves the Capital. Its goal, context, boundary and open questions are carried in that record's Discussion under "Core rule evals". Nothing else is left outstanding.
 
 ## Discussion
 
