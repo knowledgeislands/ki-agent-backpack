@@ -165,6 +165,26 @@ test('detected chezmoi shape without the declaration is not applicable and propo
   expect(session.proposal().writes).toEqual([])
 })
 
+test('CHEZMOI-0 validates its own table: documented keys only, and a boolean mcp_render', () => {
+  const declarationOutcomes = (toml: string) => {
+    const repository = fixture()
+    writeFileSync(join(repository, '.ki.toml'), toml)
+    const session = createChezmoiSession({ mode: 'audit', repository, userHome: tmpdir(), configuration: {} })
+    const root = session.subjects[0]?.context() as ChezmoiRubricContext
+    const item = shapeFamily().items.find((candidate) => candidate.code === 'CHEZMOI-0')
+    return (item?.mechanical?.audit.run(shapeFamily().selectContext(root)) ?? []).map((outcome) => outcome.status)
+  }
+  expect(declarationOutcomes('[skills.ki-repo-dotfiles-chezmoi]\nmcp_render = true\n')).toEqual(['PASS'])
+  expect(declarationOutcomes('[skills.ki-repo-dotfiles-chezmoi]\nmcp_rendr = true\n')).toEqual(['PASS', 'VIOLATION'])
+  expect(declarationOutcomes('[skills.ki-repo-dotfiles-chezmoi]\nmcp_render = "yes"\n')).toEqual(['PASS', 'VIOLATION'])
+  expect(
+    declarationOutcomes(
+      '[skills.ki-repo-dotfiles-chezmoi]\n\n[skills.ki-repo-dotfiles-chezmoi.mcp_render]\non = true\n'
+    )
+  ).toEqual(['PASS', 'VIOLATION'])
+  expect(declarationOutcomes('[skills.ki-repo-dotfiles-chezmoi]\nmcp_render = false\n')).toEqual(['PASS', 'INFO'])
+})
+
 test('conform refuses a symlinked or dangling ignore target', () => {
   for (const dangling of [false, true]) {
     const repository = fixture()

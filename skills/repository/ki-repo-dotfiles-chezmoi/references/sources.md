@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-27T09:29:26Z
+ki-revised: 2026-12-27T09:47:48Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -119,19 +119,18 @@ The house's own skills and source behind the [MCP rendering](standard-chezmoi-mc
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | BIND — [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) skill | The renderer-neutral surface audit the render path composes (surfaces agree with the single source) | 2026-11-23 |
-| CHEZ — [the chezmoi dotfiles standard](standard-chezmoi-dotfiles.md) | The generic chezmoi source-repo rules the render path sits on (repo is conventional) | 2026-11-23 |
 | HOOKS — the backpack's `hooks/README.md` payload table and [`ki-repo-backpack`](../../ki-repo-backpack/SKILL.md)'s three-part hook model | The payloads this skill registers, each hook's runtime, event, matcher and timeout | 2026-11-23 |
 | PARTIALS — the chezmoi source's `.chezmoitemplates/*-hook-registrations-json`, their `.chezmoidata` hook entries and the Claude Code and Codex settings targets | The registration shape the hook standard describes, the Cairn presence and Headroom outside hooks among them | 2026-12-02 |
 | SRC — `~/.config/ki/mcp-servers.yaml` (canonical) + either `.chezmoidata/*mcp*` (data-merge pattern) or a plain managed source file applied verbatim to the canonical path (managed-source pattern) | The single source and the chezmoi data the render path reads | 2026-11-23 |
-| [ADR-KI-HARNESS-SKILLS-004](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-004-skills-must-be-valid-standalone.md) | Skills valid standalone: the render path composes `ki-env-binding` as a declared dependency, not a fork or a `--backend` flag, behind the [Chezmoi MCP rendering standard](standard-chezmoi-mcp-rendering.md) | 2026-11-24 |
+| [ADR-KI-HARNESS-SKILLS-004](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-004-skills-must-be-valid-standalone.md) | Skills valid standalone: composition is declared in `ki-depends-on`, and a backend-specific variant of a concern is a composition skill that depends on the universal concern and the backend mechanism and adds only the backend delta, never a fork of the shared modes and never a config flag in the universal skill. It names the chezmoi render path as its first instance, `ki-env-binding-chezmoi`, depending on `ki-env-binding` and `ki-repo-dotfiles-chezmoi` | 2026-12-27 |
 
 [Back to contents](#contents)
 
 ## 3. Last review
 
-23 November 2026: every documentation source and the case-study repository were re-read. The measured claims were not re-measured, since the installed chezmoi is still v2.74.1, the version measured. The chezmoi.io pages read as the standard says, releases up to v2.74.2 change no rule here, and the loader, `bin/`, templating and layering patterns stand. All 46 scripts HEADER-1 covered then carry the five-part header. HEADER-1 also covers `modify_` sources (§4.4 of the standard), and the five fragment bindings in the case-study repository carry the header too.
+23 November 2026: every documentation source and the case-study repository were re-read. The measured claims were not re-measured, since the installed chezmoi is still v2.74.1, the version measured. The chezmoi.io pages read as the standard says, releases up to v2.74.2 change no rule here, and the loader, `bin/`, templating and layering patterns stand. All 46 scripts in HEADER-1's scope carry the five-part header. HEADER-1 also covers `modify_` sources (§4.4 of the standard), and the five fragment bindings in the case-study repository carry the header too.
 
-The render path and hook registration sources were reviewed on 23 November 2026. chezmoi has moved from 2.72 to 2.74.2, with 2.74.1 installed, and none of its changes touches `.chezmoitemplates` partials, `.chezmoidata` merging or the `diff`-then-`apply` split, so the templating and usage pages still say what the standards rest on. The chezmoi source uses the data-merge pattern, with `KI_MCP_SOURCE` set to the `.chezmoidata` file as the rendering standard's explicit binding allows, and its client tokens and hook partials still match `ki-env-binding`'s four tokens and the backpack's payload table. On 2 December 2026 the hook standard took in the outside hooks the partials register, the Cairn presence hook (`presence-hook-registrations-json`, `presenceHook` data) and Headroom's (`headroom-hook-registrations-json`, `headroomHook` data), both Claude Code only, under its rules 1, 4 and 6.
+The render path and hook registration sources stand as reviewed on 23 November 2026. chezmoi's releases up to 2.74.2, with 2.74.1 installed, touch no `.chezmoitemplates` partial, `.chezmoidata` merging or the `diff`-then-`apply` split, so the templating and usage pages say what the standards rest on. The chezmoi source uses the data-merge pattern, with `KI_MCP_SOURCE` set to the `.chezmoidata` file as the rendering standard's explicit binding allows, and its client tokens and hook partials match `ki-env-binding`'s four tokens and the backpack's payload table. The hook standard covers the outside hooks the partials register, the Cairn presence hook (`presence-hook-registrations-json`, `presenceHook` data) and Headroom's (`headroom-hook-registrations-json`, `headroomHook` data), both Claude Code only, under its rules 1, 4 and 6.
 
 **Watching:**
 

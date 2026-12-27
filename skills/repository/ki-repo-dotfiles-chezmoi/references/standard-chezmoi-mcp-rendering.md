@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:28:48Z
+ki-revised: 2026-12-27T09:47:48Z
 ki-status: in force
 ---
 
@@ -52,6 +52,7 @@ Rendering the canonical MCP source through chezmoi.
 | --- | --- |
 | **Data-merge pattern** | MCP render data held as one YAML input in `.chezmoidata/`, merged into template data by chezmoi. **Standard:** this one, [4.2](#42-the-render-contract) |
 | **Managed-source pattern** | A plain, non-templated `mcp-servers.yaml` applied to the canonical XDG path and read from the chezmoi source tree by the render partial. **Standard:** this one, [4.2](#42-the-render-contract) |
+| **`mcp_render`** | The boolean key in `[skills.ki-repo-dotfiles-chezmoi]` by which a repository declares that it renders MCP servers through chezmoi. **Standard:** this one, [4.4](#44-invariants) |
 | **Render partial** | The sole `.chezmoitemplates/mcp-servers-json` template, which expands client-targeted data into a surface's `mcpServers` representation. **Standard:** this one, [4.2](#42-the-render-contract) |
 
 [Back to contents](#contents)
@@ -93,7 +94,7 @@ When the data-merge pattern is used, the render must also produce the canonical 
 ### 4.4 Invariants
 
 - **Composition stays explicit.** `ki-env-binding` runs first, as this skill's declared dependency, then the chezmoi dotfiles criteria and the render criteria; the BINDCHEZ criteria check only the renderer-specific delta.
-- **The render criteria apply where MCP servers are rendered.** In a chezmoi repository that holds neither MCP render data nor the render partial, the data, partial and wiring criteria are not applicable; either one present brings all three into force.
+- **The render criteria apply wherever rendering is declared or found.** A repository that renders MCP servers declares it with `mcp_render = true` in `[skills.ki-repo-dotfiles-chezmoi]`, a fixed boolean key and never a subtable, under [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s configuration standard; `false` is the default. The declaration keeps the data, partial and wiring criteria in force when every piece of render evidence is missing. Without it, any one of MCP render data, the render partial or a target template that calls `template "mcp-servers-json"` brings all three into force, so a partial a target calls but the repository lacks is reported as missing. Only where none of these holds are the three not applicable.
 - **Edits flow through the selected source.** A hand-written rendered surface is drift; CONFORM changes the source or template and then applies chezmoi.
 - **External choices remain report-only.** The skill does not infer a data pattern, author a template, choose target surfaces, or launch chezmoi.
 - **Renderer scope stays local.** A non-chezmoi setup uses `ki-env-binding` with another renderer and does not install this skill. Do not invent a renderer skill for every vendor/client combination.

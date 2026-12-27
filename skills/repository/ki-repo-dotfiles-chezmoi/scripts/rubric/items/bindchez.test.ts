@@ -62,15 +62,70 @@ test('an undeclared repository is not applicable to the render path and is not w
     expect(outcomes(context, code)[0]?.status).toBe('NOT_APPLICABLE')
 })
 
-test('a declared repository that renders no MCP servers is not applicable to the render checks', () => {
-  const repository = fixture()
+const renderNothing = (repository: string): void => {
   rmSync(join(repository, '.chezmoidata', 'mcps.yaml'))
   rmSync(join(repository, '.chezmoitemplates', 'mcp-servers-json.tmpl'))
+  writeFileSync(join(repository, 'dot_config', 'surface.json.tmpl'), '{"mcpServers": {}}\n')
+}
+const statuses = (context: RenderContext, codes: readonly string[]) =>
+  codes.map((code) => outcomes(context, code)[0]?.status)
+const RENDER_CHECKS = ['BINDCHEZ-3', 'BINDCHEZ-4', 'BINDCHEZ-5'] as const
+
+test('a declared repository that neither declares nor shows rendering is not applicable to the render checks', () => {
+  const repository = fixture()
+  renderNothing(repository)
   const context = renderOf(repository)
   expect(context.inUse).toBe(false)
   expect(outcomes(context, 'BINDCHEZ-1')[0]?.status).toBe('PASS')
-  for (const code of ['BINDCHEZ-3', 'BINDCHEZ-4', 'BINDCHEZ-5'])
-    expect(outcomes(context, code)[0]?.status).toBe('NOT_APPLICABLE')
+  expect(statuses(context, RENDER_CHECKS)).toEqual(['NOT_APPLICABLE', 'NOT_APPLICABLE', 'NOT_APPLICABLE'])
+})
+
+test('mcp_render = true keeps every render check in force with no render evidence at all', () => {
+  const repository = fixture()
+  renderNothing(repository)
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-dotfiles-chezmoi]\nmcp_render = true\n')
+  const context = renderOf(repository)
+  expect(context.declared).toBe(true)
+  expect(context.inUse).toBe(true)
+  expect(statuses(context, RENDER_CHECKS)).toEqual(['VIOLATION', 'VIOLATION', 'VIOLATION'])
+})
+
+test('mcp_render = false does not switch off render checks that evidence brings into force', () => {
+  const repository = fixture()
+  rmSync(join(repository, '.chezmoitemplates', 'mcp-servers-json.tmpl'))
+  writeFileSync(join(repository, '.ki.toml'), '[skills.ki-repo-dotfiles-chezmoi]\nmcp_render = false\n')
+  const context = renderOf(repository)
+  expect(context.declared).toBe(false)
+  expect(context.inUse).toBe(true)
+  expect(outcomes(context, 'BINDCHEZ-4')[0]?.status).toBe('VIOLATION')
+})
+
+test('the render partial alone brings the render checks into force', () => {
+  const repository = fixture()
+  rmSync(join(repository, '.chezmoidata', 'mcps.yaml'))
+  writeFileSync(join(repository, 'dot_config', 'surface.json.tmpl'), '{"mcpServers": {}}\n')
+  const context = renderOf(repository)
+  expect(context.inUse).toBe(true)
+  expect(statuses(context, RENDER_CHECKS)).toEqual(['VIOLATION', 'PASS', 'VIOLATION'])
+})
+
+test('a target calling a missing partial brings the render checks into force and reports the partial', () => {
+  const repository = fixture()
+  rmSync(join(repository, '.chezmoidata', 'mcps.yaml'))
+  rmSync(join(repository, '.chezmoitemplates', 'mcp-servers-json.tmpl'))
+  writeFileSync(
+    join(repository, 'dot_config', 'surface.json.tmpl'),
+    '{{ template "mcp-servers-json" (dict "client" "claude-code") }}\n'
+  )
+  const context = renderOf(repository)
+  expect(context.templates).toEqual([])
+  expect(context.callers).toEqual(['dot_config/surface.json.tmpl'])
+  expect(context.wiredTargets).toEqual([])
+  expect(context.inUse).toBe(true)
+  expect(statuses(context, RENDER_CHECKS)).toEqual(['VIOLATION', 'VIOLATION', 'VIOLATION'])
+  expect(outcomes(context, 'BINDCHEZ-5')).toEqual([
+    expect.objectContaining({ status: 'VIOLATION', subject: 'dot_config/surface.json.tmpl' })
+  ])
 })
 
 test('render data without the partial still warns on the missing partial', () => {

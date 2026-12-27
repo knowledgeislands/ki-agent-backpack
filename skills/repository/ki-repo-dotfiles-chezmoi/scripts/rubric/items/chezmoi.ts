@@ -7,17 +7,18 @@ const CHEZMOI_0: RubricItem<ChezmoiShapeContext> = {
   code: 'CHEZMOI-0',
   title: 'Repository declaration',
   description:
-    'Only a physical `[skills.ki-repo-dotfiles-chezmoi]` declaration selects this optional standard; detected chezmoi shape is coverage evidence for ki-repo.',
+    'Only a physical `[skills.ki-repo-dotfiles-chezmoi]` declaration selects this optional standard; detected chezmoi shape is coverage evidence for ki-repo. The table carries only documented keys, and `mcp_render` is a boolean.',
   sources: STANDARD,
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: 'Declare the selected standard through the repository configuration owner.'
+      guidance:
+        'Declare the selected standard through the repository configuration owner, and keep its table to documented keys.'
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ repository, repositoryState, applicable }) => {
+      run: ({ repository, repositoryState, applicable, unknownKeys, mcpRender }) => {
         if (repositoryState === 'absent')
           return [{ status: 'VIOLATION', message: 'The audit target does not exist.', subject: repository }]
         if (repositoryState === 'unsafe')
@@ -30,7 +31,30 @@ const CHEZMOI_0: RubricItem<ChezmoiShapeContext> = {
                 status: 'PASS',
                 message: '[skills.ki-repo-dotfiles-chezmoi] selects this standard.',
                 subject: '.ki.toml'
-              }
+              },
+              ...unknownKeys.map((key) => ({
+                status: 'VIOLATION' as const,
+                message: `[skills.ki-repo-dotfiles-chezmoi] carries \`${key}\`, which no standard of this skill documents.`,
+                subject: '.ki.toml'
+              })),
+              ...(mcpRender === undefined || typeof mcpRender === 'boolean'
+                ? []
+                : [
+                    {
+                      status: 'VIOLATION' as const,
+                      message: '`mcp_render` in [skills.ki-repo-dotfiles-chezmoi] must be a boolean.',
+                      subject: '.ki.toml'
+                    }
+                  ]),
+              ...(mcpRender === false
+                ? [
+                    {
+                      status: 'INFO' as const,
+                      message: '`mcp_render = false` restates the default and can be dropped.',
+                      subject: '.ki.toml'
+                    }
+                  ]
+                : [])
             ]
           : [
               {

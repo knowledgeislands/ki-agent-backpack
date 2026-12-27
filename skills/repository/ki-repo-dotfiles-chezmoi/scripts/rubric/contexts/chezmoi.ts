@@ -21,6 +21,10 @@ export type ChezmoiShapeContext = {
   repository: string
   repositoryState: RepositoryState
   applicable: boolean
+  /** Keys in `[skills.ki-repo-dotfiles-chezmoi]` that its standards do not document, sorted. */
+  unknownKeys: readonly string[]
+  /** The raw `mcp_render` value, `undefined` where the key is absent. */
+  mcpRender: unknown
   ignoreState: IgnoreState
   hasTemplateFiles: boolean
   hasTemplateSupport: boolean
@@ -121,8 +125,12 @@ const repositoryState = (repository: string): RepositoryState => {
   return state === 'directory' ? 'physical' : 'unsafe'
 }
 
-const hasDeclaration = (repository: string, state: RepositoryState): boolean => {
-  if (state !== 'physical' || pathState(join(repository, '.ki.toml')) !== 'file') return false
+/** The documented keys of `[skills.ki-repo-dotfiles-chezmoi]`: `mcp_render`, under the MCP rendering standard. */
+const KNOWN_KEYS = new Set(['mcp_render'])
+
+/** The skill's own `.ki.toml` table, or `undefined` where the declaration is absent or unreadable. */
+const declaration = (repository: string, state: RepositoryState): Record<string, unknown> | undefined => {
+  if (state !== 'physical' || pathState(join(repository, '.ki.toml')) !== 'file') return undefined
   try {
     const document = Bun.TOML.parse(readFileSync(join(repository, '.ki.toml'), 'utf8')) as Record<string, unknown>
     const skills = document.skills
@@ -130,9 +138,9 @@ const hasDeclaration = (repository: string, state: RepositoryState): boolean => 
       skills && typeof skills === 'object' && !Array.isArray(skills)
         ? (skills as Record<string, unknown>)['ki-repo-dotfiles-chezmoi']
         : undefined
-    return Boolean(table && typeof table === 'object' && !Array.isArray(table))
+    return table && typeof table === 'object' && !Array.isArray(table) ? (table as Record<string, unknown>) : undefined
   } catch {
-    return false
+    return undefined
   }
 }
 
@@ -289,7 +297,8 @@ export const createChezmoiSession = ({
 }: RubricContextOptions): RubricSession<ChezmoiRubricContext> => {
   const root = resolve(repository)
   const state = repositoryState(root)
-  const applicable = hasDeclaration(root, state)
+  const table = declaration(root, state)
+  const applicable = table !== undefined
   const ignorePath = join(root, '.chezmoiignore')
   const rawIgnoreState = pathState(ignorePath)
   const ignoreState: IgnoreState =
@@ -300,6 +309,10 @@ export const createChezmoiSession = ({
     repository: root,
     repositoryState: state,
     applicable,
+    unknownKeys: Object.keys(table ?? {})
+      .filter((key) => !KNOWN_KEYS.has(key))
+      .sort(),
+    mcpRender: table?.mcp_render,
     ignoreState,
     hasTemplateFiles: templates.files,
     hasTemplateSupport: templates.support,
@@ -329,7 +342,7 @@ export const createChezmoiSession = ({
       scripts: applicable ? inspectHeaders(root, state) : []
     },
     review: { repository: root, applicable },
-    render: renderContext(root, state, applicable)
+    render: renderContext(root, state, applicable, table?.mcp_render === true)
   }
   return {
     subjects: [

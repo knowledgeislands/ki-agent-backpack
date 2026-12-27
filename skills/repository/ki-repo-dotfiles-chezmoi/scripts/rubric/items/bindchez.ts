@@ -11,7 +11,7 @@ const UNDECLARED = {
 const NOT_RENDERING = {
   status: 'NOT_APPLICABLE',
   message:
-    'The repository renders no MCP servers through chezmoi: it holds neither MCP render data nor the render partial.'
+    'The repository renders no MCP servers through chezmoi: it does not set `mcp_render`, and holds no MCP render data, render partial or target calling it.'
 } as const
 
 const BINDCHEZ_1: RubricItem<RenderContext> = {
@@ -28,24 +28,8 @@ const BINDCHEZ_1: RubricItem<RenderContext> = {
     },
     audit: {
       phase: 'PREPARE',
-      run: ({ repository, repositoryState, applicable, unsafePaths }) => {
+      run: ({ repository, applicable, unsafePaths }) => {
         if (!applicable) return [UNDECLARED]
-        if (repositoryState === 'absent')
-          return [
-            {
-              status: 'VIOLATION',
-              message: 'The targeted chezmoi source repository does not exist.',
-              subject: repository
-            }
-          ]
-        if (repositoryState === 'unsafe')
-          return [
-            {
-              status: 'VIOLATION',
-              message: 'The targeted chezmoi source repository is not a physical directory.',
-              subject: repository
-            }
-          ]
         return unsafePaths.length
           ? unsafePaths.map((path) => ({
               status: 'VIOLATION' as const,
@@ -99,10 +83,8 @@ const BINDCHEZ_3: RubricItem<RenderContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ repositoryState, applicable, inUse, data }) => {
+      run: ({ applicable, inUse, data }) => {
         if (!applicable) return [UNDECLARED]
-        if (repositoryState !== 'physical')
-          return [{ status: 'NOT_APPLICABLE', message: 'The chezmoi source repository is not safely inspectable.' }]
         if (!inUse) return [NOT_RENDERING]
         if (!data.length)
           return [
@@ -139,10 +121,8 @@ const BINDCHEZ_4: RubricItem<RenderContext> = {
     remediation: { class: 'diagnostic', guidance: 'Add or correct the render partial through the repository owner.' },
     audit: {
       phase: 'INSPECT',
-      run: ({ repositoryState, applicable, inUse, templates }) => {
+      run: ({ applicable, inUse, templates }) => {
         if (!applicable) return [UNDECLARED]
-        if (repositoryState !== 'physical')
-          return [{ status: 'NOT_APPLICABLE', message: 'The chezmoi source repository is not safely inspectable.' }]
         if (!inUse) return [NOT_RENDERING]
         return templates.length
           ? templates.map((path) => ({
@@ -169,15 +149,19 @@ const BINDCHEZ_5: RubricItem<RenderContext> = {
     },
     audit: {
       phase: 'DERIVED',
-      run: ({ repositoryState, applicable, inUse, wiredTargets }) => {
+      run: ({ applicable, inUse, callers, wiredTargets }) => {
         if (!applicable) return [UNDECLARED]
-        if (repositoryState !== 'physical')
-          return [{ status: 'NOT_APPLICABLE', message: 'The chezmoi source repository is not safely inspectable.' }]
         if (!inUse) return [NOT_RENDERING]
-        return wiredTargets.length
-          ? wiredTargets.map((path) => ({
-              status: 'PASS' as const,
-              message: 'A surface target references the render template.',
+        if (wiredTargets.length)
+          return wiredTargets.map((path) => ({
+            status: 'PASS' as const,
+            message: 'A surface target references the render template.',
+            subject: path
+          }))
+        return callers.length
+          ? callers.map((path) => ({
+              status: 'VIOLATION' as const,
+              message: 'The surface target calls mcp-servers-json, but no render partial of that name exists.',
               subject: path
             }))
           : [{ status: 'VIOLATION', message: 'No surface target template references mcp-servers-json.' }]

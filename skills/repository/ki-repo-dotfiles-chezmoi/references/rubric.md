@@ -31,8 +31,8 @@ Line-by-line criteria for auditing ki-repo-dotfiles-chezmoi. Classifications are
 
 Required repository-shape files and template support.
 
-- **CHEZMOI-0 [M] — Repository declaration** — Only a physical `[skills.ki-repo-dotfiles-chezmoi]` declaration selects this optional standard; detected chezmoi shape is coverage evidence for ki-repo. (standard-chezmoi-dotfiles.md)
-  - _Remediation:_ diagnostic — Declare the selected standard through the repository configuration owner.
+- **CHEZMOI-0 [M] — Repository declaration** — Only a physical `[skills.ki-repo-dotfiles-chezmoi]` declaration selects this optional standard; detected chezmoi shape is coverage evidence for ki-repo. The table carries only documented keys, and `mcp_render` is a boolean. (standard-chezmoi-dotfiles.md)
+  - _Remediation:_ diagnostic — Declare the selected standard through the repository configuration owner, and keep its table to documented keys.
 - **CHEZMOI-1 [M] — Managed ignore file** — A physical `.chezmoiignore` exists at the repository root. (standard-chezmoi-dotfiles.md)
   - _Remediation:_ automatic
 - **CHEZMOI-2 [M] — Template support directory** — When `*.tmpl` files exist, a physical `.chezmoidata/` or `.chezmoitemplates/` also exists. (standard-chezmoi-dotfiles.md)

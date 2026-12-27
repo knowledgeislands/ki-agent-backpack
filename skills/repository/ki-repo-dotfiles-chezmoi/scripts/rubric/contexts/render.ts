@@ -5,15 +5,19 @@ import { readSource, type SourceState } from '../../shared/binding.ts'
 export type RenderDataEvidence = { path: string; pattern: 'data-merge' | 'managed-source'; source: SourceState }
 /**
  * The MCP render path's evidence, under the MCP rendering standard. `applicable` is the skill's own declaration;
- * `inUse` is whether the repository renders MCP servers at all, shown by render data or the render partial.
+ * `declared` is its `mcp_render` key; `inUse` is whether the render checks apply: rendering declared, or found
+ * through render data, the render partial or a target that calls it.
  */
 export type RenderContext = {
   repository: string
   repositoryState: 'absent' | 'physical' | 'unsafe'
   applicable: boolean
+  declared: boolean
   inUse: boolean
   data: readonly RenderDataEvidence[]
   templates: readonly string[]
+  /** Target templates that call the partial by either name, whether or not the partial exists. */
+  callers: readonly string[]
   wiredTargets: readonly string[]
   unsafePaths: readonly string[]
 }
@@ -22,20 +26,12 @@ const physical = (path: string): boolean =>
   existsSync(path) && lstatSync(path).isFile() && !lstatSync(path).isSymbolicLink()
 const callsPartial = (content: string, partial: string): boolean =>
   new RegExp(`{{-?\\s*template\\s+${JSON.stringify(partial)}\\s+[^}]+-?}}`).test(content)
+const PARTIAL_NAMES = ['mcp-servers-json', 'mcp-servers-json.tmpl'] as const
 
-const inspectRender = (repository: string): Omit<RenderContext, 'applicable' | 'inUse'> => {
-  if (!existsSync(repository))
-    return { repository, repositoryState: 'absent', data: [], templates: [], wiredTargets: [], unsafePaths: [] }
-  const rootState = lstatSync(repository)
-  if (!rootState.isDirectory() || rootState.isSymbolicLink())
-    return {
-      repository,
-      repositoryState: 'unsafe',
-      data: [],
-      templates: [],
-      wiredTargets: [],
-      unsafePaths: [repository]
-    }
+type RenderEvidence = Pick<RenderContext, 'data' | 'templates' | 'callers' | 'wiredTargets' | 'unsafePaths'>
+
+// Only a declared skill is walked, and a declaration is read only from a physical repository directory.
+const inspectRender = (repository: string): RenderEvidence => {
   const data: RenderDataEvidence[] = [],
     templates: string[] = [],
     targets: { path: string; content: string }[] = [],
@@ -89,39 +85,45 @@ const inspectRender = (repository: string): Omit<RenderContext, 'applicable' | '
     }
   }
   walk(repository)
-  const wiredTargets = targets
-    .filter(({ content }) => templates.some((path) => callsPartial(content, path.slice('.chezmoitemplates/'.length))))
-    .map(({ path }) => path)
-    .sort()
+  const calling = (names: readonly string[]) =>
+    targets
+      .filter(({ content }) => names.some((name) => callsPartial(content, name)))
+      .map(({ path }) => path)
+      .sort()
   return {
-    repository,
-    repositoryState: 'physical',
     data: data.sort((left, right) => left.path.localeCompare(right.path)),
     templates: templates.sort(),
-    wiredTargets,
+    callers: calling(PARTIAL_NAMES),
+    wiredTargets: calling(templates.map((path) => path.slice('.chezmoitemplates/'.length))),
     unsafePaths: [...new Set(unsafePaths)].sort()
   }
 }
 /**
  * Gathers the render path's evidence once for the session. An undeclared skill walks nothing, since every render
- * criterion reports not applicable there.
+ * criterion reports not applicable there. The render checks apply where `mcp_render` declares rendering or the
+ * walk finds render data, the partial or a target calling it, so a declared or called partial that is missing
+ * is reported rather than read as a repository that renders nothing.
  */
 export const renderContext = (
   repository: string,
   repositoryState: RenderContext['repositoryState'],
-  applicable: boolean
+  applicable: boolean,
+  declared: boolean
 ): RenderContext => {
   if (!applicable)
     return {
       repository,
       repositoryState,
       applicable,
+      declared: false,
       inUse: false,
       data: [],
       templates: [],
+      callers: [],
       wiredTargets: [],
       unsafePaths: []
     }
   const evidence = inspectRender(repository)
-  return { ...evidence, applicable, inUse: evidence.data.length > 0 || evidence.templates.length > 0 }
+  const found = evidence.data.length > 0 || evidence.templates.length > 0 || evidence.callers.length > 0
+  return { repository, repositoryState, applicable, declared, inUse: declared || found, ...evidence }
 }
