@@ -1,10 +1,30 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricContextOptions } from '../../shared/rubric.ts'
 import { familyApplies, familyConfiguration } from '../contexts/runtimes.ts'
 import definition from './index.ts'
+
+// The Claude checker reads these from the process, so a test run inside a Claude session must not inherit them.
+const runtimeEnvironment = [
+  'CLAUDE_CODE_DISABLE_AUTO_MEMORY',
+  'CLAUDE_CONFIG_DIR',
+  'CLAUDE_CODE_PROJECT_DIR_NAME'
+] as const
+const originalEnvironment = Object.fromEntries(runtimeEnvironment.map((name) => [name, process.env[name]]))
+
+beforeEach(() => {
+  for (const name of runtimeEnvironment) delete process.env[name]
+})
+
+afterEach(() => {
+  for (const name of runtimeEnvironment) {
+    const value = originalEnvironment[name]
+    if (value === undefined) delete process.env[name]
+    else process.env[name] = value
+  }
+})
 
 const fixture = (runtimes: readonly string[] | null, configuration: Record<string, unknown> = {}) => {
   const root = tempDir('ki-env-housekeeping-session-')
