@@ -1537,6 +1537,99 @@ coverage-guides = false
     expect(accepted).toEqual([])
   })
 
+  test('asks each detected website implementation for its own selection, with its own opt-out', async () => {
+    const root = repository()
+    writeFileSync(join(root, 'eleventy.config.js'), 'export default {}\n')
+    mkdirSync(join(root, 'apps', 'site'), { recursive: true })
+    writeFileSync(join(root, 'apps', 'site', 'vite.config.ts'), 'export default {}\n')
+    writeFileSync(
+      join(root, 'apps', 'site', 'package.json'),
+      JSON.stringify({ dependencies: { react: '^19.0.0' }, devDependencies: { vite: '^7.0.0' } })
+    )
+    const content = expect.objectContaining({
+      level: 'FAIL',
+      message: expect.stringContaining('declares no implementation = "content" under [skills.ki-repo-website]')
+    })
+    const interactive = expect.objectContaining({
+      level: 'FAIL',
+      message: expect.stringContaining('declares no implementation = "interactive" under [skills.ki-repo-website]')
+    })
+    const coverage = async (configuration: string) => {
+      writeFileSync(join(root, '.ki.toml'), configuration)
+      return (await collectAuditFindings([root])).findings.filter((finding) => finding.code === 'COV-1')
+    }
+
+    // Without the core table, each signal is reported beside the core's own.
+    const missing = await coverage('[skills.ki-repo]\n')
+    expect(missing).toContainEqual(expect.objectContaining({ message: expect.stringContaining('ki-website (') }))
+    expect(missing).toContainEqual(content)
+    expect(missing).toContainEqual(interactive)
+
+    // The core table declared, each implementation covers only its own signal.
+    const asContent = await coverage('[skills.ki-repo]\n\n[skills.ki-repo-website]\nimplementation = "content"\n')
+    expect(asContent).not.toContainEqual(content)
+    expect(asContent).toContainEqual(interactive)
+    const asInteractive = await coverage(
+      '[skills.ki-repo]\n\n[skills.ki-repo-website]\nimplementation = "interactive"\n'
+    )
+    expect(asInteractive).toContainEqual(content)
+    expect(asInteractive).not.toContainEqual(interactive)
+    const unselected = await coverage('[skills.ki-repo]\n\n[skills.ki-repo-website]\n')
+    expect(unselected).toContainEqual(content)
+    expect(unselected).toContainEqual(interactive)
+
+    // A static stack selects neither implementation and stands in for both.
+    const staticStack = await coverage('[skills.ki-repo]\n\n[skills.ki-repo-website]\nstack = "static"\n')
+    expect(staticStack).not.toContainEqual(content)
+    expect(staticStack).not.toContainEqual(interactive)
+
+    // Each opt-out switches off only its own signal, and is a valid coverage key.
+    const checks = (key: string) =>
+      `[skills.ki-repo]\n\n[skills.ki-repo.checks]\n${key} = false\n\n[skills.ki-repo-website]\n`
+    for (const [key, off, on] of [
+      ['coverage-website-content', content, interactive],
+      ['coverage-website-interactive', interactive, content]
+    ] as const) {
+      writeFileSync(join(root, '.ki.toml'), checks(key))
+      const findings = (await collectAuditFindings([root])).findings
+      const cov = findings.filter((finding) => finding.code === 'COV-1')
+      expect(cov).not.toContainEqual(off)
+      expect(cov).toContainEqual(on)
+      expect(cov).toContainEqual(
+        expect.objectContaining({
+          message: `override: ki-${key.slice('coverage-'.length)} coverage not enforced for this repo`
+        })
+      )
+      expect(findings.filter((finding) => finding.code === 'CHECKS-1')).toEqual([])
+    }
+  })
+
+  test('guides a retired website implementation table to the core implementation key', async () => {
+    const root = repository()
+    writeFileSync(
+      join(root, '.ki.toml'),
+      '[skills.ki-repo]\n\n[skills.ki-repo-website-content]\nsites = ["apex"]\n\n[skills.ki-repo-website-interactive]\n'
+    )
+    const findings = (
+      await collectAuditFindings([root], undefined, [
+        { skill: 'ki-repo-website-content', successor: 'ki-repo-website' },
+        { skill: 'ki-repo-website-interactive', successor: 'ki-repo-website' }
+      ])
+    ).findings.filter((finding) => finding.code === 'STRUCT-2')
+    expect(findings).toContainEqual(
+      expect.objectContaining({
+        message: expect.stringContaining(
+          'set implementation = "content" under [skills.ki-repo-website], and move any sites subset there as implementation-sites'
+        )
+      })
+    )
+    expect(findings).toContainEqual(
+      expect.objectContaining({
+        message: expect.stringContaining('set implementation = "interactive" under [skills.ki-repo-website]')
+      })
+    )
+  })
+
   test('accepts a declared static stack as the website implementation', async () => {
     const root = repository()
     const struct4 = async () =>

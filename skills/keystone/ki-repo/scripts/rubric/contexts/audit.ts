@@ -816,6 +816,10 @@ type CoverageEntry = {
   backs?: (s: Signals) => boolean
   // The remedy a declared but unbacked table's warning names, in place of asking whether it is stale.
   unbacked?: string
+  // A selection within a declared table, in place of the table's presence: `declared` reads it, `governs`
+  // names what the signal detects and `missing` the declaration it expects. A selection has no stale-opt-in
+  // side, which the table's own entry carries.
+  selection?: { declared: (kiText: string) => boolean; governs: string; missing: string }
 }
 // A package repository holds `packages/<name>/` folders that ship their own lock tool (`tooling/lock.*`, or
 // `lock.*` beside the sources). A consumer holds a vendored copy of the same folder, lock tool included, but
@@ -895,6 +899,30 @@ const COVERAGE: CoverageEntry[] = [
     artifact: 'a content or app website implementation',
     detect: (s) => hasContentWebsite(s) || hasAppWebsite(s)
   },
+  // Each implementation signal also asks for its own selection, so a site built one way never passes under the
+  // other's. A declared static stack selects neither and stands in for both.
+  {
+    skill: 'website-content',
+    table: skillTable('ki-repo-website'),
+    artifact: 'eleventy.config.*',
+    detect: hasContentWebsite,
+    selection: {
+      declared: (kiText) => selectsWebsiteImplementation(kiText, 'content'),
+      governs: 'the content website implementation',
+      missing: 'implementation = "content" under [skills.ki-repo-website]'
+    }
+  },
+  {
+    skill: 'website-interactive',
+    table: skillTable('ki-repo-website'),
+    artifact: 'Vite config with React and Vite dependencies',
+    detect: hasAppWebsite,
+    selection: {
+      declared: (kiText) => selectsWebsiteImplementation(kiText, 'interactive'),
+      governs: 'the interactive website implementation',
+      missing: 'implementation = "interactive" under [skills.ki-repo-website]'
+    }
+  },
   {
     skill: 'website-cloudflare',
     table: skillTable('ki-repo-website-cloudflare'),
@@ -966,7 +994,7 @@ const LEGACY_WORKING_AREAS = ['+/_CHECKPOINTS/', '+/_THREADS/'] as const
 // A work package lives in the Cairn store; a `+/_WORK/` copy is out of place.
 const EARLIER_PACKAGE_AREA = '+/_WORK/'
 const COVERAGE_SKILLS = new Set(COVERAGE.map((c) => c.skill))
-export const detectedCoverageSkills = (): readonly string[] => COVERAGE.map((entry) => entry.table).sort()
+export const detectedCoverageSkills = (): readonly string[] => [...new Set(COVERAGE.map((entry) => entry.table))].sort()
 /** A declared table for a retired skill the host skipped, with the skill that takes in its settings. */
 export type RetiredSkillTable = { readonly skill: string; readonly successor: string | null }
 // The retired skill tables the `ki` command skipped for this run. Its retired list is the one source of these
@@ -989,7 +1017,10 @@ const RETIRED_TABLE_GUIDANCE: Readonly<Record<string, string>> = {
   'ki-env-tokenomics-chatgpt':
     '; where supported_runtimes does not declare chatgpt-codex, set chatgpt_evidence = true there instead',
   'ki-work-linear':
-    ', giving each setting the linear_ prefix and moving its lifecycle table to [skills.ki-work.linear_lifecycle]'
+    ', giving each setting the linear_ prefix and moving its lifecycle table to [skills.ki-work.linear_lifecycle]',
+  'ki-repo-website-content':
+    '; set implementation = "content" under [skills.ki-repo-website], and move any sites subset there as implementation-sites',
+  'ki-repo-website-interactive': '; set implementation = "interactive" under [skills.ki-repo-website]'
 }
 const retiredTableMessage = ({ skill, successor }: RetiredSkillTable): string =>
   successor === null
@@ -1049,7 +1080,7 @@ function declaredTables(text: string): Array<{ root: string; exact: boolean }> {
 
 const declaresTable = (kiText: string, table: string): boolean =>
   declaredTables(kiText).some(({ root }) => root === table)
-/** Whether `[skills.ki-repo-website]` declares `stack = "static"`, a plain static site with no purpose-specific implementation. */
+/** The value `[skills.ki-repo-website]` gives its `implementation` key, or `undefined` when it gives none. */
 const declaredWebsiteImplementation = (kiText: string): unknown => {
   try {
     const skills = (TOML.parse(kiText) as { skills?: Record<string, unknown> }).skills
@@ -1059,6 +1090,7 @@ const declaredWebsiteImplementation = (kiText: string): unknown => {
     return undefined
   }
 }
+/** Whether `[skills.ki-repo-website]` declares `stack = "static"`, a plain static site with no purpose-specific implementation. */
 const declaresStaticWebsiteStack = (kiText: string): boolean => {
   try {
     const skills = (TOML.parse(kiText) as { skills?: Record<string, unknown> }).skills
@@ -1068,6 +1100,10 @@ const declaresStaticWebsiteStack = (kiText: string): boolean => {
     return false
   }
 }
+/** Whether `[skills.ki-repo-website]` selects `implementation`, or declares the static stack that selects none. */
+const selectsWebsiteImplementation = (kiText: string, implementation: string): boolean =>
+  declaresTable(kiText, skillTable('ki-repo-website')) &&
+  (declaresStaticWebsiteStack(kiText) || declaredWebsiteImplementation(kiText) === implementation)
 export const declaresRootTable = (kiText: string, table: string): boolean =>
   declaredTables(kiText).some(({ root, exact }) => root === table && exact)
 
@@ -1429,15 +1465,17 @@ async function auditRepo(
     const text = kiText ?? ''
     for (const c of COVERAGE) {
       if (!enforced(`coverage-${c.skill}`)) continue
-      const declared = declaresTable(text, c.table)
+      const declared = c.selection ? c.selection.declared(text) : declaresTable(text, c.table)
       const detected = c.detect(signals)
       const backed = detected || (c.backs?.(signals) ?? false)
       if (detected && !declared)
         fail(
           'COV-1',
-          `looks governed by ki-${c.skill} (${c.artifact}) but declares no [skills.${c.table}] — opt in, or set coverage-${c.skill} = false`
+          c.selection
+            ? `looks governed by ${c.selection.governs} (${c.artifact}) but declares no ${c.selection.missing} — opt in, or set coverage-${c.skill} = false`
+            : `looks governed by ki-${c.skill} (${c.artifact}) but declares no [skills.${c.table}] — opt in, or set coverage-${c.skill} = false`
         )
-      else if (declared && !backed && !requiredByDeclared(text, c.table))
+      else if (!c.selection && declared && !backed && !requiredByDeclared(text, c.table))
         warn(
           'COV-1',
           c.unbacked
