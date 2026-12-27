@@ -171,6 +171,10 @@ test('BUN-3 accepts the stricter 14-day release age as information, never a warn
   expect(inspectBunfigForRepair(strict).level).toBe('INFO')
   expect(inspectBunfig('[install]\nminimumReleaseAge = 2419200\n').level).toBe('WARN')
   expect(withReleaseAge(strict)).toBe('[install]\nminimumReleaseAge = 604800 # 7 days, in seconds\n')
+  // The 14-day scaffold's header comment moves with the value, and the rest of the file stays.
+  const scaffold =
+    '# Bun configuration for this repo. The release age is the ki-engineering\n# adoption window: Bun takes no release younger than 14 days.\n[install]\nminimumReleaseAge = 1209600 # 14 days, in seconds\n\n[test]\npreload = ["./tests/preload.ts"]\n'
+  expect(withReleaseAge(scaffold)).toBe(`${BUNFIG_TOML}\n[test]\npreload = ["./tests/preload.ts"]\n`)
 })
 
 test('BUN-3 conform sets the release age and keeps the rest of bunfig.toml', () => {

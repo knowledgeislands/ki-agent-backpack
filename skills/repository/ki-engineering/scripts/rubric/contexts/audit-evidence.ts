@@ -909,6 +909,11 @@ export const BUNFIG_TOML = `# Bun configuration for this repo. The release age i
 ${RELEASE_AGE_LINE}
 `
 
+// The header a 14-day bunfig.toml carries; a rewrite to the standard age replaces it with the value.
+const TOLERATED_BUNFIG_HEADER = `# Bun configuration for this repo. The release age is the ki-engineering
+# adoption window: Bun takes no release younger than 14 days.
+`
+
 const bunfigReleaseAge = (parsed: unknown): unknown => {
   const install = (parsed as { install?: unknown }).install
   return install && typeof install === 'object'
@@ -980,7 +985,12 @@ const rewriteReleaseAge = (source: string): string | undefined => {
   }
   if (bunfigReleaseAge(parsed) === MINIMUM_RELEASE_AGE_SECONDS) return undefined
   const line = RELEASE_AGE_LINE
-  const lines = source.replace(/\n*$/, '').split('\n')
+  const standardHeader = BUNFIG_TOML.slice(0, BUNFIG_TOML.indexOf('[install]'))
+  const lines = (
+    source.startsWith(TOLERATED_BUNFIG_HEADER) ? standardHeader + source.slice(TOLERATED_BUNFIG_HEADER.length) : source
+  )
+    .replace(/\n*$/, '')
+    .split('\n')
   const header = lines.findIndex((text) => /^\s*\[install\]\s*(?:#.*)?$/.test(text))
   if (header === -1) return `${lines.join('\n')}${lines.join('').trim() ? '\n\n' : ''}[install]\n${line}\n`
   const next = lines.findIndex((text, index) => index > header && /^\s*\[/.test(text))
