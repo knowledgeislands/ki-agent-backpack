@@ -15,7 +15,6 @@ Line-by-line criteria for auditing ki-env-housekeeping. Classifications are deri
 - [RUBRIC — Generated rubric publication](#rubric--generated-rubric-publication)
 - [HOUSE — Shared housekeeping](#house--shared-housekeeping)
 - [SELECT — Native-memory selection](#select--native-memory-selection)
-- [RUNTIME — Server-runtime boundary](#runtime--server-runtime-boundary)
 - [IDX — Index/file agreement](#idx--indexfile-agreement)
 - [FM — Frontmatter](#fm--frontmatter)
 - [LINK — Explicitly not checked](#link--explicitly-not-checked)
@@ -69,15 +68,6 @@ Evidence that bounds the local native-memory inspection.
   - _Remediation:_ diagnostic — Reconcile the KI lifecycle declaration with effective `claude-code` settings and environment overrides, then rerun audit.
 - **SELECT-2 [M] — Selected auto-memory directory and transition reconciled** — An existing selected memory directory warns unless KI policy explicitly enables auto-memory. Transition always warns, even without a directory. Review whether to opt in or reconcile existing learning before closing transition; the audit never creates, moves, or deletes memory files. (standard-runtime-claude-memory.md)
   - _Remediation:_ diagnostic — Review whether a project-scoped opt-in is intended; otherwise reconcile existing memory through repository or KB intake and retain files until approved.
-
-## RUNTIME — Server-runtime boundary
-
-→ [standard](standard-runtime-claude.md)
-
-Unavailable server state remains explicit in the local audit.
-
-- **RUNTIME-1 [M] — Server execution evidence is distinct** — This bounded local audit does not infer server registration, access exposure, or an executed server audit from a source payload or inventory declaration. Those runtime facts remain unavailable unless separately presented. (standard-runtime-claude.md)
-  - _Remediation:_ diagnostic — Obtain and report server registration, access exposure, and executed-audit evidence separately; do not treat source presence as runtime evidence.
 
 ## IDX — Index/file agreement
 

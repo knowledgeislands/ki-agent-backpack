@@ -47,10 +47,6 @@ export type ClaudeSelectionContext = {
   reconciliation: readonly AuditOutcome[]
 }
 
-export type ClaudeRuntimeContext = {
-  server: readonly AuditOutcome[]
-}
-
 export type ClaudeIndexContext = {
   exists: readonly AuditOutcome[]
   entriesResolve: readonly AuditOutcome[]
@@ -79,7 +75,6 @@ export type ClaudeDocContext = Record<never, never>
 export type ClaudeRubricContext = {
   rubric: RubricPublicationContext
   selection: ClaudeSelectionContext
-  runtime: ClaudeRuntimeContext
   index: ClaudeIndexContext
   frontmatter: ClaudeFrontmatterContext
   link: ClaudeLinkContext
@@ -411,12 +406,6 @@ const unavailableMemoryContext = (
       }),
       reconciliation
     },
-    runtime: {
-      server: notApplicable(
-        'No server registration, access exposure, or executed audit evidence is available to this bounded local session.',
-        selection.relativePath
-      )
-    },
     index: {
       exists: memory,
       entriesResolve: memory,
@@ -447,7 +436,6 @@ export const notApplicableClaudeContext = (
   return {
     rubric: { publication },
     selection: { selected: outcome, reconciliation: outcome },
-    runtime: { server: outcome },
     index: {
       exists: outcome,
       entriesResolve: outcome,
@@ -723,12 +711,6 @@ const projectContext = (
       }),
       reconciliation
     },
-    runtime: {
-      server: notApplicable(
-        'No server registration, access exposure, or executed audit evidence is available to this bounded local session.',
-        memoryRoot
-      )
-    },
     frontmatter: {
       present,
       namesMatch,
@@ -801,7 +783,7 @@ export const createClaudeSession = ({
           }
         : absentMemoryContext(selection, reconciliation, publication)
       : null
-  const memoryFamilies = ['SELECT', 'RUNTIME', 'IDX', 'FM', 'LINK', 'DOC']
+  const memoryFamilies = ['SELECT', 'IDX', 'FM', 'LINK', 'DOC']
 
   return {
     subjects: [

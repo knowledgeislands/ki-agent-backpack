@@ -270,12 +270,9 @@ describe('Claude runtime session', () => {
     const session = createClaudeSession(options(home, 'audit', { auto_memory: 'disabled' }))
     const context = memoryContext(session)
 
-    expect(session.subjects.find(({ families }) => families.includes('RUNTIME'))?.families).toContain('RUNTIME')
     expect(context.selection.selected[0]?.status).toBe('VIOLATION')
     expect(context.selection.selected[0]?.message).toContain('without a project-scoped opt-in')
     expect(context.index.exists[0]?.status).toBe('NOT_APPLICABLE')
-    expect(context.runtime.server[0]?.status).toBe('NOT_APPLICABLE')
-    expect(context.runtime.server[0]?.message).toContain('No server registration')
   })
 
   test('uses the documented default for a project-scoped opt-in', () => {

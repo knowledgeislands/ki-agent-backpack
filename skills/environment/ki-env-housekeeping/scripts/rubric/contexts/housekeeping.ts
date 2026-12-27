@@ -14,7 +14,7 @@ export type HousekeepingContext = {
   readonly codex: MemoryContext
 }
 
-const CLAUDE_FAMILIES = ['SELECT', 'RUNTIME', 'IDX', 'FM', 'LINK', 'DOC']
+const CLAUDE_FAMILIES = ['SELECT', 'IDX', 'FM', 'LINK', 'DOC']
 
 export const createHousekeepingSession = (options: RubricContextOptions): RubricSession<HousekeepingContext> => {
   const { repository, configuration, publication } = options

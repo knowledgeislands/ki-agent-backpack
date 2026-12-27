@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:30:00Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-status: in force
 ---
 
@@ -51,7 +51,7 @@ The state an agent host leaves on a machine, wherever the rule is the same for e
 | Term | Definition |
 | --- | --- |
 | **Native memory** | Notes an agent host keeps and loads on its own, outside the repository's reviewed guidance. **Standard:** this one, [4.1](#41-native-memory-policy) |
-| **Session source** | An agent host's own record of its sessions, read through a housekeeping server or the host's files. **Standard:** this one, [4.3](#43-session-sources) |
+| **Session source** | An agent host's own record of its sessions, read from the host's files. **Standard:** this one, [4.3](#43-session-sources) |
 | **Bounded evidence** | Evidence read only from the exact, selected location a rule names, never from a guessed or fallback path. **Standard:** this one, [4.4](#44-bounded-evidence-and-authority) |
 
 [Back to contents](#contents)
@@ -80,6 +80,6 @@ A session source stays read-only to housekeeping. Housekeeping keeps a content-m
 
 ### 4.4 Bounded evidence and authority
 
-The state housekeeping governs lives outside the repository's tree. A runtime reference's checks read it only from the exact location that reference's rules select; missing, unreadable or unsafe evidence is reported as unavailable, never replaced by another path. A server's source or inventory declaration proves neither registration nor access. Repairs change only what an already selected, bounded location holds; settings managed elsewhere, such as by chezmoi, are never changed as a repair; and deleting a session or other state needs separate, explicit authority each time. Rubric **HOUSE-4** reviews it.
+The state housekeeping governs lives outside the repository's tree. A runtime reference's checks read it only from the exact location that reference's rules select; missing, unreadable or unsafe evidence is reported as unavailable, never replaced by another path. Repairs change only what an already selected, bounded location holds; settings managed elsewhere, such as by chezmoi, are never changed as a repair; and deleting a session or other state needs separate, explicit authority each time. Rubric **HOUSE-4** reviews it.
 
 [Back to contents](#contents)

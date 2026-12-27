@@ -16,7 +16,7 @@ ki-document-type: mode@2026-11-17T00:55:00Z
 
 4. Apply the **[J]** items in [the rubric](rubric.md) by reading each memory file: Why/How-to-apply structure, absolute dates, CLAUDE.md-duplication candidates, neutral tone, staleness, and semantic index organisation.
 
-5. For sessions, artifacts, backups, plugins, and caches, report server state **unavailable** unless its registration, access exposure, and executed audit report are independently present. A source checkout or inventory declaration alone is not runtime evidence. Apply this skill's judgment only to that obtained report.
+5. For sessions, artifacts, backups, plugins, and caches, read the paths [the `claude` reference](standard-runtime-claude.md#412-the-domain) names directly and read-only, for counts, sizes and ages, and apply this skill's judgment. Report a missing, unreadable or out-of-bounds path as **unavailable**; never substitute another path.
 
 6. Report one findings table, mechanical evidence first and the judgment pass second.
 

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:30:00Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-status: in force
 ---
 
@@ -88,7 +88,7 @@ Use the provider-neutral lifecycle: **acquire → stage → harvest → durable 
 
 #### 4.1.2 The ChatGPT local store
 
-`mcp-housekeeping-chatgpt` exposes read-only `chatgpt_sessions_discover`, `chatgpt_sessions_list`, `chatgpt_session_read` and `chatgpt_sessions_checkpoint` over the configured installed-app store. Its `*.data` records are opaque: discovery returns identity, provenance, timestamps, size and hash; `read` returns exact bytes as base64 without claiming decoded conversation content. The MCP never writes KI state, changes the ChatGPT store, decrypts a private format, archives or deletes a source session.
+The installed app's local store is read directly and read-only. Its `*.data` records are opaque: a file read gives identity, provenance, timestamps, size and hash, and the exact bytes, never decoded conversation content. Reading never writes KI state, changes the ChatGPT store, decrypts a private format, archives or deletes a source session.
 
 Repository staging records the opaque source locator, timestamp, byte count and hash but does not commit the opaque payload bytes by default: they hold no readable knowledge and stay permanently recoverable from Git after a later deletion. Retain them only outside Git, in an explicitly approved source store, when the receiver has a justified need. Harbour's `ki-muninn chatgpt` commands own repository-context staging of a prepared capture.
 

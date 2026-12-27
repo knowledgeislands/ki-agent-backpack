@@ -7,7 +7,6 @@ import { INDEX } from './indexing.ts'
 import { LINK } from './link.ts'
 import { MEMORY } from './memory.ts'
 import { RUBRIC } from './publication.ts'
-import { RUNTIME } from './runtime.ts'
 import { STATE } from './safety.ts'
 import { SELECTION } from './selection.ts'
 
@@ -24,5 +23,5 @@ export default {
   concern: 'agent-host housekeeping: the shared rules and each runtime reference',
   scope: { kind: 'user-home', paths: ['.claude/projects'] },
   createSession: createHousekeepingSession,
-  families: [RUBRIC, HOUSE, SELECTION, RUNTIME, INDEX, FRONTMATTER, LINK, DOC, STATE, MEMORY]
+  families: [RUBRIC, HOUSE, SELECTION, INDEX, FRONTMATTER, LINK, DOC, STATE, MEMORY]
 } satisfies HousekeepingDefinition

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:30:00Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-status: in force
 ---
 
@@ -18,12 +18,12 @@ ki-status: in force
     - [4.1.1 What this reference owns](#411-what-this-reference-owns)
     - [4.1.2 The domain](#412-the-domain)
     - [4.1.3 The areas](#413-the-areas)
-    - [4.1.4 The skill and server pairing](#414-the-skill-and-server-pairing)
-    - [4.1.5 Native memory and server evidence](#415-native-memory-and-server-evidence)
+    - [4.1.4 How each area is checked](#414-how-each-area-is-checked)
+    - [4.1.5 Native memory and Headroom evidence](#415-native-memory-and-headroom-evidence)
 
 ## 1. Introduction
 
-The `claude` housekeeping standard, on the hygiene of accumulated `claude` state: what this skill governs, why, and how it splits work with the `mcp-housekeeping-claude` MCP server. The line-by-line checkable criteria are in [rubric.md](rubric.md); the memory area's file format is in [the auto-memory standard](standard-runtime-claude-memory.md). It is the `claude` delta to the rules every agent host shares in [the housekeeping standard](standard-housekeeping.md). The sources behind it are in [the sources file](sources.md).
+The `claude` housekeeping standard, on the hygiene of accumulated `claude` state: what this skill governs, why, and how each area is checked. The line-by-line checkable criteria are in [rubric.md](rubric.md); the memory area's file format is in [the auto-memory standard](standard-runtime-claude-memory.md). It is the `claude` delta to the rules every agent host shares in [the housekeeping standard](standard-housekeeping.md). The sources behind it are in [the sources file](sources.md).
 
 [Back to contents](#contents)
 
@@ -35,7 +35,7 @@ The state `claude` surfaces leave on a machine, outside any repository's tree.
 
 - Claude Desktop and Cowork sessions, Claude Code, and VSCode chat sessions.
 - Their sessions, artifacts and outputs, backups, plugins, project cache, native auto-memory and Headroom output.
-- The split between this skill and the `mcp-housekeeping-claude` server.
+- How each area is checked: the structured rubric, or judgment over read-only file reads.
 
 [Back to contents](#contents)
 
@@ -43,7 +43,6 @@ The state `claude` surfaces leave on a machine, outside any repository's tree.
 
 - **Not** a Knowledge Islands base's own memory cascade — a KB's root `admin/MEMORY.md` indexing its Pillars is KB content read at session start ([`ki-repo-kb`](../../../repository/ki-repo-kb/SKILL.md)'s MEM-2), not machine state.
 - **Not** the token cost of the standing-context surface — that is [`ki-env-tokenomics`](../../ki-env-tokenomics/SKILL.md), which measures what the loaded surface costs per turn rather than the hygiene of what accumulates on disk.
-- **Not** the MCP server's own code quality — that is [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md), which audits `mcp-housekeeping-claude` as server code.
 
 [Back to contents](#contents)
 
@@ -52,8 +51,7 @@ The state `claude` surfaces leave on a machine, outside any repository's tree.
 | Term | Definition |
 | --- | --- |
 | **Accumulated state** | What a `claude` surface leaves on the machine and lets build up: sessions, artifacts, backups, plugins, caches and auto-memory. **Standard:** this one, [4.1.2](#412-the-domain) |
-| **Mechanical arm** | What checks an area: the paired server's tools, or the skill's structured rubric. **Standard:** this one, [4.1.3](#413-the-areas) |
-| **Source payload** | The `mcp-housekeeping-claude` source checkout and its declared tools, which prove neither registration, access nor an executed audit. **Standard:** this one, [4.1.4](#414-the-skill-and-server-pairing) |
+| **Mechanical arm** | What checks an area: the skill's structured rubric, or judgment over read-only file reads. **Standard:** this one, [4.1.3](#413-the-areas) |
 
 [Back to contents](#contents)
 
@@ -63,13 +61,13 @@ The family's delta sits under its Runtime binding heading, as `ki-skills`' [guil
 
 ### 4.1 Runtime binding
 
-What this reference owns, the state the family's surfaces leave and its areas, the split with the paired server, and how native memory and server evidence are read.
+What this reference owns, the state the family's surfaces leave and its areas, how each area is checked, and how native memory and Headroom evidence are read.
 
 #### 4.1.1 What this reference owns
 
-This reference adds, to the rules every agent host shares in [the housekeeping standard](standard-housekeeping.md), Claude's own surfaces and controls: Claude Desktop / Cowork sessions, Claude Code (`~/.claude/`) and VSCode chat sessions, across **sessions**, **artifacts / outputs**, **backups**, **plugins**, **project cache** and **auto-memory**. The areas and the skill↔server pairing are in [4.1.3](#413-the-areas) and [4.1.4](#414-the-skill-and-server-pairing), the memory format in [the auto-memory standard](standard-runtime-claude-memory.md), the criteria in [the rubric](rubric.md) and the sources in [sources](sources.md). The standards embed the two canonical shapes (directory/index and frontmatter), so no separate exemplars file exists.
+This reference adds, to the rules every agent host shares in [the housekeeping standard](standard-housekeeping.md), Claude's own surfaces and controls: Claude Desktop / Cowork sessions, Claude Code (`~/.claude/`) and VSCode chat sessions, across **sessions**, **artifacts / outputs**, **backups**, **plugins**, **project cache** and **auto-memory**. The areas and how each is checked are in [4.1.3](#413-the-areas) and [4.1.4](#414-how-each-area-is-checked), the memory format in [the auto-memory standard](standard-runtime-claude-memory.md), the criteria in [the rubric](rubric.md) and the sources in [sources](sources.md). The standards embed the two canonical shapes (directory/index and frontmatter), so no separate exemplars file exists.
 
-The state lives outside the repo tree: under `~/.claude/`, `~/Library/Application Support/Claude/` and VSCode's `workspaceStorage/`. Repository audit covers only the selected repository's Claude project memory; the session, artifact and storage areas are machine-level and audited through the server.
+The state lives outside the repo tree: under `~/.claude/`, `~/Library/Application Support/Claude/` and VSCode's `workspaceStorage/`. Repository audit covers only the selected repository's Claude project memory; the session, artifact and storage areas are machine-level and reviewed by judgment over read-only file reads.
 
 #### 4.1.2 The domain
 
@@ -83,19 +81,19 @@ The state spans three surfaces on macOS:
 
 #### 4.1.3 The areas
 
-| Area                    | Coverage                                                        | Mechanical arm       |
-| ----------------------- | --------------------------------------------------------------- | -------------------- |
-| **Sessions**            | Stored session transcripts; obsolete or superseded sessions     | Server               |
-| **Artifacts / outputs** | Generated artifacts, uploads, and orphaned or oversized outputs | Server               |
-| **Backups**             | Automatic backups that multiply without bound                   | Server               |
-| **Plugins**             | Installed-plugin inventory and staleness                        | Server               |
-| **Project cache**       | Per-project caches and debug info                               | Server               |
-| **Native auto-memory**  | Selected local `memory/*.md` and `MEMORY.md` evidence           | Structured KI rubric |
-| **Headroom output**     | Rendered `headroom:learn` block, when present                   | Structured KI rubric |
+| Area                    | Coverage                                                        | Mechanical arm                |
+| ----------------------- | --------------------------------------------------------------- | ----------------------------- |
+| **Sessions**            | Stored session transcripts; obsolete or superseded sessions     | Judgment over read-only reads |
+| **Artifacts / outputs** | Generated artifacts, uploads, and orphaned or oversized outputs | Judgment over read-only reads |
+| **Backups**             | Automatic backups that multiply without bound                   | Judgment over read-only reads |
+| **Plugins**             | Installed-plugin inventory and staleness                        | Judgment over read-only reads |
+| **Project cache**       | Per-project caches and debug info                               | Judgment over read-only reads |
+| **Native auto-memory**  | Selected local `memory/*.md` and `MEMORY.md` evidence           | Structured KI rubric          |
+| **Headroom output**     | Rendered `headroom:learn` block, when present                   | Structured KI rubric          |
 
-#### 4.1.4 The skill and server pairing
+#### 4.1.4 How each area is checked
 
-The mechanical arm is split by area, on one principle: **the skill is the standard and the judgment; the server is the tools.**
+The mechanical arm is split by area: the structured rubric checks native memory and Headroom output, and judgment covers the rest from read-only file reads.
 
 - **Native memory** is checked by the skill's own structured rubric, under these conditions:
   - KI defaults agent-local auto-memory off and declares a per-repository transition while existing notes are reconciled.
@@ -104,14 +102,12 @@ The mechanical arm is split by area, on one principle: **the skill is the standa
   - Malformed settings and unsupported or out-of-bounds directory evidence fail closed: a malformed or unprovable selection fails, and no unvalidated or out-of-bounds memory directory is inspected.
   - Symlinks and foreign project memory are never followed or enumerated.
 - **Headroom output** is a separate rendered-file concern. Its markers and generation date can be checked locally, but they do not establish a Headroom version, installation, database, or executed learn operation.
-- For **every other area**, the state lives in macOS application-support paths that may need dedicated, access-gated filesystem tools. The paired **`mcp-housekeeping-claude`** server is a source payload, not a claimed current runtime: source checkout, inventory declaration, client registration, access exposure, and executed audit are separate evidence. The skill reads a separately obtained audit report and applies judgment; it never re-implements the tools.
+- For **every other area**, the state lives in the macOS paths [4.1.2](#412-the-domain) names. The skill has no mechanical check there: an agent reads those paths directly and read-only, for counts, sizes and ages, and applies judgment. A path that is missing, unreadable or outside those locations is reported unavailable. Reading never moves, rewrites or deletes anything.
 
-The server is governed as an MCP server by `ki-repo-mcp`; this skill is its standard-and-judgment counterpart. Neither owns the other: the server ships tools with no opinion on when to use them; the skill holds the opinion and no tools beyond the memory checker.
-
-#### 4.1.5 Native memory and server evidence
+#### 4.1.5 Native memory and Headroom evidence
 
 1. **Native memory** — a repository declares `auto_memory = "disabled"`, separate from Claude's boolean `autoMemoryEnabled`; the checker resolves user, project and project-local settings plus the auto-memory environment override. Under that policy the index and file criteria are **NA** and SELECT-1 and SELECT-2 carry the selection findings; a selected memory directory that still exists warns, Claude memory still switched on fails selection, and omitting the value fails. The transition and enabled cases are in [the auto-memory standard](standard-runtime-claude-memory.md).
-2. **Headroom output and every other area** — a `headroom:learn` block is rendered-file evidence only; it proves no Headroom database, version, installation or executed learn action. The paired **`mcp-housekeeping-claude`** server is a separate tool source: a source checkout or inventory declaration proves no registration, access exposure or executed audit. Apply judgment only to independently obtained server audit evidence; never re-implement those tools.
+2. **Headroom output** — a `headroom:learn` block is rendered-file evidence only; it proves no Headroom database, version, installation or executed learn action.
 
 Readable session capture belongs to [`ki-acquire`](../../../keystone/ki-acquire/SKILL.md); the lead's [session-source rule](standard-housekeeping.md#43-session-sources) applies. This skill keeps content-minimised inventory, local memory and separately authorised storage cleanup. Markdown formatting goes to [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md). The local [`ki-skills`](../../../keystone/ki-skills/SKILL.md) `rubric` shared module is compile-time packaging, not a governance dependency. Checked doctrines are the systems' own universal instructions, never one user's private `~/.claude/CLAUDE.md`.
 

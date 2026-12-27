@@ -24,7 +24,7 @@ The state lives outside the repository's tree, so every check reads only the exa
 
 ## Runtime bindings
 
-- **`claude`, for `claude-code`:** [the state reference](references/standard-runtime-claude.md) for Claude Desktop and Cowork sessions, Claude Code and VSCode chat sessions, their areas and the split with the paired `mcp-housekeeping-claude` server; [the native-memory reference](references/standard-runtime-claude-memory.md) for Claude auto-memory, its selection and repair boundary, and Headroom output. Override with `claude_auto_memory`.
+- **`claude`, for `claude-code`:** [the state reference](references/standard-runtime-claude.md) for Claude Desktop and Cowork sessions, Claude Code and VSCode chat sessions, their areas and how each is checked; [the native-memory reference](references/standard-runtime-claude-memory.md) for Claude auto-memory, its selection and repair boundary, and Headroom output. Override with `claude_auto_memory`.
 - **`chatgpt`, for `chatgpt-codex`:** [the state reference](references/standard-runtime-chatgpt.md) for the opaque ChatGPT local store and exact, content-minimised Codex session inventory with reviewed deletion through the experimental app-server adapter, `scripts/app-server.ts`; [the native-memory reference](references/standard-runtime-chatgpt-memory.md) for Codex local memory. Override with `chatgpt_auto_memory`.
 
 Run `ki repo educate --skill ki-env-housekeeping` to declare the repository's bounded user-home evidence; add it with `ki skill add ki-env-housekeeping` when it should also be installed for every supported agent. User activation installs a skill only; it does not audit or conform it.
@@ -32,7 +32,7 @@ Run `ki repo educate --skill ki-env-housekeeping` to declare the repository's bo
 ## Boundaries
 
 - **[`ki-acquire`](../../keystone/ki-acquire/SKILL.md)** owns capturing a session's knowledge; full-session import is an owner-selected exception there, never routine housekeeping. Its [`chatgpt` provider reference](../../keystone/ki-acquire/references/standard-provider-chatgpt.md) owns readable `chatgpt` conversation acquisition.
-- **[`ki-env-tokenomics`](../ki-env-tokenomics/SKILL.md)** owns context budgets; **[`ki-env-binding`](../ki-env-binding/SKILL.md)** owns MCP configuration; **[`ki-repo-kb`](../../repository/ki-repo-kb/SKILL.md)** owns a knowledge base's own structure, and **[`ki-repo-mcp`](../../repository/ki-repo-mcp/SKILL.md)** a housekeeping server's code.
+- **[`ki-env-tokenomics`](../ki-env-tokenomics/SKILL.md)** owns context budgets; **[`ki-env-binding`](../ki-env-binding/SKILL.md)** owns MCP configuration; and **[`ki-repo-kb`](../../repository/ki-repo-kb/SKILL.md)** owns a knowledge base's own structure.
 - **[`ki-env`](../../keystone/ki-env/SKILL.md)** leads the Environment guild this family belongs to.
 
 ## Operating modes
@@ -41,7 +41,7 @@ For `help`, `-h`, `?` or no recognised mode, explain the shared rules, the runti
 
 | Mode | What it does |
 | --- | --- |
-| AUDIT | Run `ki repo audit --skill ki-env-housekeeping`, then review the evidence against the shared rules and each declared runtime's reference; machine-level server state is unavailable unless separately evidenced. Procedure in [mode-audit.md](references/mode-audit.md). |
+| AUDIT | Run `ki repo audit --skill ki-env-housekeeping`, then review the evidence against the shared rules and each declared runtime's reference; machine-level session and storage areas are reviewed by judgment over read-only file reads. Procedure in [mode-audit.md](references/mode-audit.md). |
 | CONFORM | No shared conform action: each runtime proposes only the safe repairs its host allows, and deletion always needs separate, explicit authority. Procedure in [mode-conform.md](references/mode-conform.md). |
 | EDUCATE | Explain the native-memory policy values, where durable learning goes, and why session sources stay read-only, then each declared runtime's surfaces. Explain the opaque ChatGPT store, shared Codex memory store, four comparable provider operations, exact Codex session identity and deletion boundary, default exclusion of opaque payload bytes from Git, and the separation of provider reads from KI staging and harvest. |
 | REFRESH | Writes only in the canonical `ki-agent-backpack` repository; from an installed copy, stop and redirect there. Procedure in [mode-refresh.md](references/mode-refresh.md). |

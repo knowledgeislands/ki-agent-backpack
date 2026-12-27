@@ -59,7 +59,6 @@ describe('ki-env-housekeeping rubric catalogue', () => {
       'RUBRIC',
       'HOUSE',
       'SELECT',
-      'RUNTIME',
       'IDX',
       'FM',
       'LINK',
@@ -68,7 +67,7 @@ describe('ki-env-housekeeping rubric catalogue', () => {
       'MEMORY'
     ])
     const codes = definition.families.flatMap((family) => family.items.map((item) => item.code))
-    expect(codes).toHaveLength(33)
+    expect(codes).toHaveLength(32)
     expect(new Set(codes).size).toBe(codes.length)
     expect(codes.filter((code) => /^(?:RUBRIC|HOUSE|STATE|MEMORY)-/.test(code))).toEqual([
       'RUBRIC-1',
@@ -95,7 +94,6 @@ describe('ki-env-housekeeping rubric catalogue', () => {
     expect(Object.keys(await import('./doc.ts'))).toEqual(['DOC'])
     expect(Object.keys(await import('./publication.ts'))).toEqual(['RUBRIC'])
     expect(Object.keys(await import('./selection.ts'))).toEqual(['SELECTION'])
-    expect(Object.keys(await import('./runtime.ts'))).toEqual(['RUNTIME'])
     expect(Object.keys(await import('./memory.ts'))).toEqual(['MEMORY'])
     expect(Object.keys(await import('./safety.ts'))).toEqual(['STATE'])
   })
@@ -125,7 +123,7 @@ describe('ki-env-housekeeping composite session', () => {
       expect(session.subjects.map(({ families }) => families)).toEqual([
         ['RUBRIC'],
         ['HOUSE'],
-        ['SELECT', 'RUNTIME', 'IDX', 'FM', 'LINK', 'DOC'],
+        ['SELECT', 'IDX', 'FM', 'LINK', 'DOC'],
         ['STATE'],
         ['MEMORY']
       ])

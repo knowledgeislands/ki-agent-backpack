@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-27T09:30:00Z
+ki-revised: 2026-12-27T18:10:00Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -15,7 +15,6 @@ ki-refresh: external-spec · quarterly
     - [2.1.2 The `chatgpt` family](#212-the-chatgpt-family)
   - [2.2 Advisory](#22-advisory)
     - [2.2.1 Headroom](#221-headroom)
-    - [2.2.2 In-house tool repositories](#222-in-house-tool-repositories)
 - [3. Last review](#3-last-review)
   - [3.1 The shared rules](#31-the-shared-rules)
   - [3.2 The `claude` family](#32-the-claude-family)
@@ -23,13 +22,13 @@ ki-refresh: external-spec · quarterly
 
 ## 1. Introduction
 
-The sources behind [the housekeeping standard](standard-housekeeping.md), the runtime references for the `claude` family, [its state](standard-runtime-claude.md) and [its native memory](standard-runtime-claude-memory.md), and for the `chatgpt` family, [its state](standard-runtime-chatgpt.md) and [its native memory](standard-runtime-chatgpt-memory.md), and their [rubric](rubric.md). The shared rules follow no outside source of their own; each agent host's documentation is a source of its runtime reference. Recorded sources cover independent evidence surfaces (see [the server pairing](standard-runtime-claude.md#414-the-skill-and-server-pairing)): native Claude memory selection and loading, Headroom-rendered output and optional database operations, the `mcp-housekeeping-claude` source payload, and OpenAI's Codex documentation for the stable and experimental interfaces the adapter uses. A source record never proves a current server registration, access exposure, or executed audit. Mode REFRESH reads this file, compares the shared rules with both runtime references, and records what it checked in the [Last review](#3-last-review) block; update `last reviewed` on every REFRESH, whether or not anything changed.
+The sources behind [the housekeeping standard](standard-housekeeping.md), the runtime references for the `claude` family, [its state](standard-runtime-claude.md) and [its native memory](standard-runtime-claude-memory.md), and for the `chatgpt` family, [its state](standard-runtime-chatgpt.md) and [its native memory](standard-runtime-chatgpt-memory.md), and their [rubric](rubric.md). The shared rules follow no outside source of their own; each agent host's documentation is a source of its runtime reference. Recorded sources cover independent evidence surfaces (see [how each area is checked](standard-runtime-claude.md#414-how-each-area-is-checked)): native Claude memory selection and loading, Headroom-rendered output and optional database operations, and OpenAI's Codex documentation for the stable and experimental interfaces the adapter uses. Mode REFRESH reads this file, compares the shared rules with both runtime references, and records what it checked in the [Last review](#3-last-review) block; update `last reviewed` on every REFRESH, whether or not anything changed.
 
 [Back to contents](#contents)
 
 ## 2. Outside sources
 
-Claude Code's own documentation governs native memory selection, and OpenAI's own Codex documentation the Codex interfaces; Headroom and the paired server inform the rest.
+Claude Code's own documentation governs native memory selection, and OpenAI's own Codex documentation the Codex interfaces; Headroom informs the rest.
 
 ### 2.1 Authoritative
 
@@ -56,7 +55,7 @@ Claude Code's own documentation governs native memory selection, and OpenAI's ow
 
 ### 2.2 Advisory
 
-Headroom publishes no versioned schema for its rendered output, and the paired server is a source payload, so both inform rather than govern.
+Headroom publishes no versioned schema for its rendered output, so it informs rather than governs.
 
 #### 2.2.1 Headroom
 
@@ -64,14 +63,6 @@ Headroom publishes no versioned schema for its rendered output, and the paired s
 | --- | --- | --- |
 | [Headroom failure learning][headroom-learn] | The rendered `headroom:learn` block and its learn sweep | 2026-11-23 |
 | Recorded Headroom CLI evidence: tracked 0.31.0; installed 0.45.0 | Database selection and the `memory` and `learn` commands | 2026-11-23 |
-
-[Back to contents](#contents)
-
-#### 2.2.2 In-house tool repositories
-
-| Source | Informs | Last reviewed |
-| --- | --- | --- |
-| `@knowledgeislands/mcp-housekeeping-claude` source README + tool surface | The server's tools for the areas the skill does not check itself | 2026-11-23 |
 
 [Back to contents](#contents)
 
@@ -97,7 +88,6 @@ The review before, on 23 November 2026, re-fetched the three Claude Code pages a
 - Headroom's failure-learning page shows the learned-patterns block without the dated line that 0.45.0 still writes; the standard follows the installed writer until the two agree.
 - Whether the frontmatter kind is `type`, as the memory page names it, or `metadata.type`, as the checker requires; to check against a file Claude Code writes now. Claude Code 2.1.330 writes `metadata.type` and records `modified` under `metadata`.
 - A project path whose slug exceeds 200 characters: Claude Code shortens it and adds a hash the checker does not reproduce.
-- The server README and tool surface establish a source payload only. REFRESH must record registration, access exposure, and executed-audit evidence independently if a runtime claim is needed.
 - If Headroom ships a documented, versioned schema for `MEMORY.md` / frontmatter, replace its row with that URL and re-derive [the auto-memory standard](standard-runtime-claude-memory.md) and the checker from it directly.
 
 [headroom-learn]: https://docs.headroomlabs.ai/docs/failure-learning
