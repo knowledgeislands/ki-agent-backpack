@@ -43,7 +43,7 @@ The canonical MCP source and the vendor-neutral mcporter projection.
 ### 2.2 Out of scope
 
 - Runtime-native surfaces, compared across runtimes: Claude's JSON surfaces in the [`claude` runtime reference](standard-runtime-claude.md), and Codex's native TOML in the [`chatgpt` runtime reference](standard-runtime-chatgpt.md).
-- Rendering the source through chezmoi: [`ki-env-binding-chezmoi`](../../ki-env-binding-chezmoi/SKILL.md).
+- Rendering the source through chezmoi: [`ki-repo-dotfiles-chezmoi`](../../../repository/ki-repo-dotfiles-chezmoi/SKILL.md)'s [MCP rendering standard](../../../repository/ki-repo-dotfiles-chezmoi/references/standard-chezmoi-mcp-rendering.md).
 
 [Back to contents](#contents)
 
@@ -79,7 +79,7 @@ A 1Password reference is an exact `{ op: "op://..." }` mapping. Either definitio
 
 ### 4.2 Comparison and ownership
 
-`ki-env-binding` compares an explicitly selected, readable mcporter configuration with entries targeting `mcporter`; literal header values, OAuth markers, and lifecycle must match, an OAuth marker absent from the source staying absent from mcporter, while a secret-derived header value is checked only for non-empty presence and is never reported. Without that evidence, target and runtime parity are unavailable. The [`claude` runtime reference](standard-runtime-claude.md) owns Claude Code, Desktop, Cowork, and web convention, and the [`chatgpt` runtime reference](standard-runtime-chatgpt.md) native Codex TOML. A renderer such as `ki-env-binding-chezmoi` owns source-structure evidence, while render, apply, activation, and runtime health remain distinct evidence classes.
+`ki-env-binding` compares an explicitly selected, readable mcporter configuration with entries targeting `mcporter`; literal header values, OAuth markers, and lifecycle must match, an OAuth marker absent from the source staying absent from mcporter, while a secret-derived header value is checked only for non-empty presence and is never reported. Without that evidence, target and runtime parity are unavailable. The [`claude` runtime reference](standard-runtime-claude.md) owns Claude Code, Desktop, Cowork, and web convention, and the [`chatgpt` runtime reference](standard-runtime-chatgpt.md) native Codex TOML. A renderer such as `ki-repo-dotfiles-chezmoi`'s render path owns source-structure evidence, while render, apply, activation, and runtime health remain distinct evidence classes.
 
 [Back to contents](#contents)
 

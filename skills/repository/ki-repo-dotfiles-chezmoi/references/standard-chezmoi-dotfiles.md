@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:13:45Z
+ki-revised: 2026-12-27T09:29:04Z
 ki-status: in force
 ---
 
@@ -59,6 +59,8 @@ House conventions for structuring and operating a chezmoi source-state repositor
 - Portable Git and commit policy, including safe lock recovery: [`ki-git`](../../ki-git/SKILL.md).
 - Generic repository file-presence checks and the commit-gate hooks: [`ki-repo`](../../../keystone/ki-repo/SKILL.md).
 - Where reusable doctrine and personal guidance belong: [`ki-authoring`](../../../keystone/ki-authoring/SKILL.md)'s knowledge-promotion standard.
+- Rendering the canonical MCP source through chezmoi: this skill's [MCP rendering standard](standard-chezmoi-mcp-rendering.md).
+- Registering backpack hooks in runtime settings through chezmoi: this skill's [hook registration standard](standard-chezmoi-hook-registration.md).
 
 [Back to contents](#contents)
 
@@ -247,7 +249,7 @@ To review managed personal instructions section by section and verify affected s
 
 `ki-git` owns portable Git and commit policy, including safe lock recovery.
 
-Chezmoi's registration of backpack hooks in runtime settings belongs to `ki-env-binding-chezmoi`'s [hook registration standard](../../../environment/ki-env-binding-chezmoi/references/standard-chezmoi-hook-registration.md); this standard does not define Git hygiene or remove locks. Its physical-lock observation is scoped evidence for a chezmoi repository, not a portable Git policy.
+Chezmoi's registration of backpack hooks in runtime settings belongs to this skill's [hook registration standard](standard-chezmoi-hook-registration.md); this standard does not define Git hygiene or remove locks. Its physical-lock observation is scoped evidence for a chezmoi repository, not a portable Git policy.
 
 The chezmoi source declares no commit gate (`GIT-2`): it commits no `.githooks/` path and binds no `core.hooksPath`, so `ki-repo` `HOOK-1` to `HOOK-4` are not applicable to it. The dotfiles repository must have no hook. Its gate is the manual one its `AGENTS.md` names, the source's tests and focused audit, which a session runs before it commits ([ADR-KI-HARNESS-SKILLS-016](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-016-commit-gate-existence-and-content-are-owned-separately.md)).
 

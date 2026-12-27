@@ -26,7 +26,7 @@ The Cairn summit's skills review reviewed every guild and bottomed out all 66 sk
 
 - `ki-coordination` cut down: words cut hard, examples and detail moved into sub-documents so the skill and its output style reveal themselves progressively, one source for the output style, and the word-budget test sized to what is kept; `ki-delegation`'s background-run standard gets the same treatment.
 - The canonical hook headers' old asset paths for `ki-repo-project` and `ki-repo-homebrew-tap`, corrected in one sweep at the next hook-text change.
-- Rubric criteria for `ki-env-binding-chezmoi`'s hook-registration standard, at its next refresh.
+- Rubric criteria for `ki-repo-dotfiles-chezmoi`'s [hook registration standard](../../../skills/repository/ki-repo-dotfiles-chezmoi/references/standard-chezmoi-hook-registration.md), at its next refresh.
 - `packages-tessera` declaring `ki-design-system` once its design moves into `docs/design/design-system/`.
 
 It also takes the review's open questions PRUNE-NOASK, VOICE-NAME, NATTER-ROUTING, REVISED-UNTRAILED, TESSERA-DR-CODE, TESSERA-OVERLAY and TESSERA-LOCKED-COPIES, and the summit's regular activities, ironed out and registered under [`ki-work`'s recurring-work standard](../../../skills/keystone/ki-work/references/standard-recurring-work.md). The absence checks the summit's mechanical-checks work left open are carried by [Absence checks (`KI-HARNESS-GOV-299`)](KI-HARNESS-GOV-299-absence-checks.md), not here.

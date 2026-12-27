@@ -7,6 +7,7 @@ import type {
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { type RenderContext, renderContext } from './render.ts'
 
 const SKIP_DIRECTORIES = new Set(['.git', 'node_modules', '.ki', '.agents', '.claude'])
 const RECOGNISED_PREFIXES = ['executable_', 'symlink_', 'private_', 'readonly_', 'dot_', 'create_', 'modify_'] as const
@@ -79,6 +80,7 @@ export type ChezmoiRubricContext = {
   git: GitContext
   header: HeaderContext
   review: ReviewContext
+  render: RenderContext
 }
 
 const pathState = (path: string): 'missing' | 'file' | 'directory' | 'unsafe' => {
@@ -326,12 +328,25 @@ export const createChezmoiSession = ({
       applicable,
       scripts: applicable ? inspectHeaders(root, state) : []
     },
-    review: { repository: root, applicable }
+    review: { repository: root, applicable },
+    render: renderContext(root, state, applicable)
   }
   return {
     subjects: [
       {
-        families: ['CHEZMOI', 'BIN', 'GIT', 'HEADER', 'PATTERN', 'CONFIG', 'LAYER', 'SHELL', 'ETIQ', 'SYNC'],
+        families: [
+          'CHEZMOI',
+          'BIN',
+          'GIT',
+          'HEADER',
+          'PATTERN',
+          'CONFIG',
+          'LAYER',
+          'SHELL',
+          'ETIQ',
+          'SYNC',
+          'BINDCHEZ'
+        ],
         context: () => context,
         subject: root
       },

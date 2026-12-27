@@ -113,7 +113,7 @@ export const FUNCTIONAL_AREAS: readonly FunctionalArea[] = [
     groups: [
       {
         title: 'MCP binding',
-        skills: ['ki-env-binding', 'ki-env-binding-chezmoi']
+        skills: ['ki-env-binding']
       },
       { title: 'Tokenomics', skills: ['ki-env-tokenomics'] },
       {

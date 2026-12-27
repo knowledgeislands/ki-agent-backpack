@@ -58,7 +58,7 @@ Git and commit practice in every Knowledge Islands repository.
 
 - Each repository's GitHub configuration and branch-protection choice, and the committed hooks' existence, binding and frame: `ki-repo`.
 - The package-backed Commitlint dependencies, hook content and deterministic audit: [`ki-engineering`](../../ki-engineering/SKILL.md).
-- Hook payload sources under `hooks/`: the backpack; registering a hook in runtime settings: [`ki-env-binding-chezmoi`](../../../environment/ki-env-binding-chezmoi/SKILL.md).
+- Hook payload sources under `hooks/`: the backpack; registering a hook in runtime settings: [`ki-repo-dotfiles-chezmoi`](../../ki-repo-dotfiles-chezmoi/SKILL.md)'s [hook registration standard](../../ki-repo-dotfiles-chezmoi/references/standard-chezmoi-hook-registration.md).
 - The durable packet for one high-risk task-specific handoff: `ki-delegation`.
 
 [Back to contents](#contents)
@@ -89,7 +89,7 @@ It governs commit messages, branch-selection guidance, safe working hygiene, the
 
 `ki-repo` owns each repository's GitHub configuration and branch-protection choice.
 
-The backpack owns hook payload sources under `hooks/`; registering a hook in runtime settings belongs to `ki-env-binding-chezmoi`.
+The backpack owns hook payload sources under `hooks/`; registering a hook in runtime settings belongs to `ki-repo-dotfiles-chezmoi`.
 
 Neither owner transfers Git policy or hook-install authority to `ki-git`.
 
@@ -319,7 +319,7 @@ The adjacent run test proves this semantic contract.
 
 ### 4.8 Runtime binding and enforcement
 
-The backpack publishes hook payload sources; registering one in runtime settings belongs to `ki-env-binding-chezmoi`.
+The backpack publishes hook payload sources; registering one in runtime settings belongs to `ki-repo-dotfiles-chezmoi`.
 
 `ki-git` neither installs hooks nor writes runtime settings.
 

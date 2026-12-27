@@ -11,7 +11,7 @@ description: >
   Govern how agents reach KI tools and access: the portable MCP inventory in XDG `mcp-servers.yaml`, its
   schema, client targeting and mcporter drift; MCP drift on Claude Code, Claude Desktop and Codex `[mcp_servers]`
   surfaces, with Codex's merge-safe renderer, and claude.ai connector controls; and credential access through the
-  1Password cached reader and Cloudflare's `cf-token`. Use `ki-env-binding-chezmoi` for chezmoi rendering.
+  1Password cached reader and Cloudflare's `cf-token`. Use `ki-repo-dotfiles-chezmoi` for chezmoi rendering.
 argument-hint: 'audit [project] | conform [project] | help | educate [project] | refresh'
 ---
 
@@ -29,7 +29,7 @@ Run `ki repo audit --skill ki-env-binding --repo <project>`. It checks source va
 
 ### Mode CONFORM
 
-Run AUDIT first. Edit the canonical source, then use the renderer that owns the target: the runtime reference's native writer, or `ki-env-binding-chezmoi` for a chezmoi-rendered surface. The skill never hand-edits a rendered target, claims no package script and proposes no writes; registration, installation, activation and runtime health need separate authorised evidence, and hosted activation routes to the coordinator.
+Run AUDIT first. Edit the canonical source, then use the renderer that owns the target: the runtime reference's native writer, or `ki-repo-dotfiles-chezmoi`'s render path for a chezmoi-rendered surface. The skill never hand-edits a rendered target, claims no package script and proposes no writes; registration, installation, activation and runtime health need separate authorised evidence, and hosted activation routes to the coordinator.
 
 ### Mode EDUCATE
 
@@ -49,4 +49,4 @@ Each runtime family's surfaces belong in a runtime reference in this skill, its 
 
 - **`claude`:** [the binding reference](references/standard-runtime-claude.md) for Claude Code and Claude Desktop JSON definition comparison, the claude.ai web convention, Cowork's place and the order of enablement; [the connector reference](references/standard-runtime-claude-connectors.md) for the manual, report-only claude.ai connector levers. Knowledge Islands maintains no Cowork plugin projection.
 - **`chatgpt`:** [the binding reference](references/standard-runtime-chatgpt.md) for Codex TOML comparison, its merge boundary at `codex mcp add`, never a whole-file template or direct TOML rewrite, and the merge-safe renderer, `bun scripts/render-codex.ts --check [--source <path>]` to preview, then without `--check`.
-- [`ki-env-binding-chezmoi`](../ki-env-binding-chezmoi/SKILL.md) composes this skill with [`ki-repo-dotfiles-chezmoi`](../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) for a renderer-specific source-repository path.
+- [`ki-repo-dotfiles-chezmoi`](../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) depends on this skill and adds the chezmoi render path over it, a renderer-specific source-repository path.

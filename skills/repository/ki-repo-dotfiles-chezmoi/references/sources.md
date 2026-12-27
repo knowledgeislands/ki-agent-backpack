@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-02T10:46:41Z
+ki-revised: 2026-12-27T09:29:26Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -15,16 +15,18 @@ ki-refresh: external-spec · quarterly
     - [2.1.2 Format tooling](#212-format-tooling)
     - [2.1.3 House convention](#213-house-convention)
     - [2.1.4 Direct observation](#214-direct-observation)
+    - [2.1.5 Render path and hook registration](#215-render-path-and-hook-registration)
 - [3. Last review](#3-last-review)
 
 ## 1. Introduction
 
-The sources behind [the standard](standard-chezmoi-dotfiles.md), [the generated rubric](rubric.md) and its [rubric catalogue](../scripts/rubric/items/index.ts). Mode REFRESH re-fetches each source, diffs it against the standard and catalogue, bumps the `last reviewed` dates and refreshes the Last review block.
+The sources behind [the standard](standard-chezmoi-dotfiles.md), the [chezmoi MCP rendering standard](standard-chezmoi-mcp-rendering.md), the [chezmoi hook registration standard](standard-chezmoi-hook-registration.md), [the generated rubric](rubric.md) and its [rubric catalogue](../scripts/rubric/items/index.ts). Mode REFRESH re-fetches each source, diffs it against the standard and catalogue, bumps the `last reviewed` dates and refreshes the Last review block.
 
 Three kinds of claim carry different confidence:
 
 - **Tool-behaviour claims** (chezmoi behaviour and format-editor APIs) rest on the tools' official documentation: authoritative for the documented capability, not a guarantee that every real input round-trips byte-for-byte.
 - **House-convention claims** (the shell-loader and bin/env dispatcher patterns, the Pattern A/B decision rule, editor selection and verification policy, single-source multi-target templating, the agent-instruction layering split, audit-reporting etiquette) come from a **single anonymized case-study repo** (n=1), not a corpus as [`ki-repo`](../../../keystone/ki-repo/SKILL.md)'s standard was. Treat every `[J]` criterion in the rubric as provisional until more repos are audited and the pattern is confirmed to generalise.
+- **Render-path and hook-registration claims** rest on the house's own skills and the chezmoi source, listed in [2.1.5](#215-render-path-and-hook-registration). They track no external spec on a clock: they are re-anchored when the chezmoi render contract changes (the `mcp-servers-json` template shape, the `.chezmoidata` wiring, or the `chezmoi apply` behaviour), or when `ki-env-binding`'s contract moves.
 - **Directly observed claims** (that `chezmoi apply` replaces a target rather than editing it in place) rest on one measurement on one chezmoi version and platform, because the behaviour is undocumented. They are load-bearing for diagnosis, not correctness, and REFRESH re-measures them rather than re-fetching a page.
 
 [Back to contents](#contents)
@@ -42,7 +44,8 @@ Tool documentation, then the case study and measurements, each at the confidence
 | [Reference: source state attributes][attributes] | the `dot_`/`executable_`/`private_`/`.tmpl` naming-prefix system and the fixed prefix order | 2026-11-23 |
 | [Reference: `.chezmoiignore`][chezmoiignore] | ignore-file syntax, including negation-through-ignored-parents | 2026-11-23 |
 | [User guide: use scripts to perform actions][scripts] | `run_onchange_` script semantics — when chezmoi re-runs a script | 2026-11-23 |
-| [Reference: templating][templating] | `.chezmoidata`/`.chezmoitemplates`, Go-template rendering | 2026-11-23 |
+| [Reference: templating][templating] | `.chezmoidata`/`.chezmoitemplates`, Go-template rendering, and the template, data and partial semantics the render path rests on | 2026-11-23 |
+| [User guide: usage FAQ][apply] | the explicit preview and apply distinction | 2026-11-23 |
 | [CLI: `chezmoi doctor`][doctor] | built-in diagnostics | 2026-11-23 |
 | [CLI: `chezmoi status` / `managed` / `unmanaged`][status] | drift-checking commands | 2026-11-23 |
 | [CLI: `source-path` / `target-path`][source-path] | resolving between source and target paths | 2026-11-23 |
@@ -54,6 +57,7 @@ Tool documentation, then the case study and measurements, each at the confidence
 [doctor]: https://www.chezmoi.io/reference/commands/doctor/
 [status]: https://www.chezmoi.io/reference/commands/status/
 [source-path]: https://www.chezmoi.io/reference/commands/source-path/
+[apply]: https://www.chezmoi.io/user-guide/frequently-asked-questions/usage/
 
 [Back to contents](#contents)
 
@@ -108,10 +112,32 @@ Measured, not documented.
 
 [Back to contents](#contents)
 
+#### 2.1.5 Render path and hook registration
+
+The house's own skills and source behind the [MCP rendering](standard-chezmoi-mcp-rendering.md) and [hook registration](standard-chezmoi-hook-registration.md) standards.
+
+| Source | Governs | Last reviewed |
+| --- | --- | --- |
+| BIND — [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) skill | The renderer-neutral surface audit the render path composes (surfaces agree with the single source) | 2026-11-23 |
+| CHEZ — [the chezmoi dotfiles standard](standard-chezmoi-dotfiles.md) | The generic chezmoi source-repo rules the render path sits on (repo is conventional) | 2026-11-23 |
+| HOOKS — the backpack's `hooks/README.md` payload table and [`ki-repo-backpack`](../../ki-repo-backpack/SKILL.md)'s three-part hook model | The payloads this skill registers, each hook's runtime, event, matcher and timeout | 2026-11-23 |
+| PARTIALS — the chezmoi source's `.chezmoitemplates/*-hook-registrations-json`, their `.chezmoidata` hook entries and the Claude Code and Codex settings targets | The registration shape the hook standard describes, the Cairn presence and Headroom outside hooks among them | 2026-12-02 |
+| SRC — `~/.config/ki/mcp-servers.yaml` (canonical) + either `.chezmoidata/*mcp*` (data-merge pattern) or a plain managed source file applied verbatim to the canonical path (managed-source pattern) | The single source and the chezmoi data the render path reads | 2026-11-23 |
+| [ADR-KI-HARNESS-SKILLS-004](../../../../docs/decisions/ADR-KI-HARNESS-SKILLS-004-skills-must-be-valid-standalone.md) | Skills valid standalone: the render path composes `ki-env-binding` as a declared dependency, not a fork or a `--backend` flag, behind the [Chezmoi MCP rendering standard](standard-chezmoi-mcp-rendering.md) | 2026-11-24 |
+
+[Back to contents](#contents)
+
 ## 3. Last review
 
 23 November 2026: every documentation source and the case-study repository were re-read. The measured claims were not re-measured, since the installed chezmoi is still v2.74.1, the version measured. The chezmoi.io pages read as the standard says, releases up to v2.74.2 change no rule here, and the loader, `bin/`, templating and layering patterns stand. All 46 scripts HEADER-1 covered then carry the five-part header. HEADER-1 also covers `modify_` sources (§4.4 of the standard), and the five fragment bindings in the case-study repository carry the header too.
 
-**Watching:** a second and third chezmoi repository audited against the skill, to confirm or narrow every `[J]` criterion; and the measured claims on another platform or a materially newer chezmoi.
+The render path and hook registration sources were reviewed on 23 November 2026. chezmoi has moved from 2.72 to 2.74.2, with 2.74.1 installed, and none of its changes touches `.chezmoitemplates` partials, `.chezmoidata` merging or the `diff`-then-`apply` split, so the templating and usage pages still say what the standards rest on. The chezmoi source uses the data-merge pattern, with `KI_MCP_SOURCE` set to the `.chezmoidata` file as the rendering standard's explicit binding allows, and its client tokens and hook partials still match `ki-env-binding`'s four tokens and the backpack's payload table. On 2 December 2026 the hook standard took in the outside hooks the partials register, the Cairn presence hook (`presence-hook-registrations-json`, `presenceHook` data) and Headroom's (`headroom-hook-registrations-json`, `headroomHook` data), both Claude Code only, under its rules 1, 4 and 6.
+
+**Watching:**
+
+- **Case-study breadth** — a second and third chezmoi repository audited against the skill, to confirm or narrow every `[J]` criterion; and the measured claims on another platform or a materially newer chezmoi.
+- **Render-template shape** — the `mcp-servers-json` partial and the target `.tmpl` files it feeds. Re-anchor when chezmoi's templating contract or the per-surface `mcpServers` config shape changes.
+- **Source location** — the canonical XDG home, a `.chezmoidata/*mcp*` render input, or a managed-source-file pattern, the two repository shapes the standard recognises. Re-anchor if the resolution order in `ki-env-binding` moves, or if a third source shape emerges.
+- **Composed sibling** — if `ki-env-binding`'s recognised surfaces/`clients` tokens change, confirm the render criteria still sit cleanly on top rather than duplicating a `ki-env-binding` criterion.
 
 [Back to contents](#contents)

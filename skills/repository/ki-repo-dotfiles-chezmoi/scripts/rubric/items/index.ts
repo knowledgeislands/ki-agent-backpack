@@ -1,6 +1,7 @@
 import type { SkillRubricDefinition } from '../../shared/rubric.ts'
 import { type ChezmoiRubricContext, createChezmoiSession } from '../contexts/chezmoi.ts'
 import { BIN } from './bin.ts'
+import { BINDCHEZ } from './bindchez.ts'
 import { CHEZMOI } from './chezmoi.ts'
 import { CONFIG } from './config.ts'
 import { ETIQ } from './etiquette.ts'
@@ -17,5 +18,5 @@ export default {
   name: 'ki-repo-dotfiles-chezmoi',
   concern: 'Knowledge Islands chezmoi dotfiles management',
   createSession: createChezmoiSession,
-  families: [CHEZMOI, BIN, GIT, HEADER, PATTERN, CONFIG, LAYER, SHELL, ETIQ, SYNC, RUBRIC]
+  families: [CHEZMOI, BIN, GIT, HEADER, PATTERN, CONFIG, LAYER, SHELL, ETIQ, SYNC, BINDCHEZ, RUBRIC]
 } satisfies SkillRubricDefinition<ChezmoiRubricContext>

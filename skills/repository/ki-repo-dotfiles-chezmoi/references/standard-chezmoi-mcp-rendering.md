@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-26T22:29:06Z
+ki-revised: 2026-12-27T09:28:48Z
 ki-status: in force
 ---
 
@@ -23,7 +23,7 @@ ki-status: in force
 
 The normative standard behind [the generated rubric](rubric.md); the sources behind it are in [the sources file](sources.md). It governs one thing only: **rendering the canonical MCP single source through chezmoi**. MCP servers are declared once, in one canonical source, and chezmoi generates from it the configuration files that clients read; a hand-written copy drifts from the source (4.4).
 
-The skill composes two siblings, [`ki-repo-dotfiles-chezmoi`](../../../repository/ki-repo-dotfiles-chezmoi/SKILL.md) and [`ki-env-binding`](../../ki-env-binding/SKILL.md), and adds only the renderer-specific part: the link from the render data, through the partial and a target template, to the reviewed apply. It does not import or re-implement either.
+The render path sits on two others, [the chezmoi dotfiles standard](standard-chezmoi-dotfiles.md) beside it in this skill and the [`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) skill it depends on, and adds only the renderer-specific part: the link from the render data, through the partial and a target template, to the reviewed apply. It does not import or re-implement either.
 
 [Back to contents](#contents)
 
@@ -41,7 +41,7 @@ Rendering the canonical MCP source through chezmoi.
 ### 2.2 Out of scope
 
 - The portable MCP source, its client tokens and mcporter comparison: `ki-env-binding`; native vendor surfaces: its runtime references.
-- Generic chezmoi repository shape, naming, templating, apply and reverse-merge: `ki-repo-dotfiles-chezmoi`.
+- Generic chezmoi repository shape, naming, templating, apply and reverse-merge: [the chezmoi dotfiles standard](standard-chezmoi-dotfiles.md).
 - Choosing a data pattern, a partial location or target surfaces, and running `chezmoi apply`: the repository's own policy.
 
 [Back to contents](#contents)
@@ -63,10 +63,10 @@ What each layer owns, the render contract, what stays external policy, and the i
 ### 4.1 What each layer owns
 
 - **`ki-env-binding`** owns the portable MCP source, its client tokens, and mcporter comparison. Its runtime references own native vendor surface comparison.
-- **`ki-repo-dotfiles-chezmoi`** governs generic chezmoi repository shape, naming, templating, apply, and reverse-merge practices. It has no MCP-specific policy.
-- **`ki-env-binding-chezmoi`** owns the connection between MCP render data, the `mcp-servers-json` partial, target templates, and the reviewed `chezmoi apply` result.
+- **[The chezmoi dotfiles standard](standard-chezmoi-dotfiles.md)** governs generic chezmoi repository shape, naming, templating, apply, and reverse-merge practices. It has no MCP-specific policy.
+- **This standard**, the render path of `ki-repo-dotfiles-chezmoi`, owns the connection between MCP render data, the `mcp-servers-json` partial, target templates, and the reviewed `chezmoi apply` result.
 
-Findings remain under their owning skill.
+Findings remain under their owning skill, and under their owning rubric family within this skill.
 
 [Back to contents](#contents)
 
@@ -92,7 +92,8 @@ When the data-merge pattern is used, the render must also produce the canonical 
 
 ### 4.4 Invariants
 
-- **Composition stays explicit.** Run `ki-repo-dotfiles-chezmoi`, then `ki-env-binding`, then this skill; this rubric checks only the renderer-specific delta.
+- **Composition stays explicit.** `ki-env-binding` runs first, as this skill's declared dependency, then the chezmoi dotfiles criteria and the render criteria; the BINDCHEZ criteria check only the renderer-specific delta.
+- **The render criteria apply where MCP servers are rendered.** In a chezmoi repository that holds neither MCP render data nor the render partial, the data, partial and wiring criteria are not applicable; either one present brings all three into force.
 - **Edits flow through the selected source.** A hand-written rendered surface is drift; CONFORM changes the source or template and then applies chezmoi.
 - **External choices remain report-only.** The skill does not infer a data pattern, author a template, choose target surfaces, or launch chezmoi.
 - **Renderer scope stays local.** A non-chezmoi setup uses `ki-env-binding` with another renderer and does not install this skill. Do not invent a renderer skill for every vendor/client combination.

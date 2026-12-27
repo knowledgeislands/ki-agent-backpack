@@ -86,7 +86,7 @@ Keystone stays minimal. It holds only what every other guild rests on, and never
 
 ### 4.3 Names and prefixes
 
-A guild's lead is named after it, and the guild's prefix is the lead's name: `ki-repo` and `ki-repo-*`, [`ki-work`](../../ki-work/SKILL.md) and `ki-work-*`. A new member of a guild takes the guild's prefix. A member's own family extends the prefix, as [`ki-env-binding-chezmoi`](../../../environment/ki-env-binding-chezmoi/SKILL.md) extends `ki-env-binding`'s.
+A guild's lead is named after it, and the guild's prefix is the lead's name: `ki-repo` and `ki-repo-*`, [`ki-work`](../../ki-work/SKILL.md) and `ki-work-*`. A new member of a guild takes the guild's prefix. A member's own family extends the prefix, as [`ki-repo-website-cloudflare`](../../../repository/ki-repo-website-cloudflare/SKILL.md) extends [`ki-repo-website`](../../../repository/ki-repo-website/SKILL.md)'s.
 
 The guilds' names and prefixes are settled:
 

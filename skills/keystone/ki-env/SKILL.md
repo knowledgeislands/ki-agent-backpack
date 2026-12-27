@@ -23,7 +23,7 @@ The Environment guild keeps what Knowledge Islands sets up where an agent's work
 
 Start from a family's lead; it names its runtime references and the runtime skills beside it.
 
-- **[`ki-env-binding`](../../environment/ki-env-binding/SKILL.md)** for tools and access: the portable MCP inventory and its drift, with each runtime's surfaces in its runtime references, and [`ki-env-binding-chezmoi`](../../environment/ki-env-binding-chezmoi/SKILL.md) for chezmoi rendering.
+- **[`ki-env-binding`](../../environment/ki-env-binding/SKILL.md)** for tools and access: the portable MCP inventory and its drift, with each runtime's surfaces in its runtime references; chezmoi rendering belongs to the Repository guild's [`ki-repo-dotfiles-chezmoi`](../../repository/ki-repo-dotfiles-chezmoi/SKILL.md).
 - **[`ki-env-tokenomics`](../../environment/ki-env-tokenomics/SKILL.md)** for limits: context budgets, standing-surface attribution and model-purpose policy, with each runtime's evidence in its runtime references.
 - **[`ki-env-housekeeping`](../../environment/ki-env-housekeeping/SKILL.md)** for the state agent hosts leave: native memory, sessions, caches and storage, with a runtime reference inside it for each runtime family.
 

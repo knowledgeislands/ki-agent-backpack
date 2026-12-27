@@ -1,13 +1,17 @@
 import { type Dirent, existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { join, relative } from 'node:path'
 import { readSource, type SourceState } from '../../shared/binding.ts'
-import type { RubricContextOptions, RubricPublicationContext, RubricSession } from '../../shared/rubric.ts'
 
 export type RenderDataEvidence = { path: string; pattern: 'data-merge' | 'managed-source'; source: SourceState }
-export type BindingChezMoiContext = {
-  rubric: RubricPublicationContext
+/**
+ * The MCP render path's evidence, under the MCP rendering standard. `applicable` is the skill's own declaration;
+ * `inUse` is whether the repository renders MCP servers at all, shown by render data or the render partial.
+ */
+export type RenderContext = {
   repository: string
   repositoryState: 'absent' | 'physical' | 'unsafe'
+  applicable: boolean
+  inUse: boolean
   data: readonly RenderDataEvidence[]
   templates: readonly string[]
   wiredTargets: readonly string[]
@@ -19,7 +23,7 @@ const physical = (path: string): boolean =>
 const callsPartial = (content: string, partial: string): boolean =>
   new RegExp(`{{-?\\s*template\\s+${JSON.stringify(partial)}\\s+[^}]+-?}}`).test(content)
 
-const inspectRepository = (repository: string): Omit<BindingChezMoiContext, 'rubric'> => {
+const inspectRender = (repository: string): Omit<RenderContext, 'applicable' | 'inUse'> => {
   if (!existsSync(repository))
     return { repository, repositoryState: 'absent', data: [], templates: [], wiredTargets: [], unsafePaths: [] }
   const rootState = lstatSync(repository)
@@ -98,17 +102,26 @@ const inspectRepository = (repository: string): Omit<BindingChezMoiContext, 'rub
     unsafePaths: [...new Set(unsafePaths)].sort()
   }
 }
-export const createBindingChezMoiSession = ({
-  repository,
-  publication
-}: RubricContextOptions): RubricSession<BindingChezMoiContext> => {
-  const root = resolve(repository),
-    context = { ...inspectRepository(root), rubric: { publication } }
-  return {
-    subjects: [
-      { families: ['BINDCHEZ'], context: () => context, subject: root },
-      { families: ['RUBRIC'], context: () => context, subject: root }
-    ],
-    proposal: () => ({ writes: [] })
-  }
+/**
+ * Gathers the render path's evidence once for the session. An undeclared skill walks nothing, since every render
+ * criterion reports not applicable there.
+ */
+export const renderContext = (
+  repository: string,
+  repositoryState: RenderContext['repositoryState'],
+  applicable: boolean
+): RenderContext => {
+  if (!applicable)
+    return {
+      repository,
+      repositoryState,
+      applicable,
+      inUse: false,
+      data: [],
+      templates: [],
+      wiredTargets: [],
+      unsafePaths: []
+    }
+  const evidence = inspectRender(repository)
+  return { ...evidence, applicable, inUse: evidence.data.length > 0 || evidence.templates.length > 0 }
 }

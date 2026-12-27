@@ -320,3 +320,14 @@ no = [
   "Configure the Cloudflare Workers Static Assets custom domain for our site",
   "Fix the tsconfig and Biome config",
 ]
+
+[ki-repo-dotfiles-chezmoi]
+yes = [
+  "Debug why chezmoi apply did not render the mcp-servers-json partial into the runtime settings",
+  "Audit how our chezmoi source renders MCP servers from mcp-servers.yaml into each runtime's settings",
+  "Register a backpack hook in Claude Code and Codex settings through the chezmoi hook registration partials",
+  "Check the chezmoi dotfiles repository's bin layout and source prefixes",
+]
+no = [
+  "Check MCP drift between mcp-servers.yaml and the Claude Code and Claude Desktop server lists",
+]

@@ -1,9 +1,20 @@
 import type { RubricFamily, RubricItem } from '../../shared/rubric.ts'
-import type { BindingChezMoiContext } from '../contexts/binding-chezmoi.ts'
+import type { ChezmoiRubricContext } from '../contexts/chezmoi.ts'
+import type { RenderContext } from '../contexts/render.ts'
 
 const STANDARD = ['standard-chezmoi-mcp-rendering.md'] as const
 
-const BINDCHEZ_1: RubricItem<BindingChezMoiContext> = {
+const UNDECLARED = {
+  status: 'NOT_APPLICABLE',
+  message: 'ki-repo-dotfiles-chezmoi is not applicable, so its MCP render path is not checked.'
+} as const
+const NOT_RENDERING = {
+  status: 'NOT_APPLICABLE',
+  message:
+    'The repository renders no MCP servers through chezmoi: it holds neither MCP render data nor the render partial.'
+} as const
+
+const BINDCHEZ_1: RubricItem<RenderContext> = {
   code: 'BINDCHEZ-1',
   title: 'Chezmoi source repository is inspectable',
   description:
@@ -17,7 +28,8 @@ const BINDCHEZ_1: RubricItem<BindingChezMoiContext> = {
     },
     audit: {
       phase: 'PREPARE',
-      run: ({ repository, repositoryState, unsafePaths }) => {
+      run: ({ repository, repositoryState, applicable, unsafePaths }) => {
+        if (!applicable) return [UNDECLARED]
         if (repositoryState === 'absent')
           return [
             {
@@ -46,7 +58,7 @@ const BINDCHEZ_1: RubricItem<BindingChezMoiContext> = {
   }
 }
 
-const BINDCHEZ_2: RubricItem<BindingChezMoiContext> = {
+const BINDCHEZ_2: RubricItem<RenderContext> = {
   code: 'BINDCHEZ-2',
   title: 'Render state is distinct from source structure',
   description: 'Structure evidence does not claim a rendered target, applied state, activation, or runtime health.',
@@ -60,18 +72,20 @@ const BINDCHEZ_2: RubricItem<BindingChezMoiContext> = {
     },
     audit: {
       phase: 'DERIVED',
-      run: () => [
-        {
-          status: 'INFO',
-          message:
-            'Source structure is present or absent independently; render, apply, activation, and runtime health remain unavailable without authorised evidence.'
-        }
+      run: ({ applicable }) => [
+        applicable
+          ? {
+              status: 'INFO',
+              message:
+                'Source structure is present or absent independently; render, apply, activation, and runtime health remain unavailable without authorised evidence.'
+            }
+          : UNDECLARED
       ]
     }
   }
 }
 
-const BINDCHEZ_3: RubricItem<BindingChezMoiContext> = {
+const BINDCHEZ_3: RubricItem<RenderContext> = {
   code: 'BINDCHEZ-3',
   title: 'MCP source data is present',
   description:
@@ -85,9 +99,11 @@ const BINDCHEZ_3: RubricItem<BindingChezMoiContext> = {
     },
     audit: {
       phase: 'INSPECT',
-      run: ({ repositoryState, data }) => {
+      run: ({ repositoryState, applicable, inUse, data }) => {
+        if (!applicable) return [UNDECLARED]
         if (repositoryState !== 'physical')
           return [{ status: 'NOT_APPLICABLE', message: 'The chezmoi source repository is not safely inspectable.' }]
+        if (!inUse) return [NOT_RENDERING]
         if (!data.length)
           return [
             {
@@ -113,7 +129,7 @@ const BINDCHEZ_3: RubricItem<BindingChezMoiContext> = {
   }
 }
 
-const BINDCHEZ_4: RubricItem<BindingChezMoiContext> = {
+const BINDCHEZ_4: RubricItem<RenderContext> = {
   code: 'BINDCHEZ-4',
   title: 'Render template is present',
   description: 'An mcp-servers-json render template partial exists in the chezmoi source repository.',
@@ -123,9 +139,11 @@ const BINDCHEZ_4: RubricItem<BindingChezMoiContext> = {
     remediation: { class: 'diagnostic', guidance: 'Add or correct the render partial through the repository owner.' },
     audit: {
       phase: 'INSPECT',
-      run: ({ repositoryState, templates }) => {
+      run: ({ repositoryState, applicable, inUse, templates }) => {
+        if (!applicable) return [UNDECLARED]
         if (repositoryState !== 'physical')
           return [{ status: 'NOT_APPLICABLE', message: 'The chezmoi source repository is not safely inspectable.' }]
+        if (!inUse) return [NOT_RENDERING]
         return templates.length
           ? templates.map((path) => ({
               status: 'PASS' as const,
@@ -138,7 +156,7 @@ const BINDCHEZ_4: RubricItem<BindingChezMoiContext> = {
   }
 }
 
-const BINDCHEZ_5: RubricItem<BindingChezMoiContext> = {
+const BINDCHEZ_5: RubricItem<RenderContext> = {
   code: 'BINDCHEZ-5',
   title: 'Render template is wired',
   description: 'At least one surface target template references the mcp-servers-json partial.',
@@ -151,9 +169,11 @@ const BINDCHEZ_5: RubricItem<BindingChezMoiContext> = {
     },
     audit: {
       phase: 'DERIVED',
-      run: ({ repositoryState, wiredTargets }) => {
+      run: ({ repositoryState, applicable, inUse, wiredTargets }) => {
+        if (!applicable) return [UNDECLARED]
         if (repositoryState !== 'physical')
           return [{ status: 'NOT_APPLICABLE', message: 'The chezmoi source repository is not safely inspectable.' }]
+        if (!inUse) return [NOT_RENDERING]
         return wiredTargets.length
           ? wiredTargets.map((path) => ({
               status: 'PASS' as const,
@@ -166,7 +186,7 @@ const BINDCHEZ_5: RubricItem<BindingChezMoiContext> = {
   }
 }
 
-const BINDCHEZ_6: RubricItem<BindingChezMoiContext> = {
+const BINDCHEZ_6: RubricItem<RenderContext> = {
   code: 'BINDCHEZ-6',
   title: 'Render parity',
   description: 'A previewed chezmoi apply reproduces the surfaces that ki-env-binding audits.',
@@ -181,7 +201,7 @@ const BINDCHEZ_6: RubricItem<BindingChezMoiContext> = {
   verdict: 'judgment'
 }
 
-const BINDCHEZ_7: RubricItem<BindingChezMoiContext> = {
+const BINDCHEZ_7: RubricItem<RenderContext> = {
   code: 'BINDCHEZ-7',
   title: 'Contract coherence',
   description: 'The render standard, structured rubric, provenance, and sibling ownership boundaries remain coherent.',
@@ -197,12 +217,12 @@ const BINDCHEZ_7: RubricItem<BindingChezMoiContext> = {
   verdict: 'judgment'
 }
 
-export const BINDCHEZ: RubricFamily<BindingChezMoiContext, BindingChezMoiContext> = {
+export const BINDCHEZ: RubricFamily<ChezmoiRubricContext, RenderContext> = {
   code: 'BINDCHEZ',
   title: 'Chezmoi binding render path',
   description:
     'The renderer-specific delta connecting MCP source data, a chezmoi partial, and rendered surface targets.',
   standard: 'standard-chezmoi-mcp-rendering.md',
-  selectContext: (context) => context,
+  selectContext: (context) => context.render,
   items: [BINDCHEZ_1, BINDCHEZ_2, BINDCHEZ_3, BINDCHEZ_4, BINDCHEZ_5, BINDCHEZ_6, BINDCHEZ_7]
 }

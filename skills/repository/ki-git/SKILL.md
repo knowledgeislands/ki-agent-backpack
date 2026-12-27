@@ -32,7 +32,7 @@ Every repository with a commit gate mechanically binds this skill's message voca
 - [`ki-repo`](../../keystone/ki-repo/SKILL.md) owns repository configuration and GitHub settings, including branch-protection choices.
 - `ki-repo` owns the committed hooks' existence, binding and frame; `ki-engineering` owns the Commitlint content for package-backed repositories; `ki-git` owns the message policy that binding enforces.
 - The backpack owns the runtime `hooks/` payload layout; `ki-git` owns the stale-lock guard's portable safety semantics.
-- Registering a hook in runtime settings: [`ki-env-binding-chezmoi`](../../environment/ki-env-binding-chezmoi/SKILL.md).
+- Registering a hook in runtime settings: [`ki-repo-dotfiles-chezmoi`](../ki-repo-dotfiles-chezmoi/SKILL.md)'s [hook registration standard](../ki-repo-dotfiles-chezmoi/references/standard-chezmoi-hook-registration.md).
 
 ## Operating modes
 
@@ -50,7 +50,7 @@ Do not add a compatibility checker or automate commit-message rewriting.
 
 ### Mode EDUCATE
 
-Explain the portable Git boundary and route repository configuration to `ki-repo`, hook payload layout to the backpack, and hook registration to `ki-env-binding-chezmoi`.
+Explain the portable Git boundary and route repository configuration to `ki-repo`, hook payload layout to the backpack, and hook registration to `ki-repo-dotfiles-chezmoi`.
 
 EDUCATE creates no repository or user-state artifact.
 

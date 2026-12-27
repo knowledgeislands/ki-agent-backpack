@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:51:33Z
+ki-revised: 2026-12-27T09:28:48Z
 ki-status: in force
 ---
 
@@ -22,7 +22,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-This standard governs one thing: **how chezmoi registers a selected backpack hook payload in Claude Code's and Codex's settings**, together with the outside hooks the same registration partials carry. It is the one home of that rule. Every other skill that names hook registration points here: [`ki-repo-dotfiles-chezmoi`](../../../repository/ki-repo-dotfiles-chezmoi/SKILL.md), [`ki-git`](../../../repository/ki-git/SKILL.md) and [`ki-repo-backpack`](../../../repository/ki-repo-backpack/SKILL.md).
+This standard governs one thing: **how chezmoi registers a selected backpack hook payload in Claude Code's and Codex's settings**, together with the outside hooks the same registration partials carry. It is the one home of that rule. [The chezmoi dotfiles standard](standard-chezmoi-dotfiles.md) beside it, and every other skill that names hook registration, points here: [`ki-git`](../../ki-git/SKILL.md) and [`ki-repo-backpack`](../../ki-repo-backpack/SKILL.md).
 
 A backpack hook reaches a runtime in three parts, set out in 4.1; this standard covers the third, so that a registration is generated from data rather than edited by hand in a settings file, and turning a hook off removes its registration. Literal file names, object shape and install path are in the [Reference](#5-reference).
 
@@ -49,7 +49,7 @@ Registering installed backpack hooks in runtime settings through chezmoi, and th
 - Installing and checking the payload: `ki`.
 - An outside hook's command and what it does: whoever ships it, such as the chezmoi source for the Cairn presence script or Headroom for its own command.
 - Each hook's own behaviour: the skill that owns its semantics, such as `ki-git` for the stale-lock guard, [`ki-work`](../../../keystone/ki-work/SKILL.md) for the Plan Mode pair and [`ki-coordination`](../../../work/ki-coordination/SKILL.md) for the coordinator hooks.
-- Generic chezmoi repository shape, templating and fragment binding: `ki-repo-dotfiles-chezmoi`.
+- Generic chezmoi repository shape, templating and fragment binding: [the chezmoi dotfiles standard](standard-chezmoi-dotfiles.md).
 - A repository's committed `.githooks/` commit gate: [`ki-repo`](../../../keystone/ki-repo/SKILL.md).
 
 [Back to contents](#contents)
@@ -71,7 +71,7 @@ What each part owns, the registration contract, and the invariants.
 
 ### 4.1 What each part owns
 
-A hook reaches a runtime in three parts, as `ki-repo-backpack` sets out and the backpack's `hooks/README.md` describes: the backpack ships the payload, `ki` installs and checks it, and the user-environment manager registers it. On a chezmoi-managed machine this skill owns the third part. An outside hook has no backpack or `ki` part: whoever ships it provides the command, and this skill owns only its registration. `ki-repo-dotfiles-chezmoi` owns the generic fragment binding the settings targets use, and knows nothing of hooks.
+A hook reaches a runtime in three parts, as `ki-repo-backpack` sets out and the backpack's `hooks/README.md` describes: the backpack ships the payload, `ki` installs and checks it, and the user-environment manager registers it. On a chezmoi-managed machine this skill owns the third part. An outside hook has no backpack or `ki` part: whoever ships it provides the command, and this skill owns only its registration. [The chezmoi dotfiles standard](standard-chezmoi-dotfiles.md#461-native-fragment-binding-contract) owns the generic fragment binding the settings targets use, and knows nothing of hooks.
 
 [Back to contents](#contents)
 

@@ -652,7 +652,7 @@ When a script computes a filesystem path for its own or another tool's config, d
 
 A bare `join(homedir(), '.config', ...)` with no env-var check is the anti-pattern: it silently diverges from a machine that has repointed the var (e.g. a chezmoi-managed dotfiles setup exporting `$XDG_DATA_HOME` for a non-default `chezmoi` source dir).
 
-[`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) and [`ki-env-binding-chezmoi`](../../../environment/ki-env-binding-chezmoi/SKILL.md) are the reference implementations (see their `references/standards.md`).
+[`ki-env-binding`](../../../environment/ki-env-binding/SKILL.md) and [`ki-repo-dotfiles-chezmoi`](../../ki-repo-dotfiles-chezmoi/SKILL.md)'s render path are the reference implementations (see their `references/standards.md`).
 
 This does not license inventing a path a tool doesn't already use — mcporter's `~/.mcporter/mcporter.json`, for instance, is that tool's own fixed convention, not one this standard overrides; the rule applies only where the repo itself is choosing the config/data/cache/state location.
 

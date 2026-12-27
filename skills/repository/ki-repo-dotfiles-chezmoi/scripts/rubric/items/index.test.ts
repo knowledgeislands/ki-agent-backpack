@@ -55,6 +55,7 @@ test('the catalogue preserves every chezmoi criterion in family order', () => {
     'SHELL',
     'ETIQ',
     'SYNC',
+    'BINDCHEZ',
     'RUBRIC'
   ])
   const codes = catalogue.families.flatMap((family) =>
@@ -77,6 +78,13 @@ test('the catalogue preserves every chezmoi criterion in family order', () => {
     'SHELL-J1',
     'ETIQ-J1',
     'SYNC-1',
+    'BINDCHEZ-1',
+    'BINDCHEZ-2',
+    'BINDCHEZ-3',
+    'BINDCHEZ-4',
+    'BINDCHEZ-5',
+    'BINDCHEZ-6',
+    'BINDCHEZ-7',
     'RUBRIC-1'
   ])
   expect(new Set(codes).size).toBe(codes.length)
@@ -90,9 +98,9 @@ test('criteria declare complete v1 remediation and review metadata', () => {
   const mechanical = items.filter((item) => item.mechanical)
   const judgment = items.filter((item) => item.judgment)
 
-  expect(mechanical).toHaveLength(8)
+  expect(mechanical).toHaveLength(13)
   expect(mechanical.every((item) => item.mechanical?.remediation)).toBe(true)
-  expect(judgment).toHaveLength(9)
+  expect(judgment).toHaveLength(11)
   for (const item of judgment) {
     expect(item.judgment?.scope).not.toBeEmpty()
     expect(item.judgment?.outcomes.length).toBeGreaterThan(0)
