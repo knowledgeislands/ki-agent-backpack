@@ -79,9 +79,6 @@ const run = (input: string, extraEnv: Record<string, string> = {}, hook = script
     PATH: `${stubDir('work')}:${process.env.PATH ?? ''}`,
     ...extraEnv
   }
-  // The suite may itself run inside Claude Code; the runtime split is driven per test.
-  delete env.CLAUDECODE
-  Object.assign(env, extraEnv)
   const result = spawnSync('/bin/bash', [hook], { input, encoding: 'utf8', env, cwd: ordinary })
   const stdout = result.stdout ?? ''
   if (stdout.trim() === '') return { status: result.status, stdout }
