@@ -77,7 +77,7 @@ What every knowledge graph shares, and the staging and tending of graphs.
 | **Navigational link** | A link without a `links` entry, never given an invented predicate. **Standard:** this one, [4.4](#44-links) |
 | **Subgraph** | A part of a graph with its own subject, declared in the root definition, whose cards' ids carry its prefix. **Standard:** this one, [4.5](#45-subgraphs) |
 | **Layered graph**, **attachment point**, **shadow node** | Defined in the [layered-graphs standard](standard-layered-graphs.md#3-terms-and-definitions). |
-| **Curation** | Turning deposited and captured material into cards, from Deposit to dispatch. **Owner:** Harbour (cairn.harbour); what a curated card keeps is this standard's, [4.7](#47-staging-and-tending) |
+| **Curation** | Turning deposited and captured material into cards, from intake to dispatch. **Owner:** Harbour (cairn.harbour); what a curated card keeps is this standard's, [4.7](#47-staging-and-tending) |
 | **Graph-first** | The rule that the graph is written first and a site or document is generated from it, never the reverse. **Standard:** this one, [4.8.1](#481-graph-first) |
 | **Citation** | The record on a card of the source its claim rests on, in the graph. **Standard:** this one, [4.8.2](#482-citations) |
 | **Owner-direction citation** | A citation whose only support is the owner's word, with no document behind it, kept and marked so it never passes for a document. **Standard:** this one, [4.8.3](#483-owner-direction-citations) |
