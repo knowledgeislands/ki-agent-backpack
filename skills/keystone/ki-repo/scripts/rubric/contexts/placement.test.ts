@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync
@@ -39,9 +40,10 @@ const write = (root: string, path: string, content: string): void => {
 const hooks = canonicalHooks('ki-repo-project', 'no-package')
 if (!hooks) throw new Error('the general Project declares canonical hooks')
 
-// The host directories the hooks run with, less any git-lfs they hold: a directory that has one is replaced by a copy of
-// its links without it. Git LFS is on PATH only where a case puts a stub in the fixture's own bin, so no case depends on
-// whether the host, a runner image or a workstation, has git-lfs installed.
+// The host directories the hooks run with, less any git-lfs they hold: a directory that has one is replaced by a folder of
+// links to its other entries. Each directory counts once by its real path, so where /bin resolves to /usr/bin, as on a
+// merged-/usr Linux, one link folder serves both. Git LFS is on PATH only where a case puts a stub in the fixture's own
+// bin, so no case depends on whether the host, a runner image or a workstation, has git-lfs installed.
 const withoutGitLfs = (directory: string): string => {
   if (!existsSync(join(directory, 'git-lfs'))) return directory
   const shadow = tempDir('ki-placement-host-')
@@ -49,7 +51,8 @@ const withoutGitLfs = (directory: string): string => {
     if (name !== 'git-lfs') symlinkSync(join(directory, name), join(shadow, name))
   return shadow
 }
-const HOST_PATH = [dirname(process.execPath), '/usr/bin', '/bin'].map(withoutGitLfs).join(':')
+const hostDirectories = new Set([dirname(process.execPath), '/usr/bin', '/bin'].map((path) => realpathSync(path)))
+const HOST_PATH = [...hostDirectories].map(withoutGitLfs).join(':')
 
 const CAPITAL = 'https://github.com/example/example-principal'
 const NAME = 'Zephyrcorp'
@@ -250,7 +253,10 @@ test('pre-push refuses with status 2 where LFS is used and git-lfs is missing, w
 })
 
 test('pre-push ignores Git LFS where .gitattributes does not name filter=lfs, whether or not git-lfs is present', () => {
-  const { home, git, prePush } = fixture('private')
+  const { home, git, stage, prePush } = fixture('private')
+  // A .gitattributes without filter=lfs: the hook reads for that attribute, not for the file.
+  stage('.gitattributes', '*.sh text eol=lf\n')
+  git('commit', '-q', '-m', 'chore: add attributes')
   const plain = git('rev-parse', 'HEAD')
   expect(prePush(plain).status).toBe(0)
   const log = fakeLfs(home, 7)
