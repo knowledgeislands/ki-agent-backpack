@@ -31,15 +31,14 @@ const evidence = (repo: string, head: string | null, worktree: 'clean' | 'dirty'
 const physical = (path: string): string => realpathSync(resolve(path))
 
 /**
- * A child environment that cannot reach the real `~/.claude` or `~/.codex`, and does not
- * inherit the invoking runtime's identity. `home` defaults to the transcripts fixture's parent.
+ * A child environment that cannot reach the real `~/.claude` or `~/.codex`. The test preload has already cleared the
+ * invoking runtime's identity from the process. `home` defaults to the transcripts fixture's parent.
  */
-const isolatedEnvironment = (home: string, overrides: Record<string, string> = {}): NodeJS.ProcessEnv => {
-  const environment: NodeJS.ProcessEnv = { ...process.env, HOME: home }
-  for (const name of ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_PROJECT_DIR_NAME'])
-    delete environment[name]
-  return { ...environment, ...overrides }
-}
+const isolatedEnvironment = (home: string, overrides: Record<string, string> = {}): NodeJS.ProcessEnv => ({
+  ...process.env,
+  HOME: home,
+  ...overrides
+})
 
 type RunOptions = { transcripts?: string | null; home?: string; env?: Record<string, string> }
 

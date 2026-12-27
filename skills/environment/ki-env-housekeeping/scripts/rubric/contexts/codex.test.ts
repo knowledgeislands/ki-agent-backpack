@@ -6,9 +6,7 @@ import type { RubricContextOptions } from '../../shared/rubric.ts'
 import { codexMemoryContext } from './codex.ts'
 
 const roots: string[] = []
-const originalCodexHome = process.env.CODEX_HOME
 const fixture = (auto_memory?: string): RubricContextOptions => {
-  delete process.env.CODEX_HOME
   const root = tempDir('ki-codex-memory-')
   roots.push(root)
   const repository = join(root, 'repository')
@@ -43,8 +41,6 @@ const memoryFile = (options: RubricContextOptions, store = 'memories'): void => 
 }
 
 afterEach(() => {
-  if (originalCodexHome === undefined) delete process.env.CODEX_HOME
-  else process.env.CODEX_HOME = originalCodexHome
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 })
 

@@ -1,30 +1,10 @@
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
 import type { AuditOutcome, RubricContextOptions } from '../../shared/rubric.ts'
 import { familyApplies, familyConfiguration } from '../contexts/runtimes.ts'
 import definition from './index.ts'
-
-// The Claude checker reads these from the process, so a test run inside a Claude session must not inherit them.
-const runtimeEnvironment = [
-  'CLAUDE_CODE_DISABLE_AUTO_MEMORY',
-  'CLAUDE_CONFIG_DIR',
-  'CLAUDE_CODE_PROJECT_DIR_NAME'
-] as const
-const originalEnvironment = Object.fromEntries(runtimeEnvironment.map((name) => [name, process.env[name]]))
-
-beforeEach(() => {
-  for (const name of runtimeEnvironment) delete process.env[name]
-})
-
-afterEach(() => {
-  for (const name of runtimeEnvironment) {
-    const value = originalEnvironment[name]
-    if (value === undefined) delete process.env[name]
-    else process.env[name] = value
-  }
-})
 
 const fixture = (runtimes: readonly string[] | null, configuration: Record<string, unknown> = {}) => {
   const root = tempDir('ki-env-housekeeping-session-')
@@ -173,64 +153,48 @@ describe('ki-env-housekeeping composite session', () => {
 
   test('an unreadable runtime declaration runs every runtime and fails closed without a policy', async () => {
     const { root, options } = fixture(null)
-    const original = process.env.CODEX_HOME
-    delete process.env.CODEX_HOME
     try {
       const session = await definition.createSession(options)
       const context = session.subjects[0]?.context()
       expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['VIOLATION'])
       expect(statuses(context?.codex.declaration ?? [])).toEqual(['VIOLATION'])
     } finally {
-      if (original === undefined) delete process.env.CODEX_HOME
-      else process.env.CODEX_HOME = original
       rmSync(root, { recursive: true, force: true })
     }
   })
 
   test('an unreadable runtime declaration still checks a declared policy', async () => {
     const { root, options } = fixture(null, { auto_memory: 'disabled' })
-    const original = process.env.CODEX_HOME
-    delete process.env.CODEX_HOME
     try {
       const session = await definition.createSession(options)
       const context = session.subjects[0]?.context()
       expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['PASS'])
       expect(statuses(context?.codex.declaration ?? [])).toEqual(['PASS'])
     } finally {
-      if (original === undefined) delete process.env.CODEX_HOME
-      else process.env.CODEX_HOME = original
       rmSync(root, { recursive: true, force: true })
     }
   })
 
   test('each declared runtime checks the shared auto_memory policy', async () => {
     const { root, options } = fixture(['claude-code', 'chatgpt-codex'], { auto_memory: 'disabled' })
-    const original = process.env.CODEX_HOME
-    delete process.env.CODEX_HOME
     try {
       const session = await definition.createSession(options)
       const context = session.subjects[0]?.context()
       expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['PASS'])
       expect(statuses(context?.codex.declaration ?? [])).toEqual(['PASS'])
     } finally {
-      if (original === undefined) delete process.env.CODEX_HOME
-      else process.env.CODEX_HOME = original
       rmSync(root, { recursive: true, force: true })
     }
   })
 
   test('an unset policy fails for every declared runtime', async () => {
     const { root, options } = fixture(['claude-code', 'chatgpt-codex'])
-    const original = process.env.CODEX_HOME
-    delete process.env.CODEX_HOME
     try {
       const session = await definition.createSession(options)
       const context = session.subjects[0]?.context()
       expect(statuses(context?.claude.selection.selected ?? [])).toEqual(['VIOLATION'])
       expect(statuses(context?.codex.declaration ?? [])).toEqual(['VIOLATION'])
     } finally {
-      if (original === undefined) delete process.env.CODEX_HOME
-      else process.env.CODEX_HOME = original
       rmSync(root, { recursive: true, force: true })
     }
   })
