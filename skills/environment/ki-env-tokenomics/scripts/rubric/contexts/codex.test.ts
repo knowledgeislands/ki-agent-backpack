@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tempDir } from '#temp-dir'
-import { createCodexSession } from './codex.ts'
+import { codexContext } from './codex.ts'
+import { createTokenomicsSession } from './tokenomics.ts'
 
 describe('Codex tokenomics context', () => {
   test('reports only selected repository structural sources and unavailable session facts', () => {
@@ -12,7 +13,7 @@ describe('Codex tokenomics context', () => {
       mkdirSync(join(repo, '.agents', 'skills', 'local'), { recursive: true })
       mkdirSync(join(repo, '.codex', 'agents'), { recursive: true })
       writeFileSync(join(repo, '.codex', 'config.toml'), '[mcp_servers]\n')
-      const session = createCodexSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
+      const session = createTokenomicsSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
       const evidence = session.subjects[0]?.context().codex
       expect(evidence?.surfaces.map((item) => item.message).join(' ')).not.toContain('mcp_servers')
       expect(evidence?.unavailable.map((item) => item.message).join(' ')).toContain('Effective model')
@@ -29,19 +30,16 @@ describe('Codex tokenomics context', () => {
       mkdirSync(repo, { recursive: true })
       writeFileSync(join(repo, 'AGENTS.override.md'), 'x'.repeat(20 * 1024))
       writeFileSync(join(repo, 'AGENTS.md'), 'y'.repeat(10 * 1024))
-      const small = createCodexSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
-      const evidence = small.subjects[0]?.context().codex
+      const evidence = codexContext(repo, ['chatgpt-codex'])
       expect(evidence?.surfaces.some((item) => item.subject === 'AGENTS.override.md' && item.status === 'PASS')).toBe(
         true
       )
       expect(evidence?.cap).toEqual([])
       // The override replaces AGENTS.md in its directory, so a large AGENTS.md beside it adds nothing.
       writeFileSync(join(repo, 'AGENTS.md'), 'y'.repeat(40 * 1024))
-      const shadowed = createCodexSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
-      expect(shadowed.subjects[0]?.context().codex.cap).toEqual([])
+      expect(codexContext(repo, ['chatgpt-codex']).cap).toEqual([])
       writeFileSync(join(repo, 'AGENTS.override.md'), 'x'.repeat(33 * 1024))
-      const large = createCodexSession({ mode: 'audit', repository: repo, userHome: home, configuration: {} })
-      expect(large.subjects[0]?.context().codex.cap.map((item) => item.subject)).toEqual(['AGENTS.override.md'])
+      expect(codexContext(repo, ['chatgpt-codex']).cap.map((item) => item.subject)).toEqual(['AGENTS.override.md'])
     } finally {
       rmSync(home, { recursive: true, force: true })
     }
@@ -53,12 +51,7 @@ describe('Codex tokenomics context', () => {
       const repo = join(home, 'repo')
       mkdirSync(join(repo, '.codex'), { recursive: true })
       writeFileSync(join(repo, '.codex', 'config.toml'), '=')
-      const surface = createCodexSession({
-        mode: 'audit',
-        repository: repo,
-        userHome: home,
-        configuration: {}
-      }).subjects[0]?.context().codex.surfaces
+      const surface = codexContext(repo, ['chatgpt-codex']).surfaces
       expect(surface?.some((item) => item.status === 'VIOLATION' && item.message.includes('malformed'))).toBe(true)
     } finally {
       rmSync(home, { recursive: true, force: true })

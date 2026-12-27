@@ -36,13 +36,13 @@ const POL_3: RubricItem<TokenomicsConfigContext> = {
   code: 'POL-3',
   title: 'Declared standing-surface ownership',
   description:
-    'The declared policy routes standing-surface findings to artifact owners or runtime adapters; attribution requires adapter observation.',
+    'The declared policy routes standing-surface findings to artifact owners or runtime references; attribution requires runtime observation.',
   sources: [SOURCE],
   mechanical: {
     level: 'WARN',
     remediation: {
       class: 'diagnostic',
-      guidance: 'Route the standing-surface finding to its owning artifact or runtime adapter, then rerun the audit.'
+      guidance: 'Route the standing-surface finding to its owning artifact or runtime reference, then rerun the audit.'
     },
     audit: { phase: 'INSPECT', run: (context) => context.routing }
   }

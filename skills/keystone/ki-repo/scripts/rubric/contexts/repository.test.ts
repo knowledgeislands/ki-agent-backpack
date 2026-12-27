@@ -483,7 +483,7 @@ describe('runtime environment coverage', () => {
         level: 'FAIL',
         code: 'RUNTIMES-2',
         message:
-          'supported runtime coverage requires missing table(s): [skills.ki-env-binding], [skills.ki-env-housekeeping], [skills.ki-env-tokenomics], [skills.ki-env-tokenomics-chatgpt], [skills.ki-env-tokenomics-claude]',
+          'supported runtime coverage requires missing table(s): [skills.ki-env-binding], [skills.ki-env-housekeeping], [skills.ki-env-tokenomics]',
         subject: expect.any(String)
       }
     ])
@@ -510,9 +510,7 @@ describe('runtime environment coverage', () => {
     const expected = [
       'ki-env-binding',
       'ki-env-housekeeping',
-      'ki-env-tokenomics',
-      'ki-env-tokenomics-chatgpt',
-      'ki-env-tokenomics-claude'
+      'ki-env-tokenomics'
     ]
     expect(inspected).toEqual([expected])
     expect(requested).toEqual([expected])
@@ -529,10 +527,6 @@ supported_runtimes = ["claude-code", "chatgpt-codex"]
 [skills.ki-env-binding]
 
 [skills.ki-env-tokenomics]
-
-[skills.ki-env-tokenomics-claude]
-
-[skills.ki-env-tokenomics-chatgpt]
 `
     const activeRoot = repository()
     const activeRequests: string[][] = []
@@ -600,10 +594,6 @@ supported_runtimes = ["claude-code", "claude-desktop", "chatgpt-codex"]
 
 [skills.ki-env-housekeeping]
 
-
-[skills.ki-env-tokenomics-claude]
-
-[skills.ki-env-tokenomics-chatgpt]
 `)
     ).toEqual([])
   })

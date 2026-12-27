@@ -2,8 +2,17 @@ import { describe, expect, test } from 'bun:test'
 import definition from './index.ts'
 
 describe('ki-env-tokenomics rubric catalogue', () => {
-  test('owns portable policy and the snapshot method', () => {
-    expect(definition.families.map((family) => family.code)).toEqual(['CFG', 'POL', 'SNAP', 'RUBRIC'])
+  test('owns portable policy, the snapshot method and each runtime reference', () => {
+    expect(definition.families.map((family) => family.code)).toEqual([
+      'CFG',
+      'POL',
+      'SNAP',
+      'CLAUDESURF',
+      'CLAUDERUN',
+      'CODEXSURF',
+      'CODEXNA',
+      'RUBRIC'
+    ])
     expect(Object.keys(definition)).not.toContain('scope')
   })
 
@@ -14,7 +23,18 @@ describe('ki-env-tokenomics rubric catalogue', () => {
     }[]
     expect(
       items.filter((item) => item.mechanical?.remediation.class === 'diagnostic').map((item) => item.code)
-    ).toEqual(['CFG-1', 'POL-1', 'POL-2', 'POL-3'])
+    ).toEqual([
+      'CFG-1',
+      'POL-1',
+      'POL-2',
+      'POL-3',
+      'CLAUDESURF-1',
+      'CLAUDESURF-2',
+      'CLAUDERUN-1',
+      'CODEXSURF-1',
+      'CODEXSURF-2',
+      'CODEXNA-1'
+    ])
     expect(items.filter((item) => item.mechanical?.remediation.class === 'automatic').map((item) => item.code)).toEqual(
       ['RUBRIC-1']
     )

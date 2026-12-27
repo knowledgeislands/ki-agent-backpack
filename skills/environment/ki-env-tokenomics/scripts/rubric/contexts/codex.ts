@@ -1,11 +1,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import type {
-  AuditOutcome,
-  RubricContextOptions,
-  RubricPublicationContext,
-  RubricSession
-} from '../../shared/rubric.ts'
+import type { AuditOutcome } from '../../shared/rubric.ts'
+import { CODEX_RUNTIMES, type RuntimeDeclaration, undeclaredRuntime } from './runtimes.ts'
 
 const physical = (path: string): boolean => existsSync(path) && !lstatSync(path).isSymbolicLink()
 const result = (status: AuditOutcome['status'], message: string, subject?: string): AuditOutcome => ({
@@ -65,45 +61,37 @@ const instructionFiles = (root: string): { surfaces: AuditOutcome[]; cap: AuditO
   return { surfaces, cap }
 }
 export type CodexEvidenceContext = {
+  /** The not-applicable outcome where neither `supported_runtimes` nor `chatgpt_evidence` selects this runtime. */
+  readonly notApplicable: readonly AuditOutcome[] | null
   readonly surfaces: readonly AuditOutcome[]
   readonly cap: readonly AuditOutcome[]
   readonly unavailable: readonly AuditOutcome[]
 }
-export type CodexRubricContext = { readonly rubric: RubricPublicationContext; readonly codex: CodexEvidenceContext }
-export const createCodexSession = ({
-  repository,
-  publication
-}: RubricContextOptions): RubricSession<CodexRubricContext> => {
+/** The `chatgpt` runtime reference's evidence from the selected repository only. */
+export const codexContext = (
+  repository: string,
+  runtimes: RuntimeDeclaration,
+  optedIn = false
+): CodexEvidenceContext => {
   const repo = resolve(repository)
   const docs = instructionFiles(repo)
-  const context: CodexRubricContext = {
-    rubric: { publication },
-    codex: {
-      surfaces: [
-        toml(repo, join(repo, '.codex', 'config.toml'), 'Trusted project Codex configuration'),
-        directory(repo, join(repo, '.codex', 'agents'), 'Project custom-agent source directory'),
-        directory(repo, join(repo, '.agents', 'skills'), 'Repository agent-skills directory'),
-        ...docs.surfaces
-      ],
-      cap: docs.cap,
-      unavailable: [
-        'Effective model and profile',
-        'Loaded instruction hierarchy',
-        'Active MCP tools and server instructions',
-        'Trust and permission state',
-        'Memory use',
-        'Transcript and compaction state',
-        'Billing and tool-schema token metrics'
-      ].map((fact) =>
-        result('NOT_APPLICABLE', `${fact} are unavailable without separately authorised session evidence.`)
-      )
-    }
-  }
   return {
-    subjects: [
-      { families: ['SURF', 'NA'], subject: repo, context: () => context },
-      { families: ['RUBRIC'], subject: repo, context: () => context }
+    notApplicable: undeclaredRuntime(runtimes, CODEX_RUNTIMES, 'Codex', optedIn),
+    surfaces: [
+      toml(repo, join(repo, '.codex', 'config.toml'), 'Trusted project Codex configuration'),
+      directory(repo, join(repo, '.codex', 'agents'), 'Project custom-agent source directory'),
+      directory(repo, join(repo, '.agents', 'skills'), 'Repository agent-skills directory'),
+      ...docs.surfaces
     ],
-    proposal: () => ({ writes: [] })
+    cap: docs.cap,
+    unavailable: [
+      'Effective model and profile',
+      'Loaded instruction hierarchy',
+      'Active MCP tools and server instructions',
+      'Trust and permission state',
+      'Memory use',
+      'Transcript and compaction state',
+      'Billing and tool-schema token metrics'
+    ].map((fact) => result('NOT_APPLICABLE', `${fact} are unavailable without separately authorised session evidence.`))
   }
 }

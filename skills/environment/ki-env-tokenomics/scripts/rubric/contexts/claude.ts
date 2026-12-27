@@ -1,11 +1,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import type {
-  AuditOutcome,
-  RubricContextOptions,
-  RubricPublicationContext,
-  RubricSession
-} from '../../shared/rubric.ts'
+import type { AuditOutcome } from '../../shared/rubric.ts'
+import { CLAUDE_RUNTIMES, type RuntimeDeclaration, undeclaredRuntime } from './runtimes.ts'
 
 const physical = (path: string): boolean => existsSync(path) && !lstatSync(path).isSymbolicLink()
 const text = (path: string): string | undefined =>
@@ -73,15 +69,14 @@ const ruleFiles = (root: string): AuditOutcome => {
   return result('PASS', `Observed ${count} physical project Claude rule file(s).`, '.claude/rules')
 }
 export type ClaudeContext = {
+  /** The not-applicable outcome where neither `supported_runtimes` nor `claude_evidence` selects this runtime. */
+  readonly notApplicable: readonly AuditOutcome[] | null
   readonly surface: readonly AuditOutcome[]
   readonly hops: readonly AuditOutcome[]
   readonly unavailable: readonly AuditOutcome[]
 }
-export type ClaudeRubricContext = { readonly rubric: RubricPublicationContext; readonly claude: ClaudeContext }
-export const createClaudeSession = ({
-  repository,
-  publication
-}: RubricContextOptions): RubricSession<ClaudeRubricContext> => {
+/** The `claude` runtime reference's evidence from the selected repository only. */
+export const claudeContext = (repository: string, runtimes: RuntimeDeclaration, optedIn = false): ClaudeContext => {
   const repo = resolve(repository)
   const sources = [
     ...instruction(repo, join(repo, 'CLAUDE.md')),
@@ -89,33 +84,22 @@ export const createClaudeSession = ({
     ...instruction(repo, join(repo, 'AGENTS.md')),
     ...instruction(repo, join(repo, '.claude', 'CLAUDE.md'))
   ]
-  const context: ClaudeRubricContext = {
-    rubric: { publication },
-    claude: {
-      hops: sources.filter((item) => item.message === HOP_MESSAGE),
-      surface: [
-        ...sources.filter((item) => item.message !== HOP_MESSAGE),
-        ruleFiles(repo),
-        json(repo, join(repo, '.claude', 'settings.json'), 'Project Claude settings'),
-        json(repo, join(repo, '.mcp.json'), 'Project MCP declaration')
-      ],
-      unavailable: [
-        'Effective model and profile',
-        'Loaded instruction hierarchy and imported user state',
-        'Active MCP tools and approvals',
-        'Memory use',
-        'Trust and permission state',
-        'Transcript, compaction, billing, and tool-schema token metrics'
-      ].map((fact) =>
-        result('NOT_APPLICABLE', `${fact} are unavailable without separately authorised session evidence.`)
-      )
-    }
-  }
   return {
-    subjects: [
-      { families: ['SURF', 'RUN'], subject: repo, context: () => context },
-      { families: ['RUBRIC'], subject: repo, context: () => context }
+    notApplicable: undeclaredRuntime(runtimes, CLAUDE_RUNTIMES, 'Claude Code', optedIn),
+    hops: sources.filter((item) => item.message === HOP_MESSAGE),
+    surface: [
+      ...sources.filter((item) => item.message !== HOP_MESSAGE),
+      ruleFiles(repo),
+      json(repo, join(repo, '.claude', 'settings.json'), 'Project Claude settings'),
+      json(repo, join(repo, '.mcp.json'), 'Project MCP declaration')
     ],
-    proposal: () => ({ writes: [] })
+    unavailable: [
+      'Effective model and profile',
+      'Loaded instruction hierarchy and imported user state',
+      'Active MCP tools and approvals',
+      'Memory use',
+      'Trust and permission state',
+      'Transcript, compaction, billing, and tool-schema token metrics'
+    ].map((fact) => result('NOT_APPLICABLE', `${fact} are unavailable without separately authorised session evidence.`))
   }
 }

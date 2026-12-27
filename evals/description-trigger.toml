@@ -266,3 +266,13 @@ no = [
   "Import this ChatGPT conversation into the knowledge base",
   "Measure how many tokens our standing context costs each turn",
 ]
+
+[ki-env-tokenomics]
+yes = [
+  "Audit the Claude Code instruction imports, rules, settings and MCP declarations in this repository for context cost",
+  "Check whether our Codex AGENTS.md, skills and custom agents fit the standing-surface budget",
+  "Take this week's token snapshot and find where the tokens went",
+]
+no = [
+  "Clean up obsolete Claude Code sessions and review the native memory policy",
+]

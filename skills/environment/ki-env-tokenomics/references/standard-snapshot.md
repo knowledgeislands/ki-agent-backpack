@@ -28,7 +28,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime adapter, [`ki-env-tokenomics-claude`](../../ki-env-tokenomics-claude/SKILL.md) or [`ki-env-tokenomics-chatgpt`](../../ki-env-tokenomics-chatgpt/SKILL.md), says how its own logs supply the figures. The `ki tokens` command implements these definitions and records the weights and format version; it writes no findings, which stay with this skill's SNAPSHOT mode. The sources behind it are in [the sources file](sources.md).
+A token snapshot measures what an estate of agents actually spent on model calls over one week, read from each runtime's own session logs: where the tokens went, what every wake reloads before it works, and which wakes carried nothing. It is the observed side of [the tokenomics standard](standard-tokenomics.md)'s declared policy, and the evidence `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) needs before a default model moves. This standard holds the portable method; each runtime reference, for the [`claude`](standard-runtime-claude.md#414-session-logs-for-a-snapshot) or [`chatgpt`](standard-runtime-chatgpt.md#415-session-logs-for-a-snapshot) family, says how its own logs supply the figures. The `ki tokens` command implements these definitions and records the weights and format version; it writes no findings, which stay with this skill's SNAPSHOT mode. The sources behind it are in [the sources file](sources.md).
 
 The rules run in the order a snapshot is made; the field-by-field description of the data file is in [section 5](#5-reference).
 
@@ -49,7 +49,7 @@ The method for measuring observed token use and reporting it.
 
 ### 2.2 Out of scope
 
-- Which runtime log files and fields supply each figure: the runtime adapters.
+- Which runtime log files and fields supply each figure: the runtime references.
 - The kinds of wake and what a bot does on each: `ki-agentic-bots`' [standard](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#43-by-kind-of-wake).
 - Plan or rate-limit window use per account, billing and money.
 - Acting on a finding: each finding's owner, under [4.9](#49-findings-and-their-owners).
@@ -74,7 +74,7 @@ The rules, part by part, in the order a snapshot is made.
 
 ### 4.1 Authority and privacy
 
-A snapshot is taken only when the owner asks for one, or on a standing cadence the owner has set, such as a weekly audit. That request is the separately authorised session evidence each runtime adapter's standard requires before it reads session state; nothing else authorises reading the logs.
+A snapshot is taken only when the owner asks for one, or on a standing cadence the owner has set, such as a weekly audit. That request is the separately authorised session evidence each runtime reference requires before it reads session state; nothing else authorises reading the logs.
 
 - **Read-only:** the collection opens session logs for reading and changes nothing on the machine.
 - **Totals only:** a snapshot holds counts, token totals, medians and call times. It never holds message text, prompts, tool input or output, file paths from the machine, or secrets. The command may read a message's opening to classify its wake, or an answer to compare it with the quiet ending, and keeps only the result.
@@ -101,7 +101,7 @@ These weights come from one provider's published relative rates, in [the sources
 
 These definitions are what every figure in a snapshot is counted by.
 
-- **Model call:** each billed call counted once, however many log entries repeat it; the adapter says how it deduplicates.
+- **Model call:** each billed call counted once, however many log entries repeat it; the runtime reference says how it deduplicates.
 - **Context of a call:** fresh input plus cache write plus cache read.
 - **Main chat and subagent:** a session's own chat is its main chat; the work it hands to subagents or runs is counted apart, and is not attributed back to the wake that started it.
 - **Background run and its job:** each subagent run, counted by the model it ran on and by its job, `review`, `build`, `research` or `other`, so that a change of model for a kind of job, such as code review moving off the strongest model, shows in the weighted tokens. The collector sets the job locally from the run's recorded agent type and a keyword match on its description, and keeps only the class, never the description or any prompt text.
@@ -178,9 +178,9 @@ Read the tables from the largest cost down. Name each finding by the lever it po
 | Lever | Signal in the snapshot | Owner |
 | --- | --- | --- |
 | Model mix | A frontier model's share of routine or subagent work; a high subagent share | `ki-delegation`'s model rule and lean brief in [the background-runs standard](../../../agentic-ecosystems/ki-delegation/references/standard-background-runs.md#45-prompt-shape), and `ki-radar`'s [model-tier standard](../../../agentic-ecosystems/ki-radar/references/standard-model-tiers.md) before a default moves |
-| Reload size | A large fixed reload or first-turn context | The store's bootstrap file and each soul and memory, under `ki-agentic-bots`' [bootstrap](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#42-the-bootstrap-on-every-wake); the standing surface through this skill's AUDIT with its runtime adapter, skill descriptions to [`ki-skills`](../../../keystone/ki-skills/SKILL.md) and MCP definitions to [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md) |
+| Reload size | A large fixed reload or first-turn context | The store's bootstrap file and each soul and memory, under `ki-agentic-bots`' [bootstrap](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#42-the-bootstrap-on-every-wake); the standing surface through this skill's AUDIT with its runtime reference, skill descriptions to [`ki-skills`](../../../keystone/ki-skills/SKILL.md) and MCP definitions to [`ki-repo-mcp`](../../../repository/ki-repo-mcp/SKILL.md) |
 | Wakes | Many wakes of one kind; a high NO_REPLY share | What a bot does on each wake and its automations, under `ki-agentic-bots`' [wake rules](../../../agentic-ecosystems/ki-agentic-bots/references/standard-bots.md#49-wakes-and-automations); what the host itself wakes a bot for, to the host's owner |
-| Chat length and cache | Long chats, many compactions, many cold wakes | The runtime adapter for runtime settings such as cache lifetime, and the host's owner for session policy |
+| Chat length and cache | Long chats, many compactions, many cold wakes | The runtime reference for runtime settings such as cache lifetime, and the host's owner for session policy |
 | Account windows | Plan or rate-limit pressure | The estate's account-usage monitor, not the snapshot |
 
 A finding for an owner outside the estate's own repositories, such as an agent host's issue tracker, is a query to the estate's owner with the exact text proposed; nothing is posted without their word.

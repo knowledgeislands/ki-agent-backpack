@@ -19,7 +19,7 @@ Use the website-owned [skills-by-outcome guide](https://knowledgeislands.info/gu
 <!-- ki-repo-backpack:capability-catalogue:start -->
 ## Generated capability catalogue
 
-This source backpack publishes 52 skills: 47 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
+This source backpack publishes 50 skills: 45 governance skills, 4 process skills and 1 knowledge skill. The entries below are generated from canonical `SKILL.md` frontmatter, grouped by each skill's declared guild; edit the source skill, then run `ki repo conform --skill ki-repo-backpack` to republish this section.
 
 ### Acquire
 
@@ -223,33 +223,13 @@ Govern agent-host housekeeping: an explicit native-memory policy, durable learni
 
 #### `ki-env-tokenomics`
 
-Govern portable agent-context budgets, standing-surface attribution, model-purpose policy and the token snapshot: a week's observed token use, where the tokens go, each wake's fixed reload, and findings routed to their owners. Use runtime adapters for Claude or Codex evidence and `ki-skills` for description quality.
+Govern agent-context budgets, standing-surface attribution, model-purpose policy and the token snapshot: a week's observed token use, each wake's fixed reload, and findings routed to owners. Audits non-secret repository evidence, Claude Code instructions, rules, settings, imports and MCP declarations, and Codex configuration, AGENTS.md, skills and custom agents. Use `ki-skills` for description quality and `ki-env-housekeeping` for session housekeeping.
 
 - **Kind:** Governance
 - **Applicability:** Declaration Only
 - **Arguments:** `audit | conform | educate | snapshot | refresh | help`
 - **Dependencies:** None
 - **Runtime:** Portable
-
-#### `ki-env-tokenomics-chatgpt`
-
-Audit non-secret Codex repository evidence—configuration, AGENTS.md, skills, and custom agents—for portable tokenomics. Use `ki-env-tokenomics` for policy and `ki-env-tokenomics-claude` for Claude evidence; effective session state is outside this filesystem audit.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit | conform | educate | refresh | help`
-- **Dependencies:** `ki-env-tokenomics`
-- **Runtime:** Runtime-bound: `chatgpt-codex`
-
-#### `ki-env-tokenomics-claude`
-
-Audit non-secret Claude Code repository evidence—instructions, rules, settings, imports, and MCP declarations—for portable tokenomics. Use `ki-env-tokenomics` for policy and `ki-env-tokenomics-chatgpt` for Codex evidence; effective session state is outside this filesystem audit.
-
-- **Kind:** Governance
-- **Applicability:** Declaration Only
-- **Arguments:** `audit | conform | educate | refresh | help`
-- **Dependencies:** `ki-env-tokenomics`
-- **Runtime:** Runtime-bound: `claude-code`
 
 ### Keystone
 

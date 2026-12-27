@@ -1,9 +1,13 @@
+import { resolve } from 'node:path'
 import type {
   AuditOutcome,
   RubricContextOptions,
   RubricPublicationContext,
   RubricSession
 } from '../../shared/rubric.ts'
+import { type ClaudeContext, claudeContext } from './claude.ts'
+import { type CodexEvidenceContext, codexContext } from './codex.ts'
+import { readRuntimeDeclaration } from './runtimes.ts'
 
 const outcome = (status: AuditOutcome['status'], message: string, level?: 'FAIL' | 'WARN'): AuditOutcome =>
   status === 'VIOLATION' ? { status, message, ...(level ? { level } : {}) } : { status, message }
@@ -25,16 +29,29 @@ export type TokenomicsConfigContext = {
 export type TokenomicsRubricContext = {
   readonly rubric: RubricPublicationContext
   readonly config: TokenomicsConfigContext
+  /** The `claude` runtime reference's evidence. */
+  readonly claude: ClaudeContext
+  /** The `chatgpt` runtime reference's evidence. */
+  readonly codex: CodexEvidenceContext
 }
 
 export const createTokenomicsSession = ({
+  repository,
   configuration,
   publication
 }: RubricContextOptions): RubricSession<TokenomicsRubricContext> => {
   const table = object(configuration)
   const unknown = Object.keys(table ?? {}).filter(
     (key) =>
-      !['headroom', 'context_window_tokens', 'preferred_model_type', 'budgets', 'model_tier_bindings'].includes(key)
+      ![
+        'headroom',
+        'context_window_tokens',
+        'preferred_model_type',
+        'claude_evidence',
+        'chatgpt_evidence',
+        'budgets',
+        'model_tier_bindings'
+      ].includes(key)
   )
   const invalid: string[] = []
   if (table?.headroom !== undefined && !['required', 'recommended', 'off'].includes(String(table.headroom)))
@@ -46,6 +63,8 @@ export const createTokenomicsSession = ({
     invalid.push('context_window_tokens')
   if (table?.preferred_model_type !== undefined && !MODEL_TYPES.has(String(table.preferred_model_type)))
     invalid.push('preferred_model_type')
+  for (const key of ['claude_evidence', 'chatgpt_evidence'])
+    if (table?.[key] !== undefined && typeof table[key] !== 'boolean') invalid.push(key)
   if (table?.budgets !== undefined && !object(table.budgets)) invalid.push('budgets')
   if (table?.model_tier_bindings !== undefined && !object(table.model_tier_bindings))
     invalid.push('model_tier_bindings')
@@ -53,8 +72,12 @@ export const createTokenomicsSession = ({
     if (!BUDGETS.has(key) || typeof value !== 'number' || value <= 0) invalid.push(`budgets.${key}`)
   for (const [key, value] of Object.entries(object(table?.model_tier_bindings) ?? {}))
     if (!MODEL_TYPES.has(key) || typeof value !== 'string' || !value.trim()) invalid.push(`model_tier_bindings.${key}`)
+  const repo = resolve(repository)
+  const runtimes = readRuntimeDeclaration(repo)
   const context: TokenomicsRubricContext = {
     rubric: { publication },
+    claude: claudeContext(repo, runtimes, table?.claude_evidence === true),
+    codex: codexContext(repo, runtimes, table?.chatgpt_evidence === true),
     config: {
       validates: invalid.length
         ? one(outcome('VIOLATION', `Malformed [skills.ki-env-tokenomics] value(s): ${invalid.join(', ')}`, 'FAIL'))
@@ -76,7 +99,7 @@ export const createTokenomicsSession = ({
       routing: one(
         outcome(
           'INFO',
-          'Declared policy routes standing-surface findings to artifact owners and runtime adapters; no attribution was observed.'
+          'Declared policy routes standing-surface findings to artifact owners and runtime references; no attribution was observed.'
         )
       )
     }
@@ -88,6 +111,7 @@ export const createTokenomicsSession = ({
         subject: '[skills.ki-env-tokenomics]',
         context: () => context
       },
+      { families: ['CLAUDESURF', 'CLAUDERUN', 'CODEXSURF', 'CODEXNA'], subject: repo, context: () => context },
       { families: ['RUBRIC'], subject: '[skills.ki-env-tokenomics]', context: () => context }
     ],
     proposal: () => ({ writes: [] })

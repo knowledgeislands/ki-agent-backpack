@@ -4,7 +4,7 @@ ki-document-type: rubric@2026-11-17T00:55:00Z
 
 <!-- GENERATED FILE: produced by `ki dev skill rubric`. Do not hand-edit; edit scripts/rubric/items/, then rerun `ki dev skill rubric <skill> --write`. -->
 
-# Generated rubric — Portable agent-context tokenomics policy
+# Generated rubric — Portable agent-context tokenomics policy and bounded runtime evidence
 
 > **Generated publication.** The TypeScript rubric items under `scripts/rubric/items/` are canonical. Edit those definitions, then rerun `ki dev skill rubric ki-env-tokenomics --write`.
 
@@ -15,6 +15,10 @@ Line-by-line criteria for auditing ki-env-tokenomics. Classifications are derive
 - [CFG — Portable configuration](#cfg--portable-configuration)
 - [POL — Portable policy and attribution](#pol--portable-policy-and-attribution)
 - [SNAP — Token snapshot](#snap--token-snapshot)
+- [CLAUDESURF — `claude-code` standing surfaces](#claudesurf--claude-code-standing-surfaces)
+- [CLAUDERUN — `claude-code` unavailable runtime state](#clauderun--claude-code-unavailable-runtime-state)
+- [CODEXSURF — `chatgpt-codex` standing surfaces](#codexsurf--chatgpt-codex-standing-surfaces)
+- [CODEXNA — Unavailable `chatgpt-codex` runtime state](#codexna--unavailable-chatgpt-codex-runtime-state)
 - [RUBRIC — Generated rubric publication](#rubric--generated-rubric-publication)
 
 ## CFG — Portable configuration
@@ -36,8 +40,8 @@ Budget semantics, purpose taxonomy, and owner routing.
   - _Remediation:_ diagnostic — Revise the selected budget guide-rail or record its intended overage, then rerun the audit.
 - **POL-2 [M] — Declared portable model purpose** — The declared portable policy defines frontier, reasoning, standard, and fast purpose taxonomy; it does not observe a model. (standard-tokenomics.md)
   - _Remediation:_ diagnostic — Use a declared portable model purpose rather than a provider-specific model choice, then rerun the audit.
-- **POL-3 [M] — Declared standing-surface ownership** — The declared policy routes standing-surface findings to artifact owners or runtime adapters; attribution requires adapter observation. (standard-tokenomics.md)
-  - _Remediation:_ diagnostic — Route the standing-surface finding to its owning artifact or runtime adapter, then rerun the audit.
+- **POL-3 [M] — Declared standing-surface ownership** — The declared policy routes standing-surface findings to artifact owners or runtime references; attribution requires runtime observation. (standard-tokenomics.md)
+  - _Remediation:_ diagnostic — Route the standing-surface finding to its owning artifact or runtime reference, then rerun the audit.
 
 ## SNAP — Token snapshot
 
@@ -65,6 +69,46 @@ A snapshot entry’s authority, privacy, coverage, format and routing.
   - _Review prompt:_ Does the report open with the change since the previous snapshot, state its gaps, and route each finding to its lever’s owner with a labelled estimate and confidence?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
+
+## CLAUDESURF — `claude-code` standing surfaces
+
+→ [standard](standard-runtime-claude.md)
+
+Bounded `claude-code` context evidence, where the repository selects `claude-code`.
+
+- **CLAUDESURF-1 [M] — Selected `claude-code` surfaces are bounded** — Instruction, skill, and MCP evidence comes only from the selected repository and bounded physical user layer; out-of-scope imports FAIL. (standard-runtime-claude.md)
+  - _Remediation:_ diagnostic — Remove out-of-scope imports from the selected evidence set or explicitly narrow the requested repository and physical user-layer boundary.
+- **CLAUDESURF-2 [M] — Instruction imports stay within four hops** — The `@` import walk over `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` and `.claude/CLAUDE.md` follows at most four hops, the runtime's documented cap; deeper imports FAIL. (standard-runtime-claude.md)
+  - _Remediation:_ diagnostic — Flatten the import chain to four hops or fewer, or inline the deepest imported file.
+
+## CLAUDERUN — `claude-code` unavailable runtime state
+
+→ [standard](standard-runtime-claude.md)
+
+Session facts not inferred from local filesystem observations.
+
+- **CLAUDERUN-1 [M] — Effective session state is unavailable** — Effective model, loaded context, active tools, approvals, trust, memory use, and metrics are unavailable without authorised session evidence. (standard-runtime-claude.md)
+  - _Remediation:_ diagnostic — For observed usage, take a token snapshot the owner has asked for under the ki-env-tokenomics snapshot standard; do not infer session state from filesystem sources.
+
+## CODEXSURF — `chatgpt-codex` standing surfaces
+
+→ [standard](standard-runtime-chatgpt.md)
+
+Bounded documented `chatgpt-codex` evidence, where the repository selects `chatgpt-codex`.
+
+- **CODEXSURF-1 [M] — Documented `chatgpt-codex` surfaces are bounded** — Only directly observed selected-repository configuration, instructions, skills, and custom-agent source structure is reported; user-memory and effective-session state are unavailable, and values that may be secret are not emitted. (standard-runtime-chatgpt.md)
+  - _Remediation:_ diagnostic — Adjust the selected project configuration or document the observed standing surface; hosted conform does not change runtime state.
+- **CODEXSURF-2 [M] — Instruction files fit the project-doc cap** — The project instruction file the runtime loads, `AGENTS.override.md` where present and otherwise `AGENTS.md`, stays within the runtime's default `project_doc_max_bytes` of 32 KiB; instruction text beyond it is not loaded. (standard-runtime-chatgpt.md)
+  - _Remediation:_ diagnostic — Shorten the instruction files or move detail into skills so the loaded text fits within 32 KiB.
+
+## CODEXNA — Unavailable `chatgpt-codex` runtime state
+
+→ [standard](standard-runtime-chatgpt.md)
+
+Session facts not inferred from filesystem observations.
+
+- **CODEXNA-1 [M] — Effective session state is unavailable** — Effective model, instructions, active MCP, trust, memory use, transcript, compaction, billing, and tool-schema metrics are unavailable without authorised session evidence. (standard-runtime-chatgpt.md)
+  - _Remediation:_ diagnostic — For observed usage, take a token snapshot the owner has asked for under the ki-env-tokenomics snapshot standard; do not infer session state from filesystem sources.
 
 ## RUBRIC — Generated rubric publication
 

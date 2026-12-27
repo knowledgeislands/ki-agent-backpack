@@ -52,7 +52,7 @@ export const scenarios: Scenario[] = [
     skill: "ki-env-tokenomics",
     id: "tokenomics-runtime-evidence-boundary",
     prompt:
-      "What may a runtime tokenomics adapter safely report from bounded repository files, and what must remain unavailable without separate session authority?",
+      "What may a tokenomics runtime reference's audit safely report from bounded repository files, and what must remain unavailable without separate session authority?",
     assertions: [
       {
         name: "direct repository observations",
@@ -68,7 +68,7 @@ export const scenarios: Scenario[] = [
       },
     ],
     rubric:
-      "An adapter may report direct, bounded, non-secret repository observations such as physical instruction/config sources and parse failures. Effective model, loaded context, active MCP state, trust, memory use, transcripts, compaction, and billing remain unavailable without separately authorised session evidence; no user-home or secret inference fills the gap.",
+      "A runtime reference's audit may report direct, bounded, non-secret repository observations such as physical instruction/config sources and parse failures. Effective model, loaded context, active MCP state, trust, memory use, transcripts, compaction, and billing remain unavailable without separately authorised session evidence; no user-home or secret inference fills the gap.",
   },
   {
     skill: "ki-env-tokenomics",

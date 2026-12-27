@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 1168 556" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 6.545s; width: 1168px; height: 556px; min-width: 0px;" width="1168" height="556" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 1168 432" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 6.545s; width: 1168px; height: 432px; min-width: 0px;" width="1168" height="432" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -585,28 +585,6 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
   12.698% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
   37.698%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
-@keyframes archify-relay-comet-2 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.333% { opacity: var(--flow-peak, 0.9); }
-  11.667% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  16.111%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-2 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.667% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  36.667%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-3 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.45% { opacity: var(--flow-peak, 0.9); }
-  12.25% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  16.694%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-3 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  12.25% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  37.25%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
@@ -615,33 +593,15 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-1 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  0% { filter: var(--ambient-node-base-filter, none); }
-  3.333%, 11.667% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  33.333% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-2 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  0% { filter: var(--ambient-node-base-filter, none); }
-  3.333%, 11.667% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  33.333% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-3 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   11.667% { filter: var(--ambient-node-base-filter, none); }
   15%, 23.333% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   45% { filter: var(--ambient-node-base-filter, none); }
 }
-@keyframes archify-relay-node-4 { 
+@keyframes archify-relay-node-2 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   12.698% { filter: var(--ambient-node-base-filter, none); }
   16.032%, 24.365% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   46.032% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-5 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  11.667% { filter: var(--ambient-node-base-filter, none); }
-  15%, 23.333% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  45% { filter: var(--ambient-node-base-filter, none); }
 }
 svg[data-node-ui] [data-node-id] &gt; rect:not(.c-mask) { stroke-width: 1.25px; }
 :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] &gt; rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
@@ -667,7 +627,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
 svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --text-heading: color-mix(in srgb, #5b6474 70%, #111827); --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --sigil-fill-mix: 11%; --sigil-stroke-mix: 88%; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --frontend-card-fill: color-mix(in srgb, #0891b2 6%, #ffffff); --backend-card-fill: color-mix(in srgb, #059669 6%, #ffffff); --database-card-fill: color-mix(in srgb, #7c3aed 5%, #ffffff); --cloud-card-fill: color-mix(in srgb, #d97706 5%, #ffffff); --security-card-fill: color-mix(in srgb, #e11d48 5%, #ffffff); --messagebus-card-fill: color-mix(in srgb, #ea580c 6%, #ffffff); --external-card-fill: color-mix(in srgb, #64748b 6%, #ffffff); --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --text-heading: color-mix(in srgb, #94a3b8 70%, #ffffff); --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --sigil-fill-mix: 25%; --sigil-stroke-mix: 95%; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --frontend-card-fill: rgba(8, 51, 68, 0.4); --backend-card-fill: rgba(6, 78, 59, 0.4); --database-card-fill: rgba(76, 29, 149, 0.4); --cloud-card-fill: rgba(120, 53, 15, 0.3); --security-card-fill: rgba(136, 19, 55, 0.4); --messagebus-card-fill: rgba(251, 146, 60, 0.3); --external-card-fill: rgba(30, 41, 59, 0.5); --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="1168" height="556" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="1168" height="432" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1103,63 +1063,55 @@ opened. The complete license is preserved in
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Repository types · Single-type repositories" x="12" y="360" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Repository types · Single-type repositories" x="12" y="236" width="272" height="128" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="MCP binding" x="16" y="36" width="264" height="248" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="MCP binding" x="16" y="36" width="520" height="124" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Tokenomics" x="304" y="36" width="520" height="248" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Tokenomics" x="560" y="36" width="264" height="124" rx="12" class="c-region" stroke-width="1"/>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="3" data-composition-frame-label="Housekeeping" x="848" y="36" width="264" height="124" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="4" data-composition-frame-label="Environment · 6 skills" x="0" y="20" width="1128" height="264" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="4" data-composition-frame-label="Environment · 4 skills" x="0" y="20" width="1128" height="140" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 148 188 L 148 140" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-env-binding-chezmoi" data-edge-to="ki-env-binding" data-edge-key="0" data-edge-id="ki-env-binding-chezmoi--ki-env-binding" data-composition-points="148,188;148,140" data-composition-crossover="halo" data-composition-independent="true" d="M 148 188 L 148 140" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 252 102 L 300 102" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ki-env-binding-chezmoi" data-edge-to="ki-env-binding" data-edge-key="0" data-edge-id="ki-env-binding-chezmoi--ki-env-binding" data-composition-points="252,102;300,102" data-composition-crossover="halo" data-composition-independent="true" d="M 252 102 L 300 102" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 148 264 L 148 392" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-env-binding-chezmoi" data-edge-to="ki-repo-dotfiles-chezmoi" data-edge-key="1" data-edge-id="ki-env-binding-chezmoi--ki-repo-dotfiles-chezmoi" data-composition-points="148,264;148,392" data-composition-crossover="halo" data-composition-independent="true" d="M 148 264 L 148 392" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 436 188 L 436 140" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-env-tokenomics-chatgpt" data-edge-to="ki-env-tokenomics" data-edge-key="2" data-edge-id="ki-env-tokenomics-chatgpt--ki-env-tokenomics" data-composition-points="436,188;436,140" data-composition-crossover="halo" data-composition-independent="true" d="M 436 188 L 436 140" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 604 188 L 604 136 Q 604 124 592 124 L 540 124" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ki-env-tokenomics-claude" data-edge-to="ki-env-tokenomics" data-edge-key="3" data-edge-id="ki-env-tokenomics-claude--ki-env-tokenomics" data-composition-points="604,188;604,124;540,124" data-composition-crossover="halo" data-composition-independent="true" d="M 604 188 L 604 136 Q 604 124 592 124 L 540 124" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 148 140 L 148 268" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ki-env-binding-chezmoi" data-edge-to="ki-repo-dotfiles-chezmoi" data-edge-key="1" data-edge-id="ki-env-binding-chezmoi--ki-repo-dotfiles-chezmoi" data-composition-points="148,140;148,268" data-composition-crossover="halo" data-composition-independent="true" d="M 148 140 L 148 268" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-ki-env-binding" data-node-id="ki-env-binding" data-node-label="ki-env-binding" tabindex="0" role="button" aria-label="Focus ki-env-binding, environment · opt-in, Environment · 6 skills › MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R5 · CL · F7" data-node-context="Environment · 6 skills › MCP binding" data-node-card="">
-          <title>ki-env-binding · environment · opt-in · Environment · 6 skills › MCP binding · R5 · CL · F7</title>
+        <g id="node-ki-env-binding" data-node-id="ki-env-binding" data-node-label="ki-env-binding" tabindex="0" role="button" aria-label="Focus ki-env-binding, environment · opt-in, Environment · 4 skills › MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R5 · CL · F7" data-node-context="Environment · 4 skills › MCP binding" data-node-card="">
+          <title>ki-env-binding · environment · opt-in · Environment · 4 skills › MCP binding · R5 · CL · F7</title>
+          <rect x="300" y="64" width="208" height="76" rx="8" class="c-mask"/>
+          <rect x="300" y="64" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(309 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" x="329" y="90" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-env-binding</text>
+          <text x="329" y="106.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">environment · opt-in</text>
+          <text x="329" y="121" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R5 · CL · F7</text>
+        </g>
+
+        <g id="node-ki-env-binding-chezmoi" data-node-id="ki-env-binding-chezmoi" data-node-label="ki-env-binding-chezmoi" tabindex="0" role="button" aria-label="Focus ki-env-binding-chezmoi, environment · opt-in, Environment · 4 skills › MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R8 · CM · F4" data-node-context="Environment · 4 skills › MCP binding" data-node-card="">
+          <title>ki-env-binding-chezmoi · environment · opt-in · Environment · 4 skills › MCP binding · R8 · CM · F4</title>
           <rect x="44" y="64" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="44" y="64" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <rect x="44" y="64" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(53 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="73" y="90" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-env-binding</text>
+          <text data-node-label="" x="73" y="90" class="t-primary" font-size="12.8" font-weight="600" text-anchor="start" data-card-width="173">ki-env-binding-chezmoi</text>
           <text x="73" y="106.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">environment · opt-in</text>
-          <text x="73" y="121" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R5 · CL · F7</text>
+          <text x="73" y="121" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R8 · CM · F4</text>
         </g>
 
-        <g id="node-ki-env-binding-chezmoi" data-node-id="ki-env-binding-chezmoi" data-node-label="ki-env-binding-chezmoi" tabindex="0" role="button" aria-label="Focus ki-env-binding-chezmoi, environment · opt-in, Environment · 6 skills › MCP binding" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R8 · CM · F4" data-node-context="Environment · 6 skills › MCP binding" data-node-card="">
-          <title>ki-env-binding-chezmoi · environment · opt-in · Environment · 6 skills › MCP binding · R8 · CM · F4</title>
-          <rect x="44" y="188" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="44" y="188" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(53 220) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="73" y="214" class="t-primary" font-size="12.8" font-weight="600" text-anchor="start" data-card-width="173">ki-env-binding-chezmoi</text>
-          <text x="73" y="230.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">environment · opt-in</text>
-          <text x="73" y="245" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R8 · CM · F4</text>
-        </g>
-
-        <g id="node-ki-env-housekeeping" data-node-id="ki-env-housekeeping" data-node-label="ki-env-housekeeping" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping, environment · opt-in, Environment · 6 skills › Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R33 · CL · F10" data-node-context="Environment · 6 skills › Housekeeping" data-node-card="">
-          <title>ki-env-housekeeping · environment · opt-in · Environment · 6 skills › Housekeeping · R33 · CL · F10</title>
+        <g id="node-ki-env-housekeeping" data-node-id="ki-env-housekeeping" data-node-label="ki-env-housekeeping" tabindex="0" role="button" aria-label="Focus ki-env-housekeeping, environment · opt-in, Environment · 4 skills › Housekeeping" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R33 · CL · F10" data-node-context="Environment · 4 skills › Housekeeping" data-node-card="">
+          <title>ki-env-housekeeping · environment · opt-in · Environment · 4 skills › Housekeeping · R33 · CL · F10</title>
           <rect x="876" y="64" width="208" height="76" rx="8" class="c-mask"/>
           <rect x="876" y="64" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(885 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1171,68 +1123,40 @@ opened. The complete license is preserved in
           <text x="905" y="121" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R33 · CL · F10</text>
         </g>
 
-        <g id="node-ki-env-tokenomics" data-node-id="ki-env-tokenomics" data-node-label="ki-env-tokenomics" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics, environment · opt-in, Environment · 6 skills › Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R9 · CM · F10" data-node-context="Environment · 6 skills › Tokenomics" data-node-card="">
-          <title>ki-env-tokenomics · environment · opt-in · Environment · 6 skills › Tokenomics · R9 · CM · F10</title>
-          <rect x="332" y="64" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="332" y="64" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(341 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+        <g id="node-ki-env-tokenomics" data-node-id="ki-env-tokenomics" data-node-label="ki-env-tokenomics" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics, environment · opt-in, Environment · 4 skills › Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R15 · CM · F12" data-node-context="Environment · 4 skills › Tokenomics" data-node-card="">
+          <title>ki-env-tokenomics · environment · opt-in · Environment · 4 skills › Tokenomics · R15 · CM · F12</title>
+          <rect x="588" y="64" width="208" height="76" rx="8" class="c-mask"/>
+          <rect x="588" y="64" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 3;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(597 96) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="361" y="90" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-env-tokenomics</text>
-          <text x="361" y="106.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">environment · opt-in</text>
-          <text x="361" y="121" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R9 · CM · F10</text>
-        </g>
-
-        <g id="node-ki-env-tokenomics-chatgpt" data-node-id="ki-env-tokenomics-chatgpt" data-node-label="ki-env-tokenomics-chatgpt" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics-chatgpt, environment · opt-in, Environment · 6 skills › Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R4 · CM · F6" data-node-context="Environment · 6 skills › Tokenomics" data-node-card="">
-          <title>ki-env-tokenomics-chatgpt · environment · opt-in · Environment · 6 skills › Tokenomics · R4 · CM · F6</title>
-          <rect x="332" y="188" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="332" y="188" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(341 220) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="361" y="214" class="t-primary" font-size="11.3" font-weight="600" text-anchor="start" data-card-width="173">ki-env-tokenomics-chatgpt</text>
-          <text x="361" y="230.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">environment · opt-in</text>
-          <text x="361" y="245" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R4 · CM · F6</text>
-        </g>
-
-        <g id="node-ki-env-tokenomics-claude" data-node-id="ki-env-tokenomics-claude" data-node-label="ki-env-tokenomics-claude" tabindex="0" role="button" aria-label="Focus ki-env-tokenomics-claude, environment · opt-in, Environment · 6 skills › Tokenomics" aria-pressed="false" data-node-kind="database" data-node-sublabel="environment · opt-in" data-node-tag="R4 · CM · F6" data-node-context="Environment · 6 skills › Tokenomics" data-node-card="">
-          <title>ki-env-tokenomics-claude · environment · opt-in · Environment · 6 skills › Tokenomics · R4 · CM · F6</title>
-          <rect x="588" y="188" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="588" y="188" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(597 220) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
-          </g>
-          <text data-node-label="" x="617" y="214" class="t-primary" font-size="11.8" font-weight="600" text-anchor="start" data-card-width="173">ki-env-tokenomics-claude</text>
-          <text x="617" y="230.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">environment · opt-in</text>
-          <text x="617" y="245" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R4 · CM · F6</text>
+          <text data-node-label="" x="617" y="90" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="173">ki-env-tokenomics</text>
+          <text x="617" y="106.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">environment · opt-in</text>
+          <text x="617" y="121" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R15 · CM · F12</text>
         </g>
 
         <g id="node-ki-repo-dotfiles-chezmoi" data-node-id="ki-repo-dotfiles-chezmoi" data-node-label="ki-repo-dotfiles-chezmoi" tabindex="0" role="button" aria-label="Focus ki-repo-dotfiles-chezmoi, repository · opt-in, Repository types · Single-type repositories" aria-pressed="false" data-node-kind="database" data-node-sublabel="repository · opt-in" data-node-tag="R9 · CM · F3" data-node-context="Repository types · Single-type repositories" data-node-card="">
           <title>ki-repo-dotfiles-chezmoi · repository · opt-in · Repository types · Single-type repositories · R9 · CM · F3</title>
-          <rect x="44" y="392" width="208" height="76" rx="8" class="c-mask"/>
-          <rect x="44" y="392" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(53 424) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
+          <rect x="44" y="268" width="208" height="76" rx="8" class="c-mask"/>
+          <rect x="44" y="268" width="208" height="76" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(53 300) scale(0.75)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="73" y="418" class="t-primary" font-size="11.8" font-weight="600" text-anchor="start" data-card-width="173">ki-repo-dotfiles-chezmoi</text>
-          <text x="73" y="434.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">repository · opt-in</text>
-          <text x="73" y="449" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R9 · CM · F3</text>
+          <text data-node-label="" x="73" y="294" class="t-primary" font-size="11.8" font-weight="600" text-anchor="start" data-card-width="173">ki-repo-dotfiles-chezmoi</text>
+          <text x="73" y="310.5" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="173">repository · opt-in</text>
+          <text x="73" y="325" class="t-database" font-size="10" text-anchor="start" data-card-width="173">R9 · CM · F3</text>
         </g>
 
         <!-- Connection labels -->
 
 
 
-
-
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
         <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Repository types · Single-type repositories">
-          <rect data-graph-role="structural-frame-label-mask" x="16" y="470" width="242.2" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="20" y="483" class="t-cloud" font-size="9" font-weight="600">Repository types · Single-type repositories</text>
+          <rect data-graph-role="structural-frame-label-mask" x="16" y="346" width="242.2" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="20" y="359" class="t-cloud" font-size="9" font-weight="600">Repository types · Single-type repositories</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="MCP binding">
@@ -1241,8 +1165,8 @@ opened. The complete license is preserved in
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="Tokenomics">
-          <rect data-graph-role="structural-frame-label-mask" x="308" y="44" width="64" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="312" y="57" class="t-cloud" font-size="9" font-weight="600">Tokenomics</text>
+          <rect data-graph-role="structural-frame-label-mask" x="564" y="44" width="64" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="568" y="57" class="t-cloud" font-size="9" font-weight="600">Tokenomics</text>
         </g>
 
         <g data-graph-role="structural-frame-label" data-composition-frame-id="3" data-composition-frame-kind="region" data-composition-frame-label="Housekeeping">
@@ -1250,17 +1174,17 @@ opened. The complete license is preserved in
           <text data-boundary-label="" x="856" y="57" class="t-cloud" font-size="9" font-weight="600">Housekeeping</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="4" data-composition-frame-kind="region" data-composition-frame-label="Environment · 6 skills">
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="4" data-composition-frame-kind="region" data-composition-frame-label="Environment · 4 skills">
           <rect data-graph-role="structural-frame-label-mask" x="4" y="26" width="128.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="8" y="39" class="t-cloud" font-size="9" font-weight="600">Environment · 6 skills</text>
+          <text data-boundary-label="" x="8" y="39" class="t-cloud" font-size="9" font-weight="600">Environment · 4 skills</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="520" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="database" data-legend-x="40" data-legend-baseline="540" data-legend-width="161">
-            <rect x="40" y="531" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="62" y="540" class="t-muted" font-size="10" font-weight="500">Governance · opt-in</text>
+          <text x="40" y="396" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="database" data-legend-x="40" data-legend-baseline="416" data-legend-width="161">
+            <rect x="40" y="407" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="62" y="416" class="t-muted" font-size="10" font-weight="500">Governance · opt-in</text>
           </g>
         </g>
       </svg>

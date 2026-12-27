@@ -8,7 +8,7 @@
     "repository": {
       "url": "https://github.com/knowledgeislands/ki-agent-backpack",
       "provider": "github",
-      "revision": "d35e0452baa9a8072b01a5fe890cd4cc842e279c"
+      "revision": "8c9298974608e61af6990587a44d2dee6b77c91f"
     },
     "legend": {
       "mode": "auto",
@@ -44,7 +44,7 @@
       ],
       "tag": "R5 · CL · F7",
       "pos": [
-        44,
+        300,
         64
       ],
       "size": [
@@ -65,7 +65,7 @@
       "tag": "R8 · CM · F4",
       "pos": [
         44,
-        188
+        64
       ],
       "size": [
         208,
@@ -102,50 +102,10 @@
           "path": "skills/environment/ki-env-tokenomics/SKILL.md"
         }
       ],
-      "tag": "R9 · CM · F10",
-      "pos": [
-        332,
-        64
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-env-tokenomics-chatgpt",
-      "type": "database",
-      "label": "ki-env-tokenomics-chatgpt",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-tokenomics-chatgpt/SKILL.md"
-        }
-      ],
-      "tag": "R4 · CM · F6",
-      "pos": [
-        332,
-        188
-      ],
-      "size": [
-        208,
-        76
-      ]
-    },
-    {
-      "id": "ki-env-tokenomics-claude",
-      "type": "database",
-      "label": "ki-env-tokenomics-claude",
-      "sublabel": "environment · opt-in",
-      "sources": [
-        {
-          "path": "skills/environment/ki-env-tokenomics-claude/SKILL.md"
-        }
-      ],
-      "tag": "R4 · CM · F6",
+      "tag": "R15 · CM · F12",
       "pos": [
         588,
-        188
+        64
       ],
       "size": [
         208,
@@ -165,7 +125,7 @@
       "tag": "R9 · CM · F3",
       "pos": [
         44,
-        392
+        268
       ],
       "size": [
         208,
@@ -195,9 +155,7 @@
       "kind": "region",
       "label": "Tokenomics",
       "wraps": [
-        "ki-env-tokenomics",
-        "ki-env-tokenomics-claude",
-        "ki-env-tokenomics-chatgpt"
+        "ki-env-tokenomics"
       ],
       "pad": 28
     },
@@ -211,13 +169,11 @@
     },
     {
       "kind": "region",
-      "label": "Environment · 6 skills",
+      "label": "Environment · 4 skills",
       "wraps": [
         "ki-env-binding",
         "ki-env-binding-chezmoi",
         "ki-env-tokenomics",
-        "ki-env-tokenomics-claude",
-        "ki-env-tokenomics-chatgpt",
         "ki-env-housekeeping"
       ],
       "pad": 44
@@ -234,18 +190,6 @@
       "id": "ki-env-binding-chezmoi--ki-repo-dotfiles-chezmoi",
       "from": "ki-env-binding-chezmoi",
       "to": "ki-repo-dotfiles-chezmoi",
-      "variant": "default"
-    },
-    {
-      "id": "ki-env-tokenomics-chatgpt--ki-env-tokenomics",
-      "from": "ki-env-tokenomics-chatgpt",
-      "to": "ki-env-tokenomics",
-      "variant": "default"
-    },
-    {
-      "id": "ki-env-tokenomics-claude--ki-env-tokenomics",
-      "from": "ki-env-tokenomics-claude",
-      "to": "ki-env-tokenomics",
       "variant": "default"
     }
   ],
@@ -264,7 +208,7 @@
       "dot": "slate",
       "title": "Generated, not drawn",
       "items": [
-        "6 skills, 1 outside prerequisite, 0 outside dependents, 4 composition and 0 optional edges, read from SKILL.md frontmatter.",
+        "4 skills, 1 outside prerequisite, 0 outside dependents, 2 composition and 0 optional edges, read from SKILL.md frontmatter.",
         "Regenerate with ki repo conform --skill ki-repo-backpack; ki-skills KI-SHAPE-20 keeps the edges resolvable and acyclic."
       ]
     }

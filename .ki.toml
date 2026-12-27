@@ -126,10 +126,6 @@ preferred_model_type = "reasoning"
 # User-scoped; revisit if the global MCP set is pruned.
 budgets.mcp_servers = 20
 
-[skills.ki-env-tokenomics-claude]
-
-[skills.ki-env-tokenomics-chatgpt]
-
 # -----------------------------------------------------------------------------
 # Change management
 # -----------------------------------------------------------------------------

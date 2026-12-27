@@ -18,6 +18,7 @@ describe('portable tokenomics session', () => {
   test('fails malformed values and warns on unknown keys', () => {
     expect(context({ preferred_model_type: 'vendor-model' })?.validates[0]?.level).toBe('FAIL')
     expect(context({ extension: true })?.validates[0]?.level).toBe('WARN')
+    expect(context({ chatgpt_evidence: 'yes' })?.validates[0]?.level).toBe('FAIL')
   })
   test('fails closed for malformed nested tables and does not claim observations', () => {
     const value = context({ budgets: ['not-a-table'], model_tier_bindings: 'not-a-table' })
