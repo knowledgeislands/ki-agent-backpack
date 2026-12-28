@@ -9,7 +9,7 @@ title = "KI-HARNESS-REV-003 initial model and route ownership"
 url = "https://github.com/knowledgeislands/ki-agent-backpack/blob/dd45807722a06cf3e54686f4eaa38c1149836e3a/docs/roadmap/KI-HARNESS-REV-003-establish-model-radar.md"
 unit = "model-agent"
 independence = "local"
-reviewed_on = "2026-11-23"
+reviewed_on = "2026-12-28"
 notes = "Local owner evidence for the 2026-09-26 defaults, available higher-tier routes, and initial candidate posture, pinned to its last commit because the roadmap file left main on 2026-09-15; it is not an independent performance evaluation. The 2026-10-06 review found the local Zed agent configuration now selects the opus alias for Claude Code and gpt-6.1-sol for Codex; the owner then decided that Claude Opus 5.5 through Claude Code and GPT-6.1 Sol through Codex become the default routes, matching that configuration without a separate recorded local-fit evaluation."
 
 [evidence.local-default-route-use]
@@ -18,7 +18,7 @@ title = "Owner decision adopting the 2026-10-06 default routes"
 url = "https://github.com/knowledgeislands/ki-agent-backpack/commit/709f49fec523f596d1b388391bff6aed39ac5198"
 unit = "model-agent"
 independence = "local"
-reviewed_on = "2026-11-23"
+reviewed_on = "2026-12-28"
 notes = "The pinned commit records the owner's 2026-10-06 decision adopting Claude Opus 5.5 through Claude Code and GPT-6.1 Sol through Codex as defaults. The local-fit evidence is the owner's day-to-day use of both routes, stated by the owner on 2026-10-06 and recorded in the sources ledger changelog rather than at this URL. It is owner practice accepted in lieu of a structured representative-task assessment, not an independent or controlled performance evaluation."
 
 [evidence.benchlm-methodology]
@@ -99,7 +99,7 @@ title = "Harbor task-environment concepts"
 url = "https://docs.harborframework.com/core-concepts/index"
 unit = "task-environment"
 independence = "independent"
-reviewed_on = "2026-11-23"
+reviewed_on = "2026-12-28"
 notes = "A task defines one or more instructions, a sandbox environment, and a verifier; the dataset, agent, model, and environment remain material to results."
 
 [evidence.helm-maintenance]
@@ -108,7 +108,7 @@ title = "Stanford CRFM HELM maintenance policy"
 url = "https://github.com/stanford-crfm/helm/blob/main/docs/maintenance_mode.md"
 unit = "provider-endpoint"
 independence = "independent"
-reviewed_on = "2026-11-23"
+reviewed_on = "2026-12-28"
 notes = "HELM entered maintenance mode on 2026-06-01; no new features or leaderboard evaluations are planned and API integrations may break."
 
 [evidence.anthropic-opus-5]
@@ -117,7 +117,7 @@ title = "Anthropic Claude Opus 5 launch"
 url = "https://www.anthropic.com/news/claude-opus-5"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-23"
+reviewed_on = "2026-12-28"
 notes = "Confirms the Claude Opus 5 identity, claude-opus-5 API name, hosted availability, and 2026-07-24 release."
 
 [evidence.anthropic-fable-5-1]
@@ -216,8 +216,8 @@ title = "OpenAI GPT-6 Astra launch"
 url = "https://openai.com/index/gpt-6-astra/"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-24"
-notes = "Backs only where Astra is offered: names gpt-6-astra in the OpenAI API and its availability through Microsoft Azure and Amazon Bedrock. It states no release date, saying only that Astra is rolling out, with its earliest dated update on 2026-09-22, so the release date stays unsourced."
+reviewed_on = "2026-12-28"
+notes = "Backs only that Astra is offered: it names gpt-6-astra in the OpenAI API and availability through Microsoft Azure and Amazon Bedrock. It states no release date, saying only that Astra is rolling out, and its earliest dated update is on 2026-09-22, with later updates to 2026-12-11, so the release date stays unsourced."
 
 [evidence.openai-gpt-6-1-sol]
 id = "openai-gpt-6-1-sol"
@@ -333,8 +333,8 @@ title = "Z.AI GLM-5.3-Flash release"
 url = "https://autoclaw.z.ai/blog/model/glm-5.3-flash/"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-23"
-notes = "Confirms 320B total and 18B active parameters, native multimodality, public weights, and server-oriented deployment engines."
+reviewed_on = "2026-12-28"
+notes = "Confirms 320B total and 18B active parameters, native multimodality, public weights under the MIT License, and server-oriented deployment engines, SGLang, vLLM and TokenSpeed. On 2026-12-28 it names no successor, though Z.AI's related posts present GLM-5.4 as its latest flagship from 2026-11-23."
 
 [evidence.zai-glm-5-3-flash-license]
 id = "zai-glm-5-3-flash-license"
@@ -360,7 +360,7 @@ title = "Moonshot AI Kimi K3 License"
 url = "https://github.com/MoonshotAI/Kimi-K3/blob/main/LICENSE"
 unit = "bare-model"
 independence = "provider"
-reviewed_on = "2026-11-23"
+reviewed_on = "2026-12-28"
 notes = "The public weights use a custom licence with commercial conditions; open-weight does not establish Open Source AI Definition conformance."
 
 [evidence.moonshot-kimi-k3-1-pro]
@@ -410,43 +410,43 @@ notes = "Publishes a 27B checkpoint under Apache License 2.0 with vLLM and SGLan
 
 [evidence.xai-grok-4-6-release]
 id = "xai-grok-4-6-release"
-title = "SpaceXAI Grok 4.6 launch"
-url = "https://x.ai/news/grok-4-6"
+title = "SpaceXSI Grok 4.6 launch"
+url = "https://spacexsi.com/news/grok-4-6"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-23"
-notes = "Confirms the 2026-08-12 release and hosted access through Grok Build, Cursor, the API, and gateways."
+reviewed_on = "2026-12-28"
+notes = "Confirms the 2026-08-12 release and hosted access through Grok Build, Cursor, the API, and gateways. By 2026-12-28 the post moved from x.ai to spacexsi.com and names the company SpaceX Super Intelligence (SpaceXSI)."
 
 [evidence.xai-grok-4-6-model]
 id = "xai-grok-4-6-model"
-title = "SpaceXAI Grok 4.6 model page"
-url = "https://docs.x.ai/developers/models/grok-4.6"
+title = "SpaceXSI Grok 4.6 model page"
+url = "https://docs.grok.com/developers/models/grok-4.6"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-23"
-notes = "Confirms grok-4.6 as an API identity and hosted model with a 500K context window and no deprecation notice; it neither deprecates grok-4.6 nor names a successor."
+reviewed_on = "2026-12-28"
+notes = "Confirms the grok-4.6 API identity, with alias grok-4.6-latest, and a hosted model with a 500K context window and no deprecation notice; it neither deprecates grok-4.6 nor names a successor. Moved from docs.x.ai by 2026-12-28."
 
 [evidence.xai-grok-4-7-release]
 id = "xai-grok-4-7-release"
-title = "SpaceXAI Grok 4.7 launch"
-url = "https://x.ai/news/grok-4-7"
+title = "SpaceXSI Grok 4.7 launch"
+url = "https://spacexsi.com/news/grok-4-7"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-23"
-notes = "Confirms the 2026-09-21 release and availability in Cursor and Grok Build, through the Grok API, third-party coding harnesses, model routers, and cloud platforms."
+reviewed_on = "2026-12-28"
+notes = "Confirms the 2026-09-21 release and availability in Cursor and Grok Build, through the Grok API, third-party coding harnesses, model routers, and cloud platforms. By 2026-12-28 the post moved from x.ai to spacexsi.com and names the company SpaceX Super Intelligence (SpaceXSI)."
 
 [evidence.xai-grok-4-7-model]
 id = "xai-grok-4-7-model"
-title = "SpaceXAI Grok 4.7 model page"
-url = "https://docs.x.ai/developers/models/grok-4.7"
+title = "SpaceXSI Grok 4.7 model page"
+url = "https://docs.grok.com/developers/models/grok-4.7"
 unit = "provider-endpoint"
 independence = "provider"
-reviewed_on = "2026-11-23"
-notes = "Confirms grok-4.7 as an API identity and hosted model with a 500K context window and no deprecation notice."
+reviewed_on = "2026-12-28"
+notes = "Confirms the grok-4.7 API identity, with alias grok-4.7-latest, and a hosted model with a 500K context window and no deprecation notice. Moved from docs.x.ai by 2026-12-28."
 
 [evidence.xai-models]
 id = "xai-models"
-title = "SpaceXAI models and pricing index"
+title = "SpaceXSI models and pricing index"
 url = "https://docs.grok.com/developers/models"
 unit = "provider-endpoint"
 independence = "provider"
@@ -733,7 +733,7 @@ counter_evidence = []
 [models.grok-4-6]
 id = "grok-4-6"
 display_name = "Grok 4.6"
-provider = "SpaceXAI"
+provider = "SpaceXSI"
 openness = "proprietary"
 license = "No public model-weights licence identified"
 retirement = "active"
@@ -744,7 +744,7 @@ counter_evidence = []
 [models.grok-4-7]
 id = "grok-4-7"
 display_name = "Grok 4.7"
-provider = "SpaceXAI"
+provider = "SpaceXSI"
 openness = "proprietary"
 license = "No public model-weights licence identified"
 retirement = "active"
