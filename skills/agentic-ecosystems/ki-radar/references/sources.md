@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-28T08:25:15Z
+ki-revised: 2026-12-28T08:30:50Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -132,41 +132,41 @@ Provider evidence may establish identity, access, licence, pricing and lifecycle
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | [Claude Opus 5 launch][claude-opus] | Identity, access, release | 2026-11-23 |
-| [Claude Fable 5.1 model overview][claude-fable] | Identity, access, lifecycle | 2026-11-23 |
-| [Claude model deprecations][claude-lifecycle] | Opus and Fable lifecycle | 2026-11-23 |
-| [Current Claude models][claude-current] | Fable, Opus, Sonnet, and Haiku identities and effort | 2026-11-23 |
-| [OpenAI model catalogue][openai-models] | Current flagship identities and access | 2026-11-23 |
-| [OpenAI GPT-6 guide][openai-gpt-6] | Current GPT-6.2 Astra and Sol positioning | 2026-11-23 |
-| [GPT-5.6 Sol model page][openai-sol] | Previous-family Sol identity, alias, and access | 2026-11-23 |
-| [GPT-5.6 Terra model page][openai-terra] | Previous-family Terra identity and access | 2026-11-23 |
-| [GPT-6 Astra model page][openai-gpt-6-astra] | Astra identity and access | 2026-11-23 |
+| [Claude Fable 5.1 model overview][claude-fable] | Identity, access, lifecycle | 2026-12-28 |
+| [Claude model deprecations][claude-lifecycle] | Opus and Fable lifecycle | 2026-12-28 |
+| [Current Claude models][claude-current] | Fable, Opus, Sonnet, and Haiku identities and effort | 2026-12-28 |
+| [OpenAI model catalogue][openai-models] | Current flagship identities and access | 2026-12-28 |
+| [OpenAI GPT-6 guide][openai-gpt-6] | Current GPT-6.3 Astra positioning | 2026-12-28 |
+| [GPT-5.6 Sol model page][openai-sol] | Previous-family Sol identity, alias, and access | 2026-12-28 |
+| [GPT-5.6 Terra model page][openai-terra] | Previous-family Terra identity and access | 2026-12-28 |
+| [GPT-6 Astra model page][openai-gpt-6-astra] | Astra identity and access | 2026-12-28 |
 | [GPT-6 Astra launch post][openai-astra] | Where Astra is offered, Azure and Amazon Bedrock, not its release date | 2026-11-24 |
-| [GPT-6.1 Sol model page][openai-gpt-6-1-sol] | Default-route Sol identity and access | 2026-11-23 |
-| [GPT-6 Sol model page][openai-gpt-6-sol] | Earlier Sol identity and access | 2026-11-23 |
-| [Codex models][codex-models] | Models selectable in Codex | 2026-11-23 |
+| [GPT-6.1 Sol model page][openai-gpt-6-1-sol] | Default-route Sol identity and access | 2026-12-28 |
+| [GPT-6 Sol model page][openai-gpt-6-sol] | Earlier Sol identity and access | 2026-12-28 |
+| [Codex models][codex-models] | Models selectable in Codex | 2026-12-28 |
 | [Claude model IDs and versions][claude-model-ids] | Fixed model identities against aliases, for the model-tier standard | 2026-11-23 |
-| [Claude Code model configuration][claude-code-models] | Claude Code aliases and selectable models | 2026-11-23 |
-| [Gemini CLI ACP mode][gemini-cli-acp] | Gemini CLI ACP support and access | 2026-11-23 |
-| [OpenCode ACP support][opencode-acp] | OpenCode ACP support | 2026-11-23 |
-| [Zed external agents][zed-agents] | ACP client integration of the routed agents | 2026-11-23 |
-| [Gemini 3.8 Flash model page][gemini-flash] | Identity, capability, stable access | 2026-11-23 |
-| [Gemini model deprecations][gemini-lifecycle] | Release and shutdown status | 2026-11-23 |
-| [GLM-5.3 checkpoint][glm-53] | Identity, weights, deployment | 2026-11-23 |
-| [GLM-5.3 licence][glm-53-license] | Exact weights licence | 2026-11-23 |
+| [Claude Code model configuration][claude-code-models] | Claude Code aliases and selectable models | 2026-12-28 |
+| [Gemini CLI ACP mode][gemini-cli-acp] | Gemini CLI ACP support and access | 2026-12-28 |
+| [OpenCode ACP support][opencode-acp] | OpenCode ACP support | 2026-12-28 |
+| [Zed external agents][zed-agents] | ACP client integration of the routed agents | 2026-12-28 |
+| [Gemini 3.8 Flash model page][gemini-flash] | Identity, capability, stable access | 2026-12-28 |
+| [Gemini model deprecations][gemini-lifecycle] | Release and shutdown status | 2026-12-28 |
+| [GLM-5.3 checkpoint][glm-53] | Identity, weights, deployment | 2026-12-28 |
+| [GLM-5.3 licence][glm-53-license] | Exact weights licence | 2026-12-28 |
 | [GLM-5.3-Flash release][glm-53-flash] | Identity, scale, deployment | 2026-11-23 |
-| [GLM-5.3-Flash licence][glm-53-flash-license] | Exact weights licence | 2026-11-23 |
-| [Kimi K3 repository][kimi-k3] | Identity, weights, access | 2026-11-23 |
+| [GLM-5.3-Flash licence][glm-53-flash-license] | Exact weights licence | 2026-12-28 |
+| [Kimi K3 repository][kimi-k3] | Identity, weights, access | 2026-12-28 |
 | [Kimi K3 licence][kimi-k3-license] | Exact weights licence | 2026-11-23 |
 | [Kimi K3.1 Pro repository][kimi-k31-pro] | Identity, weights, access | 2026-12-02 |
 | [Kimi K3.1 Pro licence][kimi-k31-pro-license] | Exact weights licence | 2026-12-02 |
-| [Qwen3.8 Max model page][qwen-max] | Exact hosted Max identity | 2026-11-23 |
-| [Qwen3.8 repository][qwen-family] | Open-model family boundary | 2026-11-23 |
-| [Qwen3.8-27B checkpoint][qwen-27b] | Workstation-lane weights and licence | 2026-11-23 |
+| [Qwen3.8 Max model page][qwen-max] | Exact hosted Max identity | 2026-12-28 |
+| [Qwen3.8 repository][qwen-family] | Open-model family boundary | 2026-12-28 |
+| [Qwen3.8-27B checkpoint][qwen-27b] | Workstation-lane weights and licence | 2026-12-28 |
 | [Grok 4.6 launch][grok-launch] | Identity, release, hosted routes | 2026-11-23 |
 | [Grok 4.6 model page][grok-model] | API identity and current access | 2026-11-23 |
 | [Grok 4.7 launch][grok-47-launch] | Identity, release, hosted routes | 2026-11-23 |
 | [Grok 4.7 model page][grok-47-model] | API identity and current access | 2026-11-23 |
-| [SpaceXAI models and pricing index][xai-models] | Current recommended model and listed alternatives | 2026-11-23 |
+| [SpaceXAI models and pricing index][xai-models] | Current recommended model and listed alternatives | 2026-12-28 |
 
 [Back to contents](#contents)
 
@@ -183,8 +183,8 @@ Independent benchmark and methodology owners.
 | Source | Informs | Last reviewed |
 | --- | --- | --- |
 | [BenchLM methodology][benchlm] | BenchAlign aggregation and uncertainty | 2026-12-02 |
-| [AA Intelligence methodology][aa-intelligence] | Intelligence Index v5.0.1 | 2026-11-23 |
-| [AA Coding Agent methodology][aa-coding] | Coding Agent Index v2.1 | 2026-11-23 |
+| [AA Intelligence methodology][aa-intelligence] | Intelligence Index v5.1.1 | 2026-12-28 |
+| [AA Coding Agent methodology][aa-coding] | Coding Agent Index v2.1 | 2026-12-28 |
 | [Arena-Rank methodology][arena-rank] | Bradley–Terry ranking and uncertainty | 2026-12-02 |
 | [Arena leaderboard policy][arena-policy] | Public model and data policy | 2026-12-02 |
 | [Arena leaderboard changelog][arena-changelog] | Leaderboard method and data changes | 2026-12-02 |
@@ -222,16 +222,18 @@ The latest review, on 23 November 2026, rechecked every tracked source, includin
 
 A focused check on 22 December 2026 re-fetched the SWE-bench leaderboards and the HELM policy and repository. HELM is unchanged; SWE-bench's newest leaderboard entry is dated 26 February 2026, so its data date moves back to that from 1 May 2026.
 
+A focused check on 28 December 2026 re-fetched the provider, route and benchmark sources behind the 42 model, route and benchmark records last reviewed on 22 November. Anthropic now leads with Opus 5.6 and Sonnet 5.6, with Opus 5.5 and Sonnet 5.5 moved among the older models still available and Claude Code's `opus` alias and default resolving to Opus 5.6; OpenAI's catalogue and guide now lead with GPT-6.3 Astra; Codex removed GPT-5.6 Sol and Terra from its picker on 2 December and switches their threads from 23 December, so the GPT-5.6 Sol route moves to not-integrated and hold; the Artificial Analysis Intelligence Index moves to v5.1.1 of December 2026; Gemini 4 Argon is deprecated in favour of Carbon; and SpaceXAI's model index moved to docs.grok.com. The open-weight checkpoints, licences and the other routes are unchanged. It did not re-fetch the Claude Opus 5 launch, the GLM-5.3-Flash release post, the Kimi K3 licence or the Grok launch and model pages, and it did not change the model-tier tables, which still name Opus 5.5 and Sonnet 5.5.
+
 **Watching:**
 
 - reassess provider availability, retirement notices, pricing, route support, benchmark versions, and data dates during every monthly refresh.
 - do not promote an open-weight model to Open Source AI Definition conformance without evidence for the definition's data-information, code, and parameter requirements.
 - keep hosted `qwen3.8-max` separate from Apache-2.0 Qwen3.8 open-weight checkpoints.
 - HELM has been in maintenance mode since 2026-06-01 and stays watch-level corroborating evidence, not a frontier-primary source.
-- decide whether GPT-6.1 Terra, Qwen4 Max and the Gemini 4 models join the radar as model identities; none has a route. Gemini 4 Argon, released on 2026-10-13 with no shutdown date and a stable model page, appears to have reached general availability, and Carbon, Hydrogen and, from 2026-11-18, Neon followed. Claude Mythos 5.2 is limited to verified organisations.
-- watch for a formal Claude Haiku 4.5 deprecation notice. On 2026-11-23 it is still active on the deprecations page with no notice, its not-sooner-than date of 2026-10-15 has passed, and the models overview lists it among older models; Anthropic gives at least 60 days' notice before retiring a publicly released model, so it cannot retire before mid-January 2027. It has no route today.
-- GPT-6.1 Sol, a default route's model, and GPT-6 Astra have left OpenAI's catalogue and GPT-6 guide in favour of GPT-6.2 Sol and Astra, with no deprecation notice; watch for one, and for Codex dropping either model. On 2026-11-23 both model pages show no notice and Codex still lists both.
-- recheck the GPT-5.6 Sol route after its promotional pricing ends on 2026-11-30: on 2026-11-22 Codex's models page no longer mentions it, and its own model page shows it available.
+- decide whether Claude Opus 5.6 and Sonnet 5.6, GPT-6.3 Astra, GPT-6.1 Terra, Qwen4 Max and the Gemini 4 models join the radar as model identities; none has a route. Opus 5.6 and Sonnet 5.6, retirement not sooner than 2027-12-21, now lead Anthropic's lineup, so the model-tier `reasoning` and `standard` candidates, Opus 5.5 and Sonnet 5.5, need a decision under the model-tier standard. Gemini 4 Argon, released on 2026-10-13, was deprecated with its calls redirected to Carbon from 2026-12-15; Carbon, Hydrogen, Neon, Live and Helium have no shutdown date. Claude Mythos 5.2 is limited to verified organisations.
+- watch for a formal Claude Haiku 4.5 deprecation notice. On 2026-11-23 and 2026-12-28 it is still active on the deprecations page with no notice, its not-sooner-than date of 2026-10-15 has passed, and the models overview lists it among older models; Anthropic gives at least 60 days' notice before retiring a publicly released model, so it cannot retire before mid-January 2027. It has no route today.
+- GPT-6.1 Sol, a default route's model, and GPT-6 Astra have left OpenAI's catalogue and GPT-6 guide in favour of GPT-6.2 Sol and Astra, with no deprecation notice; watch for one, and for Codex dropping either model. On 2026-11-23 and 2026-12-28 both model pages show no notice and Codex still lists both, and on 2026-12-28 GPT-6.3 Astra leads the catalogue in place of GPT-6.2 Astra.
+- the default Claude route's model, Opus 5.5, is no longer what Claude Code's `opus` alias or default resolves to, though it stays selectable by its full name; whether the default route stays pinned to it is the owner's decision.
 
 [Back to contents](#contents)
 
@@ -284,5 +286,5 @@ A focused check on 22 December 2026 re-fetched the SWE-bench leaderboards and th
 [swe-bench]: https://www.swebench.com/
 [terminal-bench]: https://www.tbench.ai/
 [thoughtworks-radar]: https://www.thoughtworks.com/radar/faq
-[xai-models]: https://docs.x.ai/developers/models
+[xai-models]: https://docs.grok.com/developers/models
 [zed-agents]: https://zed.dev/docs/ai/external-agents
