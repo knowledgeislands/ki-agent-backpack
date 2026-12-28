@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-09T00:36:00Z
+ki-revised: 2026-12-28T08:33:48Z
 ki-status: in force
 ---
 
@@ -129,15 +129,15 @@ The table for [4.2](#42-runtime-binding--claude-candidates).
 | Purpose | Current candidate | Why consider it | Default effort |
 | ------- | ----------------- | --------------- | -------------- |
 | `frontier` | Claude Fable 5.2 | Demanding reasoning and long-horizon agentic work | `high` |
-| `reasoning` | Claude Opus 5.5 | Long-running coding and knowledge work | `medium` |
-| `standard` | Claude Sonnet 5.5 | Faster balanced work | `high` |
+| `reasoning` | Claude Opus 5.6 | Long-running agentic coding and knowledge work | `medium` |
+| `standard` | Claude Sonnet 5.6 | Faster balanced work: well-scoped coding and agent workloads | `medium` |
 | `fast` | Claude Haiku 5.5 | Focused work at the fastest tier | `medium` |
 
 [Back to contents](#contents)
 
 ### 5.2 Runtime binding: Claude provider evidence
 
-The [current Anthropic model overview](https://platform.claude.com/docs/en/models/overview) supports these identities, default efforts and provider positioning as of 2026-11-22. It recommends starting with Opus 5.5 for most workloads and Fable 5.2 for demanding reasoning and long-horizon agentic work, or where Opus 5.5 at a higher effort still falls short. Claude Haiku 4.5, the earlier `fast` candidate, is now listed among older models. [Anthropic's versioning guidance](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) distinguishes fixed model identities from aliases: from the 4.6 models on, a dateless Claude ID names one fixed snapshot and an update ships under a new ID, while an earlier model's alias points to its latest dated snapshot.
+The [current Anthropic model overview](https://platform.claude.com/docs/en/models/overview) supports these identities, default efforts and provider positioning as of 2026-12-28. It recommends starting with Opus 5.6 for most workloads and Fable 5.2 for demanding reasoning and long-horizon agentic work, or where Opus 5.6 at a higher effort still falls short. The [Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) and [Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) model pages record both as released on 2026-12-21, with `medium` default effort and retirement not sooner than 2027-12-21; Opus 5.6 requires 30-day data retention unless an organisation is eligible for zero data retention. Claude Opus 5.5 and Sonnet 5.5, the `reasoning` and `standard` candidates until 2026-12-28, and Claude Haiku 4.5, the earlier `fast` candidate, are now listed among older models still available. A candidate change moves no route or default: the default Claude route stays as the model snapshot records it until a baseline run under [4.5](#45-before-a-tier-default-moves) moves it. [Anthropic's versioning guidance](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) distinguishes fixed model identities from aliases: from the 4.6 models on, a dateless Claude ID names one fixed snapshot and an update ships under a new ID, while an earlier model's alias points to its latest dated snapshot.
 
 [Back to contents](#contents)
 
@@ -155,6 +155,6 @@ The table for [4.3](#43-runtime-binding--codex-role-evidence).
 
 ### 5.4 Runtime binding: Codex provider evidence
 
-The Astra, Sol and Luna positioning is planning evidence rechecked against the official [GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model) on 2026-11-22. The guide now covers GPT-6.2 and names only GPT-6.2 Astra, for the most demanding tasks, and GPT-6.2 Sol, for complex work at lower cost, and advises starting a new integration at `medium` effort; it no longer names Luna, which the radar's model-catalogue evidence still lists as `gpt-6-luna`.
+The Astra, Sol and Luna positioning is planning evidence rechecked against the official [GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model) and [model catalogue](https://developers.openai.com/api/docs/models) on 2026-12-28. The guide now covers only GPT-6.3 Astra, the flagship for coding, visual design and professional work, naming GPT-6.2 Astra only as the model to migrate from; the catalogue lists GPT-6.3 Astra, GPT-6.2 Sol as the go-to model for everyday work, GPT-6.1 Terra, and `gpt-6-luna` as the most efficient model for focused, high-volume tasks. The family-level roles therefore still hold.
 
 [Back to contents](#contents)

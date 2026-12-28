@@ -147,6 +147,24 @@ independence = "provider"
 reviewed_on = "2026-12-28"
 notes = "On 2026-12-28 identifies Fable 5.2, Opus 5.6, Sonnet 5.6, and Haiku 5.5 as the current lineup and recommends starting with Opus 5.6 for most workloads; Opus 5.5 and Sonnet 5.5 have moved to the older models still available, beside Fable 5.1, Fable 5, Opus 5, Sonnet 5 and Haiku 4.5. It gives exact Claude API IDs, capabilities, effort defaults, and retirement commitments, and lists Claude Mythos 5.2, 5.1, and 5 under limited availability for verified organisations. Provider positioning is not independent performance evidence."
 
+[evidence.anthropic-opus-5-6]
+id = "anthropic-opus-5-6"
+title = "Claude Opus 5.6 model overview"
+url = "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+unit = "provider-endpoint"
+independence = "provider"
+reviewed_on = "2026-12-28"
+notes = "Confirms claude-opus-5-6 as active and latest, released 2026-12-21 with retirement not sooner than 2027-12-21, on the Claude API, Amazon Bedrock (bedrock-runtime), Claude Models on Google Cloud, Microsoft Foundry (Hosted on Anthropic only), and Claude Platform on AWS. It positions the model for long-running agentic coding and knowledge work and as the one to start with for most workloads, with adaptive thinking always on, medium default effort, a 1M-token context window, and 128K maximum output. It requires 30-day data retention unless an organisation is eligible for zero data retention. Provider positioning is not independent performance evidence."
+
+[evidence.anthropic-sonnet-5-6]
+id = "anthropic-sonnet-5-6"
+title = "Claude Sonnet 5.6 model overview"
+url = "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
+unit = "provider-endpoint"
+independence = "provider"
+reviewed_on = "2026-12-28"
+notes = "Confirms claude-sonnet-5-6 as active and latest, released 2026-12-21 with retirement not sooner than 2027-12-21, on the Claude API, Amazon Bedrock (bedrock-runtime), Claude Models on Google Cloud, Microsoft Foundry, and Claude Platform on AWS. It positions the model as the best combination of speed and intelligence, for well-scoped coding, agent, and enterprise workloads, with adaptive thinking always on, medium default effort, a 1M-token context window, and 128K maximum output. Provider positioning is not independent performance evidence."
+
 [evidence.openai-models]
 id = "openai-models"
 title = "OpenAI API model catalogue"
@@ -218,6 +236,15 @@ unit = "provider-endpoint"
 independence = "provider"
 reviewed_on = "2026-12-28"
 notes = "Confirms the gpt-6-sol snapshot remains available with no deprecation notice on 2026-12-28 and points to GPT-6.1 Sol as the newer Sol model without naming a replacement."
+
+[evidence.openai-gpt-6-3-astra]
+id = "openai-gpt-6-3-astra"
+title = "GPT-6.3 Astra model page"
+url = "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+unit = "provider-endpoint"
+independence = "provider"
+reviewed_on = "2026-12-28"
+notes = "Confirms gpt-6.3-astra as OpenAI's latest flagship reasoning model on Chat Completions, Responses, and Batch, with a 1.05M-token context window, 128K maximum output, a 2026-05-18 knowledge cutoff, and low to max reasoning effort with no stated default; it does not support Ultrafast mode. On 2026-12-28 it gives no release date and no deprecation notice. Codex CLI 0.177.3 on 2026-12-11 made it the default in Codex's bundled catalogue, available on Amazon Bedrock and Google Vertex AI, so its release date stays unsourced beyond that. Provider positioning is not independent performance evidence."
 
 [evidence.openai-codex-models]
 id = "openai-codex-models"
@@ -472,6 +499,17 @@ reviewed_on = "2026-12-28"
 evidence = ["anthropic-current-models", "anthropic-lifecycle"]
 counter_evidence = []
 
+[models.claude-opus-5-6]
+id = "claude-opus-5-6"
+display_name = "Claude Opus 5.6"
+provider = "Anthropic"
+openness = "proprietary"
+license = "No public model-weights licence identified"
+retirement = "active"
+reviewed_on = "2026-12-28"
+evidence = ["anthropic-opus-5-6", "anthropic-current-models", "anthropic-lifecycle"]
+counter_evidence = []
+
 [models.claude-sonnet-5-5]
 id = "claude-sonnet-5-5"
 display_name = "Claude Sonnet 5.5"
@@ -481,6 +519,17 @@ license = "No public model-weights licence identified"
 retirement = "active"
 reviewed_on = "2026-12-28"
 evidence = ["anthropic-current-models"]
+counter_evidence = []
+
+[models.claude-sonnet-5-6]
+id = "claude-sonnet-5-6"
+display_name = "Claude Sonnet 5.6"
+provider = "Anthropic"
+openness = "proprietary"
+license = "No public model-weights licence identified"
+retirement = "active"
+reviewed_on = "2026-12-28"
+evidence = ["anthropic-sonnet-5-6", "anthropic-current-models", "anthropic-lifecycle"]
 counter_evidence = []
 
 [models.claude-haiku-4-5]
@@ -580,6 +629,17 @@ license = "No public model-weights licence identified"
 retirement = "active"
 reviewed_on = "2026-12-28"
 evidence = ["openai-models", "openai-gpt-6-guide", "openai-codex-models"]
+counter_evidence = []
+
+[models.gpt-6-3-astra]
+id = "gpt-6-3-astra"
+display_name = "GPT-6.3 Astra"
+provider = "OpenAI"
+openness = "proprietary"
+license = "No public model-weights licence identified"
+retirement = "active"
+reviewed_on = "2026-12-28"
+evidence = ["openai-gpt-6-3-astra", "openai-models", "openai-gpt-6-guide", "openai-codex-models"]
 counter_evidence = []
 
 [models.gpt-6-luna]

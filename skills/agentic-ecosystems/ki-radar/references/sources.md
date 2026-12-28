@@ -134,11 +134,14 @@ Provider evidence may establish identity, access, licence, pricing and lifecycle
 | [Claude Opus 5 launch][claude-opus] | Identity, access, release | 2026-11-23 |
 | [Claude Fable 5.1 model overview][claude-fable] | Identity, access, lifecycle | 2026-12-28 |
 | [Claude model deprecations][claude-lifecycle] | Opus and Fable lifecycle | 2026-12-28 |
+| [Claude Opus 5.6 model overview][claude-opus-56] | Identity, access, lifecycle, positioning | 2026-12-28 |
+| [Claude Sonnet 5.6 model overview][claude-sonnet-56] | Identity, access, lifecycle, positioning | 2026-12-28 |
 | [Current Claude models][claude-current] | Fable, Opus, Sonnet, and Haiku identities and effort | 2026-12-28 |
 | [OpenAI model catalogue][openai-models] | Current flagship identities and access | 2026-12-28 |
 | [OpenAI GPT-6 guide][openai-gpt-6] | Current GPT-6.3 Astra positioning | 2026-12-28 |
 | [GPT-5.6 Sol model page][openai-sol] | Previous-family Sol identity, alias, and access | 2026-12-28 |
 | [GPT-5.6 Terra model page][openai-terra] | Previous-family Terra identity and access | 2026-12-28 |
+| [GPT-6.3 Astra model page][openai-gpt-6-3-astra] | Current Astra identity and access | 2026-12-28 |
 | [GPT-6 Astra model page][openai-gpt-6-astra] | Astra identity and access | 2026-12-28 |
 | [GPT-6 Astra launch post][openai-astra] | Where Astra is offered, Azure and Amazon Bedrock, not its release date | 2026-11-24 |
 | [GPT-6.1 Sol model page][openai-gpt-6-1-sol] | Default-route Sol identity and access | 2026-12-28 |
@@ -230,7 +233,7 @@ A focused check on 28 December 2026 re-fetched the provider, route and benchmark
 - do not promote an open-weight model to Open Source AI Definition conformance without evidence for the definition's data-information, code, and parameter requirements.
 - keep hosted `qwen3.8-max` separate from Apache-2.0 Qwen3.8 open-weight checkpoints.
 - HELM has been in maintenance mode since 2026-06-01 and stays watch-level corroborating evidence, not a frontier-primary source.
-- decide whether Claude Opus 5.6 and Sonnet 5.6, GPT-6.3 Astra, GPT-6.1 Terra, Qwen4 Max and the Gemini 4 models join the radar as model identities; none has a route. Opus 5.6 and Sonnet 5.6, retirement not sooner than 2027-12-21, now lead Anthropic's lineup, so the model-tier `reasoning` and `standard` candidates, Opus 5.5 and Sonnet 5.5, need a decision under the model-tier standard. Gemini 4 Argon, released on 2026-10-13, was deprecated with its calls redirected to Carbon from 2026-12-15; Carbon, Hydrogen, Neon, Live and Helium have no shutdown date. Claude Mythos 5.2 is limited to verified organisations.
+- decide whether GPT-6.1 Terra, Qwen4 Max and the Gemini 4 models join the radar as model identities; none has a route. Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra joined as model identities with no route on 2026-12-28, and the model-tier `reasoning` and `standard` candidates moved to Opus 5.6 and Sonnet 5.6; no route or default moved. Gemini 4 Argon, released on 2026-10-13, was deprecated with its calls redirected to Carbon from 2026-12-15; Carbon, Hydrogen, Neon, Live and Helium have no shutdown date. Claude Mythos 5.2 is limited to verified organisations.
 - watch for a formal Claude Haiku 4.5 deprecation notice. On 2026-11-23 and 2026-12-28 it is still active on the deprecations page with no notice, its not-sooner-than date of 2026-10-15 has passed, and the models overview lists it among older models; Anthropic gives at least 60 days' notice before retiring a publicly released model, so it cannot retire before mid-January 2027. It has no route today.
 - GPT-6.1 Sol, a default route's model, and GPT-6 Astra have left OpenAI's catalogue and GPT-6 guide in favour of GPT-6.2 Sol and Astra, with no deprecation notice; watch for one, and for Codex dropping either model. On 2026-11-23 and 2026-12-28 both model pages show no notice and Codex still lists both, and on 2026-12-28 GPT-6.3 Astra leads the catalogue in place of GPT-6.2 Astra.
 - the default Claude route's model, Opus 5.5, is no longer what Claude Code's `opus` alias or default resolves to, though it stays selectable by its full name; whether the default route stays pinned to it is the owner's decision.
@@ -246,6 +249,10 @@ A focused check on 28 December 2026 re-fetched the provider, route and benchmark
 [claude-fable]: https://platform.claude.com/docs/en/models/fable-5-1/overview
 [claude-code-models]: https://code.claude.com/docs/en/model-config
 [claude-current]: https://platform.claude.com/docs/en/models/overview
+
+[claude-opus-56]: https://platform.claude.com/docs/en/models/opus-5-6/overview
+
+[claude-sonnet-56]: https://platform.claude.com/docs/en/models/sonnet-5-6/overview
 [claude-lifecycle]: https://platform.claude.com/docs/en/about-claude/model-deprecations
 [claude-opus]: https://www.anthropic.com/news/claude-opus-5
 [codex-models]: https://learn.chatgpt.com/docs/models
@@ -273,6 +280,8 @@ A focused check on 28 December 2026 re-fetched the provider, route and benchmark
 [openai-gpt-6]: https://developers.openai.com/api/docs/guides/latest-model
 [claude-model-ids]: https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions
 [openai-gpt-6-1-sol]: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+[openai-gpt-6-3-astra]: https://developers.openai.com/api/docs/models/gpt-6.3-astra
+
 [openai-gpt-6-astra]: https://developers.openai.com/api/docs/models/gpt-6-astra
 [openai-gpt-6-sol]: https://developers.openai.com/api/docs/models/gpt-6-sol
 [openai-models]: https://developers.openai.com/api/docs/models
