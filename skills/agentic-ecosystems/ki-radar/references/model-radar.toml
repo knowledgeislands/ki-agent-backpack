@@ -28,7 +28,7 @@ url = "https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/ag
 unit = "model-agent"
 independence = "local"
 reviewed_on = "2026-12-28"
-notes = "Records the owner's decision, dated 2026-12-29, that Claude Opus 5.6 through Claude Code and GPT-6.2 Sol through Codex become the default routes as the like-for-like successors of Claude Opus 5.5 and GPT-6.1 Sol, under the model-tier standard's movement rule, which moves a default to its provider's next model in the same tier without baseline runs. Opus 5.5 and GPT-6.1 Sol stay available as fallbacks. It is an owner decision under the house movement rule, not an independent or controlled performance evaluation."
+notes = "The URL holds the model-tier standard's movement rule, which moves a default, on the owner's decision, to its provider's next model in the same tier without baseline runs. The owner's 2026-12-28 decision under that rule, making Claude Opus 5.6 through Claude Code and GPT-6.2 Sol through Codex the default routes as the like-for-like successors of Claude Opus 5.5 and GPT-6.1 Sol, with both kept available as fallbacks, is recorded in the sources ledger changelog rather than at this URL. It is an owner decision under the house movement rule, not an independent or controlled performance evaluation."
 
 [evidence.benchlm-methodology]
 id = "benchlm-methodology"

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-28T13:30:00Z
+ki-revised: 2026-12-28T13:15:00Z
 ki-status: in force
 ---
 
@@ -61,7 +61,7 @@ Dated candidates for each portable purpose, for each runtime family the house us
 | **Operating role** | Main-thread orchestration, judgment worker or mechanical worker, each mapped to a portable purpose. **Standard:** this one, [4.3](#43-runtime-binding--codex-role-evidence) |
 | **Default effort** | The reasoning effort a candidate is considered at; it is model-dependent. **Standard:** this one, [4.4](#44-effort-and-model-identity) |
 | **Like-for-like successor** | The next model from the same provider in the same tier as a default's model. **Standard:** this one, [4.5](#45-when-a-tier-default-moves) |
-| **Baseline case** | One of the three evaluation cases each candidate runs twice before a default moves to another tier or provider. **Standard:** this one, [4.5](#45-when-a-tier-default-moves) |
+| **Baseline case** | One of the three evaluation cases each candidate runs twice before a default moves to another tier or provider, or to settle whether a successor that shows a problem in use stays the default. **Standard:** this one, [4.5](#45-when-a-tier-default-moves) |
 
 [Back to contents](#contents)
 
@@ -101,9 +101,9 @@ Effort is model-dependent: `high` is not a universal default, and an older model
 
 ### 4.5 When a tier default moves
 
-This is the one tier-movement rule, for every runtime family. A KI route or agent-fleet default moves to its model's like-for-like successor, the provider's next model in the same tier, without baseline runs; the model snapshot records the move as the owner's decision under this rule. The earlier model's route stays available as a fallback until that model retires.
+This is the one tier-movement rule, for every runtime family. A KI route or agent-fleet default moves, on the owner's decision, to its like-for-like successor, the provider's next model in the same tier, without baseline runs; the model snapshot records the move as that decision under this rule. The earlier model's route stays available as a fallback until that model retires.
 
-The baseline cases apply to any other move, to a model in a different tier or from a different provider, and settle whether a successor that shows a problem in use stays the default. For such a move, verify runtime access, then run each baseline case twice at the common supported effort (planned baseline: `medium`), with no corrective prompting:
+For any other move, to a model in a different tier or from a different provider, the baseline cases apply; they also settle whether a successor that shows a problem in use stays the default. For such a move, verify runtime access, then run each baseline case twice at the common supported effort (planned baseline: `medium`), with no corrective prompting:
 
 | Case | Required evidence |
 | --- | --- |
@@ -120,7 +120,7 @@ For every run, record:
 
 Test one lower supported effort only after a candidate passes both baseline repetitions. Do not calculate a composite score.
 
-Recommend only the lowest-cost model and effort that passes both repetitions for that purpose; mixed, unavailable or insufficient evidence produces `no default change`. Provider claims alone do not establish local fit, as the radar's [movement review](standard-model-radar.md#44-evidence-and-movement-review) also holds.
+For such a move, recommend only the lowest-cost model and effort that passes both repetitions for that purpose; mixed, unavailable or insufficient evidence produces `no default change`. Provider claims alone do not establish local fit, as the radar's [movement review](standard-model-radar.md#44-evidence-and-movement-review) also holds.
 
 Live calls, runtime selection and spending need separate user authority. A user's explicit choice of their personal default is separate from a KI agent-fleet recommendation and does not establish local-fit evidence for other agents.
 
@@ -145,7 +145,7 @@ The table for [4.2](#42-runtime-binding--claude-candidates).
 
 ### 5.2 Runtime binding: Claude provider evidence
 
-The [current Anthropic model overview](https://platform.claude.com/docs/en/models/overview) supports these identities, default efforts and provider positioning as of 2026-12-28. It recommends starting with Opus 5.6 for most workloads and Fable 5.2 for demanding reasoning and long-horizon agentic work, or where Opus 5.6 at a higher effort still falls short. The [Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) and [Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) model pages record both as released on 2026-12-21, with `medium` default effort and retirement not sooner than 2027-12-21; Opus 5.6 requires 30-day data retention unless an organisation is eligible for zero data retention. Claude Opus 5.5 and Sonnet 5.5, the `reasoning` and `standard` candidates until 2026-12-28, and Claude Haiku 4.5, the earlier `fast` candidate, are now listed among older models still available. A candidate change moves no route or default: the default Claude route is the one the model snapshot records, moved only under [4.5](#45-when-a-tier-default-moves). [Anthropic's versioning guidance](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) distinguishes fixed model identities from aliases: from the 4.6 models on, a dateless Claude ID names one fixed snapshot and an update ships under a new ID, while an earlier model's alias points to its latest dated snapshot.
+The [current Anthropic model overview](https://platform.claude.com/docs/en/models/overview) supports these identities, default efforts and provider positioning as of 2026-12-28. It recommends starting with Opus 5.6 for most workloads and Fable 5.2 for demanding reasoning and long-horizon agentic work, or where Opus 5.6 at a higher effort still falls short. The [Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) and [Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) model pages record both as released on 2026-12-21, with `medium` default effort and retirement not sooner than 2027-12-21; Opus 5.6 requires 30-day data retention unless an organisation is eligible for zero data retention. Claude Opus 5.5 and Sonnet 5.5, the `reasoning` and `standard` candidates until 2026-12-28, and Claude Haiku 4.5, the earlier `fast` candidate, are listed among older models still available. A candidate change moves no route or default: the default Claude route is the one the model snapshot records, moved only under [4.5](#45-when-a-tier-default-moves). [Anthropic's versioning guidance](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions) distinguishes fixed model identities from aliases: from the 4.6 models on, a dateless Claude ID names one fixed snapshot and an update ships under a new ID, while an earlier model's alias points to its latest dated snapshot.
 
 [Back to contents](#contents)
 

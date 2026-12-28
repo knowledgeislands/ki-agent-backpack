@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-28T13:15:00Z
 ki-status: in force
 ---
 
@@ -107,6 +107,6 @@ REFRESH creates no standing inbox. It routes material consequences to the owning
 
 ### 4.6 Movement and adoption
 
-Observation never silently becomes adoption. Inward movement needs current identity and lifecycle evidence, materially independent evaluation where it exists, and local-fit evidence proportional to the recommendation: Trial or Adopt, for either kind, needs a concrete Knowledge Islands use case and local evidence. Material uncertainty and counter-evidence stay visible even when a subject moves inward. The radar informs decisions; it does not rank automatically, install integrations, change runtime defaults, buy access or transmit private material.
+Observation never silently becomes adoption. Inward movement needs current identity and lifecycle evidence, materially independent evaluation where it exists, and local-fit evidence proportional to the recommendation: Trial or Adopt, for either kind, needs a concrete Knowledge Islands use case and local evidence, except a model default moved to its like-for-like successor under the model-tier standard's [movement rule](standard-model-tiers.md#45-when-a-tier-default-moves). Material uncertainty and counter-evidence stay visible even when a subject moves inward. The radar informs decisions; it does not rank automatically, install integrations, change runtime defaults, buy access or transmit private material.
 
 [Back to contents](#contents)

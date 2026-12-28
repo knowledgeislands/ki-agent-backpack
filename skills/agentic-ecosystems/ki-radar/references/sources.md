@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-28T13:30:00Z
+ki-revised: 2026-12-28T13:15:00Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -113,7 +113,7 @@ By class, as the standard's evidence independence reads them.
 | --- | --- | --- |
 | [Local model-radar roadmap][local-roadmap] | Initial route ownership and recommendation (pinned commit) | 2026-12-28 |
 | [Owner default-route decision][local-defaults] | 2026-10-06 default decision (pinned commit); owner-attested day-to-day use | 2026-12-28 |
-| [Model-tier movement rule][local-successor-defaults] | 2026-12-29 owner decision moving each default route to its like-for-like successor | 2026-12-28 |
+| [Model-tier movement rule][local-successor-defaults] | Moving a default to its like-for-like successor; the 2026-12-28 owner decision under it is recorded in this ledger's changelog, not at the URL | 2026-12-28 |
 
 [Back to contents](#contents)
 
@@ -237,7 +237,7 @@ Later on 28 December 2026, Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra join
 
 The monthly review completed on 28 December 2026, after the focused checks had brought every model, route and benchmark record within the month. It re-read the Thoughtworks FAQ, which still names the fourth ring Caution; the Open Source AI Definition, still version 1.0 with its data-information, code and parameter requirements; and the Claude model IDs page, which still treats each ID from the 4.6 generation on as a fixed snapshot and keeps aliases for older models only. It also added the Codex 0.177.3 release as dated evidence for GPT-6.3 Astra in Codex, cited the Codex models page for the GPT-5.6 picker removal, and moved the GPT-6.2 Astra catalogue and guide citations, and the guide citation for GPT-6.2 Sol, to counter-evidence. No ring, support level, applicability, tier or default changed, and `model-radar.toml`'s root date moves to the review.
 
-On 2026-12-29 the owner decided that a default moves to its provider's like-for-like successor without baseline runs, as the model-tier standard's movement rule sets. Claude Code on Claude Opus 5.6 and Codex on GPT-6.2 Sol joined as the default routes, with the owner's decision as their local evidence, and the routes on Opus 5.5 and GPT-6.1 Sol moved from default to available as fallbacks, still at Adopt.
+Later on 28 December 2026 the owner decided that a default moves to its provider's like-for-like successor without baseline runs, as the model-tier standard's movement rule sets. Claude Code on Claude Opus 5.6 and Codex on GPT-6.2 Sol joined as the default routes, with the owner's decision as their local evidence, and the routes on Opus 5.5 and GPT-6.1 Sol moved from default to available as fallbacks, still at Adopt.
 
 **Watching:**
 
@@ -245,10 +245,10 @@ On 2026-12-29 the owner decided that a default moves to its provider's like-for-
 - do not promote an open-weight model to Open Source AI Definition conformance without evidence for the definition's data-information, code, and parameter requirements.
 - keep hosted `qwen3.8-max` separate from Apache-2.0 Qwen3.8 open-weight checkpoints.
 - HELM has been in maintenance mode since 2026-06-01 and stays watch-level corroborating evidence, not a frontier-primary source.
-- decide whether GPT-6.1 Terra, Qwen4 Max and the Gemini 4 models join the radar as model identities; none has a route. Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra joined as model identities with no route on 2026-12-28, and the model-tier `reasoning` and `standard` candidates moved to Opus 5.6 and Sonnet 5.6; no route or default moved. Gemini 4 Argon, released on 2026-10-13, was deprecated with its calls redirected to Carbon from 2026-12-15; Carbon, Hydrogen, Neon, Live and Helium have no shutdown date. Claude Mythos 5.2 is limited to verified organisations.
+- decide whether GPT-6.1 Terra, Qwen4 Max and the Gemini 4 models join the radar as model identities; none has a route. Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra joined as model identities with no route on 2026-12-28, and the model-tier `reasoning` and `standard` candidates moved to Opus 5.6 and Sonnet 5.6. Gemini 4 Argon, released on 2026-10-13, was deprecated with its calls redirected to Carbon from 2026-12-15; Carbon, Hydrogen, Neon, Live and Helium have no shutdown date. Claude Mythos 5.2 is limited to verified organisations.
 - watch for a formal Claude Haiku 4.5 deprecation notice. On 2026-11-23 and 2026-12-28 it is still active on the deprecations page with no notice, its not-sooner-than date of 2026-10-15 has passed, and the models overview lists it among older models; Anthropic gives at least 60 days' notice before retiring a publicly released model, so, with no notice on 2026-12-28, it cannot retire before about 2027-02-26. It has no route today.
 - GPT-6.1 Sol, a fallback route's model, and GPT-6 Astra have left OpenAI's catalogue and GPT-6 guide, with no deprecation notice; the catalogue now leads with GPT-6.3 Astra and GPT-6.2 Sol, and the guide covers only GPT-6.3 Astra; watch for one, and for Codex dropping either model. On 2026-11-23 and 2026-12-28 both model pages show no notice and Codex still lists both; GPT-6.2 Astra has also left the catalogue, though Codex still lists it.
-- the default routes are Claude Code on Opus 5.6 and Codex on GPT-6.2 Sol, the like-for-like successors the owner moved them to on 2026-12-29 under the model-tier movement rule; Opus 5.5 and GPT-6.1 Sol stay available as fallbacks until they retire. Watch each new default for a problem in use, which calls for the baseline cases.
+- the default routes are Claude Code on Opus 5.6 and Codex on GPT-6.2 Sol, the like-for-like successors the owner moved them to on 2026-12-28 under the model-tier movement rule; Opus 5.5 and GPT-6.1 Sol stay available as fallbacks until they retire. Watch each new default for a problem in use, which calls for the baseline cases.
 
 [Back to contents](#contents)
 
