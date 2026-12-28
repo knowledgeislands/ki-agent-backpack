@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-28T08:33:48Z
+ki-revised: 2026-12-28T08:50:00Z
 ki-status: in force
 ---
 
@@ -19,6 +19,11 @@ ki-status: in force
   - [4.3 Runtime binding — Codex role evidence](#43-runtime-binding--codex-role-evidence)
   - [4.4 Effort and model identity](#44-effort-and-model-identity)
   - [4.5 Before a tier default moves](#45-before-a-tier-default-moves)
+- [5. Reference](#5-reference)
+  - [5.1 Runtime binding: Claude candidates](#51-runtime-binding-claude-candidates)
+  - [5.2 Runtime binding: Claude provider evidence](#52-runtime-binding-claude-provider-evidence)
+  - [5.3 Runtime binding: Codex role evidence table](#53-runtime-binding-codex-role-evidence-table)
+  - [5.4 Runtime binding: Codex provider evidence](#54-runtime-binding-codex-provider-evidence)
 
 ## 1. Introduction
 
@@ -81,7 +86,7 @@ A Claude candidate is recorded for each of the four portable purposes (`frontier
 
 `ki-radar`'s `scripts/internal/model-tier-resolution.ts` maps the three operating roles to portable purposes and dated family evidence, without selecting a live model. The role table is in [5.3](#53-runtime-binding-codex-role-evidence-table) and the provider evidence in [5.4](#54-runtime-binding-codex-provider-evidence).
 
-Sol also has source-local evidence for `standard` work, without becoming a fixed role default. GPT-5.6 Terra remains an available previous-family cost candidate, not the current-family evidence for that purpose.
+Sol also has source-local evidence for `standard` work, without becoming a fixed role default. GPT-5.6 Terra remains available on the API as a previous-family cost candidate, not the current-family evidence for that purpose. Codex removed it from its model picker for most users on 2026-12-02 and moves its threads to GPT-6.1 Terra from 2026-12-23.
 
 The Astra, Sol and Luna positioning is planning evidence, dated and rechecked against the official provider guide. None of this establishes effective Codex-session availability or a KI route default.
 

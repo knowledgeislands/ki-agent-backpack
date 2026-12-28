@@ -1,5 +1,5 @@
 schema = 1
-reviewed_on = "2026-11-23"
+reviewed_on = "2026-12-28"
 
 [evidence]
 
@@ -190,7 +190,7 @@ url = "https://developers.openai.com/api/docs/models/gpt-5.6-terra"
 unit = "provider-endpoint"
 independence = "provider"
 reviewed_on = "2026-12-28"
-notes = "Confirms the exact previous-family Terra identity remains available on the API with no deprecation notice on 2026-12-28; it is not a current GPT-6 family choice, and Codex removed it from its model picker on 2026-12-02."
+notes = "Confirms the exact previous-family Terra identity remains available on the API with no deprecation notice on 2026-12-28; it is not a current GPT-6 family choice. The Codex models page (openai-codex-models) records that Codex removed it from its model picker for most users on 2026-12-02 and moves its threads to GPT-6.1 Terra from 2026-12-23."
 
 [evidence.openai-gpt-5-6-sol]
 id = "openai-gpt-5-6-sol"
@@ -199,7 +199,7 @@ url = "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
 unit = "provider-endpoint"
 independence = "provider"
 reviewed_on = "2026-12-28"
-notes = "Confirms the gpt-5.6-sol snapshot and gpt-5.6 alias remain available on the API with no deprecation notice on 2026-12-28, although the model catalogue no longer lists it; the page no longer mentions promotional pricing, which ran until 2026-11-30. Codex removed the model from its picker for most users on 2026-12-02."
+notes = "Confirms the gpt-5.6-sol snapshot and gpt-5.6 alias remain available on the API with no deprecation notice on 2026-12-28, although the model catalogue no longer lists it; the page no longer mentions promotional pricing, which ran until 2026-11-30. The Codex models page (openai-codex-models) records that Codex removed the model from its picker for most users on 2026-12-02 and moves its threads to GPT-6.2 Sol from 2026-12-23."
 
 [evidence.openai-gpt-6-astra]
 id = "openai-gpt-6-astra"
@@ -244,7 +244,16 @@ url = "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
 unit = "provider-endpoint"
 independence = "provider"
 reviewed_on = "2026-12-28"
-notes = "Confirms gpt-6.3-astra as OpenAI's latest flagship reasoning model on Chat Completions, Responses, and Batch, with a 1.05M-token context window, 128K maximum output, a 2026-05-18 knowledge cutoff, and low to max reasoning effort with no stated default; it does not support Ultrafast mode. On 2026-12-28 it gives no release date and no deprecation notice. Codex CLI 0.177.3 on 2026-12-11 made it the default in Codex's bundled catalogue, available on Amazon Bedrock and Google Vertex AI, so its release date stays unsourced beyond that. Provider positioning is not independent performance evidence."
+notes = "Confirms gpt-6.3-astra as OpenAI's latest flagship reasoning model on Chat Completions, Responses, and Batch, with a 1.05M-token context window, 128K maximum output, a 2026-05-18 knowledge cutoff, and low to max reasoning effort with no stated default; it does not support Ultrafast mode. On 2026-12-28 it gives no release date and no deprecation notice; the earliest dated provider mention found is the Codex 0.177.3 release of 2026-12-11 (openai-codex-0-177-3), so the release date stays unsourced. Provider positioning is not independent performance evidence."
+
+[evidence.openai-codex-0-177-3]
+id = "openai-codex-0-177-3"
+title = "OpenAI Codex 0.177.3 release"
+url = "https://github.com/openai/codex/releases/tag/rust-v0.177.3"
+unit = "model-agent"
+independence = "provider"
+reviewed_on = "2026-12-28"
+notes = "The openai/codex release rust-v0.177.3, published 2026-12-11, makes GPT-6.3 Astra the default model in Codex's bundled catalogue and makes it available through Codex's Amazon Bedrock and Google Vertex AI providers, hiding unsupported reasoning and Fast-mode options there. It concerns Codex's own model catalogue and providers, not OpenAI API availability, and is not independent performance evidence."
 
 [evidence.openai-codex-models]
 id = "openai-codex-models"
@@ -563,7 +572,7 @@ license = "No public model-weights licence identified"
 retirement = "active"
 reviewed_on = "2026-12-28"
 evidence = ["openai-gpt-5-6-sol"]
-counter_evidence = ["openai-models"]
+counter_evidence = ["openai-models", "openai-codex-models"]
 
 [models.gpt-5-6-terra]
 id = "gpt-5-6-terra"
@@ -574,7 +583,7 @@ license = "No public model-weights licence identified"
 retirement = "active"
 reviewed_on = "2026-12-28"
 evidence = ["openai-gpt-5-6-terra"]
-counter_evidence = []
+counter_evidence = ["openai-codex-models"]
 
 [models.gpt-6-astra]
 id = "gpt-6-astra"
@@ -617,8 +626,8 @@ openness = "proprietary"
 license = "No public model-weights licence identified"
 retirement = "active"
 reviewed_on = "2026-12-28"
-evidence = ["openai-models", "openai-gpt-6-guide", "openai-codex-models"]
-counter_evidence = []
+evidence = ["openai-codex-models"]
+counter_evidence = ["openai-models", "openai-gpt-6-guide"]
 
 [models.gpt-6-2-sol]
 id = "gpt-6-2-sol"
@@ -628,8 +637,8 @@ openness = "proprietary"
 license = "No public model-weights licence identified"
 retirement = "active"
 reviewed_on = "2026-12-28"
-evidence = ["openai-models", "openai-gpt-6-guide", "openai-codex-models"]
-counter_evidence = []
+evidence = ["openai-models", "openai-codex-models"]
+counter_evidence = ["openai-gpt-6-guide"]
 
 [models.gpt-6-3-astra]
 id = "gpt-6-3-astra"
@@ -639,7 +648,7 @@ openness = "proprietary"
 license = "No public model-weights licence identified"
 retirement = "active"
 reviewed_on = "2026-12-28"
-evidence = ["openai-gpt-6-3-astra", "openai-models", "openai-gpt-6-guide", "openai-codex-models"]
+evidence = ["openai-gpt-6-3-astra", "openai-models", "openai-gpt-6-guide", "openai-codex-models", "openai-codex-0-177-3"]
 counter_evidence = []
 
 [models.gpt-6-luna]

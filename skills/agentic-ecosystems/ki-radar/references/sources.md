@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-28T08:37:07Z
+ki-revised: 2026-12-28T08:50:00Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -95,11 +95,11 @@ These sources bound recurring architecture terms without treating them as protoc
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| Agent loop | the [OpenAI Agents SDK run loop](https://openai.github.io/openai-agents-js/guides/running-agents/) repeatedly invokes a model, interprets a final output, handoff, or tool call, and stops on final output or a bounded turn limit, ten turns by default on 2026-11-23. | 2026-11-23 |
-| Supervisor or branching tree | the [OpenAI multi-agent guide](https://openai.github.io/openai-agents-js/guides/multi-agent/) and Anthropic's [multi-agent research system account](https://www.anthropic.com/engineering/multi-agent-research-system) describe a coordinating agent retaining responsibility while delegating bounded work, often in parallel, to specialists. A concrete system can include retries or shared workers and therefore need not be a literal tree. | 2026-11-23 |
-| Graph-orchestrated execution | the [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api) models executable shared state with nodes and edges, including cycles, conditional branches, joins, and parallel fan-out. | 2026-11-23 |
-| Knowledge graph | [RDF 1.1 Concepts](https://www.w3.org/TR/rdf11-concepts/) supplies a stable graph data model of subject-predicate-object triples. The broader term "knowledge graph" is not necessarily RDF and does not imply an execution engine. [RDF 1.2 Concepts](https://www.w3.org/TR/rdf12-concepts/) is a Candidate Recommendation Draft of 2026-11-16, so RDF 1.1 stays the cited Recommendation. | 2026-11-23 |
-| Provenance graph | the W3C [PROV data model](https://www.w3.org/TR/prov-dm/) and [PROV-O ontology](https://www.w3.org/TR/prov-o/) model entities, activities, agents, derivation, use, generation, attribution, and responsibility. Provenance records lineage; it is not itself workflow execution or domain knowledge. | 2026-11-23 |
+| Agent loop | the [OpenAI Agents SDK run loop](https://openai.github.io/openai-agents-js/guides/running-agents/) repeatedly invokes a model, interprets a final output, handoff, or tool call, and stops on final output or a bounded turn limit, ten turns by default on 2026-12-28. | 2026-12-28 |
+| Supervisor or branching tree | the [OpenAI multi-agent guide](https://openai.github.io/openai-agents-js/guides/multi-agent/) and Anthropic's [multi-agent research system account](https://www.anthropic.com/engineering/multi-agent-research-system) describe a coordinating agent retaining responsibility while delegating bounded work, often in parallel, to specialists. A concrete system can include retries or shared workers and therefore need not be a literal tree. | 2026-12-28 |
+| Graph-orchestrated execution | the [LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api) models executable shared state with nodes and edges, including cycles, conditional branches, joins, and parallel fan-out. | 2026-12-28 |
+| Knowledge graph | [RDF 1.1 Concepts](https://www.w3.org/TR/rdf11-concepts/) supplies a stable graph data model of subject-predicate-object triples. The broader term "knowledge graph" is not necessarily RDF and does not imply an execution engine. [RDF 1.2 Concepts](https://www.w3.org/TR/rdf12-concepts/) is a Candidate Recommendation Draft of 2026-11-16, so RDF 1.1 stays the cited Recommendation. | 2026-12-28 |
+| Provenance graph | the W3C [PROV data model](https://www.w3.org/TR/prov-dm/) and [PROV-O ontology](https://www.w3.org/TR/prov-o/) model entities, activities, agents, derivation, use, generation, attribution, and responsibility. Provenance records lineage; it is not itself workflow execution or domain knowledge. | 2026-12-28 |
 
 [Back to contents](#contents)
 
@@ -120,8 +120,8 @@ By class, as the standard's evidence independence reads them.
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| [Thoughtworks Technology Radar FAQ][thoughtworks-radar] | Source ring semantics | 2026-11-23 |
-| [Open Source AI Definition 1.0][osi-osaid] | Open Source AI classification | 2026-11-23 |
+| [Thoughtworks Technology Radar FAQ][thoughtworks-radar] | Source ring semantics | 2026-12-28 |
+| [Open Source AI Definition 1.0][osi-osaid] | Open Source AI classification | 2026-12-28 |
 
 [Back to contents](#contents)
 
@@ -142,12 +142,13 @@ Provider evidence may establish identity, access, licence, pricing and lifecycle
 | [GPT-5.6 Sol model page][openai-sol] | Previous-family Sol identity, alias, and access | 2026-12-28 |
 | [GPT-5.6 Terra model page][openai-terra] | Previous-family Terra identity and access | 2026-12-28 |
 | [GPT-6.3 Astra model page][openai-gpt-6-3-astra] | Current Astra identity and access | 2026-12-28 |
+| [Codex 0.177.3 release][openai-codex-0-177-3] | Earliest dated mention of GPT-6.3 Astra; Codex's own catalogue and providers | 2026-12-28 |
 | [GPT-6 Astra model page][openai-gpt-6-astra] | Astra identity and access | 2026-12-28 |
 | [GPT-6 Astra launch post][openai-astra] | Where Astra is offered, Azure and Amazon Bedrock, not its release date | 2026-12-28 |
 | [GPT-6.1 Sol model page][openai-gpt-6-1-sol] | Default-route Sol identity and access | 2026-12-28 |
 | [GPT-6 Sol model page][openai-gpt-6-sol] | Earlier Sol identity and access | 2026-12-28 |
 | [Codex models][codex-models] | Models selectable in Codex | 2026-12-28 |
-| [Claude model IDs and versions][claude-model-ids] | Fixed model identities against aliases, for the model-tier standard | 2026-11-23 |
+| [Claude model IDs and versions][claude-model-ids] | Fixed model identities against aliases, for the model-tier standard | 2026-12-28 |
 | [Claude Code model configuration][claude-code-models] | Claude Code aliases and selectable models | 2026-12-28 |
 | [Gemini CLI ACP mode][gemini-cli-acp] | Gemini CLI ACP support and access | 2026-12-28 |
 | [OpenCode ACP support][opencode-acp] | OpenCode ACP support | 2026-12-28 |
@@ -213,6 +214,8 @@ A focused check on 28 December 2026 re-fetched the evidence last read on 22 Nove
 
 A second focused check on 28 December 2026 re-fetched the seventeen agentic evidence records last read on 23 November: the OpenAI and Cloudflare MCP implementations and the local binding, the ACP overview, governance, introduction, v2 beta 1 release and the Gemini CLI and CodeCompanion implementations, the AHP catalogue and its three independent hosts, and the A2A specification, release and foundation post. pi-ahp's README no longer states a protocol version, and the A2A foundation post names goose beside MCP and AGENTS.md; nothing else changed, and no stance or movement changed.
 
+The monthly review completed on 28 December 2026, after the focused checks had brought every agentic subject and evidence record within the month. It re-read the structural vocabulary sources: the OpenAI Agents SDK run loop, still ten turns by default; the OpenAI orchestration guide and Anthropic's multi-agent research account; the LangGraph Graph API; RDF 1.1 Concepts, still the cited Recommendation beside the RDF 1.2 Candidate Recommendation Draft of 2026-11-16; and PROV-DM and PROV-O, unchanged Recommendations of 2013. Nothing in them moves a term, and `agentic-radar.toml`'s root date moves to the review.
+
 **Watching:**
 
 - Seek public cross-implementation conformance or interoperability results for AHP, A2A, and AGENTS.md rather than inferring them from package or implementation counts.
@@ -227,9 +230,11 @@ The latest review, on 23 November 2026, rechecked every tracked source, includin
 
 A focused check on 22 December 2026 re-fetched the SWE-bench leaderboards and the HELM policy and repository. HELM is unchanged; SWE-bench's newest leaderboard entry is dated 26 February 2026, so its data date moves back to that from 1 May 2026.
 
-A focused check on 28 December 2026 re-fetched the provider, route and benchmark sources behind the 42 model, route and benchmark records last reviewed on 22 November. Anthropic now leads with Opus 5.6 and Sonnet 5.6, with Opus 5.5 and Sonnet 5.5 moved among the older models still available and Claude Code's `opus` alias and default resolving to Opus 5.6; OpenAI's catalogue and guide now lead with GPT-6.3 Astra; Codex removed GPT-5.6 Sol and Terra from its picker on 2 December and switches their threads from 23 December, so the GPT-5.6 Sol route moves to not-integrated and hold; the Artificial Analysis Intelligence Index moves to v5.1.1 of December 2026; Gemini 4 Argon is deprecated in favour of Carbon; and SpaceXAI's model index moved to docs.grok.com. The open-weight checkpoints, licences and the other routes are unchanged. It did not re-fetch the Claude Opus 5 launch, the GLM-5.3-Flash release post, the Kimi K3 licence or the Grok launch and model pages, and it did not change the model-tier tables, which still name Opus 5.5 and Sonnet 5.5.
+A focused check on 28 December 2026 re-fetched the provider, route and benchmark sources behind the 42 model, route and benchmark records last reviewed on 22 November. Anthropic now leads with Opus 5.6 and Sonnet 5.6, with Opus 5.5 and Sonnet 5.5 moved among the older models still available and Claude Code's `opus` alias and default resolving to Opus 5.6; OpenAI's catalogue now leads with GPT-6.3 Astra, the only model its GPT-6 guide covers; Codex removed GPT-5.6 Sol and Terra from its picker on 2 December and switches their threads from 23 December, so the GPT-5.6 Sol route moves to not-integrated and hold; the Artificial Analysis Intelligence Index moves to v5.1.1 of December 2026; Gemini 4 Argon is deprecated in favour of Carbon; and the Grok model index moved to docs.grok.com, under the provider now named SpaceXSI. The open-weight checkpoints, licences and the other routes are unchanged. It did not re-fetch the Claude Opus 5 launch, the GLM-5.3-Flash release post, the Kimi K3 licence or the Grok launch and model pages, and it left the model-tier tables, then naming Opus 5.5 and Sonnet 5.5, to the later change that day.
 
-Later on 28 December 2026, Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra joined as model identities with no route, each from its provider model page, and the model-tier `reasoning` and `standard` candidates moved to Opus 5.6 and Sonnet 5.6 with the Codex family evidence rechecked; no route or default moved. A second focused check that day re-fetched the twelve model evidence records last read on 23 and 24 November: the local roadmap and default-decision commits, Harbor, the HELM policy, the Claude Opus 5 launch, the GPT-6 Astra launch post, the GLM-5.3-Flash release post, the Kimi K3 licence and the Grok launch and model pages. The Grok pages moved to spacexsi.com and docs.grok.com and name the provider SpaceX Super Intelligence, so the Grok provider now reads SpaceXSI; Z.AI's posts present GLM-5.4 as its latest flagship, which has no radar identity. The Thoughtworks FAQ, the Open Source AI Definition and the Claude model IDs page were not re-fetched.
+Later on 28 December 2026, Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra joined as model identities with no route, each from its provider model page, and the model-tier `reasoning` and `standard` candidates moved to Opus 5.6 and Sonnet 5.6 with the Codex family evidence rechecked; no route or default moved. A second focused check that day re-fetched the twelve model evidence records last read on 23 and 24 November: the local roadmap and default-decision commits, Harbor, the HELM policy, the Claude Opus 5 launch, the GPT-6 Astra launch post, the GLM-5.3-Flash release post, the Kimi K3 licence and the Grok launch and model pages. The Grok pages moved to spacexsi.com and docs.grok.com and name the provider SpaceX Super Intelligence, so the Grok provider now reads SpaceXSI; Z.AI's posts present GLM-5.4 as its latest flagship, which has no radar identity. The Thoughtworks FAQ, the Open Source AI Definition and the Claude model IDs page were left to the monthly review.
+
+The monthly review completed on 28 December 2026, after the focused checks had brought every model, route and benchmark record within the month. It re-read the Thoughtworks FAQ, which still names the fourth ring Caution; the Open Source AI Definition, still version 1.0 with its data-information, code and parameter requirements; and the Claude model IDs page, which still treats each ID from the 4.6 generation on as a fixed snapshot and keeps aliases for older models only. It also added the Codex 0.177.3 release as dated evidence for GPT-6.3 Astra in Codex, cited the Codex models page for the GPT-5.6 picker removal, and moved the GPT-6.2 Astra catalogue and guide citations, and the guide citation for GPT-6.2 Sol, to counter-evidence. No ring, support level, applicability, tier or default changed, and `model-radar.toml`'s root date moves to the review.
 
 **Watching:**
 
@@ -238,8 +243,8 @@ Later on 28 December 2026, Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra join
 - keep hosted `qwen3.8-max` separate from Apache-2.0 Qwen3.8 open-weight checkpoints.
 - HELM has been in maintenance mode since 2026-06-01 and stays watch-level corroborating evidence, not a frontier-primary source.
 - decide whether GPT-6.1 Terra, Qwen4 Max and the Gemini 4 models join the radar as model identities; none has a route. Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra joined as model identities with no route on 2026-12-28, and the model-tier `reasoning` and `standard` candidates moved to Opus 5.6 and Sonnet 5.6; no route or default moved. Gemini 4 Argon, released on 2026-10-13, was deprecated with its calls redirected to Carbon from 2026-12-15; Carbon, Hydrogen, Neon, Live and Helium have no shutdown date. Claude Mythos 5.2 is limited to verified organisations.
-- watch for a formal Claude Haiku 4.5 deprecation notice. On 2026-11-23 and 2026-12-28 it is still active on the deprecations page with no notice, its not-sooner-than date of 2026-10-15 has passed, and the models overview lists it among older models; Anthropic gives at least 60 days' notice before retiring a publicly released model, so it cannot retire before mid-January 2027. It has no route today.
-- GPT-6.1 Sol, a default route's model, and GPT-6 Astra have left OpenAI's catalogue and GPT-6 guide in favour of GPT-6.2 Sol and Astra, with no deprecation notice; watch for one, and for Codex dropping either model. On 2026-11-23 and 2026-12-28 both model pages show no notice and Codex still lists both, and on 2026-12-28 GPT-6.3 Astra leads the catalogue in place of GPT-6.2 Astra.
+- watch for a formal Claude Haiku 4.5 deprecation notice. On 2026-11-23 and 2026-12-28 it is still active on the deprecations page with no notice, its not-sooner-than date of 2026-10-15 has passed, and the models overview lists it among older models; Anthropic gives at least 60 days' notice before retiring a publicly released model, so, with no notice on 2026-12-28, it cannot retire before about 2027-02-26. It has no route today.
+- GPT-6.1 Sol, a default route's model, and GPT-6 Astra have left OpenAI's catalogue and GPT-6 guide, with no deprecation notice; the catalogue now leads with GPT-6.3 Astra and GPT-6.2 Sol, and the guide covers only GPT-6.3 Astra; watch for one, and for Codex dropping either model. On 2026-11-23 and 2026-12-28 both model pages show no notice and Codex still lists both; GPT-6.2 Astra has also left the catalogue, though Codex still lists it.
 - the default Claude route's model, Opus 5.5, is no longer what Claude Code's `opus` alias or default resolves to, though it stays selectable by its full name; whether the default route stays pinned to it is the owner's decision.
 
 [Back to contents](#contents)
@@ -285,6 +290,7 @@ Later on 28 December 2026, Claude Opus 5.6 and Sonnet 5.6 and GPT-6.3 Astra join
 [claude-model-ids]: https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions
 [openai-gpt-6-1-sol]: https://developers.openai.com/api/docs/models/gpt-6.1-sol
 [openai-gpt-6-3-astra]: https://developers.openai.com/api/docs/models/gpt-6.3-astra
+[openai-codex-0-177-3]: https://github.com/openai/codex/releases/tag/rust-v0.177.3
 
 [openai-gpt-6-astra]: https://developers.openai.com/api/docs/models/gpt-6-astra
 [openai-gpt-6-sol]: https://developers.openai.com/api/docs/models/gpt-6-sol
