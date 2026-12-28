@@ -18,7 +18,7 @@ OpenAI says model in the industry's sense of a [model][industry.model]: the "mod
 
 ## Examples
 
-- GPT-6.2 Astra and GPT-6.2 Sol, the newest, beside GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Astra and GPT-6 Luna ([Models][o1]).
+- GPT-6.3 Astra and GPT-6.2 Sol, the newest, beside GPT-6.2 Astra, GPT-6.1 Sol, GPT-6.1 Terra, GPT-6 Astra and GPT-6 Luna ([Models][o1]).
 - Retired from Codex for ChatGPT sign-in but still in the API: GPT-5.5, on 14 October 2026, and GPT-5.4 and GPT-5.4 mini, on 31 August 2026; GPT-5.3-Codex is deprecated there ([Models][o1], [Workspace model availability][o2]).
 
 [industry.model]: ../../industry/industry.model.md

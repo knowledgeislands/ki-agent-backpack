@@ -18,8 +18,8 @@ Anthropic says model in the industry's sense of a [model][industry.model]: Claud
 
 ## Examples
 
-- Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5 and Claude Fable 5.2, with Claude Mythos 5.2 in limited access.
-- Model ids such as `claude-opus-5-5`.
+- Claude Opus 5.6, Claude Sonnet 5.6, Claude Haiku 5.5 and Claude Fable 5.2, with Claude Mythos 5.2 in limited access.
+- Model ids such as `claude-opus-5-6`.
 
 [industry.model]: ../../industry/industry.model.md
 [a1]: https://platform.claude.com/docs/en/models/overview
