@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-11-24T04:26:02Z
+ki-revised: 2026-12-28T08:12:00Z
 ki-refresh: external-spec · monthly
 ---
 
@@ -54,13 +54,13 @@ The dashboard navigation name **Workers & Pages** remains correct in operator in
 
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
-| BUILD — [`ki-repo-website`](../../ki-repo-website/SKILL.md) | The generator-neutral `dist/` seam this adapter consumes | 2026-11-22 |
+| BUILD — [`ki-repo-website`](../../ki-repo-website/SKILL.md) | The generator-neutral `dist/` seam this adapter consumes | 2026-12-28 |
 
 [Back to contents](#contents)
 
 ## 3. Last review
 
-Every Cloudflare page above and the BUILD seam are reachable, VERSIONS through a redirect. Workers Static Assets remain the target for new projects, a static site needs only `assets.directory`, and the deploy command, Branch control, custom-domain, workers.dev, Version URL, Access and DNS plan facts the [hosting standard](standard-cloudflare-hosting.md) relies on hold. BUILDS-API and PREVIEWS have changed and are watched below.
+28 December 2026: `developers.cloudflare.com` was unreachable in the scheduled refresh session's network (not in the session's allowed network domains). The Cloudflare documentation sources (ASSETS through DNS) could not be re-fetched; their `Last reviewed` dates above remain at 2026-11-22. The in-house BUILD seam ([ki-repo-website](../../ki-repo-website/SKILL.md)) was verified unchanged. All prior watch-items carry forward unresolved.
 
 **Watching:**
 
@@ -69,6 +69,7 @@ Every Cloudflare page above and the BUILD seam are reachable, VERSIONS through a
 - BUILDS-API no longer documents triggers, only one build configuration per Worker; check whether those calls cover the [branch-previews](standard-cloudflare-hosting.md#49-branch-previews-behind-access) restore path, whose trigger calls rest on one live run.
 - PREVIEWS: Worker Previews have matured and new Workers default to them; check whether new Workers still yield Version URLs. The standard does not adopt Worker Previews.
 - Account-owned tokens for Workers Builds, announced as coming, which would change the user-minter step under `ki-env-binding`'s [credential access standard](../../../environment/ki-env-binding/references/standard-credential-access.md#42-cloudflare-through-cf-token).
+- **Network access**: re-run this refresh manually in an environment that allows `developers.cloudflare.com` to verify the Cloudflare sources against current documentation.
 
 [Back to contents](#contents)
 
