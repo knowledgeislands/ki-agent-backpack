@@ -355,7 +355,7 @@ The shape signal is `workspaces` in `package.json` — a standard tooling conven
 In package.json:
 
 - `"type": "module"`.
-- `"packageManager": "bun@1.4.x"` (pinned patch; it moves with its `mise.toml` pair, below, when DEPS-1 grades the runtime stale). CONFORM keeps an existing Bun pin, and writes a missing half of the pair from the other half — `packageManager` from `mise.toml`, or a scaffolded `mise.toml` from `packageManager` — falling back to the house pin only where neither names one.
+- `"packageManager": "bun@1.5.x"` (pinned patch; it moves with its `mise.toml` pair, below, when DEPS-1 grades the runtime stale). CONFORM keeps an existing Bun pin, and writes a missing half of the pair from the other half — `packageManager` from `mise.toml`, or a scaffolded `mise.toml` from `packageManager` — falling back to the house pin only where neither names one.
 - `"engines": { "node": ">=22.0.0" }` — `dist/` runs under Node ≥ 22 even though install/dev use Bun.
 
 Repos that publish a compiled library/server add `"main"`, `"files": ["dist"]`, `"bin"`, and `"exports"` — but the _shape_ of those is artifact-specific (§4.11 covers only the build mechanics).

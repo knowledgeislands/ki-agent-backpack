@@ -22,6 +22,8 @@ const literalNonAscii = (source: string): string =>
 
 test('the canonical commit policy carries ki-authoring’s decision-tag pattern unchanged', () => {
   expect(literalNonAscii(DECISION_TAG_SOURCE)).toBe(literalNonAscii(DECISION_TAG.source))
+  // The written policy's literal carries no flags, so a flag on ki-authoring's pattern is drift too.
+  expect(DECISION_TAG.flags).toBe('')
 })
 
 test('the canonical decision-tag pattern is ASCII, so the written commit policy is too', () => {
