@@ -1060,8 +1060,8 @@ test('SCR-3 conform writes the recursive update and keeps an existing Bun pin fo
   const pinned = await conformed({ packageManager: 'bun@1.4.2', scripts: { 'ki:deps:update': 'bun update --latest' } })
   expect((pinned.scripts as Record<string, string>)['ki:deps:update']).toBe(DEPS_UPDATE_SCRIPT)
   expect(pinned.packageManager).toBe('bun@1.4.2')
-  expect((await conformed({ packageManager: 'npm@10.0.0' })).packageManager).toBe('bun@1.4.5')
-  expect((await conformed({})).packageManager).toBe('bun@1.4.5')
+  expect((await conformed({ packageManager: 'npm@10.0.0' })).packageManager).toBe('bun@1.5.0')
+  expect((await conformed({})).packageManager).toBe('bun@1.5.0')
 })
 
 test('conform keeps the MISE-2 pair together whichever half already names the Bun pin', async () => {
@@ -1085,7 +1085,7 @@ test('conform keeps the MISE-2 pair together whichever half already names the Bu
   const scaffolded = await proposal({ 'package.json': '{"packageManager":"bun@1.4.3"}\n' }, 'MISE-1', 'MISE')
   expect(scaffolded.find((write) => write.path === 'mise.toml')?.content).toBe('[tools]\nnode = "22"\nbun = "1.4.3"\n')
   // Neither half names a pin: the scaffold takes the house pin.
-  expect((await proposal({ 'package.json': '{}\n' }, 'MISE-1', 'MISE'))[0]?.content).toContain('bun = "1.4.5"')
+  expect((await proposal({ 'package.json': '{}\n' }, 'MISE-1', 'MISE'))[0]?.content).toContain('bun = "1.5.0"')
   // mise.toml pins 1.4.3 and packageManager is missing: package.json takes the same release.
   const packaged = await proposal(
     { 'package.json': '{}\n', 'mise.toml': '[tools]\nnode = "22"\nbun = "1.4.3"\n' },
