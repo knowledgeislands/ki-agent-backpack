@@ -21,6 +21,15 @@ independence = "local"
 reviewed_on = "2026-12-28"
 notes = "The pinned commit records the owner's 2026-10-06 decision adopting Claude Opus 5.5 through Claude Code and GPT-6.1 Sol through Codex as defaults. The local-fit evidence is the owner's day-to-day use of both routes, stated by the owner on 2026-10-06 and recorded in the sources ledger changelog rather than at this URL. It is owner practice accepted in lieu of a structured representative-task assessment, not an independent or controlled performance evaluation."
 
+[evidence.local-successor-default-decision]
+id = "local-successor-default-decision"
+title = "Owner decision moving the default routes to like-for-like successors"
+url = "https://github.com/knowledgeislands/ki-agent-backpack/blob/main/skills/agentic-ecosystems/ki-radar/references/standard-model-tiers.md#45-when-a-tier-default-moves"
+unit = "model-agent"
+independence = "local"
+reviewed_on = "2026-12-28"
+notes = "Records the owner's decision, dated 2026-12-29, that Claude Opus 5.6 through Claude Code and GPT-6.2 Sol through Codex become the default routes as the like-for-like successors of Claude Opus 5.5 and GPT-6.1 Sol, under the model-tier standard's movement rule, which moves a default to its provider's next model in the same tier without baseline runs. Opus 5.5 and GPT-6.1 Sol stay available as fallbacks. It is an owner decision under the house movement rule, not an independent or controlled performance evaluation."
+
 [evidence.benchlm-methodology]
 id = "benchlm-methodology"
 title = "BenchLM BenchAlign methodology"
@@ -785,10 +794,24 @@ protocol = "ACP"
 access = "subscription-agent"
 locality = "workstation"
 recommendation = "adopt"
-support = "default"
+support = "available"
 movement = "unchanged"
 reviewed_on = "2026-12-28"
 evidence = ["local-model-radar-roadmap", "local-default-route-use", "anthropic-current-models", "anthropic-lifecycle", "anthropic-claude-code-model-config", "zed-external-agents"]
+counter_evidence = []
+
+[routes.claude-opus-5-6-claude-code-acp]
+id = "claude-opus-5-6-claude-code-acp"
+model = "claude-opus-5-6"
+agent = "Claude Code"
+protocol = "ACP"
+access = "subscription-agent"
+locality = "workstation"
+recommendation = "adopt"
+support = "default"
+movement = "new"
+reviewed_on = "2026-12-28"
+evidence = ["local-successor-default-decision", "anthropic-opus-5-6", "anthropic-current-models", "anthropic-lifecycle", "anthropic-claude-code-model-config", "zed-external-agents"]
 counter_evidence = []
 
 [routes.claude-fable-5-1-claude-code-acp]
@@ -841,11 +864,25 @@ protocol = "ACP"
 access = "subscription-agent"
 locality = "workstation"
 recommendation = "adopt"
-support = "default"
+support = "available"
 movement = "unchanged"
 reviewed_on = "2026-12-28"
 evidence = ["local-model-radar-roadmap", "local-default-route-use", "openai-gpt-6-1-sol", "openai-codex-models", "zed-external-agents"]
 counter_evidence = ["openai-models", "openai-gpt-6-guide"]
+
+[routes.gpt-6-2-sol-codex-acp]
+id = "gpt-6-2-sol-codex-acp"
+model = "gpt-6-2-sol"
+agent = "Codex"
+protocol = "ACP"
+access = "subscription-agent"
+locality = "workstation"
+recommendation = "adopt"
+support = "default"
+movement = "new"
+reviewed_on = "2026-12-28"
+evidence = ["local-successor-default-decision", "openai-models", "openai-codex-models", "zed-external-agents"]
+counter_evidence = ["openai-gpt-6-guide"]
 
 [routes.gemini-3-8-flash-gemini-cli-acp]
 id = "gemini-3-8-flash-gemini-cli-acp"

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:22:39Z
+ki-revised: 2026-12-28T13:30:00Z
 ki-status: in force
 ---
 
@@ -142,7 +142,7 @@ Mechanical validity is only the floor. Reviewers determine whether:
 - the evidence evaluates the declared unit and use case;
 - materially independent sources corroborate consequential claims where available;
 - cost, latency, context, privacy, licence, route availability, and feasible hardware remain visible;
-- a trial or adoption has local-fit evidence from public or synthetic work proportional to its consequence; and
+- a trial or adoption has local-fit evidence from public or synthetic work proportional to its consequence, except a default moved to its like-for-like successor under the model-tier standard's [movement rule](standard-model-tiers.md#45-when-a-tier-default-moves); and
 - the rationale preserves material uncertainty and counter-evidence.
 
 No benchmark or composite score is universally authoritative. Results from unlike units may corroborate one another but must not be numerically merged without an explicit defensible method.
