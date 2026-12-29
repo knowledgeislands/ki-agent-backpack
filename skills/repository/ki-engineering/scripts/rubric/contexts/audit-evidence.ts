@@ -853,12 +853,12 @@ export const inspectScriptExclusions = (
 // Two clocks. A release may be installed once it is 7 days old: `bunfig.toml` sets
 // `install.minimumReleaseAge` to that release age. A repository is late only when the
 // first release it has not adopted — the earliest-published one newer than the installed
-// version — is more than 28 days old, so neither a fast-shipping upstream nor a later
+// version — is more than 42 days old, so neither a fast-shipping upstream nor a later
 // backport can reset the clock. Between the two an available update is information only. DEPS-1
 // names as the target the newest release at least 7 days old, the one a plain update
 // then takes.
 export const MINIMUM_RELEASE_AGE_DAYS = 7
-export const DEPENDENCY_ADOPTION_WINDOW_DAYS = 28
+export const DEPENDENCY_ADOPTION_WINDOW_DAYS = 42
 
 // ── ki:deps:update: one command for every package in the install ──────────────
 // `bun update --latest` alone updates the root package.json; in a Bun workspace the
@@ -2096,8 +2096,8 @@ export const collectAuditEvidence = async (
       )
 
   // ── core: dependency freshness — leading edge (bun outdated + registry dates) ──
-  // A release is installable at 7 days old and late at 28 (engineering-standard §4.5): INFO
-  // while the window is open, FAIL once the next unadopted release is more than 28 days old.
+  // A release is installable at 7 days old and late at 42 (engineering-standard §4.5): INFO
+  // while the window is open, FAIL once the next unadopted release is more than 42 days old.
   // The pinned Bun runtime is graded the same way, as the dependency `bun`, whether or
   // not `bun outdated` runs.
   {

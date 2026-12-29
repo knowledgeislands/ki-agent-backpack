@@ -1625,9 +1625,9 @@ test('a backport published later never resets the adoption clock', () => {
       [{ name: 'lib', current: '1.0.0' }],
       new Map([['lib', times]]),
       new Map(),
-      new Date('2026-09-03T00:00:00Z')
+      new Date('2026-09-13T00:00:00Z')
     )
-  ).toEqual([{ state: 'stale', name: 'lib', current: '1.0.0', next: '2.0.0', ageDays: 33, target: '2.0.0' }])
+  ).toEqual([{ state: 'stale', name: 'lib', current: '1.0.0', next: '2.0.0', ageDays: 43, target: '2.0.0' }])
 })
 
 test('an undated next release never hides a dated one past the window', () => {
@@ -1640,21 +1640,21 @@ test('an undated next release never hides a dated one past the window', () => {
       [{ name: 'lib', current: '1.0.0' }],
       new Map([['lib', times]]),
       new Map(),
-      new Date('2026-09-03T00:00:00Z')
+      new Date('2026-09-13T00:00:00Z')
     )
-  ).toEqual([{ state: 'stale', name: 'lib', current: '1.0.0', next: '1.2.0', ageDays: 33, target: '1.2.0' }])
+  ).toEqual([{ state: 'stale', name: 'lib', current: '1.0.0', next: '1.2.0', ageDays: 43, target: '1.2.0' }])
   expect(firstUntakenRelease('1.0.0', new Map([['1.1.0', '']]))).toBeUndefined()
 })
 
-test('a release is installable at 7 days and late after 28, and DEPS-1 names the newest installable one', () => {
+test('a release is installable at 7 days and late after 42, and DEPS-1 names the newest installable one', () => {
   expect(MINIMUM_RELEASE_AGE_SECONDS).toBe(604_800)
   const times = new Map([
     ['1.1.0', '2026-08-01T00:00:00Z'],
     ['1.2.0', '2026-08-10T00:00:00Z'],
-    ['1.3.0', '2026-08-30T00:00:00Z'],
+    ['1.3.0', '2026-09-10T00:00:00Z'],
     ['2.0.0-beta.1', '2026-08-05T00:00:00Z']
   ])
-  const now = new Date('2026-09-03T00:00:00Z')
+  const now = new Date('2026-09-13T00:00:00Z')
   expect(newestReleasePastWindow('1.0.0', times, now)).toBe('1.2.0')
   expect(newestReleasePastWindow('1.2.0', times, now)).toBeUndefined()
   const finding = (at: Date) =>
@@ -1667,27 +1667,31 @@ test('a release is installable at 7 days and late after 28, and DEPS-1 names the
       now: at
     }).map(({ level, msg }) => `${level}: ${msg}`)
   expect(finding(now)).toEqual([
-    'FAIL: beyond the 28-day adoption window: lib 1.0.0 → 1.2.0 (newest at least 7 days old; next 1.1.0 available 33 days) — adopt the update or record a dependency hold'
+    'FAIL: beyond the 42-day adoption window: lib 1.0.0 → 1.2.0 (newest at least 7 days old; next 1.1.0 available 43 days) — adopt the update or record a dependency hold'
   ])
-  // Between 7 and 28 days an update is installable and information only, never a warning.
+  // Between 7 and 42 days an update is installable and information only, never a warning.
   expect(finding(new Date('2026-08-20T00:00:00Z'))).toEqual([
-    'INFO: within the 28-day adoption window: lib 1.0.0 → 1.2.0, next 1.1.0 (available 19 days)'
+    'INFO: within the 42-day adoption window: lib 1.0.0 → 1.2.0, next 1.1.0 (available 19 days)'
   ])
   expect(finding(new Date('2026-08-04T00:00:00Z'))).toEqual([
-    'INFO: within the 28-day adoption window: lib 1.0.0 → none 7 days old yet, next 1.1.0 (available 3 days)'
+    'INFO: within the 42-day adoption window: lib 1.0.0 → none 7 days old yet, next 1.1.0 (available 3 days)'
   ])
   expect(finding(new Date('2026-08-09T00:00:00Z'))).toEqual([
-    'INFO: within the 28-day adoption window: lib 1.0.0 → 1.1.0 (available 8 days)'
+    'INFO: within the 42-day adoption window: lib 1.0.0 → 1.1.0 (available 8 days)'
   ])
-  // Just past the window the age reads as beyond it, never as 28 days.
-  expect(finding(new Date('2026-08-29T06:00:00Z'))).toEqual([
-    'FAIL: beyond the 28-day adoption window: lib 1.0.0 → 1.2.0 (newest at least 7 days old; next 1.1.0 available more than 28 days) — adopt the update or record a dependency hold'
+  // A release 41 days old is not yet late.
+  expect(finding(new Date('2026-09-11T00:00:00Z'))).toEqual([
+    'INFO: within the 42-day adoption window: lib 1.0.0 → 1.2.0, next 1.1.0 (available 41 days)'
+  ])
+  // Just past the window the age reads as beyond it, never as 42 days.
+  expect(finding(new Date('2026-09-12T06:00:00Z'))).toEqual([
+    'FAIL: beyond the 42-day adoption window: lib 1.0.0 → 1.2.0 (newest at least 7 days old; next 1.1.0 available more than 42 days) — adopt the update or record a dependency hold'
   ])
   expect(newestReleasePastWindow('1.0.0', times, new Date('2026-08-20T00:00:00Z'))).toBe('1.2.0')
   expect(newestReleasePastWindow('1.0.0', times, new Date('2026-08-04T00:00:00Z'))).toBeUndefined()
-  // On its 28th day the next release is still within the window; just after, it is late.
-  expect(finding(new Date('2026-08-29T00:00:00Z'))[0]).toStartWith('INFO: ')
-  expect(finding(new Date('2026-08-29T00:00:01Z'))[0]).toStartWith('FAIL: ')
+  // On its 42nd day the next release is still within the window; just after, it is late.
+  expect(finding(new Date('2026-09-12T00:00:00Z'))[0]).toStartWith('INFO: ')
+  expect(finding(new Date('2026-09-12T00:00:01Z'))[0]).toStartWith('FAIL: ')
 })
 
 test('the pinned Bun runtime is read from an exact packageManager release only', () => {
@@ -1717,8 +1721,8 @@ test('a behind Bun runtime shares the adoption window and the dependency hold ro
   ])
   const runtime = [{ name: BUN_RUNTIME, current: '1.4.1' }]
   const publishTimes = new Map([[BUN_RUNTIME, times]])
-  expect(gradeDependencyFreshness(runtime, publishTimes, new Map(), new Date('2026-10-06T00:00:00Z'))).toEqual([
-    { state: 'stale', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 30, target: '1.4.2' }
+  expect(gradeDependencyFreshness(runtime, publishTimes, new Map(), new Date('2026-10-19T00:00:00Z'))).toEqual([
+    { state: 'stale', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 43, target: '1.4.2' }
   ])
   expect(gradeDependencyFreshness(runtime, publishTimes, new Map(), new Date('2026-09-10T00:00:00Z'))).toEqual([
     { state: 'fresh', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 4 }
@@ -1726,12 +1730,16 @@ test('a behind Bun runtime shares the adoption window and the dependency hold ro
   expect(gradeDependencyFreshness(runtime, publishTimes, new Map(), new Date('2026-09-20T00:00:00Z'))).toEqual([
     { state: 'fresh', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 14, target: '1.4.2' }
   ])
+  // 41 days after its release the next version is not yet late.
+  expect(gradeDependencyFreshness(runtime, publishTimes, new Map(), new Date('2026-10-16T07:00:00Z'))).toEqual([
+    { state: 'fresh', name: 'bun', current: '1.4.1', next: '1.4.2', ageDays: 41, target: '1.4.2' }
+  ])
   const { holds, messages } = inspectDependencyHolds(
     '[skills.ki-engineering]\ndependency_holds = ["bun — awaiting a Bun regression fix"]\n',
     [BUN_RUNTIME]
   )
   expect(messages).toEqual([])
-  expect(gradeDependencyFreshness(runtime, publishTimes, holds, new Date('2026-10-06T00:00:00Z'))).toEqual([
+  expect(gradeDependencyFreshness(runtime, publishTimes, holds, new Date('2026-10-19T00:00:00Z'))).toEqual([
     { state: 'held', name: 'bun', current: '1.4.1', reason: 'awaiting a Bun regression fix' }
   ])
   expect(
@@ -1749,7 +1757,7 @@ test('the latest dist-tag settles a current runtime without the release history'
 })
 
 test('DEPS-1 findings grade the runtime on every audit path', () => {
-  const now = new Date('2026-10-06T00:00:00Z')
+  const now = new Date('2026-10-19T00:00:00Z')
   const runtimeTimes = new Map([
     ['1.4.1', '2026-09-04T08:39:50Z'],
     ['1.4.2', '2026-09-05T06:01:35Z']
@@ -1775,12 +1783,12 @@ test('DEPS-1 findings grade the runtime on every audit path', () => {
     'INFO: Bun runtime 1.4.1 freshness unknown (registry unreachable) — rerun the audit with network access'
   ])
   expect(findings(behind)).toEqual([
-    'FAIL: beyond the 28-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
+    'FAIL: beyond the 42-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 43 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
   ])
   // A failing `bun outdated` no longer hides the runtime.
   expect(findings({ ...behind, outdated: undefined })).toEqual([
     'NOT_APPLICABLE: bun outdated unavailable — upgrade Bun to check package dependency freshness',
-    'FAIL: beyond the 28-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 30 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
+    'FAIL: beyond the 42-day adoption window: bun (runtime) 1.4.1 → 1.4.2 (available 43 days) — adopt the update or record a dependency hold; ki:deps:update does not move the Bun runtime: set package.json "packageManager" to "bun@1.4.2" and mise.toml [tools] bun = "1.4.2" together, then run `mise install`'
   ])
   // An npm `bun` package row never duplicates the runtime entry.
   expect(findings({ ...behind, outdated: [{ name: 'bun', current: '1.4.1' }] })).toHaveLength(1)
@@ -1801,8 +1809,8 @@ test('DEPS-1 findings grade the runtime on every audit path', () => {
   )
 })
 
-test('freshness grades FAIL beyond the 28-day window, INFO within it, held and unknown as recorded', () => {
-  const now = new Date('2026-09-03T00:00:00Z')
+test('freshness grades FAIL beyond the 42-day window, INFO within it, held and unknown as recorded', () => {
+  const now = new Date('2026-09-13T00:00:00Z')
   const graded = gradeDependencyFreshness(
     [
       { name: 'stale-lib', current: '1.0.0' },
@@ -1816,19 +1824,19 @@ test('freshness grades FAIL beyond the 28-day window, INFO within it, held and u
         'stale-lib',
         new Map([
           ['1.1.0', '2026-08-01T00:00:00Z'],
-          ['1.2.0', '2026-09-02T00:00:00Z']
+          ['1.2.0', '2026-09-12T00:00:00Z']
         ])
       ],
-      ['fresh-lib', new Map([['1.1.0', '2026-08-30T00:00:00Z']])],
-      ['mid-lib', new Map([['1.1.0', '2026-08-10T00:00:00Z']])]
+      ['fresh-lib', new Map([['1.1.0', '2026-09-09T00:00:00Z']])],
+      ['mid-lib', new Map([['1.1.0', '2026-08-03T00:00:00Z']])]
     ]),
     new Map([['typescript', 'vendored packages still target TS 5']]),
     now
   )
   expect(graded).toEqual([
-    { state: 'stale', name: 'stale-lib', current: '1.0.0', next: '1.1.0', ageDays: 33, target: '1.1.0' },
+    { state: 'stale', name: 'stale-lib', current: '1.0.0', next: '1.1.0', ageDays: 43, target: '1.1.0' },
     { state: 'fresh', name: 'fresh-lib', current: '1.0.0', next: '1.1.0', ageDays: 4 },
-    { state: 'fresh', name: 'mid-lib', current: '1.0.0', next: '1.1.0', ageDays: 24, target: '1.1.0' },
+    { state: 'fresh', name: 'mid-lib', current: '1.0.0', next: '1.1.0', ageDays: 41, target: '1.1.0' },
     { state: 'held', name: 'typescript', current: '5.9.3', reason: 'vendored packages still target TS 5' },
     { state: 'unknown', name: 'unknown-lib', current: '1.0.0' }
   ])
