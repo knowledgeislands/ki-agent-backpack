@@ -42,7 +42,7 @@ This record carries the remaining work of the Estate stocktake change in ki.apex
 
 - Changing the placement rule or the hooks themselves, beyond fixing a fault this work finds.
 - Any GitHub push ruleset or paid plan.
-- Hooks or failing checks in a repository shared with someone else, such as `kw-website`.
+- Hooks or failing checks in a repository shared with someone else.
 - Other territories' Capitals and their visibility.
 
 ## Pull
@@ -91,7 +91,7 @@ None.
 - `ki-principal` is private until its history is clean and the publication check is live. It stays private until Kris's next word on publishing.
 - the guard is a placement rule in `ki-repo`'s standard and a commit- and push-time check in public repositories' gates, refusing `*.report.md`, anything under `+/_WORK/` and any name on another territory's private list.
 - the `knowledgeislands` GitHub organisation stays on the free plan, and the public-repository guard is the pre-commit and pre-push hooks alone.
-- in a repository shared with someone else, such as `kw-website`, `ki` adds its own files and runs audits as warnings, and never changes what the colleague owns or fails their commits.
+- in a repository shared with someone else, `ki` adds its own files and runs audits as warnings, and never changes what the colleague owns or fails their commits.
 
 ## Discussion
 
