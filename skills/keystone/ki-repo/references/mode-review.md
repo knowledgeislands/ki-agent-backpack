@@ -328,7 +328,7 @@ Apply these lenses in order, moving from the repository's widest ecosystem respo
 
 - [ ] Every dependency added is used.
 - [ ] Every dependency removed is genuinely unreferenced.
-- [ ] Dependency updates within the last fortnight are informational; older ones are a finding.
+- [ ] Dependency updates within DEPS-1's adoption window are informational; older ones are a finding.
 - [ ] The toolchain is on the intended leading-edge version, not drifting behind.
 - [ ] No dependency was added where an existing one already does the job.
 - [ ] A new runtime dependency is justified against vendoring or a pinned reference.
