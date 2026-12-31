@@ -6,7 +6,7 @@ describe('acquisition catalogue', () => {
     expect(definition.families.map(({ code }) => code)).toEqual(['CONFIG', 'ACQUIRE', 'GRANOLA', 'CHATGPT', 'RUBRIC'])
     const codes = (family: string) =>
       definition.families.find(({ code }) => code === family)?.items.map(({ code }) => code) ?? []
-    expect(codes('GRANOLA')).toEqual(Array.from({ length: 10 }, (_, index) => `GRANOLA-${index + 1}`))
+    expect(codes('GRANOLA')).toEqual(Array.from({ length: 7 }, (_, index) => `GRANOLA-${index + 1}`))
     expect(codes('CHATGPT')).toEqual(Array.from({ length: 5 }, (_, index) => `CHATGPT-${index + 1}`))
   })
 

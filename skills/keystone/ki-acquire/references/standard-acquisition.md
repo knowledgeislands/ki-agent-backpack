@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-08T23:29:34Z
+ki-revised: 2026-12-31T23:39:00Z
 ki-status: in force
 ---
 
@@ -45,7 +45,7 @@ The source-independent contract for capture.
 
 ### 2.2 Out of scope
 
-- Each provider's completeness, capability limits and mutations: the provider references for [Granola](standard-provider-granola.md) and [`chatgpt`](standard-provider-chatgpt.md).
+- Each provider's completeness, capability limits and source retirement: the provider references for [Granola](standard-provider-granola.md) and [`chatgpt`](standard-provider-chatgpt.md).
 - Full-session capture of agent sessions: [the agent-session acquisition standard](standard-agent-session-acquisition.md).
 - Pulse capture, scan and triage of public signals: [the Pulse standard](standard-pulse.md).
 - A Knowledge Base's packet intake handling: `ki-repo-kb`.
@@ -77,7 +77,7 @@ The rules, part by part.
 
 Acquisition faithfully preserves an authorised source scope as a transient capture package: a quick dumping point, not lasting provenance. Curation, evaluation, dispatch and source retirement are separate operations. The receiving repository supplies its capture entry point, paths and publication authority. A top-level `CAPTURE.md` serves as that entry point even for an older chat that can only read the repository through a GitHub connector. A drop-off folder that receives verbatim text, such as pasted chats, is excluded from the Markdown linter as captured packages already are, so text kept verbatim cannot fail the commit hook. It accepts no configuration keys and defines no storage layout or source adapter.
 
-The capture package is the only record of what was acquired until curation empties it. Keep no ledger, checkpoint, journal, intake receipt or per-capture ticket beside it; Git history holds earlier bytes. A provider reference may add a source-side marker, such as Granola's Acquired folder, under its own separately authorised contract.
+The capture package is the only record of what was acquired until curation empties it. Keep no ledger, checkpoint, journal, intake receipt or per-capture ticket beside it; Git history holds earlier bytes. A provider reference may add one progress marker that names no capture, such as the Granola reference's progress time and waiting meetings, under its own contract.
 
 [Back to contents](#contents)
 
@@ -109,7 +109,7 @@ Preserve the material the source route promises, with provenance and explicit om
 
 ### 4.5 Verification and reporting
 
-Read the destination back and compare the preserved text or byte hashes. Distinguish offered, received, locally committed and remotely verified results, and claim only what was verified. A source-side marker does not prove preservation. Report the preserved scope, destination, coverage and anything missing or blocked; keep process improvements from delaying a useful capture.
+Read the destination back and compare the preserved text or byte hashes. Distinguish offered, received, locally committed and remotely verified results, and claim only what was verified. A progress marker does not prove preservation. Report the preserved scope, destination, coverage and anything missing or blocked; keep process improvements from delaying a useful capture.
 
 [Back to contents](#contents)
 

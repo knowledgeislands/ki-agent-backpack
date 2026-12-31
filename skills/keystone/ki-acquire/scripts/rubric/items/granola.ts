@@ -6,28 +6,28 @@ export const GRANOLA = {
   title: 'The Granola provider',
   standard: 'standard-provider-granola.md',
   description:
-    'Complete enumeration, faithful source projections, folder evidence and visible receiver conflicts, separate retirement authority, the capture as the only record.',
+    'Coverage by time from a finished listing, whole meetings or visible waits, owner-filed folder routing, one capture per meeting, Granola only read, the capture as the only record.',
   selectContext: (context) => context,
   items: [
     {
       code: 'GRANOLA-1',
-      title: 'complete identity enumeration',
+      title: 'coverage by time',
       description:
-        'Global and every folder history are browsed through search_meetings without a query, owned notes only, paged to the end, with incomplete windows split, UUID deduplication, and fail-closed completeness.',
-      sources: ['standard-provider-granola.md#412-complete-identity-enumeration'],
+        'Each run lists owned meetings through search_meetings without a query, paged to the end, takes those created after the progress time plus those waiting, and moves the time only after a finished listing and only to the newest meeting it returned.',
+      sources: ['standard-provider-granola.md#412-coverage-by-time'],
       judgment: judgment(
-        'Does the evidence prove every global and folder window paged to the end, complete rather than incomplete, and deduplicated, with no list_meetings call?'
+        'Does the evidence show a finished listing with no list_meetings call, and a progress time left unmoved on any stop or moved only to the newest listed meeting?'
       ),
       verdict: 'judgment'
     },
     {
       code: 'GRANOLA-2',
-      title: 'faithful read',
+      title: 'meetings are taken whole',
       description:
-        'Details, complete transcripts, and MCP screenshot bytes are preserved with identities, hashes, and explicit omissions.',
+        'Notes, private notes, complete transcripts and MCP screenshot bytes come together with their manifest and explicit omissions, or the meeting waits.',
       sources: ['standard-provider-granola.md#416-acquisition-fidelity'],
       judgment: judgment(
-        'Does evidence reconcile attachment counts and UUIDs, validate transcripts and image bytes, and preserve hashes, provenance, and omissions?'
+        'Does evidence reconcile screenshot counts and IDs, validate transcripts and image bytes, and leave any meeting not given whole waiting rather than captured in part?'
       ),
       verdict: 'judgment'
     },
@@ -35,87 +35,54 @@ export const GRANOLA = {
       code: 'GRANOLA-3',
       title: 'repeat runs are honest',
       description:
-        'Acquired members are skipped on membership alone, existing captures are found by UUID and kept unless refreshed, and no skip claims unchanged content.',
-      sources: ['standard-provider-granola.md#415-repeat-runs-and-amendments'],
+        'An existing capture is found by meeting ID and kept as it is, no list of meetings taken is kept, and no skip claims unchanged content.',
+      sources: ['standard-provider-granola.md#415-repeat-runs-and-waiting-meetings'],
       judgment: judgment(
-        'Were existing captures found by UUID and kept or deliberately refreshed in place, with duplicate or foreign-account captures reported and no ledger written?'
+        'Were existing captures found by meeting ID and kept rather than overwritten, with only the progress file beside the captures?'
       ),
       verdict: 'judgment'
     },
     {
       code: 'GRANOLA-4',
-      title: 'Acquired marker is confirmed and verified',
+      title: 'waiting meetings stay visible',
       description:
-        'Only a confirmed mark adds Acquired membership, after verifying the committed capture against fresh source hashes and preserving every original membership.',
-      sources: ['standard-provider-granola.md#417-acquired-marker'],
+        'Every meeting that cannot be taken yet is named in the progress file and reported with its reason on each run, and each that stops waiting is reported too.',
+      sources: ['standard-provider-granola.md#415-repeat-runs-and-waiting-meetings'],
       judgment: judgment(
-        'Was each marker explicitly confirmed, checked against its single committed capture, and read back with every original membership intact?'
+        'Is each waiting meeting reported with its reason, an unfiled one with a suggested folder, and is each dropped meeting named?'
       ),
       verdict: 'judgment'
     },
     {
       code: 'GRANOLA-5',
-      title: 'Triaged-to-Captured move never strands a note',
+      title: 'routing follows owner filing',
       description:
-        'Declared capture_moves pair same-territory selected folders by ID, never alongside acquired_folder_id, and a confirmed move adds Captured and reads it back before removing Triaged and reading back again.',
-      sources: ['standard-provider-granola.md#418-triaged-to-captured-moves'],
+        'Folders are selected by ID, a meeting in no territory folder waits unread, and one whose folders map to several territories is held for owner routing.',
+      sources: ['standard-provider-granola.md#413-folder-routing'],
       judgment: judgment(
-        'Was each move confirmed from exactly one Triaged folder into its private Captured pair, with both read-backs exact and no note left in neither folder?'
+        'Was each route taken from mapped folder IDs, with no territory guessed from content and no silent choice between territories?'
       ),
       verdict: 'judgment'
     },
     {
       code: 'GRANOLA-6',
-      title: 'folder evidence reconciled',
+      title: 'one capture package per meeting',
       description:
-        'Folder membership comes from complete query context, folders are named by fol_ ID beside any legacy UUID, and unfoldered identity is inferred only from the complete global-minus-folder union.',
-      sources: ['standard-provider-granola.md#413-folder-routing'],
+        'Each meeting has one package with every folder membership and territory route, its screenshot manifest in Git and the screenshots in the source store.',
+      sources: ['standard-provider-granola.md#414-capture-packages'],
       judgment: judgment(
-        'Does the routing evidence distinguish provider fields from query-derived folder and unfoldered inference?'
+        'Does each meeting have one whole capture package with its memberships, routes and screenshot manifest, and its screenshot bytes outside Git?'
       ),
       verdict: 'judgment'
     },
     {
       code: 'GRANOLA-7',
-      title: 'receiver conflicts fail closed',
+      title: 'Granola is only read',
       description:
-        'Conflicting folder mappings require human selection; multi-repository acquisition requires explicit intentional duplication.',
-      sources: ['standard-provider-granola.md#413-folder-routing'],
+        'The import files, marks, archives and deletes nothing in Granola; only the owner deletes a captured meeting.',
+      sources: ['standard-provider-granola.md#417-source-retirement'],
       judgment: judgment(
-        'Are unmatched, overlapping, excluded, and conflicting identities visible without silent precedence or duplication?'
-      ),
-      verdict: 'judgment'
-    },
-    {
-      code: 'GRANOLA-8',
-      title: 'flag-only outcomes stay visible',
-      description:
-        'Explicit unfoldered and residual flag policies report identity evidence without reading content or claiming acquisition.',
-      sources: ['standard-provider-granola.md#413-folder-routing'],
-      judgment: judgment(
-        'Are flagged identities reported on each run without detail or transcript reads, implicit routing, or acquired-content claims?'
-      ),
-      verdict: 'judgment'
-    },
-    {
-      code: 'GRANOLA-9',
-      title: 'central captures preserve every route',
-      description:
-        'Many selected folders may share one receiver; each UUID has one package preserving all memberships and explicit territory routes, with multi-territory packages awaiting review.',
-      sources: ['standard-provider-granola.md#414-capture-packages'],
-      judgment: judgment(
-        'Does each UUID have one safe capture package with every observed membership, explicit territory mapping, and no silent choice between multiple territories?'
-      ),
-      verdict: 'judgment'
-    },
-    {
-      code: 'GRANOLA-10',
-      title: 'retirement separately authorised',
-      description:
-        'Reads and confirmed additive markers remain separate from retirement, which requires every evidence gate, a current exact manifest, and immediate human approval.',
-      sources: ['standard-provider-granola.md#419-source-retirement'],
-      judgment: judgment(
-        'Does the proposed retirement refuse every missing or stale gate and fall back to a manual manifest when no safe API exists?'
+        'Does the evidence show no Granola mutation by the executor, and no deletion claimed on the strength of a capture?'
       ),
       verdict: 'judgment'
     }

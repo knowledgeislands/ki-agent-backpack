@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T18:10:00Z
+ki-revised: 2026-12-31T23:39:00Z
 ki-status: in force
 ---
 
@@ -90,7 +90,7 @@ Use the provider-neutral lifecycle: **acquire → stage → harvest → durable 
 
 The ChatGPT app's local store has no documented location, so this reference reports it **unavailable** and never searches the filesystem for it. Its `*.data` records are opaque in any case: they never stand in for decoded conversation content, and nothing here writes KI state, changes the ChatGPT store, decrypts a private format, archives or deletes a source session.
 
-Repository staging records the opaque source locator, timestamp, byte count and hash but does not commit the opaque payload bytes by default: they hold no readable knowledge and stay permanently recoverable from Git after a later deletion. Retain them only outside Git, in an explicitly approved source store, when the receiver has a justified need. Harbour's `ki-muninn chatgpt` commands own repository-context staging of a prepared capture.
+Repository staging records the opaque source locator, timestamp, byte count and hash but does not commit the opaque payload bytes by default: they hold no readable knowledge and stay permanently recoverable from Git after a later deletion. Retain them only outside Git, in an explicitly approved source store, when the receiver has a justified need. The receiving repository's ChatGPT capture route, made by hand, owns repository-context staging of a capture.
 
 [`ki-acquire`'s ChatGPT provider reference](../../../keystone/ki-acquire/references/standard-provider-chatgpt.md) owns readable project routing, complete-conversation fidelity, incremental content versions, receiver staging and later retirement evidence. Opaque records may support its identity and change-detection layer, never substitute for readable content.
 
@@ -147,7 +147,7 @@ The app-server and descendant filter are experimental. The adapter therefore val
 #### 4.1.8 Off-ramps
 
 - Durable knowledge promotion belongs to Knowledge Islands Principal's acquisition lifecycle.
-- Repository staging belongs to Harbour's `ki-muninn chatgpt` commands, in krisb/ki-cairn-harbour.
+- Repository staging belongs to the receiving repository's ChatGPT capture route, such as Harbour's ChatGPT operator guide in krisb/ki-cairn-harbour, under `ki-acquire`.
 - Archive or delete requires a later verified acquisition and harvest decision.
 
 [Back to contents](#contents)

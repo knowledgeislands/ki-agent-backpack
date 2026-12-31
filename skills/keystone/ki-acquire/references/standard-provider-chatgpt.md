@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-27T09:57:00Z
+ki-revised: 2026-12-31T23:39:00Z
 ki-status: in force
 ---
 
@@ -48,8 +48,7 @@ What this provider standard adds to the common contract, and what it leaves to o
 
 - The source-independent capture contract, curation and dispatch: the [common acquisition standard](standard-acquisition.md).
 - The Granola provider: its [provider reference](standard-provider-granola.md).
-- Commands, flags and defaults of the executable bridge: Harbour's `ki-muninn` README.
-- Local paths and publication authority: the receiving repository's guides.
+- Local paths, capture steps and publication authority: the receiving repository's guides.
 
 [Back to contents](#contents)
 
@@ -73,7 +72,7 @@ The ChatGPT provider's rules, part by part.
 
 #### 4.1.1 Readable source
 
-Capture only conversation text the runtime can actually read, or an official account export kept outside Git. Opaque local-store records, interface titles, browser scraping and undocumented private APIs are never conversation content. Harbour's `ki-muninn chatgpt import` and `chatgpt export` check one user-prepared readable capture and write it as a Knowledge Export Package; they contact no provider and claim nothing more. An account export is a bounded snapshot, not proof of complete project membership.
+Capture only conversation text the runtime can actually read, or an official account export kept outside Git. Opaque local-store records, interface titles, browser scraping and undocumented private APIs are never conversation content. An account export is a bounded snapshot, not proof of complete project membership.
 
 [Back to contents](#contents)
 
@@ -105,7 +104,7 @@ Acquisition is read-only. Archiving or deleting a ChatGPT conversation needs a s
 
 #### 4.1.6 Execution and modes
 
-Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs `chatgpt import` and `chatgpt export`; its README and Harbour's ChatGPT operator guide own the commands and `[muninn.chatgpt]` settings. This reference keeps the provider method. Acquisition never mutates ChatGPT.
+A ChatGPT capture has no executable importer: it is made by hand, following the receiving repository's capture route, such as Harbour's ChatGPT operator guide and its `CAPTURE.md` (krisb/ki-cairn-harbour), which own the steps, paths and publication authority. This reference keeps the provider method. Acquisition never mutates ChatGPT.
 
 - AUDIT reviews supplied capture evidence against the rubric's CHATGPT family. Missing coverage or end-point evidence stays a named gap; do not contact ChatGPT merely to complete an audit.
 - CONFORM may publish the generated rubric but cannot invent routes, content, end points or retirement authority.

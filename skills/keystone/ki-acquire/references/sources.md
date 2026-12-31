@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-27T18:10:00Z
+ki-revised: 2026-12-31T23:39:00Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -19,7 +19,7 @@ ki-refresh: external-spec · quarterly
 
 ## 1. Introduction
 
-The sources behind [the common acquisition standard](standard-acquisition.md), [the agent-session acquisition standard](standard-agent-session-acquisition.md), [the Pulse standard](standard-pulse.md), the provider references for [Granola](standard-provider-granola.md) and [ChatGPT](standard-provider-chatgpt.md), and the generated [rubric](rubric.md). Review the common standards alongside material changes to the common capture contract. The provider references own provider fidelity, capability limits and separately authorised mutations; their official surfaces are volatile, so REFRESH re-reads them on the quarterly cadence.
+The sources behind [the common acquisition standard](standard-acquisition.md), [the agent-session acquisition standard](standard-agent-session-acquisition.md), [the Pulse standard](standard-pulse.md), the provider references for [Granola](standard-provider-granola.md) and [ChatGPT](standard-provider-chatgpt.md), and the generated [rubric](rubric.md). Review the common standards alongside material changes to the common capture contract. The provider references own provider fidelity, capability limits and who may retire a source; their official surfaces are volatile, so REFRESH re-reads them on the quarterly cadence.
 
 For the ChatGPT provider, REFRESH must inspect only privacy-minimised schemas and capability documentation. Never retain account identifiers, project identifiers, conversation identifiers, conversation text, files, credentials, or private URLs in this skill.
 
@@ -37,7 +37,8 @@ The Knowledge Islands model and the in-house repositories whose published text t
 | --- | --- | --- |
 | ACQ-PROCESS — [Knowledge Islands Acquisition Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Acquisition%20Process/_index.md) | The durable lifecycle of acquisition and its rationale | Not recorded |
 | ACQUIRE — Acquire's README, AGENTS.md and CAPTURE.md, its intake work `personal.reg.assistant-terra` and that package's design note `design/acquire-structure.md` | The port and staging model: the `captured/`, `context/` and `curated/<territory>/<island>/` layout, incremental curation, front-matter card origins, cross-territory copies, meetings as sources, lean captures, held historical captures and future ideas. Acquire's own text is the authority for them for now, and Acquire intake is the primary source for the acquisition structure | 2026-11-01 |
-| MUNINN — Harbour's `ki-muninn` README, in krisb/ki-cairn-harbour | Executable Granola and ChatGPT acquisition, outside the backpack | 2026-11-05 |
+| MUNINN — Harbour's `ki-muninn` README, in krisb/ki-cairn-harbour | Executable Granola acquisition, outside the backpack; ChatGPT has no importer | 2026-12-31 |
+| HARBOUR-GRANOLA — Harbour's Granola operator guide, `docs/guides/operator/granola.md`, and commit `e60cf16`, in krisb/ki-cairn-harbour | Coverage by time, waiting meetings, whole-meeting capture, taking one meeting by its ID and the owner's deletion, which the Granola provider reference follows | 2026-12-31 |
 
 [Back to contents](#contents)
 
@@ -73,9 +74,11 @@ The Knowledge Islands model and the in-house repositories whose published text t
 
 ## 3. Last review
 
+On 31 December 2026 the Granola and ChatGPT provider references were brought into line with Harbour's commit `e60cf16`. Granola is taken by time: a run takes owned meetings created after the receiver's progress time, plus those still waiting, and moves the time only to the newest meeting a finished listing returned; one older meeting comes in by its ID. The import only reads Granola, so the Acquired marker, the Triaged-to-Captured moves, the manual-release manifest, refreshing imports, separately exported screenshots and the complete date windows left the Granola reference, and its rubric family went from ten items to seven. ChatGPT has no importer: `ki-muninn chatgpt import` and `export` were removed, and a ChatGPT capture is made by hand under Harbour's guides. The outside documentation was not re-read.
+
 On 23 November 2026 the review confirmed that the common standards and the rubric still follow the acquisition model and the in-house text behind them. The outside sources were last refreshed on 5 November 2026; Acquire's own text was last compared with the standards on 1 November 2026.
 
-The Granola provider: Granola is withdrawing `list_meetings`, so enumeration uses `search_meetings`. Its live schema, read on the local bridge without calling any Granola tool, marks `list_meetings` deprecated in favour of `search_meetings` without keywords, and gives what [4.1.2](standard-provider-granola.md#412-complete-identity-enumeration) relies on: browsing newest first without a query, `captured_by_me_only`, a page cap of 100, cursor paging that may return short or empty pages, a `completion_status` of `incomplete` when continuation is unavailable, cursors that expire after 15 minutes, grouped duplicate recordings, `folder_id` taking in nested folders, and at most two concurrent calls. Folder routing in [4.1.3](standard-provider-granola.md#413-folder-routing) names folders by `fol_` IDs beside legacy UUIDs. The outside documentation was not re-read. The review before that, on 23 November 2026, re-read all four of the provider's outside sources and changed no rule.
+The Granola provider: Granola is withdrawing `list_meetings`, so enumeration uses `search_meetings`. Its live schema, read on the local bridge without calling any Granola tool, marks `list_meetings` deprecated in favour of `search_meetings` without keywords, and gives what the provider reference's complete-enumeration rule relied on: browsing newest first without a query, `captured_by_me_only`, a page cap of 100, cursor paging that may return short or empty pages, a `completion_status` of `incomplete` when continuation is unavailable, cursors that expire after 15 minutes, grouped duplicate recordings, `folder_id` taking in nested folders, and at most two concurrent calls. Its folder routing named folders by `fol_` IDs beside legacy UUIDs. The outside documentation was not re-read. The review before that, on 23 November 2026, re-read all four of the provider's outside sources and changed no rule.
 
 The ChatGPT provider: the review on 23 November 2026 re-read both of its sources and changed no rule: Projects in ChatGPT offers no dedicated project export; the export page gives delivery within seven days and a 24-hour link, and mentions neither projects nor an incremental or API export.
 
@@ -83,8 +86,8 @@ The ChatGPT provider: the review on 23 November 2026 re-read both of its sources
 
 - `ki muninn`: tools-ki is to run Harbour's muninn as `ki muninn` once its `ki-<name>` extension mechanism, KI-TOOL-KI-CLI-176, lands; the provider references' how-to pointers follow it then.
 - Granola: the MCP's advertised tools: thirteen at the last live inspection, on 16 October 2026, and 23 names on the local bridge on 23 November 2026, two more than the documentation and both mutations acquisition does not allowlist; and any change of shape in the reads acquisition allowlists.
-- Granola: whether `search_meetings` keeps the browse shape complete enumeration in [4.1.2](standard-provider-granola.md#412-complete-identity-enumeration) relies on: owned-only filtering, cursor paging to the end and an honest `completion_status`; and when legacy folder UUIDs stop resolving beside `fol_` IDs.
-- Granola: the current omissions, among them source URL, creation and update timestamps, tags, audio, content version and a deletion tombstone, should the MCP come to return them.
+- Granola: whether `search_meetings` keeps the browse shape that coverage by time in [4.1.2](standard-provider-granola.md#412-coverage-by-time) relies on: owned-only filtering, cursor paging to the end and an honest `completion_status`.
+- Granola: the current omissions, tags, audio, content version and a deletion tombstone, should the MCP come to return them.
 - ChatGPT: a supported incremental conversation-read interface, which would settle incremental readable acquisition, still an unresolved dependency.
 - ChatGPT: whether an account export comes to expose complete project membership, write-ups, assets and stable project identifiers.
 - ChatGPT: the Enterprise and Edu Compliance API, which exposes project data but lies outside a personal account; relevant only if an organisation-managed workspace is acquired.

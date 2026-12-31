@@ -163,7 +163,7 @@ Govern agent-context budgets, standing-surface attribution, model-purpose policy
 
 #### `ki-acquire`
 
-Lead the Acquire guild and govern knowledge capture: supplied scope, honest coverage, faithful preservation, verified destinations and staging in a port. Use for common acquisition rules; to import or audit Granola meetings (read-only MCP, complete date windows, folder routing, transcripts and screenshots, one capture per meeting UUID, skipping on Acquired or Captured membership); to capture or audit ChatGPT conversations (digest or full-thread, routing, end point in README front matter) or Claude and Codex sessions; and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals. Harbour's `ki-muninn` runs importers; marking or retirement needs separate approval.
+Lead the Acquire guild and govern knowledge capture: supplied scope, honest coverage, faithful preservation, verified destinations and staging in a port. Use for common acquisition rules; to import or audit Granola meetings (read-only MCP, taken by time after `processed_until`, waiting meetings, folder routing, whole transcripts and screenshots, one capture per meeting); to capture or audit ChatGPT conversations by hand (digest or full-thread, routing, end point in README front matter) or Claude and Codex sessions; and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals. Harbour's `ki-muninn` runs the Granola import; source deletion needs separate approval.
 
 - **Kind:** Governance
 - **Leads:** Acquire

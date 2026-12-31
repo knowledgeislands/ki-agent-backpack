@@ -63,56 +63,41 @@ Policy judgments require source and destination evidence; mechanical success doe
 
 → [standard](standard-provider-granola.md)
 
-Complete enumeration, faithful source projections, folder evidence and visible receiver conflicts, separate retirement authority, the capture as the only record.
+Coverage by time from a finished listing, whole meetings or visible waits, owner-filed folder routing, one capture per meeting, Granola only read, the capture as the only record.
 
-- **GRANOLA-1 [J] — complete identity enumeration** — Global and every folder history are browsed through search_meetings without a query, owned notes only, paged to the end, with incomplete windows split, UUID deduplication, and fail-closed completeness. (standard-provider-granola.md#412-complete-identity-enumeration)
+- **GRANOLA-1 [J] — coverage by time** — Each run lists owned meetings through search_meetings without a query, paged to the end, takes those created after the progress time plus those waiting, and moves the time only after a finished listing and only to the newest meeting it returned. (standard-provider-granola.md#412-coverage-by-time)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does the evidence prove every global and folder window paged to the end, complete rather than incomplete, and deduplicated, with no list_meetings call?
+  - _Review prompt:_ Does the evidence show a finished listing with no list_meetings call, and a progress time left unmoved on any stop or moved only to the newest listed meeting?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-2 [J] — faithful read** — Details, complete transcripts, and MCP screenshot bytes are preserved with identities, hashes, and explicit omissions. (standard-provider-granola.md#416-acquisition-fidelity)
+- **GRANOLA-2 [J] — meetings are taken whole** — Notes, private notes, complete transcripts and MCP screenshot bytes come together with their manifest and explicit omissions, or the meeting waits. (standard-provider-granola.md#416-acquisition-fidelity)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does evidence reconcile attachment counts and UUIDs, validate transcripts and image bytes, and preserve hashes, provenance, and omissions?
+  - _Review prompt:_ Does evidence reconcile screenshot counts and IDs, validate transcripts and image bytes, and leave any meeting not given whole waiting rather than captured in part?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-3 [J] — repeat runs are honest** — Acquired members are skipped on membership alone, existing captures are found by UUID and kept unless refreshed, and no skip claims unchanged content. (standard-provider-granola.md#415-repeat-runs-and-amendments)
+- **GRANOLA-3 [J] — repeat runs are honest** — An existing capture is found by meeting ID and kept as it is, no list of meetings taken is kept, and no skip claims unchanged content. (standard-provider-granola.md#415-repeat-runs-and-waiting-meetings)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Were existing captures found by UUID and kept or deliberately refreshed in place, with duplicate or foreign-account captures reported and no ledger written?
+  - _Review prompt:_ Were existing captures found by meeting ID and kept rather than overwritten, with only the progress file beside the captures?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-4 [J] — Acquired marker is confirmed and verified** — Only a confirmed mark adds Acquired membership, after verifying the committed capture against fresh source hashes and preserving every original membership. (standard-provider-granola.md#417-acquired-marker)
+- **GRANOLA-4 [J] — waiting meetings stay visible** — Every meeting that cannot be taken yet is named in the progress file and reported with its reason on each run, and each that stops waiting is reported too. (standard-provider-granola.md#415-repeat-runs-and-waiting-meetings)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Was each marker explicitly confirmed, checked against its single committed capture, and read back with every original membership intact?
+  - _Review prompt:_ Is each waiting meeting reported with its reason, an unfiled one with a suggested folder, and is each dropped meeting named?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-5 [J] — Triaged-to-Captured move never strands a note** — Declared capture_moves pair same-territory selected folders by ID, never alongside acquired_folder_id, and a confirmed move adds Captured and reads it back before removing Triaged and reading back again. (standard-provider-granola.md#418-triaged-to-captured-moves)
+- **GRANOLA-5 [J] — routing follows owner filing** — Folders are selected by ID, a meeting in no territory folder waits unread, and one whose folders map to several territories is held for owner routing. (standard-provider-granola.md#413-folder-routing)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Was each move confirmed from exactly one Triaged folder into its private Captured pair, with both read-backs exact and no note left in neither folder?
+  - _Review prompt:_ Was each route taken from mapped folder IDs, with no territory guessed from content and no silent choice between territories?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-6 [J] — folder evidence reconciled** — Folder membership comes from complete query context, folders are named by fol_ ID beside any legacy UUID, and unfoldered identity is inferred only from the complete global-minus-folder union. (standard-provider-granola.md#413-folder-routing)
+- **GRANOLA-6 [J] — one capture package per meeting** — Each meeting has one package with every folder membership and territory route, its screenshot manifest in Git and the screenshots in the source store. (standard-provider-granola.md#414-capture-packages)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does the routing evidence distinguish provider fields from query-derived folder and unfoldered inference?
+  - _Review prompt:_ Does each meeting have one whole capture package with its memberships, routes and screenshot manifest, and its screenshot bytes outside Git?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-7 [J] — receiver conflicts fail closed** — Conflicting folder mappings require human selection; multi-repository acquisition requires explicit intentional duplication. (standard-provider-granola.md#413-folder-routing)
+- **GRANOLA-7 [J] — Granola is only read** — The import files, marks, archives and deletes nothing in Granola; only the owner deletes a captured meeting. (standard-provider-granola.md#417-source-retirement)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Are unmatched, overlapping, excluded, and conflicting identities visible without silent precedence or duplication?
-  - _Outcomes:_ conforming; gap; exclusion
-  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-8 [J] — flag-only outcomes stay visible** — Explicit unfoldered and residual flag policies report identity evidence without reading content or claiming acquisition. (standard-provider-granola.md#413-folder-routing)
-  - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Are flagged identities reported on each run without detail or transcript reads, implicit routing, or acquired-content claims?
-  - _Outcomes:_ conforming; gap; exclusion
-  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-9 [J] — central captures preserve every route** — Many selected folders may share one receiver; each UUID has one package preserving all memberships and explicit territory routes, with multi-territory packages awaiting review. (standard-provider-granola.md#414-capture-packages)
-  - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does each UUID have one safe capture package with every observed membership, explicit territory mapping, and no silent choice between multiple territories?
-  - _Outcomes:_ conforming; gap; exclusion
-  - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **GRANOLA-10 [J] — retirement separately authorised** — Reads and confirmed additive markers remain separate from retirement, which requires every evidence gate, a current exact manifest, and immediate human approval. (standard-provider-granola.md#419-source-retirement)
-  - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does the proposed retirement refuse every missing or stale gate and fall back to a manual manifest when no safe API exists?
+  - _Review prompt:_ Does the evidence show no Granola mutation by the executor, and no deletion claimed on the strength of a capture?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 

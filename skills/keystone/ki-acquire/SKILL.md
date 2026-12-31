@@ -10,11 +10,11 @@ ki-shared-dependencies: [ki-skills:rubric]
 description: >
   Lead the Acquire guild and govern knowledge capture: supplied scope, honest coverage, faithful preservation, verified
   destinations and staging in a port. Use for common acquisition rules; to import or audit Granola meetings (read-only
-  MCP, complete date windows, folder routing, transcripts and screenshots, one capture per meeting UUID, skipping on
-  Acquired or Captured membership); to capture or audit
-  ChatGPT conversations (digest or full-thread, routing, end point in README front matter) or Claude and Codex sessions;
-  and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals. Harbour's
-  `ki-muninn` runs importers; marking or retirement needs separate approval.
+  MCP, taken by time after `processed_until`, waiting meetings, folder routing, whole transcripts and screenshots, one
+  capture per meeting); to capture or audit
+  ChatGPT conversations by hand (digest or full-thread, routing, end point in README front matter) or Claude and Codex
+  sessions; and for `pulse`: capture a submitted link, scan bounded public sources for what changed, or triage signals.
+  Harbour's `ki-muninn` runs the Granola import; source deletion needs separate approval.
 argument-hint: 'audit <repo> | conform <repo> | educate <repo> | help | pulse capture <source> | pulse scan <query> | pulse triage | refresh'
 ---
 
@@ -24,7 +24,7 @@ Read [the common acquisition standard](references/standard-acquisition.md), then
 
 This skill owns the common capture contract and leads the Acquire guild, which brings knowledge in from outside; its provider references add source completeness and capability rules, repository guides supply local paths, publication authority and environment steps, and Knowledge Islands owns the durable lifecycle and rationale. The [generated rubric](references/rubric.md) holds the review criteria. This skill accepts no repository configuration properties.
 
-The Acquire guild has no members besides this lead. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the provider acquisitions.
+The Acquire guild has no members besides this lead. [`ki-exchange-dynamics`](../../authoring/ki-exchange-dynamics/SKILL.md), which analyses a captured conversation or meeting, belongs to the Authoring guild. Executable importers live outside the backpack: Harbour's muninn (krisb/ki-cairn-harbour, `packages/ki-muninn/`) runs the Granola import, and a `chatgpt` provider capture is made by hand under the receiving repository's guides.
 
 Each provider's capture contract is a reference loaded only for that provider, after the common standard: [the Granola provider reference](references/standard-provider-granola.md) for Granola meetings, and [the `chatgpt` provider reference](references/standard-provider-chatgpt.md) for readable conversations from that provider. Each closes with its execution and mode notes, which add to the modes below.
 
