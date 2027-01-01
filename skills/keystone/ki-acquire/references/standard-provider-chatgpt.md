@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-31T23:39:00Z
+ki-revised: 2026-12-31T23:55:00Z
 ki-status: in force
 ---
 
@@ -104,7 +104,7 @@ Acquisition is read-only. Archiving or deleting a ChatGPT conversation needs a s
 
 #### 4.1.6 Execution and modes
 
-A ChatGPT capture has no executable importer: it is made by hand, following the receiving repository's capture route, such as Harbour's ChatGPT operator guide and its `CAPTURE.md` (krisb/ki-cairn-harbour), which own the steps, paths and publication authority. This reference keeps the provider method. Acquisition never mutates ChatGPT.
+A ChatGPT capture has no executable importer: the receiving repository's capture route governs it, such as Harbour's ChatGPT operator guide and its `CAPTURE.md` (krisb/ki-cairn-harbour), which own the steps, paths and publication authority. This reference keeps the provider method. Acquisition never mutates ChatGPT.
 
 - AUDIT reviews supplied capture evidence against the rubric's CHATGPT family. Missing coverage or end-point evidence stays a named gap; do not contact ChatGPT merely to complete an audit.
 - CONFORM may publish the generated rubric but cannot invent routes, content, end points or retirement authority.

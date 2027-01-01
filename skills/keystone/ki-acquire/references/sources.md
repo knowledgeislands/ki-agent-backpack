@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-31T23:39:00Z
+ki-revised: 2026-12-31T23:55:00Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -38,7 +38,7 @@ The Knowledge Islands model and the in-house repositories whose published text t
 | ACQ-PROCESS — [Knowledge Islands Acquisition Process](https://github.com/knowledgeislands/ki-principal/blob/main/pillars/Philosophy/Model/Processes/Acquisition%20Process/_index.md) | The durable lifecycle of acquisition and its rationale | Not recorded |
 | ACQUIRE — Acquire's README, AGENTS.md and CAPTURE.md, its intake work `personal.reg.assistant-terra` and that package's design note `design/acquire-structure.md` | The port and staging model: the `captured/`, `context/` and `curated/<territory>/<island>/` layout, incremental curation, front-matter card origins, cross-territory copies, meetings as sources, lean captures, held historical captures and future ideas. Acquire's own text is the authority for them for now, and Acquire intake is the primary source for the acquisition structure | 2026-11-01 |
 | MUNINN — Harbour's `ki-muninn` README, in krisb/ki-cairn-harbour | Executable Granola acquisition, outside the backpack; ChatGPT has no importer | 2026-12-31 |
-| HARBOUR-GRANOLA — Harbour's Granola operator guide, `docs/guides/operator/granola.md`, and commit `e60cf16`, in krisb/ki-cairn-harbour | Coverage by time, waiting meetings, whole-meeting capture, taking one meeting by its ID and the owner's deletion, which the Granola provider reference follows | 2026-12-31 |
+| HARBOUR-GRANOLA — Harbour's Granola operator guide, `docs/guides/operator/granola.md`, and its importer, `packages/ki-muninn/granola/import.ts` and `granola/source.ts`, in krisb/ki-cairn-harbour, as of 31 December 2026 | Coverage by time, waiting meetings, whole-meeting capture, taking one meeting by its ID and the owner's deletion, which the Granola provider reference follows | 2026-12-31 |
 
 [Back to contents](#contents)
 
@@ -47,8 +47,7 @@ The Knowledge Islands model and the in-house repositories whose published text t
 | Source | Governs | Last reviewed |
 | --- | --- | --- |
 | [Granola MCP documentation][granola-mcp] | Official endpoint, OAuth, scopes, current tool descriptions | 2026-11-23 |
-| [Shared-screen snapshots][granola-snapshots] | Source image capture and Images stack | 2026-11-23 |
-| [Historical export][granola-export] | CSV export contents and limits | 2026-11-23 |
+| [Shared-screen snapshots][granola-snapshots] | What a meeting's screenshots are, which the import takes whole | 2026-11-23 |
 
 [Back to contents](#contents)
 
@@ -74,7 +73,7 @@ The Knowledge Islands model and the in-house repositories whose published text t
 
 ## 3. Last review
 
-On 31 December 2026 the Granola and ChatGPT provider references were brought into line with Harbour's commit `e60cf16`. Granola is taken by time: a run takes owned meetings created after the receiver's progress time, plus those still waiting, and moves the time only to the newest meeting a finished listing returned; one older meeting comes in by its ID. The import only reads Granola, so the Acquired marker, the Triaged-to-Captured moves, the manual-release manifest, refreshing imports, separately exported screenshots and the complete date windows left the Granola reference, and its rubric family went from ten items to seven. ChatGPT has no importer: `ki-muninn chatgpt import` and `export` were removed, and a ChatGPT capture is made by hand under Harbour's guides. The outside documentation was not re-read.
+On 31 December 2026 the Granola and ChatGPT provider references were brought into line with Harbour's Granola guide and importer as they stood on 31 December 2026 (Harbour's history restarts at `d848690`). Granola is taken by time: a run takes owned meetings created after the receiver's progress time, plus those still waiting, and moves the time only to the newest meeting a finished listing returned; one older meeting comes in by its ID. The import only reads Granola, so the Acquired marker, the Triaged-to-Captured moves, the manual-release manifest, refreshing imports, separately exported screenshots and the complete date windows left the Granola reference, and the Historical export source, which backed only the dropped export gates, was retired, and the reference's rubric family went from ten items to seven. ChatGPT has no importer: `ki-muninn chatgpt import` and `export` were removed, and a ChatGPT capture has no executable importer: the receiving repository's capture route governs it. The outside documentation was not re-read.
 
 On 23 November 2026 the review confirmed that the common standards and the rubric still follow the acquisition model and the in-house text behind them. The outside sources were last refreshed on 5 November 2026; Acquire's own text was last compared with the standards on 1 November 2026.
 
@@ -88,6 +87,7 @@ The ChatGPT provider: the review on 23 November 2026 re-read both of its sources
 - Granola: the MCP's advertised tools: thirteen at the last live inspection, on 16 October 2026, and 23 names on the local bridge on 23 November 2026, two more than the documentation and both mutations acquisition does not allowlist; and any change of shape in the reads acquisition allowlists.
 - Granola: whether `search_meetings` keeps the browse shape that coverage by time in [4.1.2](standard-provider-granola.md#412-coverage-by-time) relies on: owned-only filtering, cursor paging to the end and an honest `completion_status`.
 - Granola: the current omissions, tags, audio, content version and a deletion tombstone, should the MCP come to return them.
+- Granola: grouped duplicate recordings. Harbour's importer ignores `duplicate_recordings.other_ids`, so an owned recording listed only there is neither captured nor reported; follow up whether Harbour should report or take them.
 - ChatGPT: a supported incremental conversation-read interface, which would settle incremental readable acquisition, still an unresolved dependency.
 - ChatGPT: whether an account export comes to expose complete project membership, write-ups, assets and stable project identifiers.
 - ChatGPT: the Enterprise and Edu Compliance API, which exposes project data but lies outside a personal account; relevant only if an organisation-managed workspace is acquired.
@@ -96,7 +96,6 @@ The ChatGPT provider: the review on 23 November 2026 re-read both of its sources
 
 [chatgpt-export]: https://help.openai.com/en/articles/7260999
 [chatgpt-projects]: https://help.openai.com/en/articles/10169521-projects-in-chatgpt
-[granola-export]: https://docs.granola.ai/help-center/sharing/exporting-notes
 [granola-mcp]: https://docs.granola.ai/help-center/sharing/integrations/mcp
 [granola-snapshots]: https://docs.granola.ai/help-center/taking-notes/capture-shared-screens
 [mcporter-config]: https://github.com/openclaw/mcporter/blob/main/docs/config.md

@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-31T23:39:00Z
+ki-revised: 2026-12-31T23:55:00Z
 ki-status: in force
 ---
 
@@ -26,7 +26,7 @@ ki-status: in force
 
 ## 1. Introduction
 
-The provider reference of `ki-acquire` for Granola: it adds Granola's completeness and capability rules to the [common acquisition standard](standard-acquisition.md), and loads only for that provider. It governs one operation, a read-only import that takes each new meeting whole. Harbour's `ki-muninn` executes it as `granola import`, reading the receiving repository's `[muninn.granola]` settings, and its README and Harbour's Granola operator guide own commands, flags and defaults; the common acquisition standard owns the provider-neutral common contract.
+The provider reference of `ki-acquire` for Granola: it adds Granola's completeness and capability rules to the [common acquisition standard](standard-acquisition.md), and loads only for that provider. It governs one operation, a read-only import that takes each new meeting whole, or one older meeting named by its ID. Harbour's `ki-muninn` executes it as `granola import`, reading the receiving repository's `[muninn.granola]` settings, and its README and Harbour's Granola operator guide own commands, flags and defaults; the common acquisition standard owns the provider-neutral common contract.
 
 Acquisition reads a principal's own Granola meeting notes through Granola's official remote MCP and writes each as a capture package in the receiving repository, without changing anything in Granola. The committed capture is the only record of a meeting taken. Beside the captures the receiver keeps one progress file, holding the time up to which meetings have been taken and the meetings still waiting; it lists no meeting already taken. An interrupted run is simply repeated.
 
@@ -44,6 +44,7 @@ What this provider standard adds to the common contract, and what it leaves to o
 - Coverage by time, and the meetings that wait.
 - Folder routing and capture packages.
 - Acquisition fidelity, screenshots included.
+- Explicit omissions, grouped duplicate recordings among them.
 - Who may delete a meeting in Granola.
 
 [Back to contents](#contents)
@@ -63,7 +64,7 @@ What this provider standard adds to the common contract, and what it leaves to o
 | --- | --- |
 | **Owned note** | A meeting note of the connected principal's own; a note shared by someone else is out of scope. **Standard:** this one, [4.1.1](#411-owned-notes-and-source-boundary) |
 | **Progress time** | The creation time up to which a receiver has taken meetings, `processed_until` in its progress file; a run takes only meetings created after it. **Standard:** this one, [4.1.2](#412-coverage-by-time) |
-| **Waiting meeting** | A meeting created after an earlier progress time that could not be taken yet, named in the progress file with its reason and tried again on every run. **Standard:** this one, [4.1.5](#415-repeat-runs-and-waiting-meetings) |
+| **Waiting meeting** | A meeting created after an earlier progress time that could not be taken yet, named by its ID in the progress file, reported with its reason on each run and tried again on every run. **Standard:** this one, [4.1.5](#415-repeat-runs-and-waiting-meetings) |
 | **Territory folder** | A Granola folder the receiver's settings map, by folder ID, to one territory; the owner's filing into it sets the meeting's route. **Standard:** this one, [4.1.3](#413-folder-routing) |
 
 [Back to contents](#contents)
@@ -91,7 +92,7 @@ The official remote MCP is the source, and four read tools are the only reads: `
 - `list_meetings`, which Granola is withdrawing, is not an acquisition read.
 - Stop when a required read changes shape.
 - Import never changes provider state: it files, marks, archives and deletes nothing, and advertised mutation tools grant no authority.
-- Credentials stay in the client credential store.
+- Credentials stay in the client credential store, and the import never starts a sign-in: a lapsed sign-in stops the run until the owner signs in again.
 
 A transport failure is not an empty account: stop without moving the progress time. Accept an empty source only when a successful listing reports zero meetings.
 
@@ -99,11 +100,11 @@ A transport failure is not an empty account: stop without moving the progress ti
 
 #### 4.1.2 Coverage by time
 
-A run's coverage is every owned meeting created after the progress time, together with the waiting meetings. The receiver keeps no list of meetings already taken, so nothing created on or before the progress time comes in by a routine run.
+A run's coverage is every owned meeting created after the progress time, together with the waiting meetings. The receiver keeps no list of meetings already taken, so nothing created on or before the progress time comes in by a routine run, except a waiting meeting.
 
 How a run lists meetings:
 
-- Browse `search_meetings` with `captured_by_me_only` set, over a date range that starts before the progress time and ends no later than today, so the boundary is overlapped rather than missed.
+- Browse `search_meetings` with `captured_by_me_only` set, over a date range that starts at least a day before the progress time and at least 30 days back, and ends the day after today, so the boundary is overlapped rather than missed. The 30-day look-back is what ends a wait after 30 days.
 - Follow `next_cursor` with the same filters until none remains; a short or empty page ends nothing while a cursor is present.
 - A listing whose `completion_status` is `incomplete`, or whose cursor fails to advance, is unfinished: stop the run without moving the progress time.
 - An `upcoming_meetings` block, with its `evt_` calendar IDs, is never part of the listing.
@@ -115,9 +116,9 @@ How the progress time moves:
 - A missing or unreadable progress time, an unfinished listing or a failed call stops the run with the time unmoved, so running it again is always safe.
 - A listing-only preview writes nothing, the progress file included.
 
-An older meeting comes in only when named by its ID, one at a time; that import leaves the progress time alone.
+An older meeting comes in only when named by its ID, one at a time; that import leaves the progress time alone, skips the 15-minute settling check of [4.1.5](#415-repeat-runs-and-waiting-meetings), and captures a meeting in no territory folder into `_held/granola/`.
 
-Load on the provider: keep to at most two concurrent calls across the account, space them, and retry only a failed call, one at a time, as its rate-limit error directs.
+Load on the provider: make calls one at a time, spaced apart, and wait out a rate limit with a growing backoff before retrying only the failed call.
 
 [Back to contents](#contents)
 
@@ -127,8 +128,9 @@ The owner files each meeting into its territory's folder in Granola; the folder 
 
 - Folder IDs, not names, are selectors: the receiver's settings map each folder's `fol_` ID to a territory, and a renamed folder keeps its route.
 - A meeting is routed from the folders `search_meetings` and `get_meetings` return for it.
-- A meeting in no territory folder is not taken: it waits, reported by title and date with a suggested folder, and its notes and transcript are not read until the owner files it.
+- A meeting in no territory folder is not taken by a routine run: it waits, reported by title and date with a suggested folder, and its notes and transcript are not read until the owner files it.
 - A meeting whose folders map to more than one territory is captured once and held for owner routing; no folder order, folder name or repository priority decides between them.
+- The same holds between receivers: no folder order, name or repository priority picks one, and a second repository mapping the same folder is a conflict for the owner to settle.
 
 [Back to contents](#contents)
 
@@ -136,11 +138,11 @@ The owner files each meeting into its territory's folder in Granola; the folder 
 
 Captures land in the receiving repository's capture root, one package for each meeting, under its territory.
 
-- With `capture_root` and `folder_territories`, each meeting has one package at `<capture_root>/<territory>/granola/<date>--<title>--<meeting-id>/meeting.md`.
+- With `capture_root`, `store` and `folder_territories`, each meeting has one package at `<capture_root>/<territory>/granola/<date>--<title>--<meeting-id>/meeting.md`.
 - A meeting with screenshots also has `attachments.json` beside `meeting.md`, listing each screenshot with its size and SHA-256; the screenshots themselves go, byte for byte, to the receiver's source store outside Git at the same path, under the common standard's [original files](standard-acquisition.md#44-preservation-and-originals).
-- A meeting held for owner routing goes under the repository's top-level `_held/granola/`, beside `<capture_root>`.
+- A meeting held for owner routing, or taken by its ID from no territory folder, goes under the `_held/granola/` folder beside `<capture_root>`, in its parent folder.
 - A package delivered on to a Capital lands in its `+/_harbour/<YYYY-MM-DD>-<slug>/`, one lower-case folder with no subfolder, as `ki-repo-kb`'s [delivery rule](../../../repository/ki-repo-kb/references/standard-acquired-triage.md#41-delivery) sets.
-- Without `capture_root`, nothing is captured: the run reports the missing setting.
+- Without `capture_root` or `store`, nothing is captured: the run reports the missing setting.
 
 A package is written beside its destination and moved into place whole, so a failure leaves no partial capture. What a capture holds: front matter carries the meeting ID, title, meeting, creation, update and acquisition times, the note's link where Granola gives one, transcript state, screenshot count, every folder membership, territory routes and participants; the body has the title, attendees, the owner's own notes, normalised notes and a readable transcript, kept as captured. The capture root is excluded from the Markdown linter, as the common standard's [capture package](standard-acquisition.md#41-the-capture-package) sets for captured packages, so the body is not held to lint.
 
@@ -160,7 +162,7 @@ A new meeting that cannot be taken yet waits, named in the progress file and rep
 - it changed in the last 15 minutes, so it may still be recording or Granola still writing its notes; or
 - Granola did not give it whole, under [4.1.6](#416-acquisition-fidelity).
 
-Each run tries every waiting meeting again. A meeting stops waiting when it is taken, when the owner deletes it in Granola, or after 30 days, and the run says which.
+Each run tries every waiting meeting again. A meeting stops waiting when it is taken, or when it drops out of the listing because the owner deleted it in Granola or it is over 30 days old; the run names each meeting that stops waiting, with that one combined reason.
 
 Before filing a Slack huddle canvas, check whether Granola already holds the same meeting, and keep one note.
 
@@ -176,7 +178,7 @@ Screenshots are attachments:
 - Keep the exact returned bytes, and list each screenshot's ID, filename, size and SHA-256 in the manifest; any mismatch, gap or screenshot too large to return leaves the meeting waiting.
 - MCP bytes do not prove equality with desktop originals.
 
-Current omissions, kept explicit: tags, audio, content version and deletion tombstone.
+Current omissions, kept explicit: tags, audio, content version and deletion tombstone. Granola groups the recordings of one event under one result, and an owned recording named only in its `duplicate_recordings.other_ids` is neither captured nor reported; the run's coverage claims nothing about such recordings.
 
 [Back to contents](#contents)
 
