@@ -21,9 +21,9 @@ export const STATE = {
     },
     {
       code: 'STATE-2',
-      title: 'source mutation is unavailable during acquisition',
+      title: 'the local-store provider never changes the source',
       description:
-        'The provider exposes only discover, list, read, and checkpoint; KI staging and any later archive/delete decision remain separate.',
+        "The provider exposes only discover, list, read, and checkpoint; archiving and deletion follow the source-retirement rule, 4.1.5, of `ki-acquire`'s `chatgpt` provider reference.",
       sources: ['standard-runtime-chatgpt.md#412-the-chatgpt-local-store'],
       judgment: judgment('Does the provider preserve its no-decrypt, no-write, no-delete boundary?'),
       verdict: 'judgment'

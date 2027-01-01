@@ -162,7 +162,7 @@ Provider-specific inventory, provenance, and source-mutation boundaries.
   - _Review prompt:_ Does the runtime evidence prove path containment, opaque handling, and content-minimised discovery?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **STATE-2 [J] — source mutation is unavailable during acquisition** — The provider exposes only discover, list, read, and checkpoint; KI staging and any later archive/delete decision remain separate. (standard-runtime-chatgpt.md#412-the-chatgpt-local-store)
+- **STATE-2 [J] — the local-store provider never changes the source** — The provider exposes only discover, list, read, and checkpoint; archiving and deletion follow the source-retirement rule, 4.1.5, of `ki-acquire`'s `chatgpt` provider reference. (standard-runtime-chatgpt.md#412-the-chatgpt-local-store)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
   - _Review prompt:_ Does the provider preserve its no-decrypt, no-write, no-delete boundary?
   - _Outcomes:_ conforming; gap; exclusion

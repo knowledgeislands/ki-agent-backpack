@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2027-01-01T00:20:00Z
+ki-revised: 2027-01-01T00:40:00Z
 ki-status: in force
 ---
 
@@ -59,7 +59,7 @@ What this provider standard adds to the common contract, and what it leaves to o
 | **Capture** | The digest the receiving repository's capture route writes from an accessible conversation, or a requested full-thread snapshot; the only record. **Standard:** this one, [1](#1-introduction) |
 | **End point** | The inclusive last substantive message a capture covers, recorded in its README front matter. **Standard:** this one, [4.1.2](#412-coverage-and-end-point) |
 | **Linked segment** | A later dated capture covering only new substantive knowledge after the previous end point. **Standard:** this one, [4.1.2](#412-coverage-and-end-point) |
-| **Safe-to-delete verdict** | The answer of the check run on a capture once it is verified at a named Git revision; a yes verdict authorises archiving the conversation, never deleting it. **Standard:** this one, [4.1.5](#415-source-retirement) |
+| **Safe-to-delete verdict** | The answer of the receiving repository's check run on a capture once it is verified at a named Git revision; a yes verdict authorises archiving the conversation, never deleting it. **Standard:** this one, [4.1.5](#415-source-retirement) |
 | **Approved deletion list** | A named list of archived conversations that the owner has approved for deletion; the only authority to delete one. **Standard:** this one, [4.1.5](#415-source-retirement) |
 
 [Back to contents](#contents)
@@ -76,7 +76,7 @@ The ChatGPT provider's rules, part by part.
 
 Capture only conversation text the runtime can actually read, an official account export kept outside Git, or the owner's own stored conversation record read under the one browser case below. An account export is a bounded snapshot, not proof of complete project membership.
 
-The one browser case: the runtime may read the owner's own stored conversation record in the owner's own signed-in ChatGPT session, read-only, one conversation at a time and at a gentle rate, and checks each record it reads by hash against the copy stored in the capture. OpenAI's terms of use forbid automatically or programmatically extracting data from its services; the owner accepts the risk this narrow read carries under those terms. The case grants nothing wider: any other browser scraping, any other account's conversations and any undocumented private API stay banned, and opaque local-store records and interface titles are never conversation content.
+The one browser case: the runtime may read the owner's own stored conversation record in the owner's own signed-in ChatGPT session, read-only and at a gentle rate, from the rendered page or from that session's own conversation-record endpoint, and checks each record it reads by hash against the copy stored in the capture. OpenAI's European terms of use bar "automatically or programmatically extracting data or Output", and its terms for other regions bar the same in nearly the same words; a breach can lead OpenAI to restrict, suspend or terminate the account's access, or to close the account. Under the same terms the owner keeps ownership of their Input and owns their Output. The owner accepts the risk this narrow read carries under those terms. Any other browser scraping, any other private or undocumented API use and any other account's conversations are banned, and opaque local-store records and interface titles are never conversation content.
 
 [Back to contents](#contents)
 
@@ -102,13 +102,13 @@ Preserve reasoning, decisions, actions, assumptions, uncertainties and the owner
 
 #### 4.1.5 Source retirement
 
-Deletion stays on the owner's word. Once a capture is verified at a named Git revision, a safe-to-delete check runs against it, and a yes verdict authorises archiving that conversation in ChatGPT, which can be undone, and nothing more. Capture success alone, or a stale, partial or ambiguous capture, authorises no archiving. An archived conversation is deleted only when it is named on an approved deletion list, and only as that list names it. A conversation under a legal hold or tied to live proceedings never goes on a deletion list, whatever its verdict.
+Deletion is the owner's decision. Once a capture is verified at a named Git revision, the receiving repository's safe-to-delete check runs against it, and a yes verdict authorises archiving that conversation, which can be undone, and nothing more. Capture success alone, or a stale, partial or ambiguous capture, authorises no archiving. An archived conversation is deleted only when it is named on an approved deletion list, and only as that list names it. Archiving and deletion are done through ChatGPT's own controls in the owner's signed-in session. While any proceedings are live, no family or legal conversation goes on a deletion list, whatever its verdict.
 
 [Back to contents](#contents)
 
 #### 4.1.6 Execution and modes
 
-A ChatGPT capture has no executable importer: the receiving repository's capture route governs it, such as Harbour's ChatGPT operator guide and its `CAPTURE.md` (krisb/ki-cairn-harbour), which own the steps, paths and publication authority. This reference keeps the provider method. Acquisition reads ChatGPT and changes it only as [4.1.5](#415-source-retirement) allows: archiving a conversation on a yes safe-to-delete verdict, and deleting an archived one named on an approved deletion list.
+A ChatGPT capture has no executable importer: the receiving repository's capture route governs it, such as Harbour's ChatGPT operator guide and its `CAPTURE.md` (krisb/ki-cairn-harbour), which own the steps, paths and publication authority. This reference keeps the provider method. Capture only reads ChatGPT; archiving and deletion are the separate operations [4.1.5](#415-source-retirement) authorises.
 
 - AUDIT reviews supplied capture evidence against the rubric's CHATGPT family. Missing coverage or end-point evidence stays a named gap; do not contact ChatGPT merely to complete an audit.
 - CONFORM may publish the generated rubric but cannot invent routes, content, end points, verdicts or deletion lists.

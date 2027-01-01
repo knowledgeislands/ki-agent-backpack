@@ -22,11 +22,11 @@ describe('acquisition catalogue', () => {
     const item = (code: string) => chatgpt.find((candidate) => candidate.code === code)
     expect(item('CHATGPT-1')?.sources).toEqual(['standard-provider-chatgpt.md#411-readable-source'])
     expect(item('CHATGPT-1')?.description).toContain("owner's own signed-in session")
-    expect(item('CHATGPT-1')?.description).toContain('undocumented private API')
+    expect(item('CHATGPT-1')?.description).toContain('any other private or undocumented API use')
     expect(item('CHATGPT-5')?.sources).toEqual(['standard-provider-chatgpt.md#415-source-retirement'])
     expect(item('CHATGPT-5')?.description).toContain('may archive')
     expect(item('CHATGPT-5')?.description).toContain('deleted only from a deletion list the owner has approved')
-    expect(item('CHATGPT-5')?.description).toContain('legal hold')
+    expect(item('CHATGPT-5')?.description).toContain('while any proceedings are live no family or legal conversation')
   })
 
   test('cites each provider reference from its own family', () => {

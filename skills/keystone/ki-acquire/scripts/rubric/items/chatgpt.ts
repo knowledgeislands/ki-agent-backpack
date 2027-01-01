@@ -13,10 +13,10 @@ export const CHATGPT = {
       code: 'CHATGPT-1',
       title: 'readable source is authorised and explicit',
       description:
-        "Captures use readable conversation text, an official export, or the owner's own stored record, read-only, gently paced and hash-checked in the owner's own signed-in session; any other browser scraping, undocumented private API, or opaque local record is never content.",
+        "Captures use readable conversation text, an official export, or the owner's own stored record, read-only, gently paced and hash-checked in the owner's own signed-in session; any other browser scraping, any other private or undocumented API use, and any other account's conversations are banned, and no opaque local record is content.",
       sources: ['standard-provider-chatgpt.md#411-readable-source'],
       judgment: judgment(
-        "Does the evidence show a readable, authorised source, with any browser read confined to the owner's own record in the owner's own session, read-only, gently paced and hash-checked, and a stop where no such source was available?"
+        "Does the evidence show a readable, authorised source, with any browser read confined to the owner's own record in the owner's own session, read-only, gently paced and hash-checked, no banned method used, and a stop where no such source was available?"
       ),
       verdict: 'judgment'
     },
@@ -53,12 +53,12 @@ export const CHATGPT = {
     },
     {
       code: 'CHATGPT-5',
-      title: 'archiving follows verification and deletion an approved list',
+      title: 'archiving follows verification; deletion follows an approved list',
       description:
-        'A yes safe-to-delete verdict on a capture verified at a named Git revision may archive the conversation; an archived conversation is deleted only from a deletion list the owner has approved, which never holds a conversation under legal hold or tied to live proceedings.',
+        "A yes verdict from the receiving repository's safe-to-delete check on a capture verified at a named Git revision may archive the conversation; an archived conversation is deleted only from a deletion list the owner has approved, and while any proceedings are live no family or legal conversation goes on one.",
       sources: ['standard-provider-chatgpt.md#415-source-retirement'],
       judgment: judgment(
-        'Was each archive backed by a yes verdict on a verified capture at a named Git revision, with stale or incomplete evidence refused, and was each deletion named on an owner-approved list that excludes any conversation under legal hold or tied to live proceedings?'
+        'Was each archive backed by a yes verdict on a verified capture at a named Git revision, with stale or incomplete evidence refused, and was each deletion named on an owner-approved list that holds no family or legal conversation while any proceedings are live?'
       ),
       verdict: 'judgment'
     }

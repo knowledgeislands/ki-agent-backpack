@@ -107,9 +107,9 @@ Coverage by time from a finished listing, whole meetings or visible waits, owner
 
 Readable source, honest coverage with the end point in the digest front matter, evidenced routing, faithful digests, and archiving on a verified capture with deletion only from an approved list.
 
-- **CHATGPT-1 [J] — readable source is authorised and explicit** — Captures use readable conversation text, an official export, or the owner's own stored record, read-only, gently paced and hash-checked in the owner's own signed-in session; any other browser scraping, undocumented private API, or opaque local record is never content. (standard-provider-chatgpt.md#411-readable-source)
+- **CHATGPT-1 [J] — readable source is authorised and explicit** — Captures use readable conversation text, an official export, or the owner's own stored record, read-only, gently paced and hash-checked in the owner's own signed-in session; any other browser scraping, any other private or undocumented API use, and any other account's conversations are banned, and no opaque local record is content. (standard-provider-chatgpt.md#411-readable-source)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Does the evidence show a readable, authorised source, with any browser read confined to the owner's own record in the owner's own session, read-only, gently paced and hash-checked, and a stop where no such source was available?
+  - _Review prompt:_ Does the evidence show a readable, authorised source, with any browser read confined to the owner's own record in the owner's own session, read-only, gently paced and hash-checked, no banned method used, and a stop where no such source was available?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 - **CHATGPT-2 [J] — the end point lives in the digest front matter** — Each capture records its inclusive last substantive message, scope, sequence, and previous capture in its README front matter, with no separate mark file. (standard-provider-chatgpt.md#412-coverage-and-end-point)
@@ -127,9 +127,9 @@ Readable source, honest coverage with the end point in the digest front matter, 
   - _Review prompt:_ Does the capture keep source statements and interpretation distinct without fabricating dates, messages, or URLs, and preserve or list every attachment?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
-- **CHATGPT-5 [J] — archiving follows verification and deletion an approved list** — A yes safe-to-delete verdict on a capture verified at a named Git revision may archive the conversation; an archived conversation is deleted only from a deletion list the owner has approved, which never holds a conversation under legal hold or tied to live proceedings. (standard-provider-chatgpt.md#415-source-retirement)
+- **CHATGPT-5 [J] — archiving follows verification; deletion follows an approved list** — A yes verdict from the receiving repository's safe-to-delete check on a capture verified at a named Git revision may archive the conversation; an archived conversation is deleted only from a deletion list the owner has approved, and while any proceedings are live no family or legal conversation goes on one. (standard-provider-chatgpt.md#415-source-retirement)
   - _Evidence scope:_ The target skill and the evidence named by this criterion.
-  - _Review prompt:_ Was each archive backed by a yes verdict on a verified capture at a named Git revision, with stale or incomplete evidence refused, and was each deletion named on an owner-approved list that excludes any conversation under legal hold or tied to live proceedings?
+  - _Review prompt:_ Was each archive backed by a yes verdict on a verified capture at a named Git revision, with stale or incomplete evidence refused, and was each deletion named on an owner-approved list that holds no family or legal conversation while any proceedings are live?
   - _Outcomes:_ conforming; gap; exclusion
   - _Conforming guidance:_ Record the review as conforming, a named Gap with its next action, or an explicit justified exclusion.
 

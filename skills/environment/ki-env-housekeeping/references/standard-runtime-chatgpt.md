@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2027-01-01T00:20:00Z
+ki-revised: 2027-01-01T00:40:00Z
 ki-status: in force
 ---
 
@@ -84,7 +84,7 @@ What this reference owns, the opaque local store, Codex memory and sessions, the
 
 This reference is the ChatGPT-family home for the distinct ChatGPT and Codex state surfaces, whose stores and controls stay separate. It adds the ChatGPT and Codex surfaces and controls to the rules every agent host shares in [the housekeeping standard](standard-housekeeping.md). [The Codex memory standard](standard-runtime-chatgpt-memory.md) governs the repository-first memory decision; [4.1.4 to 4.1.7](#414-repository-identity) governs exact physical-repository session selection and permanent-deletion safeguards.
 
-Use the provider-neutral lifecycle: **acquire → stage → harvest → durable knowledge → archive/delete source**.
+Use the provider-neutral lifecycle: **acquire → verify → stage → harvest → durable knowledge**. Archiving a ChatGPT conversation follows a verified capture and deleting one follows an approved deletion list, under [`ki-acquire`'s source-retirement rule](../../../keystone/ki-acquire/references/standard-provider-chatgpt.md#415-source-retirement); deleting a Codex thread follows [4.1.6](#416-deletion).
 
 #### 4.1.2 The ChatGPT local store
 
