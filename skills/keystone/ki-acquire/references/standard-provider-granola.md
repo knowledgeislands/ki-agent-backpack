@@ -44,7 +44,7 @@ What this provider standard adds to the common contract, and what it leaves to o
 - Coverage by time, and the meetings that wait.
 - Folder routing and capture packages.
 - Acquisition fidelity, screenshots included.
-- Explicit omissions, grouped duplicate recordings among them.
+- Explicit omissions, and the grouped duplicate recordings a run names but does not take.
 - Who may delete a meeting in Granola.
 
 [Back to contents](#contents)
@@ -178,7 +178,7 @@ Screenshots are attachments:
 - Keep the exact returned bytes, and list each screenshot's ID, filename, size and SHA-256 in the manifest; any mismatch, gap or screenshot too large to return leaves the meeting waiting.
 - MCP bytes do not prove equality with desktop originals.
 
-Current omissions, kept explicit: tags, audio, content version and deletion tombstone. Granola groups the recordings of one event under one result, and an owned recording named only in its `duplicate_recordings.other_ids` is neither captured nor reported; the run's coverage claims nothing about such recordings.
+Current omissions, kept explicit: tags, audio, content version and deletion tombstone. Granola groups the recordings of one event under one result. A routine run does not capture an owned recording named only in its `duplicate_recordings.other_ids`; it names each such recording as not taken, with the meeting it is grouped under, and an import by that recording's ID takes it when it is wanted.
 
 [Back to contents](#contents)
 

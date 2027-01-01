@@ -87,7 +87,7 @@ The ChatGPT provider: the review on 23 November 2026 re-read both of its sources
 - Granola: the MCP's advertised tools: thirteen at the last live inspection, on 16 October 2026, and 23 names on the local bridge on 23 November 2026, two more than the documentation and both mutations acquisition does not allowlist; and any change of shape in the reads acquisition allowlists.
 - Granola: whether `search_meetings` keeps the browse shape that coverage by time in [4.1.2](standard-provider-granola.md#412-coverage-by-time) relies on: owned-only filtering, cursor paging to the end and an honest `completion_status`.
 - Granola: the current omissions, tags, audio, content version and a deletion tombstone, should the MCP come to return them.
-- Granola: grouped duplicate recordings. Harbour's importer ignores `duplicate_recordings.other_ids`, so an owned recording listed only there is neither captured nor reported; follow up whether Harbour should report or take them.
+- Granola: grouped duplicate recordings are reported as not taken, tested against made-up replies only; confirm the report against a real grouping when one appears.
 - ChatGPT: a supported incremental conversation-read interface, which would settle incremental readable acquisition, still an unresolved dependency.
 - ChatGPT: whether an account export comes to expose complete project membership, write-ups, assets and stable project identifiers.
 - ChatGPT: the Enterprise and Edu Compliance API, which exposes project data but lies outside a personal account; relevant only if an organisation-managed workspace is acquired.
