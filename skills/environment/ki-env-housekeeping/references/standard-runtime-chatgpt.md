@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-31T23:39:00Z
+ki-revised: 2027-01-01T00:20:00Z
 ki-status: in force
 ---
 
@@ -148,7 +148,7 @@ The app-server and descendant filter are experimental. The adapter therefore val
 
 - Durable knowledge promotion belongs to Knowledge Islands Principal's acquisition lifecycle.
 - Repository staging belongs to the receiving repository's ChatGPT capture route, such as Harbour's ChatGPT operator guide in krisb/ki-cairn-harbour, under `ki-acquire`.
-- Archive or delete requires a later verified acquisition and harvest decision.
+- Archiving or deleting a ChatGPT conversation follows [`ki-acquire`'s source-retirement rule](../../../keystone/ki-acquire/references/standard-provider-chatgpt.md#415-source-retirement); deleting a Codex thread follows [4.1.6](#416-deletion).
 
 [Back to contents](#contents)
 

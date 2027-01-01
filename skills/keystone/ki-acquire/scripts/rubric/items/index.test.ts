@@ -17,6 +17,18 @@ describe('acquisition catalogue', () => {
     ).toBe(true)
   })
 
+  test('confines the ChatGPT browser read and gates deletion on an approved list', () => {
+    const chatgpt = definition.families.find(({ code }) => code === 'CHATGPT')?.items ?? []
+    const item = (code: string) => chatgpt.find((candidate) => candidate.code === code)
+    expect(item('CHATGPT-1')?.sources).toEqual(['standard-provider-chatgpt.md#411-readable-source'])
+    expect(item('CHATGPT-1')?.description).toContain("owner's own signed-in session")
+    expect(item('CHATGPT-1')?.description).toContain('undocumented private API')
+    expect(item('CHATGPT-5')?.sources).toEqual(['standard-provider-chatgpt.md#415-source-retirement'])
+    expect(item('CHATGPT-5')?.description).toContain('may archive')
+    expect(item('CHATGPT-5')?.description).toContain('deleted only from a deletion list the owner has approved')
+    expect(item('CHATGPT-5')?.description).toContain('legal hold')
+  })
+
   test('cites each provider reference from its own family', () => {
     for (const [family, reference] of [
       ['GRANOLA', 'standard-provider-granola.md'],

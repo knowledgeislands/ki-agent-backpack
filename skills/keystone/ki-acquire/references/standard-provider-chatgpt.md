@@ -1,6 +1,6 @@
 ---
 ki-document-type: standard@2026-11-24T04:26:02Z
-ki-revised: 2026-12-31T23:55:00Z
+ki-revised: 2027-01-01T00:20:00Z
 ki-status: in force
 ---
 
@@ -36,11 +36,11 @@ What this provider standard adds to the common contract, and what it leaves to o
 
 ### 2.1 In scope
 
-- The readable source a capture may be taken from.
+- The readable source a capture may be taken from, including the one browser read it allows.
 - A capture's coverage, its end point and its linked segments.
 - Routing a capture to a territory.
 - Fidelity of what a capture preserves.
-- The gate on archiving or deleting a conversation.
+- Archiving a conversation after a verified capture, and the owner-approved list that deleting one needs.
 
 [Back to contents](#contents)
 
@@ -59,6 +59,8 @@ What this provider standard adds to the common contract, and what it leaves to o
 | **Capture** | The digest the receiving repository's capture route writes from an accessible conversation, or a requested full-thread snapshot; the only record. **Standard:** this one, [1](#1-introduction) |
 | **End point** | The inclusive last substantive message a capture covers, recorded in its README front matter. **Standard:** this one, [4.1.2](#412-coverage-and-end-point) |
 | **Linked segment** | A later dated capture covering only new substantive knowledge after the previous end point. **Standard:** this one, [4.1.2](#412-coverage-and-end-point) |
+| **Safe-to-delete verdict** | The answer of the check run on a capture once it is verified at a named Git revision; a yes verdict authorises archiving the conversation, never deleting it. **Standard:** this one, [4.1.5](#415-source-retirement) |
+| **Approved deletion list** | A named list of archived conversations that the owner has approved for deletion; the only authority to delete one. **Standard:** this one, [4.1.5](#415-source-retirement) |
 
 [Back to contents](#contents)
 
@@ -72,7 +74,9 @@ The ChatGPT provider's rules, part by part.
 
 #### 4.1.1 Readable source
 
-Capture only conversation text the runtime can actually read, or an official account export kept outside Git. Opaque local-store records, interface titles, browser scraping and undocumented private APIs are never conversation content. An account export is a bounded snapshot, not proof of complete project membership.
+Capture only conversation text the runtime can actually read, an official account export kept outside Git, or the owner's own stored conversation record read under the one browser case below. An account export is a bounded snapshot, not proof of complete project membership.
+
+The one browser case: the runtime may read the owner's own stored conversation record in the owner's own signed-in ChatGPT session, read-only, one conversation at a time and at a gentle rate, and checks each record it reads by hash against the copy stored in the capture. OpenAI's terms of use forbid automatically or programmatically extracting data from its services; the owner accepts the risk this narrow read carries under those terms. The case grants nothing wider: any other browser scraping, any other account's conversations and any undocumented private API stay banned, and opaque local-store records and interface titles are never conversation content.
 
 [Back to contents](#contents)
 
@@ -98,19 +102,19 @@ Preserve reasoning, decisions, actions, assumptions, uncertainties and the owner
 
 #### 4.1.5 Source retirement
 
-Acquisition is read-only. Archiving or deleting a ChatGPT conversation needs a separate, current manual-release decision with the capture verified at a named Git revision and immediate human approval; capture success never authorises deletion.
+Deletion stays on the owner's word. Once a capture is verified at a named Git revision, a safe-to-delete check runs against it, and a yes verdict authorises archiving that conversation in ChatGPT, which can be undone, and nothing more. Capture success alone, or a stale, partial or ambiguous capture, authorises no archiving. An archived conversation is deleted only when it is named on an approved deletion list, and only as that list names it. A conversation under a legal hold or tied to live proceedings never goes on a deletion list, whatever its verdict.
 
 [Back to contents](#contents)
 
 #### 4.1.6 Execution and modes
 
-A ChatGPT capture has no executable importer: the receiving repository's capture route governs it, such as Harbour's ChatGPT operator guide and its `CAPTURE.md` (krisb/ki-cairn-harbour), which own the steps, paths and publication authority. This reference keeps the provider method. Acquisition never mutates ChatGPT.
+A ChatGPT capture has no executable importer: the receiving repository's capture route governs it, such as Harbour's ChatGPT operator guide and its `CAPTURE.md` (krisb/ki-cairn-harbour), which own the steps, paths and publication authority. This reference keeps the provider method. Acquisition reads ChatGPT and changes it only as [4.1.5](#415-source-retirement) allows: archiving a conversation on a yes safe-to-delete verdict, and deleting an archived one named on an approved deletion list.
 
 - AUDIT reviews supplied capture evidence against the rubric's CHATGPT family. Missing coverage or end-point evidence stays a named gap; do not contact ChatGPT merely to complete an audit.
-- CONFORM may publish the generated rubric but cannot invent routes, content, end points or retirement authority.
-- EDUCATE explains digest versus full-thread coverage, the front-matter end point, linked segments, routing and the separate retirement gate.
+- CONFORM may publish the generated rubric but cannot invent routes, content, end points, verdicts or deletion lists.
+- EDUCATE explains digest versus full-thread coverage, the front-matter end point, linked segments, routing, the one browser read, and archiving on a verified capture before deletion from an approved list.
 - REFRESH re-reads [the sources](sources.md), inspects only official capability documentation and privacy-minimised schemas, updates this reference and the rubric when supported behaviour changes, and records the review date.
 - [`ki-env-housekeeping`'s ChatGPT runtime reference](../../../environment/ki-env-housekeeping/references/standard-runtime-chatgpt.md) owns opaque local-store evidence, which is never conversation content.
-- ChatGPT account administration, project renaming, archiving and deletion stay outside acquisition authority.
+- Other ChatGPT account administration, such as project renaming, stays outside acquisition authority, as do archiving and deletion beyond [4.1.5](#415-source-retirement).
 
 [Back to contents](#contents)

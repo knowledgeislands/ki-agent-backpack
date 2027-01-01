@@ -1,6 +1,6 @@
 ---
 ki-document-type: sources@2026-11-24T04:52:17Z
-ki-revised: 2026-12-31T23:55:00Z
+ki-revised: 2027-01-01T00:20:00Z
 ki-refresh: external-spec · quarterly
 ---
 
@@ -57,6 +57,8 @@ The Knowledge Islands model and the in-house repositories whose published text t
 | --- | --- | --- |
 | [Projects in ChatGPT][chatgpt-projects] | Official project grouping, chats, files, and instructions | 2026-11-23 |
 | [Exporting ChatGPT history and data][chatgpt-export] | Official readable export and its delivery boundary | 2026-11-23 |
+| [OpenAI Terms of Use][openai-terms] | The bar on automatically or programmatically extracting data, whose risk the owner accepts for the one browser read of the owner's own record | 2027-01-01 |
+| OWNER-CHATGPT-2027-01-01 — the owner's decision of 1 January 2027 | The one browser read of the owner's own record, archiving on a verified capture's yes verdict, and deletion only from an approved list | 2027-01-01 |
 
 [Back to contents](#contents)
 
@@ -72,6 +74,8 @@ The Knowledge Islands model and the in-house repositories whose published text t
 [Back to contents](#contents)
 
 ## 3. Last review
+
+On 1 January 2027 the owner decided how ChatGPT capture treats the browser and the source. Reading the owner's own stored conversation record in the owner's own signed-in session is allowed, read-only, at a gentle rate and hash-checked against the capture, with the risk under OpenAI's terms of use accepted by the owner; every other kind of browser scraping and any undocumented private API stay banned. A verified capture's yes safe-to-delete verdict may archive the conversation, which can be undone, and an archived conversation is deleted only from a named list the owner has approved, which never holds a conversation under a legal hold or tied to live proceedings. [The ChatGPT provider reference](standard-provider-chatgpt.md) 4.1.1, 4.1.5 and 4.1.6 and rubric items CHATGPT-1 and CHATGPT-5 follow the decision, and the terms of use, updated on 16 January 2026, were read for their bar on programmatic extraction.
 
 On 31 December 2026 the Granola and ChatGPT provider references were brought into line with Harbour's Granola guide and importer as they stood on 31 December 2026 (Harbour's history restarts at `d848690`). Granola is taken by time: a run takes owned meetings created after the receiver's progress time, plus those still waiting, and moves the time only to the newest meeting a finished listing returned; one older meeting comes in by its ID. The import only reads Granola, so the Acquired marker, the Triaged-to-Captured moves, the manual-release manifest, refreshing imports, separately exported screenshots and the complete date windows left the Granola reference, and the Historical export source, which backed only the dropped export gates, was retired, and the reference's rubric family went from ten items to seven. ChatGPT has no importer: `ki-muninn chatgpt import` and `export` were removed, and a ChatGPT capture has no executable importer: the receiving repository's capture route governs it. The outside documentation was not re-read.
 
@@ -96,6 +100,7 @@ The ChatGPT provider: the review on 23 November 2026 re-read both of its sources
 
 [chatgpt-export]: https://help.openai.com/en/articles/7260999
 [chatgpt-projects]: https://help.openai.com/en/articles/10169521-projects-in-chatgpt
+[openai-terms]: https://openai.com/policies/terms-of-use/
 [granola-mcp]: https://docs.granola.ai/help-center/sharing/integrations/mcp
 [granola-snapshots]: https://docs.granola.ai/help-center/taking-notes/capture-shared-screens
 [mcporter-config]: https://github.com/openclaw/mcporter/blob/main/docs/config.md
